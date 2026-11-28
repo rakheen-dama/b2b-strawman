@@ -1,6 +1,8 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar;
 
+import io.b2mash.b2b.b2bstrawman.project.ProjectStatus;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -37,6 +39,26 @@ public interface CourtDateRepository extends JpaRepository<CourtDate, UUID> {
 
   List<CourtDate> findByStatusInAndScheduledDateBetween(
       List<String> statuses, LocalDate from, LocalDate to);
+
+  /**
+   * The court dates the daily reminder job reminds about (D-135(b)): status in {@code statuses},
+   * scheduled between {@code from} and {@code to} inclusive, on a matter whose status is not in
+   * {@code excludedMatterStatuses} (CLOSED and ARCHIVED — a closed matter's hearings are not live).
+   */
+  @Query(
+      """
+      SELECT c FROM CourtDate c
+      WHERE c.status IN :statuses
+        AND c.scheduledDate BETWEEN :from AND :to
+        AND EXISTS (
+          SELECT 1 FROM Project p
+          WHERE p.id = c.projectId AND p.status NOT IN :excludedMatterStatuses)
+      """)
+  List<CourtDate> findForReminders(
+      @Param("statuses") List<String> statuses,
+      @Param("from") LocalDate from,
+      @Param("to") LocalDate to,
+      @Param("excludedMatterStatuses") Collection<ProjectStatus> excludedMatterStatuses);
 
   /**
    * Counts court dates on a project whose status is in the given set AND whose scheduled date is on

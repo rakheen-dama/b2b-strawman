@@ -1,0 +1,12 @@
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.45 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.639 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarUpcomingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.717 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderClosedMatterIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.594 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.V38CourtDateStatusBeforeOutcomeTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.689 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionTrackerServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.804 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionRuleRegistryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.700 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderJobTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.196 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.573 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.V39CourtDateOutcomeBeforeOutcomeTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.052 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarServiceTest
+[INFO] Tests run: 76, Failures: 0, Errors: 0, Skipped: 0

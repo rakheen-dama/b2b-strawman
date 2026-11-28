@@ -1,0 +1,11 @@
+     × on a CLOSED matter: no New Court Date, no row actions, and the note says to reopen 65ms
+     × on an ARCHIVED matter: no write actions, and the note says to restore it 20ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/legal/court-dates-closed-matter.test.tsx > Court dates tab on a closed matter (D-135(b)) > on a CLOSED matter: no New Court Date, no row actions, and the note says to reopen
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <button
+ FAIL  __tests__/legal/court-dates-closed-matter.test.tsx > Court dates tab on a closed matter (D-135(b)) > on an ARCHIVED matter: no write actions, and the note says to restore it
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <button
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)

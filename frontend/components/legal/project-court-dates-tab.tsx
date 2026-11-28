@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
+import { Lock } from "lucide-react";
 import { CourtDateListView } from "@/components/legal/court-date-list-view";
 import { EditCourtDateDialog } from "@/components/legal/edit-court-date-dialog";
 import { PostponeDialog } from "@/components/legal/postpone-dialog";
@@ -11,7 +12,16 @@ import { ReopenCourtDateDialog } from "@/components/legal/reopen-court-date-dial
 import { CreateCourtDateDialog } from "@/components/legal/create-court-date-dialog";
 import { PrescriptionTrackerList } from "@/components/legal/prescription-tracker-list";
 import { fetchCourtDates, fetchPrescriptionTrackers } from "@/lib/actions/court-dates";
-import type { CourtDate } from "@/lib/types";
+import type { CourtDate, MatterStatus } from "@/lib/types";
+
+/**
+ * D-135(b): a CLOSED or ARCHIVED matter's court dates cannot be changed (the backend refuses every
+ * write); the tab lists them without write actions and says how to unlock them.
+ */
+const LOCKED_MATTER_NOTE: Partial<Record<MatterStatus, string>> = {
+  CLOSED: "This matter is closed. Reopen it to change court dates.",
+  ARCHIVED: "This matter is archived. Restore it to change court dates.",
+};
 
 interface ProjectCourtDatesTabProps {
   projectId: string;
@@ -21,13 +31,17 @@ interface ProjectCourtDatesTabProps {
    * court-date writes on this tab keep their pre-613D (ungated) behaviour.
    */
   canManageLegal?: boolean;
+  /** The matter's status; CLOSED or ARCHIVED hides the court-date write actions (D-135(b)). */
+  projectStatus?: MatterStatus;
 }
 
 export function ProjectCourtDatesTab({
   projectId,
   slug,
   canManageLegal = false,
+  projectStatus,
 }: ProjectCourtDatesTabProps) {
+  const lockedNote = projectStatus ? LOCKED_MATTER_NOTE[projectStatus] : undefined;
   const [editTarget, setEditTarget] = useState<CourtDate | null>(null);
   const [postponeTarget, setPostponeTarget] = useState<CourtDate | null>(null);
   const [cancelTarget, setCancelTarget] = useState<CourtDate | null>(null);
@@ -60,8 +74,18 @@ export function ProjectCourtDatesTab({
     <div data-testid="project-court-dates-tab" className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-medium text-slate-700 dark:text-slate-300">Court Dates</h3>
-        <CreateCourtDateDialog slug={slug} onSuccess={() => mutate()} />
+        {!lockedNote && <CreateCourtDateDialog slug={slug} onSuccess={() => mutate()} />}
       </div>
+
+      {lockedNote && (
+        <div
+          data-testid="court-dates-matter-closed-note"
+          className="flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-100 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+        >
+          <Lock className="size-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden />
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{lockedNote}</p>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-xs text-slate-500 italic">Loading court dates&hellip;</p>
@@ -75,6 +99,7 @@ export function ProjectCourtDatesTab({
           onEditOutcome={setEditOutcomeTarget}
           onReopen={setReopenTarget}
           onSelect={() => {}}
+          readOnly={!!lockedNote}
         />
       )}
 

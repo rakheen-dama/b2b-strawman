@@ -25,6 +25,8 @@ interface CourtDateListViewProps {
   /** D-132: undo the outcome of a HEARD court date whose prior status is known. */
   onReopen: (courtDate: CourtDate) => void;
   onSelect: (courtDate: CourtDate) => void;
+  /** D-135(b): the matter is closed or archived — list only, no row actions. */
+  readOnly?: boolean;
 }
 
 type SortField = "scheduledDate" | "courtName" | "status";
@@ -108,6 +110,7 @@ export function CourtDateListView({
   onEditOutcome,
   onReopen,
   onSelect,
+  readOnly = false,
 }: CourtDateListViewProps) {
   const [sortField, setSortField] = useState<SortField>("scheduledDate");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
@@ -197,7 +200,7 @@ export function CourtDateListView({
         </thead>
         {sorted.map((cd) => {
           const actions = canTransition(cd.status, cd.statusBeforeOutcome);
-          const hasActions = Object.values(actions).some(Boolean);
+          const hasActions = !readOnly && Object.values(actions).some(Boolean);
           const recorded = recordedOutcome(cd);
 
           // One <tbody> per court date: the row and its outcome line share one border and hover.

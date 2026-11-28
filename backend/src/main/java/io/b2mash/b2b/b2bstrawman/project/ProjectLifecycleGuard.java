@@ -35,6 +35,22 @@ public class ProjectLifecycleGuard {
   }
 
   /**
+   * Requires the project to be neither CLOSED nor ARCHIVED (D-135(b)): ACTIVE and COMPLETED pass.
+   * Throws {@link InvalidStateException} titled "Matter is closed" with the caller's {@code
+   * detail}, which tells the user what to do (e.g. reopen the matter to change its court dates).
+   */
+  public void requireNotClosed(UUID projectId, String detail) {
+    var project =
+        projectRepository
+            .findById(projectId)
+            .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
+    if (project.getStatus() == ProjectStatus.CLOSED
+        || project.getStatus() == ProjectStatus.ARCHIVED) {
+      throw new InvalidStateException("Matter is closed", detail);
+    }
+  }
+
+  /**
    * Requires the project to be in ACTIVE status. Throws {@link InvalidStateException} if the
    * project is not active.
    */

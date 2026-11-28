@@ -1,0 +1,14 @@
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 26.18 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing(String)[1] -- Time elapsed: 0.135 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing(String)[2] -- Time elapsed: 0.111 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_worksAgain_afterTheClosedMatterIsReopened -- Time elapsed: 0.109 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.738 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderClosedMatterIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderClosedMatterIntegrationTest.aHearingInTheReminderWindow_onAClosedMatter_getsNoReminder_onAnActiveMatterItDoes -- Time elapsed: 0.090 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderClosedMatterIntegrationTest.aHearingInTheReminderWindow_onAnArchivedMatter_getsNoReminder -- Time elapsed: 0.040 s <<< FAILURE!
+[ERROR]   CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing:187 Status expected:<400> but was:<200>
+[ERROR]   CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing:187 Status expected:<400> but was:<200>
+[ERROR]   CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_worksAgain_afterTheClosedMatterIsReopened:253 Status expected:<400> but was:<200>
+[ERROR] Tests run: 9, Failures: 5, Errors: 0, Skipped: 0

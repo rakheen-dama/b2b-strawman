@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-11-28T11:20:39.890Z",
+  "gitHead": "2906237cb1ef0089a46508288f2be9a6e22e65b4",
+  "run": "mx0bk2xe",
+  "journal": [],
+  "steps": [],
+  "console": [],
+  "checks": [
+    {
+      "name": "restore: originals captured",
+      "ok": false,
+      "detail": "sign-in failed before originals were read"
+    }
+  ],
+  "readings": [],
+  "panels": {},
+  "home": {},
+  "restore": {
+    "residue": []
+  },
+  "deferred": [],
+  "matter": {
+    "id": "2361d686-ecec-4b65-85ea-78efcb74c0d0",
+    "name": "Website Redesign"
+  },
+  "todaySA": "2026-11-28",
+  "error": "Error: no magic-link email in Mailpit\n    at portalLogin (/Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/qa_cycle/evidence/cancelled-hearings/scripts/obs.cjs:117:20)\n    at async /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/qa_cycle/evidence/cancelled-hearings/scripts/obs.cjs:203:19",
+  "finishedAt": "2026-11-28T11:21:11.167Z",
+  "allChecksPass": false
+}

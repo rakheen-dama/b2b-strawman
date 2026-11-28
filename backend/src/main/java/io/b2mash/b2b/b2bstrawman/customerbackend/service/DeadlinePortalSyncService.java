@@ -45,8 +45,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       method and call {@link #upsertFromDeadline(DeadlineSource)} with the filing-row fields.
  *   <li><b>COURT_DATE</b> — {@link CourtDateScheduledEvent} / {@link CourtDateCancelledEvent}
  *       (Phase 89 633B, ADR-363). <b>Wired.</b> Scheduled (create, portal-relevant update, the new
- *       row of a postpone, outcome → {@code COMPLETED}) upserts; cancel and the original row of a
- *       postpone DELETE the portal row (B4).
+ *       row of a postpone, outcome → {@code COMPLETED}) upserts; cancel upserts the row as {@code
+ *       CANCELLED}, so the client keeps seeing the hearing, marked Cancelled (D-130); the original
+ *       row of a postpone DELETES the portal row (B4).
  *   <li><b>PRESCRIPTION_TRACKER</b> — {@link PrescriptionDeadlineSetEvent} / {@link
  *       PrescriptionDeadlineClearedEvent} (Phase 89 633B). <b>Wired.</b> Create / update upsert;
  *       interrupt DELETES the portal row (B4).
@@ -59,8 +60,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * OVERDUE} depend on today, so readers re-derive them at read time with {@link
  * PortalDeadlineStatus#effective} (G89-F71) — nothing re-syncs a row as the calendar moves. Only
  * {@code COMPLETED} / {@code CANCELLED}, driven by firm-side state (court date HEARD, a future
- * filing.filed), are authoritative on the stored row. The column is NOT NULL, so the write still
- * fills it with {@link PortalDeadlineStatus#derive} on the sync day.
+ * filing.filed, a court date cancelled), are authoritative on the stored row. The column is NOT
+ * NULL, so the write still fills it with {@link PortalDeadlineStatus#derive} on the sync day.
  *
  * <p>Court-date and prescription rows go to the matter's <b>owning client only</b> — co-clients
  * linked through {@code customer_projects} see nothing (§14.12 #5, decided 2026-11-04). Their
@@ -79,6 +80,11 @@ public class DeadlinePortalSyncService {
 
   static final String COURT_DATE_SOURCE = "COURT_DATE";
   static final String COURT_DATE_TYPE = "COURT_DATE";
+
+  /** Firm court-date status literals (CourtCalendarService); the cancel event's reason is one. */
+  private static final String COURT_DATE_HEARD = "HEARD";
+
+  private static final String COURT_DATE_CANCELLED = "CANCELLED";
   static final String PRESCRIPTION_SOURCE = "PRESCRIPTION_TRACKER";
   static final String PRESCRIPTION_TYPE = "PRESCRIPTION";
   static final String PRESCRIPTION_LABEL = "Prescription deadline";
@@ -197,7 +203,11 @@ public class DeadlinePortalSyncService {
         });
   }
 
-  /** Court date cancelled, or the original row of a postpone — the portal row is DELETED (B4). */
+  /**
+   * Court date cancelled — the portal row is kept, upserted as {@code CANCELLED} through the same
+   * sanitised builder (D-130, B10). The original row of a postpone — the portal row is DELETED
+   * (B4); the new row arrives as a {@link CourtDateScheduledEvent}.
+   */
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void onCourtDateCancelled(CourtDateCancelledEvent event) {
     RequestScopes.runForTenantOnShard(
@@ -206,9 +216,28 @@ public class DeadlinePortalSyncService {
         event.shardId(),
         () -> {
           try {
-            portalTxTemplate.executeWithoutResult(
-                status ->
-                    deadlineRepo.deleteBySourceEntityAndId(COURT_DATE_SOURCE, event.entityId()));
+            if (!COURT_DATE_CANCELLED.equals(event.reason())) {
+              portalTxTemplate.executeWithoutResult(
+                  status ->
+                      deadlineRepo.deleteBySourceEntityAndId(COURT_DATE_SOURCE, event.entityId()));
+              return;
+            }
+            UUID customerId = resolveOwningCustomer(event.customerId(), event.projectId());
+            if (customerId == null) {
+              log.debug(
+                  "No owning client for court date {} — no portal deadline row", event.entityId());
+              return;
+            }
+            upsertFromDeadline(
+                courtDateSource(
+                    event.entityId(),
+                    customerId,
+                    event.projectId(),
+                    event.dateType(),
+                    event.scheduledDate(),
+                    event.courtName(),
+                    event.courtReference(),
+                    COURT_DATE_CANCELLED));
           } catch (Exception e) {
             log.error(
                 "Portal deadline sync failed for event=court_date.cancelled tenant={}"
@@ -431,7 +460,9 @@ public class DeadlinePortalSyncService {
   /**
    * The sanitised-copy rule for a court date: label = humanised type + " — " + court (type only
    * when the court is blank), truncated to the 160-char column (D2); description = court reference
-   * only. Judge / magistrate, outcome and free-text description are not parameters (B10).
+   * only. Judge / magistrate, outcome and free-text description are not parameters (B10). Firm
+   * status {@code HEARD} → {@code COMPLETED} and {@code CANCELLED} → {@code CANCELLED} (D-130)
+   * override the derived status.
    */
   static DeadlineSource courtDateSource(
       UUID courtDateId,
@@ -455,9 +486,20 @@ public class DeadlinePortalSyncService {
         matterId,
         label,
         scheduledDate,
-        "HEARD".equals(status) ? "COMPLETED" : null,
+        courtDateOverrideStatus(status),
         courtReference,
         label);
+  }
+
+  /** The firm court-date status that forces a terminal portal status, or null to derive it. */
+  private static String courtDateOverrideStatus(String status) {
+    if (COURT_DATE_HEARD.equals(status)) {
+      return PortalDeadlineStatus.COMPLETED;
+    }
+    if (COURT_DATE_CANCELLED.equals(status)) {
+      return PortalDeadlineStatus.CANCELLED;
+    }
+    return null;
   }
 
   /**

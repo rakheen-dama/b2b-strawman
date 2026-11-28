@@ -2,12 +2,14 @@ package io.b2mash.b2b.b2bstrawman.customerbackend.service;
 
 import static io.b2mash.b2b.b2bstrawman.testutil.TestCustomerFactory.createActiveCustomer;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
 import io.b2mash.b2b.b2bstrawman.config.KaziTime;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerProject;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerProjectRepository;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
+import io.b2mash.b2b.b2bstrawman.customerbackend.dto.PortalDeadlineResponse;
 import io.b2mash.b2b.b2bstrawman.customerbackend.model.PortalDeadlineView;
 import io.b2mash.b2b.b2bstrawman.customerbackend.repository.PortalDeadlineViewRepository;
 import io.b2mash.b2b.b2bstrawman.event.CourtDateCancelledEvent;
@@ -16,6 +18,9 @@ import io.b2mash.b2b.b2bstrawman.event.DomainEvent;
 import io.b2mash.b2b.b2bstrawman.event.PrescriptionDeadlineClearedEvent;
 import io.b2mash.b2b.b2bstrawman.event.PrescriptionDeadlineSetEvent;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.portal.PortalContact;
+import io.b2mash.b2b.b2bstrawman.portal.PortalContactRepository;
+import io.b2mash.b2b.b2bstrawman.portal.notification.PortalDigestContentAssembler;
 import io.b2mash.b2b.b2bstrawman.project.Project;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.provisioning.TenantProvisioningService;
@@ -55,9 +60,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * firm services must reach {@code portal.portal_deadline_view} for the matter's owning client only
  * (co-clients see nothing — decision row 5), with the sanitised copy only: firm-only strings
  * (judge, description, outcome, cancel / postpone reason, notes, interruption reason) never reach
- * the row. Cancel / postpone-original / interrupt delete the row (B4). Every scenario drives the
- * real services; their own transactions commit, so the AFTER_COMMIT listeners run before the call
- * returns. Assertions are scoped to the ids each test created.
+ * the row. A cancel keeps the row as CANCELLED (D-130); postpone-original / interrupt delete the
+ * row (B4). Every scenario drives the real services; their own transactions commit, so the
+ * AFTER_COMMIT listeners run before the call returns. Assertions are scoped to the ids each test
+ * created.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -91,12 +97,16 @@ class DeadlinePortalSyncIntegrationTest {
   @Autowired private PrescriptionTrackerService prescriptionTrackerService;
   @Autowired private PortalDeadlineViewRepository deadlineRepo;
   @Autowired private ApplicationEvents events;
+  @Autowired private PortalDeadlineService portalDeadlineService;
+  @Autowired private PortalDigestContentAssembler digestAssembler;
+  @Autowired private PortalContactRepository portalContactRepository;
 
   private String tenantSchema;
   private UUID memberId;
   private UUID ownerId;
   private UUID coClientId;
   private UUID matterId;
+  private UUID portalContactId;
 
   @BeforeAll
   void setup() throws Exception {
@@ -137,6 +147,16 @@ class DeadlinePortalSyncIntegrationTest {
                   customerProjectRepository.save(new CustomerProject(ownerId, matterId, memberId));
                   customerProjectRepository.save(
                       new CustomerProject(coClientId, matterId, memberId));
+                  portalContactId =
+                      portalContactRepository
+                          .saveAndFlush(
+                              new PortalContact(
+                                  ORG_ID,
+                                  ownerId,
+                                  "sipho-contact-633b@test.com",
+                                  "Sipho Dlamini",
+                                  PortalContact.ContactRole.PRIMARY))
+                          .getId();
                   return null;
                 }));
   }
@@ -251,19 +271,104 @@ class DeadlinePortalSyncIntegrationTest {
   }
 
   @Test
-  void cancelDeletesTheRow() {
+  void cancelKeepsTheRowAsCancelledWithTheSanitisedCopyOnly() {
+    // D-130: the client keeps seeing a cancelled hearing, marked Cancelled — never the reason.
     UUID id = createCourtDate("TRIAL", today().plusDays(25), COURT, "2026/5555");
     assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(ownerId, "COURT_DATE", id))
         .isPresent();
 
     inTenant(() -> courtCalendarService.cancelCourtDate(id, new CancelRequest(CANCEL_REASON)));
 
-    assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(ownerId, "COURT_DATE", id))
+    PortalDeadlineView row = courtRow(ownerId, id);
+    assertThat(row.status()).isEqualTo("CANCELLED");
+    assertThat(row.dueDate()).isEqualTo(today().plusDays(25));
+    assertThat(row.label()).isEqualTo("Trial — Johannesburg High Court");
+    assertThat(row.descriptionSanitised()).isEqualTo("2026/5555");
+    assertThat(row.matterId()).isEqualTo(matterId);
+    assertNoLeak(row);
+    assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(coClientId, "COURT_DATE", id))
         .isEmpty();
     CourtDateCancelledEvent event = cancelledEventsFor(id).getFirst();
     assertThat(event.reason()).isEqualTo("CANCELLED");
     assertThat(event.details()).containsOnlyKeys("reason", "project_id");
     assertThat(event.details().values()).doesNotContain(CANCEL_REASON);
+  }
+
+  @Test
+  void aCancelledHearingReadsCancelledInThePortalAndNeverAsUpcoming() {
+    UUID future = createCourtDate("HEARING", today().plusDays(10), COURT, "2026/7001");
+    UUID past = createCourtDate("HEARING", today().minusDays(5), COURT, "2026/7002");
+    inTenant(() -> courtCalendarService.cancelCourtDate(future, new CancelRequest(CANCEL_REASON)));
+    inTenant(() -> courtCalendarService.cancelCourtDate(past, new CancelRequest(CANCEL_REASON)));
+
+    List<PortalDeadlineResponse> cancelled = portalList("CANCELLED");
+    assertThat(cancelled)
+        .filteredOn(r -> r.id().equals(future) || r.id().equals(past))
+        .as("Cancelled filter lists both, past and future")
+        .extracting(PortalDeadlineResponse::id, PortalDeadlineResponse::status)
+        .containsExactly(tuple(past, "CANCELLED"), tuple(future, "CANCELLED"));
+    assertThat(portalList(null))
+        .filteredOn(r -> r.id().equals(future) || r.id().equals(past))
+        .as("All (today..+60): the future one, marked Cancelled")
+        .extracting(PortalDeadlineResponse::id, PortalDeadlineResponse::status)
+        .containsExactly(tuple(future, "CANCELLED"));
+    for (String status : List.of("UPCOMING", "DUE_SOON", "OVERDUE", "COMPLETED")) {
+      assertThat(portalList(status))
+          .as(status)
+          .extracting(PortalDeadlineResponse::id)
+          .doesNotContain(future, past);
+    }
+    PortalDeadlineResponse detail =
+        inCustomer(() -> portalDeadlineService.getForContact("COURT_DATE", future));
+    assertThat(detail.status()).isEqualTo("CANCELLED");
+    assertThat(detail.label()).isEqualTo("Hearing — Johannesburg High Court");
+    assertThat(detail.descriptionSanitised()).isEqualTo("2026/7001");
+    for (String s : FIRM_ONLY) {
+      assertThat(detail.label()).doesNotContain(s);
+      assertThat(detail.descriptionSanitised()).doesNotContain(s);
+    }
+  }
+
+  @Test
+  void theDigestDoesNotListACancelledHearingAsUpcoming() {
+    UUID live = createCourtDate("HEARING", today().plusDays(4), COURT, "2026/7101");
+    UUID cancelled = createCourtDate("HEARING", today().plusDays(6), COURT, "2026/7102");
+    inTenant(
+        () -> courtCalendarService.cancelCourtDate(cancelled, new CancelRequest(CANCEL_REASON)));
+
+    @SuppressWarnings("unchecked")
+    List<PortalDeadlineView> upcoming =
+        (List<PortalDeadlineView>)
+            inTenant(() -> digestAssembler.assemble(portalContactId, 30)).get("upcomingDeadlines");
+
+    assertThat(upcoming)
+        .extracting(PortalDeadlineView::id)
+        .contains(live)
+        .doesNotContain(cancelled);
+  }
+
+  @Test
+  void cancellingAPostponedOriginalKeepsItOffThePortal() {
+    // The postpone already removed the original from the portal (D5); cancelling it later must not
+    // bring it back as Cancelled next to the rescheduled row (mirrors outcome on a postponed row).
+    UUID originalId = createCourtDate("HEARING", today().plusDays(20), COURT, "2026/1234");
+    UUID newId =
+        inTenant(
+            () ->
+                courtCalendarService
+                    .postponeCourtDate(
+                        originalId, new PostponeRequest(today().plusDays(40), POSTPONE_REASON))
+                    .id());
+
+    inTenant(
+        () -> courtCalendarService.cancelCourtDate(originalId, new CancelRequest(CANCEL_REASON)));
+
+    assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(ownerId, "COURT_DATE", originalId))
+        .isEmpty();
+    assertThat(cancelledEventsFor(originalId))
+        .extracting(CourtDateCancelledEvent::reason)
+        .containsExactly("POSTPONED");
+    assertThat(courtRow(ownerId, newId).status()).isNotEqualTo("CANCELLED");
   }
 
   @Test
@@ -487,6 +592,24 @@ class DeadlinePortalSyncIntegrationTest {
     for (String s : FIRM_ONLY) {
       assertThat(row.label()).doesNotContain(s);
       assertThat(row.descriptionSanitised()).doesNotContain(s);
+    }
+  }
+
+  /** The portal Diary dates list as the client's portal session reads it (no from / to). */
+  private List<PortalDeadlineResponse> portalList(String status) {
+    return inCustomer(() -> portalDeadlineService.listForContact(null, null, status));
+  }
+
+  private <T> T inCustomer(Callable<T> action) {
+    try {
+      return ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
+          .where(RequestScopes.ORG_ID, ORG_ID)
+          .where(RequestScopes.CUSTOMER_ID, ownerId)
+          .call(action::call);
+    } catch (RuntimeException e) {
+      throw e;
+    } catch (Exception e) {
+      throw new RuntimeException(e);
     }
   }
 

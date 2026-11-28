@@ -1,7 +1,7 @@
 {
-  "commit": "93d6faccd5826d518cf33b3ad57c4f4123d0145c",
-  "command": "cd portal && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', wt-fix-portal-overdue)",
+  "commit": "2906237cb1ef0089a46508288f2be9a6e22e65b4",
+  "command": "cd portal && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', wt-fix-cancelled-hearings)",
   "exit": 0,
-  "ts": "2026-11-28T08:02:40Z",
-  "summary": "fix/portal-overdue-filter-lookback @93d6faccd (portal diff is comments only) — lint 0 errors (4 pre-existing warnings), typecheck 0, format:check clean, vitest 52 files / 313 passed, build ok."
+  "ts": "2026-11-28T11:10:20Z",
+  "summary": "fix/portal-cancelled-hearings-visible @2906237cb — lint 0 errors (4 pre-existing warnings), typecheck 0, format:check clean, vitest 53 files / 316 passed, build ok."
 }

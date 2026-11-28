@@ -213,9 +213,10 @@ type FirmPrescriptionTracker = {
 
 /**
  * Phase 89 633C (§5b row 19) — a run-unique HEARING on Website Redesign (owned by Acme) carrying
- * firm-only judge / notes text the portal must never show (ADR-363 copy rule). The caller cancels
- * it (cancelCourtDate) so the portal row is deleted and /deadlines is empty again for Day 7 and the
- * responsive deadlines-list page; the CANCELLED firm row stays (one per run).
+ * firm-only judge / notes text the portal must never show (ADR-363 copy rule). A cancel keeps the
+ * portal row, marked CANCELLED (D-130), so the caller moves a hearing it must clear out of the
+ * default today..+60 window first (postponeCourtDate → cancelCourtDate on the new row), keeping
+ * /deadlines empty for Day 7 and the responsive deadlines-list page; the firm rows stay (per run).
  */
 export async function scheduleAcmeCourtDate(input: {
   courtName: string;
@@ -236,7 +237,7 @@ export async function scheduleAcmeCourtDate(input: {
   });
 }
 
-/** Cancels a court date (CANCELLED) — its portal deadline row is deleted (B4). */
+/** Cancels a court date (CANCELLED) — its portal deadline row stays, marked CANCELLED (D-130). */
 export async function cancelCourtDate(
   id: string,
   reason: string,
@@ -244,6 +245,21 @@ export async function cancelCourtDate(
   return firmApiOk<FirmCourtDate>(`/api/court-dates/${id}/cancel`, {
     method: "POST",
     body: { reason },
+  });
+}
+
+/**
+ * Postpones a court date to `newDate` (the original becomes POSTPONED — its portal row is deleted,
+ * B4) and returns the NEW SCHEDULED court date, whose portal row carries `newDate`.
+ */
+export async function postponeCourtDate(
+  id: string,
+  newDate: string,
+  reason: string,
+): Promise<FirmCourtDate> {
+  return firmApiOk<FirmCourtDate>(`/api/court-dates/${id}/postpone`, {
+    method: "POST",
+    body: { newDate, reason },
   });
 }
 

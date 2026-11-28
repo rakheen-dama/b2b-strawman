@@ -334,6 +334,9 @@ public class CourtCalendarService {
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
 
     validateTransition(courtDate.getStatus(), "CANCELLED");
+    // A POSTPONED original is no longer a portal deadline (D5) — its cancel publishes nothing, so
+    // it does not come back as Cancelled next to the rescheduled row (mirrors recordOutcome).
+    boolean wasScheduled = SCHEDULED.equals(courtDate.getStatus());
 
     courtDate.setStatus("CANCELLED");
     if (request.reason() != null) {
@@ -351,7 +354,9 @@ public class CourtCalendarService {
             .details(Map.of("reason", request.reason() != null ? request.reason() : ""))
             .build());
 
-    publishCancelled(saved, "CANCELLED", RequestScopes.requireMemberId());
+    if (wasScheduled) {
+      publishCancelled(saved, "CANCELLED", RequestScopes.requireMemberId());
+    }
 
     return toResponse(saved);
   }
@@ -638,7 +643,8 @@ public class CourtCalendarService {
 
   /**
    * Publishes {@link CourtDateCancelledEvent}; {@code reasonLiteral} is a status literal, never the
-   * user's reason text (stored in the firm-only outcome field — D1).
+   * user's reason text (stored in the firm-only outcome field — D1). Carries the same portal-safe
+   * fields as {@link #publishScheduled} so a cancel can keep the portal row as CANCELLED (D-130).
    */
   private void publishCancelled(CourtDate cd, String reasonLiteral, UUID actorId) {
     eventPublisher.publishEvent(
@@ -654,7 +660,11 @@ public class CourtCalendarService {
             Instant.now(),
             Map.of("reason", reasonLiteral, "project_id", cd.getProjectId().toString()),
             cd.getCustomerId(),
-            reasonLiteral));
+            reasonLiteral,
+            cd.getDateType(),
+            cd.getScheduledDate(),
+            cd.getCourtName(),
+            cd.getCourtReference()));
   }
 
   private String resolveActorName(UUID actorId) {

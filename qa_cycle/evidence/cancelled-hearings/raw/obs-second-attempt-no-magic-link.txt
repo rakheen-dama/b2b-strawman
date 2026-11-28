@@ -1,0 +1,12 @@
+Sat Nov 28 11:20:39 UTC 2026
+{
+  "allChecksPass": false,
+  "error": "Error: no magic-link email in Mailpit\n    at portalLogin (/Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/qa_cycle/evidence/cancelled-hearings/scripts/obs.cjs:117:20)\n    at async /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/qa_cycle/evidence/cancelled-hearings/scripts/obs.cjs:203:19",
+  "checks": 1,
+  "failed": [
+    "restore: originals captured"
+  ],
+  "deferred": []
+}
+exit=1
+Sat Nov 28 11:21:11 UTC 2026

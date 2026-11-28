@@ -47,7 +47,8 @@ type UrgencyTone = "grey" | "amber" | "red" | "red-solid" | "green";
 /**
  * Maps a deadline to an urgency tone by calendar days from today in South
  * Africa to the yyyy-MM-dd due date (0 is the due date itself):
- * - COMPLETED / CANCELLED → green
+ * - COMPLETED → green
+ * - CANCELLED → grey (the date no longer applies; the badge says Cancelled)
  * - overdue (due < today) → red-solid
  * - due within 7 days     → red
  * - due within 14 days    → amber
@@ -62,9 +63,8 @@ export function urgencyToneFor(
   deadline: PortalDeadline,
   now: Date = new Date(),
 ): UrgencyTone {
-  if (deadline.status === "COMPLETED" || deadline.status === "CANCELLED") {
-    return "green";
-  }
+  if (deadline.status === "COMPLETED") return "green";
+  if (deadline.status === "CANCELLED") return "grey";
   const days = daysBetween(todayInSA(now), deadline.dueDate);
   if (days < 0) return "red-solid";
   if (days <= 7) return "red";

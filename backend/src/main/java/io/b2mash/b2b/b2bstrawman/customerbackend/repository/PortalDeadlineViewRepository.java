@@ -134,9 +134,9 @@ public class PortalDeadlineViewRepository {
 
   /**
    * Deletes a single deadline row identified by its source entity + id. Called by the sync service
-   * for cancellation paths (e.g. a filing schedule deleted, a court date cancelled and firm decides
-   * not to retain the portal row). Callers that must preserve cancelled rows for audit can instead
-   * upsert with {@code status=CANCELLED}.
+   * when a deadline leaves the portal (the original row of a postponed court date, an interrupted
+   * prescription tracker — B4). A cancelled court date is not deleted: it is upserted with {@code
+   * status=CANCELLED} so the client keeps seeing it (D-130).
    */
   public void deleteBySourceEntityAndId(String sourceEntity, UUID id) {
     jdbc.sql(

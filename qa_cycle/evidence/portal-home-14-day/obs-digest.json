@@ -1,0 +1,203 @@
+{
+  "startedAt": "2026-11-28T19:28:37.109Z",
+  "gitHead": "de698105a081a0f7e25b8604f9e21b461c9b9041",
+  "run": "mx0szldh",
+  "journal": [
+    {
+      "key": "L-open",
+      "date": "2026-12-02",
+      "courtName": "OBS-DIGEST mx0szldh L-open",
+      "reference": "DG-mx0szldh-L-open",
+      "state": "cancelled",
+      "label": "Hearing — OBS-DIGEST mx0szldh L-open"
+    },
+    {
+      "key": "H-heard",
+      "date": "2026-12-04",
+      "courtName": "OBS-DIGEST mx0szldh H-heard",
+      "reference": "DG-mx0szldh-H-heard",
+      "state": "cancelled",
+      "label": "Hearing — OBS-DIGEST mx0szldh H-heard"
+    },
+    {
+      "key": "C-cancelled",
+      "date": "2026-12-05",
+      "courtName": "OBS-DIGEST mx0szldh C-cancelled",
+      "reference": "DG-mx0szldh-C-cancelled",
+      "state": "cancelled",
+      "label": "Hearing — OBS-DIGEST mx0szldh C-cancelled"
+    }
+  ],
+  "steps": [
+    "2026-11-28T19:28:39.849Z firm UI: scheduled HEARING \"OBS-DIGEST mx0szldh L-open\" on 2026-12-02",
+    "2026-11-28T19:28:40.680Z firm UI: scheduled HEARING \"OBS-DIGEST mx0szldh H-heard\" on 2026-12-04",
+    "2026-11-28T19:28:41.513Z firm UI: scheduled HEARING \"OBS-DIGEST mx0szldh C-cancelled\" on 2026-12-05",
+    "2026-11-28T19:28:42.778Z firm UI: recorded the outcome of H (2026-12-04, a future date)",
+    "2026-11-28T19:28:43.546Z firm UI: cancelled C (2026-12-05)",
+    "2026-11-28T19:28:46.732Z internal trigger → 200 {\"tenantsProcessed\":1,\"digestsSent\":1,\"skipped\":0,\"dryRun\":false,\"errors\":[]}",
+    "2026-11-28T19:28:46.741Z Mailpit message CULLFgNL3daAGTbnhpa5db \"E2E Test Organization: Your weekly update\"",
+    "2026-11-28T19:28:49.704Z restore: cancelled \"OBS-DIGEST mx0szldh L-open\" (2026-12-02)",
+    "2026-11-28T19:28:51.738Z restore: cancelled \"OBS-DIGEST mx0szldh H-heard\" (2026-12-04)"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "firm UI: L Scheduled, H Heard, C Cancelled",
+      "ok": true,
+      "detail": {
+        "L": "Scheduled",
+        "H": "Heard",
+        "C": "Cancelled"
+      }
+    },
+    {
+      "name": "digest run: 200, 1 digest sent, no errors",
+      "ok": true,
+      "detail": {
+        "url": "POST http://localhost:8081/internal/portal/digest/run-weekly?targetEmail=contact@acme.example.com",
+        "status": 200,
+        "body": {
+          "tenantsProcessed": 1,
+          "digestsSent": 1,
+          "skipped": 0,
+          "dryRun": false,
+          "errors": []
+        }
+      }
+    },
+    {
+      "name": "email lists the open +4 hearing (L) with its date",
+      "ok": false,
+      "detail": "-->"
+    },
+    {
+      "name": "email does not list the HEARD +6 hearing (H)",
+      "ok": true,
+      "detail": "-->"
+    },
+    {
+      "name": "email does not list the CANCELLED +7 hearing (C)",
+      "ok": true,
+      "detail": "-->"
+    },
+    {
+      "name": "email carries no firm-only outcome or cancel text",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "email is addressed to the Acme contact",
+      "ok": true,
+      "detail": [
+        "contact@acme.example.com"
+      ]
+    },
+    {
+      "name": "no console errors on the firm app",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "restore": {
+    "residue": [
+      {
+        "courtName": "OBS-DIGEST mx0szldh L-open",
+        "date": "2026-12-02",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-DIGEST mx0szldh H-heard",
+        "date": "2026-12-04",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-DIGEST mx0szldh C-cancelled",
+        "date": "2026-12-05",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      }
+    ]
+  },
+  "matter": {
+    "id": "3745c587-66ce-4457-83ff-caf8e73af42f",
+    "name": "Website Redesign"
+  },
+  "todaySA": "2026-11-28",
+  "digestWindow": {
+    "from": "2026-11-28",
+    "to": "2026-12-05",
+    "source": "DIGEST_LOOKBACK_DAYS = 7"
+  },
+  "firmStatuses": {
+    "L": "Scheduled",
+    "H": "Heard",
+    "C": "Cancelled"
+  },
+  "trigger": {
+    "url": "POST http://localhost:8081/internal/portal/digest/run-weekly?targetEmail=contact@acme.example.com",
+    "status": 200,
+    "body": {
+      "tenantsProcessed": 1,
+      "digestsSent": 1,
+      "skipped": 0,
+      "dryRun": false,
+      "errors": []
+    }
+  },
+  "mail": {
+    "id": "CULLFgNL3daAGTbnhpa5db",
+    "subject": "E2E Test Organization: Your weekly update",
+    "created": "2026-11-28T19:28:46.717Z",
+    "to": [
+      "contact@acme.example.com"
+    ],
+    "upcomingSectionText": "-->"
+  },
+  "finishedAt": "2026-11-28T19:28:51.738Z",
+  "allChecksPass": false,
+  "recheck": {
+    "at": "2026-11-28T19:29:24.458Z",
+    "why": "OBS run parser split on the template comment `<!-- Upcoming deadlines -->`; re-checked the stored email with the heading-based parser",
+    "mailId": "CULLFgNL3daAGTbnhpa5db",
+    "upcomingSectionText": "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02",
+    "upcomingRows": [
+      "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02"
+    ],
+    "checks": [
+      {
+        "name": "the email has an Upcoming deadlines section",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "the section has exactly one row",
+        "ok": true,
+        "detail": [
+          "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02"
+        ]
+      },
+      {
+        "name": "that row is the open +4 hearing (L) with its date",
+        "ok": true,
+        "detail": [
+          "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02"
+        ]
+      },
+      {
+        "name": "the HEARD +6 hearing (H) appears nowhere in the email",
+        "ok": true,
+        "detail": "OBS-DIGEST mx0szldh H-heard"
+      },
+      {
+        "name": "the CANCELLED +7 hearing (C) appears nowhere in the email",
+        "ok": true,
+        "detail": "OBS-DIGEST mx0szldh C-cancelled"
+      },
+      {
+        "name": "stored HTML is the Mailpit message (when the stack is up)",
+        "ok": true,
+        "detail": true
+      }
+    ],
+    "allChecksPass": true
+  }
+}

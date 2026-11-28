@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-28T19:29:24.458Z",
+  "why": "OBS run parser split on the template comment `<!-- Upcoming deadlines -->`; re-checked the stored email with the heading-based parser",
+  "mailId": "CULLFgNL3daAGTbnhpa5db",
+  "upcomingSectionText": "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02",
+  "upcomingRows": [
+    "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02"
+  ],
+  "checks": [
+    {
+      "name": "the email has an Upcoming deadlines section",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the section has exactly one row",
+      "ok": true,
+      "detail": [
+        "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02"
+      ]
+    },
+    {
+      "name": "that row is the open +4 hearing (L) with its date",
+      "ok": true,
+      "detail": [
+        "Hearing — OBS-DIGEST mx0szldh L-open 2026-12-02"
+      ]
+    },
+    {
+      "name": "the HEARD +6 hearing (H) appears nowhere in the email",
+      "ok": true,
+      "detail": "OBS-DIGEST mx0szldh H-heard"
+    },
+    {
+      "name": "the CANCELLED +7 hearing (C) appears nowhere in the email",
+      "ok": true,
+      "detail": "OBS-DIGEST mx0szldh C-cancelled"
+    },
+    {
+      "name": "stored HTML is the Mailpit message (when the stack is up)",
+      "ok": true,
+      "detail": true
+    }
+  ],
+  "allChecksPass": true
+}

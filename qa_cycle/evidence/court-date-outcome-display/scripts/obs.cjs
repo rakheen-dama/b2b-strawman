@@ -3,11 +3,13 @@
 // PR #1906's OBS script (qa_cycle/evidence/court-reopen-postpone-reason/scripts/obs.cjs).
 //
 // Fixtures (firm UI, Alice) on Website Redesign (Acme) → Diary tab group → Court dates panel:
-//   H  HEARING +5 → Record Outcome (long text, to see it wrap)       → "Outcome: <text>"
+//   H  HEARING +5 → Record Outcome typed over 3 lines, one of them long → "Outcome: <text>" with its
+//      line breaks kept (white-space: pre-line) and the long line wrapped (round 2, #1907 review)
 //   P  HEARING +6 → Postpone to +40 with a reason                     → "Postponement reason: <reason>"
 //      (the replacement row on +40 shows no line)
 //   C  HEARING +7 → Cancel with a reason                              → "Cancellation reason: <reason>"
-//   Then on P: Record Outcome → "Outcome: …"; Reopen → read the confirmation copy (ride-along); Reopen.
+//   Then on P: Record Outcome → "Outcome: …"; Reopen → read the confirmation copy (ride-along); Reopen
+//   → with #1906 on main the "Postponed: <reason>" note is restored → "Postponement reason: <reason>".
 // Each outcome line is screenshotted in light and dark mode (kazi-theme in localStorage).
 // Readings: the rendered outcome line per court date (data-testid court-date-outcome-<id>) compared
 // with the backend row's `outcome` (read-only GET). Restore (finally): open fixtures are cancelled
@@ -26,9 +28,13 @@ const ORG = "e2e-test-org";
 const MATTER = "Website Redesign";
 const OUT = path.resolve(__dirname, "..");
 const RUN = Date.now().toString(36);
+// Three typed lines; the middle one is long enough to wrap inside max-w-prose.
 const OUTCOME =
-  `Judgment reserved, costs in the cause. The court directed the parties to file supplementary ` +
-  `heads of argument within ten court days; the matter stands down until judgment is delivered (${RUN})`;
+  `Judgment reserved, costs in the cause.\n` +
+  `The court directed the parties to file supplementary heads of argument within ten court days, ` +
+  `and the matter stands down until judgment is delivered.\n` +
+  `Next step: diarise the filing deadline (${RUN})`;
+const OUTCOME_LINES = OUTCOME.split("\n").length;
 const POSTPONE_REASON = `Counsel unavailable ${RUN}`;
 const CANCEL_REASON = `Matter settled out of court ${RUN}`;
 const P_OUTCOME = `Order granted by agreement ${RUN}`;
@@ -233,7 +239,11 @@ async function readAll(firm, matterId, tag, fixtures) {
     await courtRow(firm, H.courtName, H.date).waitFor({ timeout: 15000 });
     const light = await readAll(firm, matter.id, "light", [H, P, C, P2]);
     check("HEARD: line reads 'Outcome: <recorded outcome>'", light[H.key].status === "HEARD" && light[H.key].line?.text === `Outcome: ${OUTCOME}`, light[H.key]);
-    check("HEARD: long outcome wraps (white-space normal, more than one line)", light[H.key].line?.whiteSpace === "normal" && light[H.key].line?.lines > 1, light[H.key].line);
+    check(
+      `HEARD: typed line breaks kept and the long line wraps (white-space pre-line, more than ${OUTCOME_LINES} rendered lines)`,
+      light[H.key].line?.whiteSpace === "pre-line" && light[H.key].line?.lines > OUTCOME_LINES,
+      light[H.key].line
+    );
     check("POSTPONED: stored text is 'Postponed: <reason>' (API)", light[P.key].apiOutcome === `Postponed: ${POSTPONE_REASON}`, light[P.key].apiOutcome);
     check("POSTPONED: line reads 'Postponement reason: <reason>' (no doubled 'Postponed:')", light[P.key].line?.text === `Postponement reason: ${POSTPONE_REASON}`, light[P.key].line);
     check("CANCELLED: line reads 'Cancellation reason: <reason>'", light[C.key].status === "CANCELLED" && light[C.key].line?.text === `Cancellation reason: ${CANCEL_REASON}`, light[C.key]);
@@ -266,22 +276,19 @@ async function readAll(firm, matterId, tag, fixtures) {
     await cf.waitFor();
     out.reopenConfirm = (await cf.innerText()).replace(/\s+/g, " ").trim();
     await shot(firm, "light-reopen-confirm-postponed");
-    check("Reopen confirmation: 'goes back to Postponed, with its postponement note'", out.reopenConfirm.includes("goes back to Postponed, with its postponement note."), out.reopenConfirm);
+    check("Reopen confirmation: 'goes back to Postponed, with its postponement note if it had one.'", out.reopenConfirm.includes("goes back to Postponed, with its postponement note if it had one."), out.reopenConfirm);
     await cf.getByRole("button", { name: "Reopen", exact: true }).click();
     await cf.waitFor({ state: "hidden", timeout: 15000 });
     await waitStatus(courtRow(firm, P.courtName, P.date), "Postponed");
     P.state = "postponed";
-    // Without PR #1906 the backend clears the outcome on reopen; with it, the postpone note returns.
+    // #1906 (on main since e1b6a9df1): the reopen restores the "Postponed: <reason>" note.
     const reopened = await readAll(firm, matter.id, "P-reopened", [P]);
     out.reopenedNote = reopened[P.key];
-    check(
-      "P reopened: the list line matches the backend outcome (shown when #1906 restores it, absent when cleared)",
-      reopened[P.key].apiOutcome
-        ? reopened[P.key].line?.text === `Postponement reason: ${reopened[P.key].apiOutcome.replace(/^Postponed:\s*/, "")}`
-        : reopened[P.key].line === null,
-      reopened[P.key]
-    );
+    check("P reopened: backend outcome is 'Postponed: <reason>' again (#1906)", reopened[P.key].status === "POSTPONED" && reopened[P.key].apiOutcome === `Postponed: ${POSTPONE_REASON}`, reopened[P.key]);
+    check("P reopened: the row shows 'Postponement reason: <reason>'", reopened[P.key].line?.text === `Postponement reason: ${POSTPONE_REASON}`, reopened[P.key].line);
     await shot(firm, "light-after-reopen");
+    await groupShot(firm, P.id, "light-P-after-reopen");
+    step("firm UI: reopened P; the postponement reason is shown again");
     check("no console errors on the firm app", out.console.length === 0, out.console);
   } catch (e) {
     out.error = String(e && e.stack ? e.stack : e);

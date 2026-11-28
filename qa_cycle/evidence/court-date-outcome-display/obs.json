@@ -1,49 +1,50 @@
 {
-  "startedAt": "2026-11-28T19:45:34.907Z",
-  "gitHead": "f01a4f284f4bb4c6e2035cf64225d8cd3ff07058",
-  "run": "mx0tlepn",
+  "startedAt": "2026-11-28T21:48:19.087Z",
+  "gitHead": "81468ee6a6fb427cb860ad5ebf5f6704f7e77e84",
+  "run": "mx0xz8y7",
   "journal": [
     {
       "key": "H-heard",
       "date": "2026-12-03",
-      "courtName": "OBS-OUT mx0tlepn H",
+      "courtName": "OBS-OUT mx0xz8y7 H",
       "state": "cancelled",
-      "id": "3bd07878-97ac-4751-bb67-86be2d4f7832"
+      "id": "91a186e2-3d75-49e2-b611-78714e3b5d49"
     },
     {
       "key": "P-postponed",
       "date": "2026-12-04",
       "newDate": "2027-01-07",
-      "courtName": "OBS-OUT mx0tlepn P",
+      "courtName": "OBS-OUT mx0xz8y7 P",
       "state": "cancelled",
-      "id": "8d487c3b-895e-4aa0-889e-0a0c16a98b63"
+      "id": "b409edef-9d00-4855-ad19-5bbb446bccab"
     },
     {
       "key": "C-cancelled",
       "date": "2026-12-05",
-      "courtName": "OBS-OUT mx0tlepn C",
+      "courtName": "OBS-OUT mx0xz8y7 C",
       "state": "cancelled",
-      "id": "96bc429b-6243-4c53-852f-f9249f59b63b"
+      "id": "e39bdd27-2832-4a54-b197-8de515fddbd5"
     },
     {
       "key": "P-replacement",
       "date": "2027-01-07",
-      "courtName": "OBS-OUT mx0tlepn P",
+      "courtName": "OBS-OUT mx0xz8y7 P",
       "state": "cancelled",
-      "id": "55a1dcef-a05b-4cd9-8642-f284ab83947c"
+      "id": "8325e249-9b9a-4fca-8f3d-7855f7f9d3e6"
     }
   ],
   "steps": [
-    "2026-11-28T19:45:36.046Z firm UI: opened Website Redesign → Diary tab → Court dates panel",
-    "2026-11-28T19:45:38.876Z firm UI: scheduled three HEARINGs H, P, C",
-    "2026-11-28T19:45:39.692Z firm UI: recorded a (long) outcome on H",
-    "2026-11-28T19:45:40.402Z firm UI: postponed P to 2027-01-07 with reason \"Counsel unavailable mx0tlepn\"",
-    "2026-11-28T19:45:41.151Z firm UI: cancelled C with reason \"Matter settled out of court mx0tlepn\"",
-    "2026-11-28T19:45:41.953Z light: read and screenshotted the three outcome lines",
-    "2026-11-28T19:45:42.786Z dark: read and screenshotted the three outcome lines",
-    "2026-11-28T19:45:46.927Z restore: cancelled \"OBS-OUT mx0tlepn H\" (2026-12-03)",
-    "2026-11-28T19:45:48.204Z restore: cancelled \"OBS-OUT mx0tlepn P\" (2026-12-04)",
-    "2026-11-28T19:45:49.465Z restore: cancelled \"OBS-OUT mx0tlepn P\" (2027-01-07)"
+    "2026-11-28T21:48:21.187Z firm UI: opened Website Redesign → Diary tab → Court dates panel",
+    "2026-11-28T21:48:23.654Z firm UI: scheduled three HEARINGs H, P, C",
+    "2026-11-28T21:48:24.513Z firm UI: recorded a (long) outcome on H",
+    "2026-11-28T21:48:25.282Z firm UI: postponed P to 2027-01-07 with reason \"Counsel unavailable mx0xz8y7\"",
+    "2026-11-28T21:48:26.169Z firm UI: cancelled C with reason \"Matter settled out of court mx0xz8y7\"",
+    "2026-11-28T21:48:26.974Z light: read and screenshotted the three outcome lines",
+    "2026-11-28T21:48:27.765Z dark: read and screenshotted the three outcome lines",
+    "2026-11-28T21:48:29.957Z firm UI: reopened P; the postponement reason is shown again",
+    "2026-11-28T21:48:31.989Z restore: cancelled \"OBS-OUT mx0xz8y7 H\" (2026-12-03)",
+    "2026-11-28T21:48:33.184Z restore: cancelled \"OBS-OUT mx0xz8y7 P\" (2026-12-04)",
+    "2026-11-28T21:48:34.399Z restore: cancelled \"OBS-OUT mx0xz8y7 P\" (2027-01-07)"
   ],
   "console": [],
   "checks": [
@@ -73,40 +74,40 @@
       "ok": true,
       "detail": {
         "status": "HEARD",
-        "apiOutcome": "Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
+        "apiOutcome": "Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
         "line": {
-          "text": "Outcome: Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
-          "whiteSpace": "normal",
+          "text": "Outcome: Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
-          "lines": 3,
+          "lines": 4,
           "html": "light"
         }
       }
     },
     {
-      "name": "HEARD: long outcome wraps (white-space normal, more than one line)",
+      "name": "HEARD: typed line breaks kept and the long line wraps (white-space pre-line, more than 3 rendered lines)",
       "ok": true,
       "detail": {
-        "text": "Outcome: Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
-        "whiteSpace": "normal",
+        "text": "Outcome: Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
+        "whiteSpace": "pre-line",
         "color": "lab(35.5441 -0.826195 -7.36533)",
         "labelColor": "lab(26.8505 -0.722751 -6.61975)",
-        "lines": 3,
+        "lines": 4,
         "html": "light"
       }
     },
     {
       "name": "POSTPONED: stored text is 'Postponed: <reason>' (API)",
       "ok": true,
-      "detail": "Postponed: Counsel unavailable mx0tlepn"
+      "detail": "Postponed: Counsel unavailable mx0xz8y7"
     },
     {
       "name": "POSTPONED: line reads 'Postponement reason: <reason>' (no doubled 'Postponed:')",
       "ok": true,
       "detail": {
-        "text": "Postponement reason: Counsel unavailable mx0tlepn",
-        "whiteSpace": "normal",
+        "text": "Postponement reason: Counsel unavailable mx0xz8y7",
+        "whiteSpace": "pre-line",
         "color": "lab(35.5441 -0.826195 -7.36533)",
         "labelColor": "lab(26.8505 -0.722751 -6.61975)",
         "lines": 1,
@@ -118,10 +119,10 @@
       "ok": true,
       "detail": {
         "status": "CANCELLED",
-        "apiOutcome": "Matter settled out of court mx0tlepn",
+        "apiOutcome": "Matter settled out of court mx0xz8y7",
         "line": {
-          "text": "Cancellation reason: Matter settled out of court mx0tlepn",
-          "whiteSpace": "normal",
+          "text": "Cancellation reason: Matter settled out of court mx0xz8y7",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
           "lines": 1,
@@ -153,19 +154,19 @@
       "ok": true,
       "detail": {
         "light": {
-          "text": "Outcome: Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
-          "whiteSpace": "normal",
+          "text": "Outcome: Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
-          "lines": 3,
+          "lines": 4,
           "html": "light"
         },
         "dark": {
-          "text": "Outcome: Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
-          "whiteSpace": "normal",
+          "text": "Outcome: Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
+          "whiteSpace": "pre-line",
           "color": "lab(65.1376 -0.85035 -6.67907)",
           "labelColor": "lab(83.1408 -0.609398 -4.47508)",
-          "lines": 3,
+          "lines": 4,
           "html": "dark"
         }
       }
@@ -175,10 +176,10 @@
       "ok": true,
       "detail": {
         "status": "HEARD",
-        "apiOutcome": "Order granted by agreement mx0tlepn",
+        "apiOutcome": "Order granted by agreement mx0xz8y7",
         "line": {
-          "text": "Outcome: Order granted by agreement mx0tlepn",
-          "whiteSpace": "normal",
+          "text": "Outcome: Order granted by agreement mx0xz8y7",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
           "lines": 1,
@@ -187,17 +188,36 @@
       }
     },
     {
-      "name": "Reopen confirmation: 'goes back to Postponed, with its postponement note'",
+      "name": "Reopen confirmation: 'goes back to Postponed, with its postponement note if it had one.'",
       "ok": true,
-      "detail": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed, with its postponement note. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen"
+      "detail": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed, with its postponement note if it had one. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen"
     },
     {
-      "name": "P reopened: the list line matches the backend outcome (shown when #1906 restores it, absent when cleared)",
+      "name": "P reopened: backend outcome is 'Postponed: <reason>' again (#1906)",
       "ok": true,
       "detail": {
         "status": "POSTPONED",
-        "apiOutcome": null,
-        "line": null
+        "apiOutcome": "Postponed: Counsel unavailable mx0xz8y7",
+        "line": {
+          "text": "Postponement reason: Counsel unavailable mx0xz8y7",
+          "whiteSpace": "pre-line",
+          "color": "lab(35.5441 -0.826195 -7.36533)",
+          "labelColor": "lab(26.8505 -0.722751 -6.61975)",
+          "lines": 1,
+          "html": "light"
+        }
+      }
+    },
+    {
+      "name": "P reopened: the row shows 'Postponement reason: <reason>'",
+      "ok": true,
+      "detail": {
+        "text": "Postponement reason: Counsel unavailable mx0xz8y7",
+        "whiteSpace": "pre-line",
+        "color": "lab(35.5441 -0.826195 -7.36533)",
+        "labelColor": "lab(26.8505 -0.722751 -6.61975)",
+        "lines": 1,
+        "html": "light"
       }
     },
     {
@@ -227,22 +247,22 @@
     "light": {
       "H-heard": {
         "status": "HEARD",
-        "apiOutcome": "Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
+        "apiOutcome": "Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
         "line": {
-          "text": "Outcome: Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
-          "whiteSpace": "normal",
+          "text": "Outcome: Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
-          "lines": 3,
+          "lines": 4,
           "html": "light"
         }
       },
       "P-postponed": {
         "status": "POSTPONED",
-        "apiOutcome": "Postponed: Counsel unavailable mx0tlepn",
+        "apiOutcome": "Postponed: Counsel unavailable mx0xz8y7",
         "line": {
-          "text": "Postponement reason: Counsel unavailable mx0tlepn",
-          "whiteSpace": "normal",
+          "text": "Postponement reason: Counsel unavailable mx0xz8y7",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
           "lines": 1,
@@ -251,10 +271,10 @@
       },
       "C-cancelled": {
         "status": "CANCELLED",
-        "apiOutcome": "Matter settled out of court mx0tlepn",
+        "apiOutcome": "Matter settled out of court mx0xz8y7",
         "line": {
-          "text": "Cancellation reason: Matter settled out of court mx0tlepn",
-          "whiteSpace": "normal",
+          "text": "Cancellation reason: Matter settled out of court mx0xz8y7",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
           "lines": 1,
@@ -270,22 +290,22 @@
     "dark": {
       "H-heard": {
         "status": "HEARD",
-        "apiOutcome": "Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
+        "apiOutcome": "Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
         "line": {
-          "text": "Outcome: Judgment reserved, costs in the cause. The court directed the parties to file supplementary heads of argument within ten court days; the matter stands down until judgment is delivered (mx0tlepn)",
-          "whiteSpace": "normal",
+          "text": "Outcome: Judgment reserved, costs in the cause.\nThe court directed the parties to file supplementary heads of argument within ten court days, and the matter stands down until judgment is delivered.\nNext step: diarise the filing deadline (mx0xz8y7)",
+          "whiteSpace": "pre-line",
           "color": "lab(65.1376 -0.85035 -6.67907)",
           "labelColor": "lab(83.1408 -0.609398 -4.47508)",
-          "lines": 3,
+          "lines": 4,
           "html": "dark"
         }
       },
       "P-postponed": {
         "status": "POSTPONED",
-        "apiOutcome": "Postponed: Counsel unavailable mx0tlepn",
+        "apiOutcome": "Postponed: Counsel unavailable mx0xz8y7",
         "line": {
-          "text": "Postponement reason: Counsel unavailable mx0tlepn",
-          "whiteSpace": "normal",
+          "text": "Postponement reason: Counsel unavailable mx0xz8y7",
+          "whiteSpace": "pre-line",
           "color": "lab(65.1376 -0.85035 -6.67907)",
           "labelColor": "lab(83.1408 -0.609398 -4.47508)",
           "lines": 1,
@@ -294,10 +314,10 @@
       },
       "C-cancelled": {
         "status": "CANCELLED",
-        "apiOutcome": "Matter settled out of court mx0tlepn",
+        "apiOutcome": "Matter settled out of court mx0xz8y7",
         "line": {
-          "text": "Cancellation reason: Matter settled out of court mx0tlepn",
-          "whiteSpace": "normal",
+          "text": "Cancellation reason: Matter settled out of court mx0xz8y7",
+          "whiteSpace": "pre-line",
           "color": "lab(65.1376 -0.85035 -6.67907)",
           "labelColor": "lab(83.1408 -0.609398 -4.47508)",
           "lines": 1,
@@ -313,10 +333,10 @@
     "P-heard": {
       "P-postponed": {
         "status": "HEARD",
-        "apiOutcome": "Order granted by agreement mx0tlepn",
+        "apiOutcome": "Order granted by agreement mx0xz8y7",
         "line": {
-          "text": "Outcome: Order granted by agreement mx0tlepn",
-          "whiteSpace": "normal",
+          "text": "Outcome: Order granted by agreement mx0xz8y7",
+          "whiteSpace": "pre-line",
           "color": "lab(35.5441 -0.826195 -7.36533)",
           "labelColor": "lab(26.8505 -0.722751 -6.61975)",
           "lines": 1,
@@ -327,45 +347,59 @@
     "P-reopened": {
       "P-postponed": {
         "status": "POSTPONED",
-        "apiOutcome": null,
-        "line": null
+        "apiOutcome": "Postponed: Counsel unavailable mx0xz8y7",
+        "line": {
+          "text": "Postponement reason: Counsel unavailable mx0xz8y7",
+          "whiteSpace": "pre-line",
+          "color": "lab(35.5441 -0.826195 -7.36533)",
+          "labelColor": "lab(26.8505 -0.722751 -6.61975)",
+          "lines": 1,
+          "html": "light"
+        }
       }
     }
   },
   "restore": {
     "residue": [
       {
-        "courtName": "OBS-OUT mx0tlepn H",
+        "courtName": "OBS-OUT mx0xz8y7 H",
         "date": "2026-12-03",
         "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
       },
       {
-        "courtName": "OBS-OUT mx0tlepn P",
+        "courtName": "OBS-OUT mx0xz8y7 P",
         "date": "2026-12-04",
         "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
       },
       {
-        "courtName": "OBS-OUT mx0tlepn C",
+        "courtName": "OBS-OUT mx0xz8y7 C",
         "date": "2026-12-05",
         "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
       },
       {
-        "courtName": "OBS-OUT mx0tlepn P",
+        "courtName": "OBS-OUT mx0xz8y7 P",
         "date": "2027-01-07",
         "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
       }
     ]
   },
   "matter": {
-    "id": "7c14b9bd-d257-4071-8fb6-1eb6496cbe69",
+    "id": "7928449e-d713-4d70-8e55-862bb7816b54",
     "name": "Website Redesign"
   },
-  "reopenConfirm": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed, with its postponement note. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen",
+  "reopenConfirm": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed, with its postponement note if it had one. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen",
   "reopenedNote": {
     "status": "POSTPONED",
-    "apiOutcome": null,
-    "line": null
+    "apiOutcome": "Postponed: Counsel unavailable mx0xz8y7",
+    "line": {
+      "text": "Postponement reason: Counsel unavailable mx0xz8y7",
+      "whiteSpace": "pre-line",
+      "color": "lab(35.5441 -0.826195 -7.36533)",
+      "labelColor": "lab(26.8505 -0.722751 -6.61975)",
+      "lines": 1,
+      "html": "light"
+    }
   },
-  "finishedAt": "2026-11-28T19:45:49.466Z",
+  "finishedAt": "2026-11-28T21:48:34.400Z",
   "allChecksPass": true
 }

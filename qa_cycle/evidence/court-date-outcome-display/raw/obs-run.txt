@@ -1,5 +1,5 @@
 {
   "allChecksPass": true,
-  "checks": 14,
+  "checks": 15,
   "failed": []
 }

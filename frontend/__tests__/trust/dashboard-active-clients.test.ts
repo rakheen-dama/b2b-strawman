@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// D-131: the trust dashboard's "Active Clients" figure is the number of clients holding money in
-// trust on the account — a general balance or s86(4) invested money (the D-126 rule) — across every
-// ledger, not the first page. The server's `nonZeroOnly` filter implements that rule in its count.
+// D-133 (after D-131): the trust dashboard's "Active Clients" figure is the number of distinct
+// clients holding money in trust on any of the firm's trust accounts — a general balance or s86(4)
+// invested money on at least one account (the D-126 rule per account), each client counted once.
+// The server computes it (`GET /api/trust-active-clients`); the dashboard reads that figure instead
+// of one account's `nonZeroOnly` count.
 vi.mock("server-only", () => ({}));
 
 const mockGet = vi.fn();
@@ -23,25 +25,40 @@ function ledger(clientId: string, balance: number, investedBalance = 0): FakeLed
   return { clientId, clientName: `Client ${clientId}`, balance, investedBalance };
 }
 
+const holdsMoney = (l: FakeLedger) => l.balance !== 0 || l.investedBalance !== 0;
+
 /**
- * A fake of the backend: `/client-ledgers` pages and filters every ledger of the account the way
- * `ClientLedgerController` does since #1899 (nonZeroOnly = general ≠ 0 OR invested ≠ 0), and
- * reports the filtered total in `page.totalElements`.
+ * A fake of the backend for a firm with several trust accounts: `/client-ledgers` pages and filters
+ * one account's ledgers the way `ClientLedgerController` does (nonZeroOnly = general ≠ 0 OR
+ * invested ≠ 0, D-126); `/api/trust-active-clients` returns the distinct clients holding money on
+ * any account (D-133). Cashbook, approvals and transactions are per account.
  */
-function serveAccount(ledgers: FakeLedger[]) {
+function serveFirm(accounts: Record<string, FakeLedger[]>) {
   mockGet.mockImplementation(async (url: string) => {
     const [path, qs] = url.split("?");
     const q = new URLSearchParams(qs ?? "");
-    if (path.endsWith("/cashbook-balance")) return { balance: 31000 };
-    if (path.endsWith("/pending-approvals")) return [];
-    if (path.endsWith("/transactions")) {
+    if (path === "/api/trust-active-clients") {
+      const active = new Set(
+        Object.values(accounts)
+          .flat()
+          .filter(holdsMoney)
+          .map((l) => l.clientId)
+      );
+      return { activeClients: active.size };
+    }
+    const m = path.match(/^\/api\/trust-accounts\/([^/]+)\/(.+)$/);
+    if (!m || !(m[1] in accounts)) throw new Error(`unexpected GET ${url}`);
+    const [, accountId, rest] = m;
+    const ledgers = accounts[accountId];
+    if (rest === "cashbook-balance") {
+      return { balance: ledgers.reduce((sum, l) => sum + l.balance, 0) };
+    }
+    if (rest === "pending-approvals") return [];
+    if (rest === "transactions") {
       return { content: [], page: { totalElements: 0, totalPages: 0, size: 10, number: 0 } };
     }
-    if (path.endsWith("/client-ledgers")) {
-      const rows =
-        q.get("nonZeroOnly") === "true"
-          ? ledgers.filter((l) => l.balance !== 0 || l.investedBalance !== 0)
-          : ledgers;
+    if (rest === "client-ledgers") {
+      const rows = q.get("nonZeroOnly") === "true" ? ledgers.filter(holdsMoney) : ledgers;
       const size = Number(q.get("size") ?? "20");
       const number = Number(q.get("page") ?? "0");
       return {
@@ -58,67 +75,75 @@ function serveAccount(ledgers: FakeLedger[]) {
   });
 }
 
-function clientLedgerRequests(): URLSearchParams[] {
-  return mockGet.mock.calls
-    .map((c) => c[0] as string)
-    .filter((url) => url.startsWith("/api/trust-accounts/acc-1/client-ledgers"))
-    .map((url) => new URLSearchParams(url.split("?")[1] ?? ""));
+function requestedPaths(): string[] {
+  return mockGet.mock.calls.map((c) => (c[0] as string).split("?")[0]);
 }
 
-describe("fetchDashboardData — Active Clients (D-131)", () => {
+describe("fetchDashboardData — Active Clients across every trust account (D-133)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("counts a client whose whole balance is placed in s86(4) (D-126)", async () => {
-    serveAccount([
-      ledger("plain", 1000),
-      ledger("holder", 0, 30000), // general R0, R30 000 invested in s86(4)
-      ledger("settled", 0), // paid out to R0, nothing invested
-    ]);
+  it("counts a client whose money is only on a second trust account", async () => {
+    serveFirm({
+      "acc-1": [ledger("plain", 1000), ledger("settled", 0)],
+      "acc-2": [ledger("only-second", 2500)],
+    });
 
     const data = await fetchDashboardData("acc-1");
 
     expect(data.activeClients).toBe(2);
   });
 
-  it("counts every active client, not only the first 200 ledgers", async () => {
-    const active = Array.from({ length: 250 }, (_, i) => ledger(`a-${i}`, 100 + i));
-    const settled = Array.from({ length: 10 }, (_, i) => ledger(`z-${i}`, 0));
-    serveAccount([...active, ...settled]);
+  it("counts a client with money on two accounts once, and s86(4) holders (D-126)", async () => {
+    serveFirm({
+      "acc-1": [ledger("both", 500), ledger("settled", 0)],
+      "acc-2": [
+        ledger("both", 700),
+        ledger("holder", 0, 20000), // general R0 on its funding account, R20 000 invested
+        ledger("only-second", 100),
+      ],
+      "inv-1": [], // the investment account: nothing is placed from it
+    });
 
     const data = await fetchDashboardData("acc-1");
 
-    expect(data.activeClients).toBe(250);
+    expect(data.activeClients).toBe(3);
   });
 
-  it("asks the server for the non-zero count instead of filtering a page of rows", async () => {
-    serveAccount([ledger("plain", 1000)]);
+  it("reads the firm-wide figure from the server once, not one account's client ledgers", async () => {
+    serveFirm({ "acc-1": [ledger("plain", 1000)], "acc-2": [ledger("other", 1)] });
 
     await fetchDashboardData("acc-1");
 
-    const requests = clientLedgerRequests();
-    expect(requests).toHaveLength(1);
-    expect(requests[0].get("nonZeroOnly")).toBe("true");
-    expect(requests[0].get("size")).toBe("1");
+    const paths = requestedPaths();
+    expect(paths.filter((p) => p === "/api/trust-active-clients")).toHaveLength(1);
+    expect(paths.filter((p) => p.endsWith("/client-ledgers"))).toHaveLength(0);
   });
 
-  it("reads 0 when no client holds money in trust", async () => {
-    serveAccount([ledger("settled", 0)]);
+  it("reads 0 when no client holds money on any trust account", async () => {
+    serveFirm({ "acc-1": [ledger("settled", 0)], "acc-2": [] });
 
     const data = await fetchDashboardData("acc-1");
 
     expect(data.activeClients).toBe(0);
   });
 
-  it("keeps the other dashboard figures", async () => {
-    serveAccount([ledger("plain", 1000)]);
+  it("keeps the other figures on the account the dashboard shows", async () => {
+    serveFirm({ "acc-1": [ledger("plain", 1000)], "acc-2": [ledger("other", 31000)] });
 
     const data = await fetchDashboardData("acc-1");
 
-    expect(data.totalBalance).toBe(31000);
+    expect(data.totalBalance).toBe(1000);
     expect(data.pendingApprovals).toBe(0);
     expect(data.recentTransactions).toEqual([]);
     expect(data.alerts).toEqual([]);
+    expect(requestedPaths()).toEqual(
+      expect.arrayContaining([
+        "/api/trust-accounts/acc-1/cashbook-balance",
+        "/api/trust-accounts/acc-1/pending-approvals",
+        "/api/trust-accounts/acc-1/transactions",
+      ])
+    );
   });
 });

@@ -6,6 +6,8 @@ import io.b2mash.b2b.b2bstrawman.exception.EntityNoun;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustBooksService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentInterestRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.CreditorBreakdown;
@@ -26,6 +28,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -52,6 +55,7 @@ public class ClientLedgerService {
   private final VerticalModuleGuard moduleGuard;
   private final TrustBooksService trustBooksService;
   private final TrustInvestmentInterestRepository interestRepository;
+  private final TrustAccountRepository trustAccountRepository;
   private final Clock clock;
 
   public ClientLedgerService(
@@ -62,6 +66,7 @@ public class ClientLedgerService {
       VerticalModuleGuard moduleGuard,
       TrustBooksService trustBooksService,
       TrustInvestmentInterestRepository interestRepository,
+      TrustAccountRepository trustAccountRepository,
       Clock clock) {
     this.ledgerCardRepository = ledgerCardRepository;
     this.transactionRepository = transactionRepository;
@@ -70,6 +75,7 @@ public class ClientLedgerService {
     this.moduleGuard = moduleGuard;
     this.trustBooksService = trustBooksService;
     this.interestRepository = interestRepository;
+    this.trustAccountRepository = trustAccountRepository;
     this.clock = clock;
   }
 
@@ -119,6 +125,12 @@ public class ClientLedgerService {
    * beside them in {@code creditorBreakdown} (§16.4.1, 646D).
    */
   public record TotalBalanceResponse(BigDecimal balance, CreditorBreakdown creditorBreakdown) {}
+
+  /**
+   * The trust dashboard's Active Clients figure (D-133): distinct clients holding money in trust on
+   * at least one of the firm's trust accounts — see {@link #countActiveClients()}.
+   */
+  public record ActiveClientsResponse(long activeClients) {}
 
   /** Optional /history filters (ADR-361); every null field disables its predicate. */
   /**
@@ -319,6 +331,27 @@ public class ClientLedgerService {
                 Optional.ofNullable(anchors.get(row.getCustomerId())),
                 totals.getOrDefault(row.getCustomerId(), LedgerTotals.ZERO),
                 invested.getOrDefault(row.getCustomerId(), BigDecimal.ZERO)));
+  }
+
+  /**
+   * D-133: the number of distinct clients who hold money in trust on at least one of the firm's
+   * trust accounts. Per account a client is active under the client-ledgers list's "Non-zero
+   * balances only" rule (D-126: general balance ≠ 0, or s86(4) money placed from that account —
+   * {@link TrustLedgerQueryRepository#clientIdsOnAccount}, the same SQL as the list's count), so a
+   * client invested in s86(4) is counted through its funding account; an investment account adds
+   * only general ({@code CLIENT}) balances held on it. A client active on two accounts counts once.
+   * The accounts are those of the firm-wide tiles beside the card ({@code
+   * TrustBooksService#firmPosition}): every trust account, open or closed. Undated (current), like
+   * the list. One snapshot across the accounts.
+   */
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public ActiveClientsResponse countActiveClients() {
+    moduleGuard.requireModule(MODULE_ID);
+    var clients = new HashSet<UUID>();
+    for (TrustAccount account : trustAccountRepository.findAll()) {
+      clients.addAll(ledgerQueries.clientIdsOnAccount(account.getId(), true));
+    }
+    return new ActiveClientsResponse(clients.size());
   }
 
   /**

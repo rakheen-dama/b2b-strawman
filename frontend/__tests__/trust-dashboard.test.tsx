@@ -334,8 +334,12 @@ describe("TrustAccountingPage", () => {
     expect(mockFetchTrustPosition).toHaveBeenCalledWith("acc-1");
     expect(mockFetchTrustBalanceTrend).toHaveBeenCalledWith("acc-1", 12);
 
-    // Active Clients card (still from the dashboard aggregation)
+    // Active Clients card (still from the dashboard aggregation): firm-wide since D-133, which
+    // the hint says, as the Cashbook tile's "All trust accounts" does
     expect(tileValue("Active Clients")).toHaveTextContent("8");
+    expect(
+      tile("Active Clients").getByText("Clients with trust balances, all trust accounts")
+    ).toBeInTheDocument();
 
     // Pending Approvals card (trust-position)
     expect(tileValue("Pending Approvals")).toHaveTextContent("3");

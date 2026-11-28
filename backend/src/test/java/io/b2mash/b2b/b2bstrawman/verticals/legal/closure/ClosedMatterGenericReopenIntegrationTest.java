@@ -64,10 +64,10 @@ class ClosedMatterGenericReopenIntegrationTest {
   private static final String ADMIN_SUB = "user_cmgr_admin";
   private static final String MANAGER_SUB = "user_cmgr_manager";
 
-  private static final String REFUSAL_TITLE = "Use the matter closure reopen";
+  private static final String REFUSAL_TITLE = "Use Reopen Matter";
   private static final String REFUSAL_DETAIL =
-      "This matter is closed. Reopen it from the matter's closure panel, which records why it was"
-          + " reopened.";
+      "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the"
+          + " Close matter permission and records why it was reopened.";
 
   private static final String CLOSE_BODY =
       """
@@ -284,8 +284,104 @@ class ClosedMatterGenericReopenIntegrationTest {
   }
 
   // ==========================================================================
+  // The closure reopen accepts only a CLOSED matter
+  // ==========================================================================
+
+  @Test
+  void closureReopen_completedMatterThatWasOnceClosed_returns400_andChangesNothing()
+      throws Exception {
+    UUID matterId = createMatter("Closure Reopen On Completed");
+    closeViaClosureEndpoint(matterId);
+    closureReopen(matterId, "First, legitimate reopen of the matter.");
+    mockMvc
+        .perform(patch("/api/matters/" + matterId + "/complete").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("COMPLETED"));
+
+    assertClosureReopenRefusedAsNotClosed(matterId, ProjectStatus.COMPLETED);
+  }
+
+  @Test
+  void closureReopen_archivedMatterThatWasOnceClosed_returns400_andChangesNothing()
+      throws Exception {
+    UUID matterId = createMatter("Closure Reopen On Archived");
+    closeViaClosureEndpoint(matterId);
+    closureReopen(matterId, "First, legitimate reopen of the matter.");
+    mockMvc
+        .perform(patch("/api/matters/" + matterId + "/archive").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("ARCHIVED"));
+
+    assertClosureReopenRefusedAsNotClosed(matterId, ProjectStatus.ARCHIVED);
+  }
+
+  // ==========================================================================
   // Helpers
   // ==========================================================================
+
+  private void closureReopen(UUID matterId, String notes) throws Exception {
+    mockMvc
+        .perform(
+            post("/api/matters/" + matterId + "/closure/reopen")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"notes\":\"%s\"}".formatted(notes)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("ACTIVE"));
+  }
+
+  /**
+   * A closure reopen of a matter that is not CLOSED is a 400, leaves the status alone, does not
+   * touch the (already reopened) closure-log row and writes no further reopen audit.
+   */
+  private void assertClosureReopenRefusedAsNotClosed(UUID matterId, ProjectStatus expectedStatus)
+      throws Exception {
+    final Object[] before = new Object[3];
+    inTenant(
+        () ->
+            transactionTemplate.executeWithoutResult(
+                tx -> {
+                  var log =
+                      matterClosureLogRepository
+                          .findTopByProjectIdOrderByClosedAtDesc(matterId)
+                          .orElseThrow();
+                  before[0] = log.getReopenedAt();
+                  before[1] = log.getReopenNotes();
+                  before[2] = closureReopenAuditCount(matterId);
+                }));
+
+    mockMvc
+        .perform(
+            post("/api/matters/" + matterId + "/closure/reopen")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"notes\":\"Second reopen of a matter that is not closed.\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value("Matter is not closed"))
+        .andExpect(jsonPath("$.detail").value("Only a closed matter can be reopened this way."));
+
+    inTenant(
+        () ->
+            transactionTemplate.executeWithoutResult(
+                tx -> {
+                  assertThat(projectRepository.findById(matterId).orElseThrow().getStatus())
+                      .isEqualTo(expectedStatus);
+                  var logs =
+                      matterClosureLogRepository.findByProjectIdOrderByClosedAtDesc(matterId);
+                  assertThat(logs).hasSize(1);
+                  assertThat(logs.getFirst().getReopenedAt()).isEqualTo(before[0]);
+                  assertThat(logs.getFirst().getReopenNotes()).isEqualTo(before[1]);
+                  assertThat(closureReopenAuditCount(matterId)).isEqualTo(before[2]);
+                }));
+  }
+
+  private long closureReopenAuditCount(UUID matterId) {
+    return auditEventRepository.findAll().stream()
+        .filter(e -> matterId.equals(e.getEntityId()))
+        .filter(e -> "matter_closure.reopened".equals(e.getEventType()))
+        .count();
+  }
 
   private void assertRefused(UUID matterId, RequestPostProcessor caller) throws Exception {
     mockMvc

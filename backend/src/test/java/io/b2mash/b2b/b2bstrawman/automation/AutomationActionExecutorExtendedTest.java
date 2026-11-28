@@ -25,7 +25,10 @@ import io.b2mash.b2b.b2bstrawman.task.Task;
 import io.b2mash.b2b.b2bstrawman.task.TaskRepository;
 import io.b2mash.b2b.b2bstrawman.task.TaskStatus;
 import io.b2mash.b2b.b2bstrawman.testutil.TestCustomerFactory;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureLog;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureLogRepository;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -63,6 +66,7 @@ class AutomationActionExecutorExtendedTest {
   @Autowired private NotificationRepository notificationRepository;
   @Autowired private ProjectTemplateRepository projectTemplateRepository;
   @Autowired private ApplicationEventPublisher eventPublisher;
+  @Autowired private MatterClosureLogRepository matterClosureLogRepository;
 
   private String schemaName;
   private UUID actorMemberId;
@@ -240,10 +244,22 @@ class AutomationActionExecutorExtendedTest {
               // A CLOSED matter may only be reopened through the closure reopen (closure log,
               // retention check, notes) — an automation must not slip it back to ACTIVE.
               var closed = new Project("Closed Automation Matter", null, actorMemberId);
-              closed.closeMatter(Instant.now(), 5);
+              Instant closedAt = Instant.parse("2026-10-22T09:00:00Z");
+              closed.closeMatter(closedAt, 5);
               projectRepository.save(closed);
               projectMemberRepository.save(
                   new ProjectMember(closed.getId(), actorMemberId, Roles.PROJECT_LEAD, null));
+              var closureLog =
+                  matterClosureLogRepository.save(
+                      new MatterClosureLog(
+                          closed.getId(),
+                          actorMemberId,
+                          closedAt,
+                          "CONCLUDED",
+                          "closed for the automation test",
+                          Map.of(),
+                          false,
+                          null));
 
               var rule = createRule("Reopen closed matter rule", TriggerType.TASK_STATUS_CHANGED);
               ruleRepository.save(rule);
@@ -265,8 +281,18 @@ class AutomationActionExecutorExtendedTest {
               // The refusal's own text is not asserted: the isolated action transaction reports
               // any rolled-back service failure as a generic "rollback-only" message.
               assertThat(result).isInstanceOf(ActionFailure.class);
-              assertThat(projectRepository.findById(closed.getId()).orElseThrow().getStatus())
-                  .isEqualTo(ProjectStatus.CLOSED);
+              var after = projectRepository.findById(closed.getId()).orElseThrow();
+              assertThat(after.getStatus()).isEqualTo(ProjectStatus.CLOSED);
+              assertThat(after.getClosedAt()).isEqualTo(closedAt);
+              assertThat(after.getRetentionEndsOn()).isEqualTo(LocalDate.of(2031, 10, 22));
+              var logs =
+                  matterClosureLogRepository.findByProjectIdOrderByClosedAtDesc(closed.getId());
+              assertThat(logs)
+                  .extracting(MatterClosureLog::getId)
+                  .containsExactly(closureLog.getId());
+              assertThat(logs.getFirst().getReopenedAt()).isNull();
+              assertThat(logs.getFirst().getReopenedBy()).isNull();
+              assertThat(logs.getFirst().getReopenNotes()).isNull();
             });
   }
 

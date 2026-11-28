@@ -292,9 +292,9 @@ public class Project {
   public void reopen() {
     if (this.status == ProjectStatus.CLOSED) {
       throw new InvalidStateException(
-          "Use the matter closure reopen",
-          "This matter is closed. Reopen it from the matter's closure panel, which records why it"
-              + " was reopened.");
+          "Use Reopen Matter",
+          "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the"
+              + " Close matter permission and records why it was reopened.");
     }
     requireTransition(ProjectStatus.ACTIVE, "reopen");
     this.status = ProjectStatus.ACTIVE;
@@ -333,9 +333,16 @@ public class Project {
    * retentionEndsOn} — an open matter has no scheduled retention end — but keeps {@code
    * retentionClockStartedAt} for audit; the next close overwrites it (ADR-354). Called only by
    * {@code MatterClosureService.reopen}; the generic {@link #reopen()} refuses a CLOSED matter.
+   *
+   * <p>Accepts only a CLOSED matter. The generic transition table also allows COMPLETED/ARCHIVED →
+   * ACTIVE, but those are the generic reopen's job; letting them through here would stamp an
+   * earlier closure-log row for a matter that is not closed.
    */
   public void reopenMatter() {
-    requireTransition(ProjectStatus.ACTIVE, "reopen");
+    if (this.status != ProjectStatus.CLOSED) {
+      throw new InvalidStateException(
+          "Matter is not closed", "Only a closed matter can be reopened this way.");
+    }
     this.status = ProjectStatus.ACTIVE;
     this.closedAt = null;
     this.retentionEndsOn = null;

@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 // The matter's Court dates list shows what was recorded on a court date: the outcome of a HEARD
 // hearing, the reason a POSTPONED one was moved, and the reason a CANCELLED one was cancelled. All
@@ -114,7 +114,60 @@ describe("CourtDateListView shows the recorded outcome", () => {
 
     const line = screen.getByTestId("court-date-outcome-cd-long");
     expect(line).toHaveTextContent(long);
-    expect(line.className).toContain("whitespace-normal");
+    // pre-line wraps like normal text but keeps typed line breaks; wrap-anywhere lets an unbroken
+    // token shrink the table's min width; max-w-prose bounds the line length.
+    expect(line).toHaveClass("whitespace-pre-line", "wrap-anywhere", "max-w-prose");
+  });
+
+  it("keeps the line breaks of an outcome typed over several lines", () => {
+    const multiLine = "Judgment reserved.\nCosts in the cause.\nFile heads within 10 days.";
+    renderList([courtDate({ id: "cd-multi", status: "HEARD", outcome: multiLine })]);
+
+    const line = screen.getByTestId("court-date-outcome-cd-multi");
+    // The text node keeps its "\n"s (toHaveTextContent would collapse them) …
+    expect(line.textContent).toBe(`Outcome: ${multiLine}`);
+    // … and white-space: pre-line renders them as line breaks.
+    expect(line).toHaveClass("whitespace-pre-line");
+    expect(line).not.toHaveClass("whitespace-normal");
+  });
+
+  it("shows a HEARD outcome that starts with 'Postponed:' unchanged", () => {
+    renderList([
+      courtDate({
+        id: "cd-heard-p",
+        status: "HEARD",
+        outcome: "Postponed: by the court to 3 March; costs reserved",
+      }),
+    ]);
+
+    expect(screen.getByTestId("court-date-outcome-cd-heard-p")).toHaveTextContent(
+      /^Outcome: Postponed: by the court to 3 March; costs reserved$/
+    );
+  });
+
+  it("selects the court date when its outcome line is clicked, as the row does", () => {
+    const cd = courtDate({ id: "cd-click", status: "HEARD", outcome: "Order granted" });
+    const onSelect = vi.fn();
+    render(
+      <CourtDateListView
+        courtDates={[cd]}
+        onEdit={vi.fn()}
+        onPostpone={vi.fn()}
+        onCancel={vi.fn()}
+        onRecordOutcome={vi.fn()}
+        onEditOutcome={vi.fn()}
+        onReopen={vi.fn()}
+        onSelect={onSelect}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId("court-date-outcome-cd-click"));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(cd);
+
+    fireEvent.click(screen.getByText("Gauteng Division, Pretoria"));
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    expect(onSelect).toHaveBeenLastCalledWith(cd);
   });
 
   it("keeps one row per court date that carries its status, so row filters still find it", () => {

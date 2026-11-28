@@ -316,7 +316,7 @@ export function CourtDateListView({
                   <td colSpan={COLUMN_COUNT} className="px-4 pt-0 pb-3">
                     <p
                       data-testid={`court-date-outcome-${cd.id}`}
-                      className="max-w-prose text-sm wrap-anywhere whitespace-normal text-slate-600 dark:text-slate-400"
+                      className="max-w-prose text-sm wrap-anywhere whitespace-pre-line text-slate-600 dark:text-slate-400"
                     >
                       <span className="font-medium text-slate-700 dark:text-slate-300">
                         {recorded.label}:

@@ -71,7 +71,7 @@ export function ReopenCourtDateDialog({
           <AlertDialogTitle>Reopen Court Date</AlertDialogTitle>
           <AlertDialogDescription>
             {reopensTo === "POSTPONED"
-              ? "The recorded outcome is removed and this court date goes back to Postponed, with its postponement note. Its rescheduled date is not changed."
+              ? "The recorded outcome is removed and this court date goes back to Postponed, with its postponement note if it had one. Its rescheduled date is not changed."
               : "The recorded outcome is removed and this court date goes back to Scheduled, so it can be postponed, cancelled or given an outcome again. The client portal no longer shows it as completed."}{" "}
             The removed outcome stays in the audit log.
           </AlertDialogDescription>

@@ -1,0 +1,415 @@
+{
+  "startedAt": "2026-11-28T18:19:01.052Z",
+  "gitHead": "d2c3696036bd25e4d3313982d580ff17df670dcc",
+  "run": "mx0qi33w",
+  "journal": [
+    {
+      "key": "X",
+      "date": "2026-12-08",
+      "courtName": "OBS-14D mx0qi33w X",
+      "reference": "P14-mx0qi33w-X",
+      "state": "cancelled",
+      "label": "Hearing — OBS-14D mx0qi33w X",
+      "portalId": "04e29f3c-0a23-47dc-95de-7af7d9ca3874"
+    },
+    {
+      "key": "Y",
+      "date": "2027-01-07",
+      "courtName": "OBS-14D mx0qi33w Y",
+      "reference": "P14-mx0qi33w-Y",
+      "state": "cancelled",
+      "label": "Hearing — OBS-14D mx0qi33w Y",
+      "portalId": "552dd9ff-472c-4a76-ab50-fbb723f72e8f"
+    },
+    {
+      "key": "Z",
+      "date": "2026-12-10",
+      "courtName": "OBS-14D mx0qi33w Z",
+      "reference": "P14-mx0qi33w-Z",
+      "state": "cancelled",
+      "label": "Hearing — OBS-14D mx0qi33w Z",
+      "portalId": "1c123858-21fa-4227-a437-b88e577705ad"
+    }
+  ],
+  "steps": [
+    "2026-11-28T18:19:01.776Z portal sign-in via /login + Mailpit message EH8FyMzc9jkRspNv9nzNNs → /matters",
+    "2026-11-28T18:19:04.218Z firm UI: scheduled HEARING \"OBS-14D mx0qi33w X\" on 2026-12-08",
+    "2026-11-28T18:19:04.938Z firm UI: scheduled HEARING \"OBS-14D mx0qi33w Y\" on 2027-01-07",
+    "2026-11-28T18:19:05.708Z firm UI: scheduled HEARING \"OBS-14D mx0qi33w Z\" on 2026-12-10",
+    "2026-11-28T18:19:07.291Z firm UI: recorded the outcome of Z (2026-12-10, a future date)",
+    "2026-11-28T18:19:08.982Z restore: cancelled \"OBS-14D mx0qi33w X\" (2026-12-08)",
+    "2026-11-28T18:19:10.231Z restore: cancelled \"OBS-14D mx0qi33w Y\" (2027-01-07)",
+    "2026-11-28T18:19:12.443Z restore: cancelled \"OBS-14D mx0qi33w Z\" (2026-12-10)"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "0-baseline: Diary dates rendered row ids = its API row ids (0)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "card GET is /portal/deadlines?within=14d and returns 200",
+      "ok": true,
+      "detail": "http://localhost:8081/portal/deadlines?within=14d"
+    },
+    {
+      "name": "card caption reads Next 14 days",
+      "ok": true,
+      "detail": "Upcoming deadlines 0 Next 14 days"
+    },
+    {
+      "name": "baseline: card = Diary-dates rows up to today+14, not Completed/Cancelled",
+      "ok": true,
+      "detail": {
+        "card": "0",
+        "expected": 0
+      }
+    },
+    {
+      "name": "baseline: the card GET returns nothing past today+14",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "X, Y, Z all on the portal (60-day default view)",
+      "ok": true,
+      "detail": [
+        "04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+        "552dd9ff-472c-4a76-ab50-fbb723f72e8f",
+        "1c123858-21fa-4227-a437-b88e577705ad"
+      ]
+    },
+    {
+      "name": "1-after-create: Diary dates rendered row ids = its API row ids (3)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "after create: card went up by 2 (X +10 and Z +12), not 3 (Y +40 is outside 14 days)",
+      "ok": true,
+      "detail": {
+        "before": "0",
+        "after": "2"
+      }
+    },
+    {
+      "name": "after create: card = Diary-dates rows up to today+14, not Completed/Cancelled",
+      "ok": true,
+      "detail": {
+        "card": "2",
+        "expected": 2
+      }
+    },
+    {
+      "name": "after create: card GET has X and Z, not Y",
+      "ok": true,
+      "detail": [
+        {
+          "key": "COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "dueDate": "2026-12-08",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w X"
+        },
+        {
+          "key": "COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "dueDate": "2026-12-10",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w Z"
+        }
+      ]
+    },
+    {
+      "name": "after create: Diary dates (60-day view) still lists Y at +40",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "after create: the old 60-day count (what the card used to show) is larger than the card",
+      "ok": true,
+      "detail": {
+        "old": 3,
+        "card": "2"
+      }
+    },
+    {
+      "name": "2-after-Z-heard: Diary dates rendered row ids = its API row ids (3)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Z heard: Diary dates still lists Z, marked Completed",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+        "text": "Hearing — OBS-14D mx0qi33w Z Court date Completed 10 Dec 2026"
+      }
+    },
+    {
+      "name": "Z heard: the card GET still returns Z (COMPLETED) — the card filters it",
+      "ok": true,
+      "detail": [
+        {
+          "key": "COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "dueDate": "2026-12-08",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w X"
+        },
+        {
+          "key": "COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "dueDate": "2026-12-10",
+          "status": "COMPLETED",
+          "label": "Hearing — OBS-14D mx0qi33w Z"
+        }
+      ]
+    },
+    {
+      "name": "Z heard: card went down by 1 (Z no longer upcoming)",
+      "ok": true,
+      "detail": {
+        "before": "2",
+        "after": "1"
+      }
+    },
+    {
+      "name": "Z heard: card = Diary-dates rows up to today+14, not Completed/Cancelled",
+      "ok": true,
+      "detail": {
+        "card": "1",
+        "expected": 1
+      }
+    },
+    {
+      "name": "GET ?within=0d → 400 ProblemDetail",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "detail": "within must be a whole number of days from 1d to 365d",
+          "instance": "/portal/deadlines",
+          "status": 400,
+          "title": "Invalid window"
+        }
+      }
+    },
+    {
+      "name": "GET ?within=14d&to=… → 400 ProblemDetail",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "detail": "Send either within or to, not both",
+          "instance": "/portal/deadlines",
+          "status": 400,
+          "title": "Invalid window"
+        }
+      }
+    },
+    {
+      "name": "no firm-only outcome text in any portal reading",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no console errors on the portal",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors on the firm app",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "readings": [
+    {
+      "tag": "0-baseline",
+      "page": "home",
+      "requestUrl": "http://localhost:8081/portal/deadlines?within=14d",
+      "httpStatus": 200,
+      "cardCount": "0",
+      "cardText": "Upcoming deadlines 0 Next 14 days",
+      "api": []
+    },
+    {
+      "tag": "0-baseline",
+      "page": "deadlines",
+      "requestUrl": "http://localhost:8081/portal/deadlines",
+      "api": [],
+      "rows": []
+    },
+    {
+      "tag": "1-after-create",
+      "page": "home",
+      "requestUrl": "http://localhost:8081/portal/deadlines?within=14d",
+      "httpStatus": 200,
+      "cardCount": "2",
+      "cardText": "Upcoming deadlines 2 Next 14 days",
+      "api": [
+        {
+          "key": "COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "dueDate": "2026-12-08",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w X"
+        },
+        {
+          "key": "COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "dueDate": "2026-12-10",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w Z"
+        }
+      ]
+    },
+    {
+      "tag": "1-after-create",
+      "page": "deadlines",
+      "requestUrl": "http://localhost:8081/portal/deadlines",
+      "api": [
+        {
+          "key": "COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "dueDate": "2026-12-08",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w X"
+        },
+        {
+          "key": "COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "dueDate": "2026-12-10",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w Z"
+        },
+        {
+          "key": "COURT_DATE-552dd9ff-472c-4a76-ab50-fbb723f72e8f",
+          "dueDate": "2027-01-07",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w Y"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "text": "Hearing — OBS-14D mx0qi33w X Court date Upcoming 8 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "text": "Hearing — OBS-14D mx0qi33w Z Court date Upcoming 10 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-552dd9ff-472c-4a76-ab50-fbb723f72e8f",
+          "text": "Hearing — OBS-14D mx0qi33w Y Court date Upcoming 7 Jan 2027"
+        }
+      ]
+    },
+    {
+      "tag": "2-after-Z-heard",
+      "page": "home",
+      "requestUrl": "http://localhost:8081/portal/deadlines?within=14d",
+      "httpStatus": 200,
+      "cardCount": "1",
+      "cardText": "Upcoming deadlines 1 Next 14 days",
+      "api": [
+        {
+          "key": "COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "dueDate": "2026-12-08",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w X"
+        },
+        {
+          "key": "COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "dueDate": "2026-12-10",
+          "status": "COMPLETED",
+          "label": "Hearing — OBS-14D mx0qi33w Z"
+        }
+      ]
+    },
+    {
+      "tag": "2-after-Z-heard",
+      "page": "deadlines",
+      "requestUrl": "http://localhost:8081/portal/deadlines",
+      "api": [
+        {
+          "key": "COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "dueDate": "2026-12-08",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w X"
+        },
+        {
+          "key": "COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "dueDate": "2026-12-10",
+          "status": "COMPLETED",
+          "label": "Hearing — OBS-14D mx0qi33w Z"
+        },
+        {
+          "key": "COURT_DATE-552dd9ff-472c-4a76-ab50-fbb723f72e8f",
+          "dueDate": "2027-01-07",
+          "status": "UPCOMING",
+          "label": "Hearing — OBS-14D mx0qi33w Y"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+          "text": "Hearing — OBS-14D mx0qi33w X Court date Upcoming 8 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-1c123858-21fa-4227-a437-b88e577705ad",
+          "text": "Hearing — OBS-14D mx0qi33w Z Court date Completed 10 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-552dd9ff-472c-4a76-ab50-fbb723f72e8f",
+          "text": "Hearing — OBS-14D mx0qi33w Y Court date Upcoming 7 Jan 2027"
+        }
+      ]
+    }
+  ],
+  "restore": {
+    "residue": [
+      {
+        "courtName": "OBS-14D mx0qi33w X",
+        "date": "2026-12-08",
+        "portalId": "04e29f3c-0a23-47dc-95de-7af7d9ca3874",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-14D mx0qi33w Y",
+        "date": "2027-01-07",
+        "portalId": "552dd9ff-472c-4a76-ab50-fbb723f72e8f",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-14D mx0qi33w Z",
+        "date": "2026-12-10",
+        "portalId": "1c123858-21fa-4227-a437-b88e577705ad",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      }
+    ]
+  },
+  "deferred": [],
+  "matter": {
+    "id": "a252fbf8-6047-4920-8a2c-e3b0071c3281",
+    "name": "Website Redesign"
+  },
+  "todaySA": "2026-11-28",
+  "oldCardWouldRead1": 3,
+  "contract": {
+    "bad": {
+      "status": 400,
+      "body": {
+        "detail": "within must be a whole number of days from 1d to 365d",
+        "instance": "/portal/deadlines",
+        "status": 400,
+        "title": "Invalid window"
+      }
+    },
+    "both": {
+      "status": 400,
+      "body": {
+        "detail": "Send either within or to, not both",
+        "instance": "/portal/deadlines",
+        "status": 400,
+        "title": "Invalid window"
+      }
+    }
+  },
+  "finishedAt": "2026-11-28T18:19:12.444Z",
+  "allChecksPass": true
+}

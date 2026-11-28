@@ -1,0 +1,22 @@
+commit 1a60a179a49ae0673d3d5aa74e099d9a0dd8f4cd
+start=2026-11-28T19:05:49Z
+
+> portal@0.1.0 test:e2e:portal /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a24513c0977579d98/portal
+> PORTAL_CONTACT_EMAIL=${PORTAL_CONTACT_EMAIL:-contact@acme.example.com} playwright test --config=playwright.portal.config.ts --project=chromium --project=portal-client-90day
+
+Error: Portal globalSetup: magic-link exchange failed for contact@acme.example.com (org e2e-test-org, backend http://localhost:8081). Check the backend is up, the contact is seeded, and neither magic-link cap has been hit by a recent run: 3 per contact per 5 min, or 3 requests per email per 15 min (in-memory; restart the backend to clear it).
+
+   at e2e/helpers/global-setup.ts:41
+
+  39 |   const session = await exchangePortalSession(email);
+  40 |   if (!session) {
+> 41 |     throw new Error(
+     |           ^
+  42 |       `Portal globalSetup: magic-link exchange failed for ${email} ` +
+  43 |         `(org ${ORG_SLUG}, backend ${BACKEND_URL}). Check the backend is up, ` +
+  44 |         `the contact is seeded, and neither magic-link cap has been hit by ` +
+    at globalSetup (/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a24513c0977579d98/portal/e2e/helpers/global-setup.ts:41:11)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+end=2026-11-28T19:05:50Z

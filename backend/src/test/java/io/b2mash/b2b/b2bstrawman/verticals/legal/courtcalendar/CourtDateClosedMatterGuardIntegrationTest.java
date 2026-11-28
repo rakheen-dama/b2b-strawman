@@ -56,8 +56,16 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CourtDateClosedMatterGuardIntegrationTest {
   private static final String ORG_ID = "org_court_closed_matter_guard";
   private static final String OWNER = "user_court_closed_guard_owner";
-  private static final String TITLE = "Matter is closed";
-  private static final String DETAIL = "This matter is closed. Reopen it to change court dates.";
+
+  /** The ProblemDetail title and detail per locked status: closed → reopen, archived → restore. */
+  private static final Map<String, List<String>> REFUSAL =
+      Map.of(
+          "CLOSED",
+          List.of("Matter is closed", "This matter is closed. Reopen it to change court dates."),
+          "ARCHIVED",
+          List.of(
+              "Matter is archived", "This matter is archived. Restore it to change court dates."));
+
   private static final String OVERRIDE_JUSTIFICATION =
       "Senior partner approved closing with open court dates for this test.";
 
@@ -186,8 +194,8 @@ class CourtDateClosedMatterGuardIntegrationTest {
           .perform(write.getValue().with(owner()))
           .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(400))
-          .andExpect(jsonPath("$.title").value(TITLE))
-          .andExpect(jsonPath("$.detail").value(DETAIL));
+          .andExpect(jsonPath("$.title").value(REFUSAL.get(lock).get(0)))
+          .andExpect(jsonPath("$.detail").value(REFUSAL.get(lock).get(1)));
     }
 
     // Nothing was written: no new or replacement court date, every row as it was.

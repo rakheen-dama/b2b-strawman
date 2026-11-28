@@ -5,6 +5,8 @@ import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Centralized guard for project lifecycle checks. Services that create child entities (tasks, time
@@ -36,17 +38,31 @@ public class ProjectLifecycleGuard {
 
   /**
    * Requires the project to be neither CLOSED nor ARCHIVED (D-135(b)): ACTIVE and COMPLETED pass.
-   * Throws {@link InvalidStateException} titled "Matter is closed" with the caller's {@code
-   * detail}, which tells the user what to do (e.g. reopen the matter to change its court dates).
+   * Otherwise throws {@link InvalidStateException}: "Matter is closed" / "This matter is closed.
+   * Reopen it to {@code change}." or "Matter is archived" / "This matter is archived. Restore it to
+   * {@code change}."
+   *
+   * <p>Reads the matter {@code FOR SHARE} ({@link ProjectRepository#findByIdForShare}) and holds it
+   * until the caller's transaction ends, so a concurrent closure (which locks the row {@code FOR
+   * UPDATE} before re-running its gates) either waits for the caller's write or is waited for. Must
+   * run inside the caller's transaction, before it loads the matter any other way.
+   *
+   * @param change what the caller is about to do, e.g. {@code "change court dates"}
    */
-  public void requireNotClosed(UUID projectId, String detail) {
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void requireNotClosed(UUID projectId, String change) {
     var project =
         projectRepository
-            .findById(projectId)
+            .findByIdForShare(projectId)
             .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
-    if (project.getStatus() == ProjectStatus.CLOSED
-        || project.getStatus() == ProjectStatus.ARCHIVED) {
-      throw new InvalidStateException("Matter is closed", detail);
+    switch (project.getStatus()) {
+      case CLOSED ->
+          throw new InvalidStateException(
+              "Matter is closed", "This matter is closed. Reopen it to " + change + ".");
+      case ARCHIVED ->
+          throw new InvalidStateException(
+              "Matter is archived", "This matter is archived. Restore it to " + change + ".");
+      default -> {}
     }
   }
 

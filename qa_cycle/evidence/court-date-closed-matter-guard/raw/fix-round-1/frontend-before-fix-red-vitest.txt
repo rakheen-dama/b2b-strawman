@@ -1,0 +1,4 @@
+     × on a CLOSED matter there is no empty Actions column, and the outcome line spans the row 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'Date', 'Time', 'Type', …(5) ] to not include 'Actions'
+      Tests  1 failed | 5 passed (6)

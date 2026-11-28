@@ -136,6 +136,9 @@ export function CourtDateListView({
     return sortDir === "asc" ? cmp : -cmp;
   });
 
+  // D-135(b): a read-only list (closed / archived matter) has no Actions column.
+  const columnCount = readOnly ? COLUMN_COUNT - 1 : COLUMN_COUNT;
+
   if (courtDates.length === 0) {
     return (
       <div className="rounded-lg border border-slate-200 p-8 text-center dark:border-slate-800">
@@ -193,14 +196,16 @@ export function CourtDateListView({
                 Status <ArrowUpDown className="ml-1 size-3" />
               </Button>
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400">
-              Actions
-            </th>
+            {!readOnly && (
+              <th className="px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400">
+                Actions
+              </th>
+            )}
           </tr>
         </thead>
         {sorted.map((cd) => {
           const actions = canTransition(cd.status, cd.statusBeforeOutcome);
-          const hasActions = !readOnly && Object.values(actions).some(Boolean);
+          const hasActions = Object.values(actions).some(Boolean);
           const recorded = recordedOutcome(cd);
 
           // One <tbody> per court date: the row and its outcome line share one border and hover.
@@ -234,89 +239,91 @@ export function CourtDateListView({
                 <td className="px-2 py-3">
                   <CourtDateStatusBadge status={cd.status} />
                 </td>
-                <td className="px-4 py-3 text-right">
-                  {hasActions && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="size-8 p-0"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <MoreHorizontal className="size-4" />
-                          <span className="sr-only">Actions</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {actions.canEdit && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onEdit(cd);
-                            }}
+                {!readOnly && (
+                  <td className="px-4 py-3 text-right">
+                    {hasActions && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="size-8 p-0"
+                            onClick={(e) => e.stopPropagation()}
                           >
-                            Edit
-                          </DropdownMenuItem>
-                        )}
-                        {actions.canPostpone && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onPostpone(cd);
-                            }}
-                          >
-                            Postpone
-                          </DropdownMenuItem>
-                        )}
-                        {actions.canCancel && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onCancel(cd);
-                            }}
-                          >
-                            Cancel
-                          </DropdownMenuItem>
-                        )}
-                        {actions.canOutcome && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onRecordOutcome(cd);
-                            }}
-                          >
-                            Record Outcome
-                          </DropdownMenuItem>
-                        )}
-                        {actions.canEditOutcome && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onEditOutcome(cd);
-                            }}
-                          >
-                            Edit Outcome
-                          </DropdownMenuItem>
-                        )}
-                        {actions.canReopen && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onReopen(cd);
-                            }}
-                          >
-                            Reopen
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                </td>
+                            <MoreHorizontal className="size-4" />
+                            <span className="sr-only">Actions</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {actions.canEdit && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit(cd);
+                              }}
+                            >
+                              Edit
+                            </DropdownMenuItem>
+                          )}
+                          {actions.canPostpone && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onPostpone(cd);
+                              }}
+                            >
+                              Postpone
+                            </DropdownMenuItem>
+                          )}
+                          {actions.canCancel && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onCancel(cd);
+                              }}
+                            >
+                              Cancel
+                            </DropdownMenuItem>
+                          )}
+                          {actions.canOutcome && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onRecordOutcome(cd);
+                              }}
+                            >
+                              Record Outcome
+                            </DropdownMenuItem>
+                          )}
+                          {actions.canEditOutcome && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onEditOutcome(cd);
+                              }}
+                            >
+                              Edit Outcome
+                            </DropdownMenuItem>
+                          )}
+                          {actions.canReopen && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onReopen(cd);
+                              }}
+                            >
+                              Reopen
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </td>
+                )}
               </tr>
               {recorded && (
                 <tr>
-                  <td colSpan={COLUMN_COUNT} className="px-4 pt-0 pb-3">
+                  <td colSpan={columnCount} className="px-4 pt-0 pb-3">
                     <p
                       data-testid={`court-date-outcome-${cd.id}`}
                       className="max-w-prose text-sm wrap-anywhere whitespace-pre-line text-slate-600 dark:text-slate-400"

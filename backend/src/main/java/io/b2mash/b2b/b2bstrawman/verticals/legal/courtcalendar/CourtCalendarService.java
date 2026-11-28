@@ -56,9 +56,11 @@ public class CourtCalendarService {
   private static final String POSTPONED = "POSTPONED";
   private static final String HEARD = "HEARD";
 
-  /** D-135(b): the detail of the 400 a court-date write on a CLOSED or ARCHIVED matter gets. */
-  static final String CLOSED_MATTER_DETAIL =
-      "This matter is closed. Reopen it to change court dates.";
+  /**
+   * D-135(b): what a refused court-date write on a CLOSED / ARCHIVED matter tells the user to do
+   * after reopening / restoring it ("This matter is closed. Reopen it to change court dates.").
+   */
+  static final String CLOSED_MATTER_CHANGE = "change court dates";
 
   private static final Map<String, Set<String>> ALLOWED_TRANSITIONS =
       Map.of(
@@ -185,13 +187,14 @@ public class CourtCalendarService {
   @Transactional
   public CourtDateResponse createCourtDate(CreateCourtDateRequest request, UUID memberId) {
     moduleGuard.requireModule(MODULE_ID);
+    // First load of the matter in this transaction: the guard reads it FOR SHARE (404 if absent).
+    requireMatterNotClosed(request.matterId());
 
     var project =
         projectRepository
             .findById(request.matterId())
             .orElseThrow(
                 () -> new ResourceNotFoundException(EntityNoun.MATTER, request.matterId()));
-    requireMatterNotClosed(project.getId());
 
     validateDateType(request.dateType());
 
@@ -651,12 +654,13 @@ public class CourtCalendarService {
   private static final Set<String> TERMINAL_STATES = Set.of("HEARD", "CANCELLED");
 
   /**
-   * D-135(b): no court-date write on a CLOSED or ARCHIVED matter — the user reopens the matter
-   * first. Runs before any other check and before anything is written (a postpone's replacement row
-   * included).
+   * D-135(b): no court-date write on a CLOSED or ARCHIVED matter — the user reopens (or restores)
+   * the matter first. Runs before any other check and before anything is written (a postpone's
+   * replacement row included), and holds the matter row FOR SHARE until commit so a concurrent
+   * closure cannot pass its NO_OPEN_COURT_DATES gate on a stale count.
    */
   private void requireMatterNotClosed(UUID matterId) {
-    projectLifecycleGuard.requireNotClosed(matterId, CLOSED_MATTER_DETAIL);
+    projectLifecycleGuard.requireNotClosed(matterId, CLOSED_MATTER_CHANGE);
   }
 
   private void requireMutableState(CourtDate courtDate) {

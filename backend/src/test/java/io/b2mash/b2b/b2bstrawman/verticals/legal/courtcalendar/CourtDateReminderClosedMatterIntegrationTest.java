@@ -136,6 +136,25 @@ class CourtDateReminderClosedMatterIntegrationTest {
     assertThat(hasReminder(onArchived)).isFalse();
   }
 
+  /** COMPLETED is not closed: its hearings are still live, so they are still reminded. */
+  @Test
+  void aHearingInTheReminderWindow_onACompletedMatter_stillGetsAReminder() throws Exception {
+    UUID completedMatter = createMatter("Completed v. Reminder");
+    String onCompleted = createCourtDateInThreeDays(completedMatter);
+    mockMvc
+        .perform(
+            patch("/api/matters/" + completedMatter + "/complete")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"acknowledgeUnbilledTime\":true}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("COMPLETED"));
+
+    reminderJob.execute();
+
+    assertThat(hasReminder(onCompleted)).isTrue();
+  }
+
   // ── helpers ──
 
   private UUID createMatter(String name) {

@@ -129,4 +129,27 @@ describe("Court dates tab on a closed matter (D-135(b))", () => {
       expect(screen.queryByTestId("court-dates-matter-closed-note")).not.toBeInTheDocument();
     }
   );
+
+  it("on a CLOSED matter there is no empty Actions column, and the outcome line spans the row", async () => {
+    renderTab("CLOSED");
+
+    await waitFor(() => expect(screen.getByTestId("court-date-list")).toBeInTheDocument());
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((h) => h.textContent?.trim())).not.toContain("Actions");
+    // Every court-date row has one cell per header; the outcome line spans all of them.
+    const row = screen.getByText("2026-12-10").closest("tr")!;
+    expect(row.querySelectorAll("td")).toHaveLength(headers.length);
+    const outcome = screen.getByTestId("court-date-outcome-cd-heard").closest("td")!;
+    expect(outcome).toHaveAttribute("colspan", String(headers.length));
+  });
+
+  it("on an ACTIVE matter the Actions column is there and the outcome line spans it too", async () => {
+    renderTab("ACTIVE");
+
+    await waitFor(() => expect(screen.getByTestId("court-date-list")).toBeInTheDocument());
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((h) => h.textContent?.trim())).toContain("Actions");
+    const outcome = screen.getByTestId("court-date-outcome-cd-heard").closest("td")!;
+    expect(outcome).toHaveAttribute("colspan", String(headers.length));
+  });
 });

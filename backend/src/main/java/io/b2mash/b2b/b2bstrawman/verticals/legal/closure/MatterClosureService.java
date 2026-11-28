@@ -230,7 +230,10 @@ public class MatterClosureService {
    */
   @Transactional
   public CloseInternalResult performClose(UUID projectId, ClosureRequest req, UUID actingMemberId) {
-    var project = requireProject(projectId);
+    // D-135(b): lock the matter FOR UPDATE before the gates run. A court-date write holds it FOR
+    // SHARE (ProjectLifecycleGuard.requireNotClosed), so either the close waits and its gates see
+    // the committed court date, or the write waits and then sees CLOSED.
+    var project = requireProjectForUpdate(projectId);
 
     // 1. Re-evaluate gates inside the transaction.
     List<GateReportItem> gateItems = runGates(project);
@@ -435,7 +438,8 @@ public class MatterClosureService {
 
     validateReopenNotes(req.notes());
 
-    var project = requireProject(projectId);
+    // Same lock as performClose: the status is read, checked and changed under one row lock.
+    var project = requireProjectForUpdate(projectId);
 
     // Retention window check (ADR-249, ADR-354): the frozen per-matter end date stamped at close is
     // the obligation — a later change to the firm's years does not move it. A CLOSED row without a
@@ -531,6 +535,13 @@ public class MatterClosureService {
   private Project requireProject(UUID projectId) {
     return projectRepository
         .findById(projectId)
+        .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
+  }
+
+  /** The matter row FOR UPDATE; must be the transaction's first load of the matter. */
+  private Project requireProjectForUpdate(UUID projectId) {
+    return projectRepository
+        .findByIdForUpdate(projectId)
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
   }
 

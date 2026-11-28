@@ -1,0 +1,581 @@
+{
+  "startedAt": "2026-11-28T11:19:46.624Z",
+  "gitHead": "2906237cb1ef0089a46508288f2be9a6e22e65b4",
+  "run": "mx0bixts",
+  "journal": [
+    {
+      "key": "future-cancelled",
+      "offset": 10,
+      "cancel": true,
+      "date": "2026-12-08",
+      "courtName": "OBS-D130 mx0bixts future-cancelled",
+      "reference": "D130-mx0bixts-future-cancelled",
+      "label": "Hearing — OBS-D130 mx0bixts future-cancelled",
+      "state": "cancelled",
+      "portalId": "48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+    },
+    {
+      "key": "past-cancelled",
+      "offset": -4,
+      "cancel": true,
+      "date": "2026-11-24",
+      "courtName": "OBS-D130 mx0bixts past-cancelled",
+      "reference": "D130-mx0bixts-past-cancelled",
+      "label": "Hearing — OBS-D130 mx0bixts past-cancelled",
+      "state": "cancelled",
+      "portalId": "c8acd640-d8b1-465b-b313-75c03b7bea27"
+    },
+    {
+      "key": "control",
+      "offset": 3,
+      "cancel": false,
+      "date": "2026-12-01",
+      "courtName": "OBS-D130 mx0bixts control",
+      "reference": "D130-mx0bixts-control",
+      "label": "Hearing — OBS-D130 mx0bixts control",
+      "state": "cancelled",
+      "portalId": "1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+      "restoredByCancel": true
+    }
+  ],
+  "steps": [
+    "2026-11-28T11:19:47.133Z portal sign-in via /login + Mailpit message 2NbCitszhxCwfXcwFLbxtL → /matters",
+    "2026-11-28T11:19:48.854Z firm UI: scheduled HEARING \"OBS-D130 mx0bixts future-cancelled\" on 2026-12-08 (10) with firm-only judge + description",
+    "2026-11-28T11:19:49.723Z firm UI: cancelled \"OBS-D130 mx0bixts future-cancelled\" with a firm-only reason",
+    "2026-11-28T11:19:50.402Z firm UI: scheduled HEARING \"OBS-D130 mx0bixts past-cancelled\" on 2026-11-24 (-4) with firm-only judge + description",
+    "2026-11-28T11:19:51.340Z firm UI: cancelled \"OBS-D130 mx0bixts past-cancelled\" with a firm-only reason",
+    "2026-11-28T11:19:52.110Z firm UI: scheduled HEARING \"OBS-D130 mx0bixts control\" on 2026-12-01 (3) with firm-only judge + description",
+    "2026-11-28T11:19:54.455Z restore: cancelled \"OBS-D130 mx0bixts control\""
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "future-cancelled: portal row kept (id 48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6), status CANCELLED, label/description sanitised",
+      "ok": true,
+      "detail": {
+        "id": "48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+        "sourceEntity": "COURT_DATE",
+        "deadlineType": "COURT_DATE",
+        "label": "Hearing — OBS-D130 mx0bixts future-cancelled",
+        "dueDate": "2026-12-08",
+        "status": "CANCELLED",
+        "descriptionSanitised": "D130-mx0bixts-future-cancelled",
+        "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+      }
+    },
+    {
+      "name": "past-cancelled: portal row kept (id c8acd640-d8b1-465b-b313-75c03b7bea27), status CANCELLED, label/description sanitised",
+      "ok": true,
+      "detail": {
+        "id": "c8acd640-d8b1-465b-b313-75c03b7bea27",
+        "sourceEntity": "COURT_DATE",
+        "deadlineType": "COURT_DATE",
+        "label": "Hearing — OBS-D130 mx0bixts past-cancelled",
+        "dueDate": "2026-11-24",
+        "status": "CANCELLED",
+        "descriptionSanitised": "D130-mx0bixts-past-cancelled",
+        "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+      }
+    },
+    {
+      "name": "control: portal row live, status DUE_SOON",
+      "ok": true,
+      "detail": {
+        "id": "1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+        "sourceEntity": "COURT_DATE",
+        "deadlineType": "COURT_DATE",
+        "label": "Hearing — OBS-D130 mx0bixts control",
+        "dueDate": "2026-12-01",
+        "status": "DUE_SOON",
+        "descriptionSanitised": "D130-mx0bixts-control",
+        "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+      }
+    },
+    {
+      "name": "portal-deadlines-cancelled: request carries status=CANCELLED and no from/to",
+      "ok": true,
+      "detail": "http://localhost:8081/portal/deadlines?status=CANCELLED"
+    },
+    {
+      "name": "portal-deadlines-cancelled: rendered row ids = API row ids (4)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-c8acd640-d8b1-465b-b313-75c03b7bea27",
+          "deadline-row-COURT_DATE-a4164077-1bc4-4495-ba1c-9110798cf40b",
+          "deadline-row-COURT_DATE-a8137d2b-2ed8-4076-b594-1ec7eeb0b748",
+          "deadline-row-COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+        ],
+        "api": [
+          "COURT_DATE-c8acd640-d8b1-465b-b313-75c03b7bea27",
+          "COURT_DATE-a4164077-1bc4-4495-ba1c-9110798cf40b",
+          "COURT_DATE-a8137d2b-2ed8-4076-b594-1ec7eeb0b748",
+          "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+        ]
+      }
+    },
+    {
+      "name": "portal-deadlines-all: request carries status=(none) and no from/to",
+      "ok": true,
+      "detail": "http://localhost:8081/portal/deadlines"
+    },
+    {
+      "name": "portal-deadlines-all: rendered row ids = API row ids (2)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+          "deadline-row-COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+        ],
+        "api": [
+          "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+          "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+        ]
+      }
+    },
+    {
+      "name": "portal-deadlines-due_soon: request carries status=DUE_SOON and no from/to",
+      "ok": true,
+      "detail": "http://localhost:8081/portal/deadlines?status=DUE_SOON"
+    },
+    {
+      "name": "portal-deadlines-due_soon: rendered row ids = API row ids (1)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae"
+        ],
+        "api": [
+          "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae"
+        ]
+      }
+    },
+    {
+      "name": "portal-deadlines-upcoming: request carries status=UPCOMING and no from/to",
+      "ok": true,
+      "detail": "http://localhost:8081/portal/deadlines?status=UPCOMING"
+    },
+    {
+      "name": "portal-deadlines-upcoming: rendered row ids = API row ids (0)",
+      "ok": true,
+      "detail": {
+        "rows": [],
+        "api": []
+      }
+    },
+    {
+      "name": "portal-deadlines-overdue: request carries status=OVERDUE and no from/to",
+      "ok": true,
+      "detail": "http://localhost:8081/portal/deadlines?status=OVERDUE"
+    },
+    {
+      "name": "portal-deadlines-overdue: rendered row ids = API row ids (0)",
+      "ok": true,
+      "detail": {
+        "rows": [],
+        "api": []
+      }
+    },
+    {
+      "name": "Cancelled filter lists future-cancelled (2026-12-08) with the Cancelled badge, grey date",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+        "tone": "grey",
+        "text": "Hearing — OBS-D130 mx0bixts future-cancelled Court date Cancelled 8 Dec 2026"
+      }
+    },
+    {
+      "name": "detail panel of future-cancelled: label, date, Cancelled, court reference; no judge, description or cancel reason",
+      "ok": true,
+      "detail": "Deadline details LABEL Hearing — OBS-D130 mx0bixts future-cancelled DUE DATE 8 Dec 2026 STATUS Cancelled DESCRIPTION D130-mx0bixts-future-cancelled SOURCE From: Court date"
+    },
+    {
+      "name": "Cancelled filter lists past-cancelled (2026-11-24) with the Cancelled badge, grey date",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-c8acd640-d8b1-465b-b313-75c03b7bea27",
+        "tone": "grey",
+        "text": "Hearing — OBS-D130 mx0bixts past-cancelled Court date Cancelled 24 Nov 2026"
+      }
+    },
+    {
+      "name": "detail panel of past-cancelled: label, date, Cancelled, court reference; no judge, description or cancel reason",
+      "ok": true,
+      "detail": "Deadline details LABEL Hearing — OBS-D130 mx0bixts past-cancelled DUE DATE 24 Nov 2026 STATUS Cancelled DESCRIPTION D130-mx0bixts-past-cancelled SOURCE From: Court date"
+    },
+    {
+      "name": "All statuses: the future cancelled hearing (2026-12-08) shows as Cancelled, not upcoming",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+        "tone": "grey",
+        "text": "Hearing — OBS-D130 mx0bixts future-cancelled Court date Cancelled 8 Dec 2026"
+      }
+    },
+    {
+      "name": "All statuses: the past cancelled hearing is outside today..+60 and not listed",
+      "ok": true,
+      "detail": [
+        "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+        "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+      ]
+    },
+    {
+      "name": "All statuses: the live control is listed as Due soon",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+        "tone": "red",
+        "text": "Hearing — OBS-D130 mx0bixts control Court date Due soon 1 Dec 2026"
+      }
+    },
+    {
+      "name": "Due soon: lists the control, neither cancelled hearing",
+      "ok": true,
+      "detail": [
+        "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae"
+      ]
+    },
+    {
+      "name": "Upcoming: neither cancelled hearing (the +10 one would read UPCOMING if derived)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Overdue: neither cancelled hearing (the −4 one would read OVERDUE if derived)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "home card: its response includes the future cancelled hearing, and the card does not count it",
+      "ok": true,
+      "detail": {
+        "requestUrl": "http://localhost:8081/portal/deadlines?within=14d",
+        "apiIds": [
+          "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+          "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+        ],
+        "liveIds": [
+          "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae"
+        ],
+        "cancelledIds": [
+          "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+        ],
+        "shown": "1"
+      }
+    },
+    {
+      "name": "no console errors on the portal",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "restore: every filter is back to its originals, except the 3 CANCELLED residue row(s)",
+      "ok": true,
+      "detail": {
+        "originals": {
+          "CANCELLED": [
+            "COURT_DATE-a4164077-1bc4-4495-ba1c-9110798cf40b",
+            "COURT_DATE-a8137d2b-2ed8-4076-b594-1ec7eeb0b748"
+          ],
+          "ALL": [],
+          "DUE_SOON": [],
+          "UPCOMING": [],
+          "OVERDUE": []
+        },
+        "after": {
+          "CANCELLED": [
+            "COURT_DATE-c8acd640-d8b1-465b-b313-75c03b7bea27",
+            "COURT_DATE-a4164077-1bc4-4495-ba1c-9110798cf40b",
+            "COURT_DATE-a8137d2b-2ed8-4076-b594-1ec7eeb0b748",
+            "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+            "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+          ],
+          "ALL": [
+            "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+            "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+          ],
+          "DUE_SOON": [],
+          "UPCOMING": [],
+          "OVERDUE": []
+        },
+        "residue": [
+          "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+          "COURT_DATE-c8acd640-d8b1-465b-b313-75c03b7bea27",
+          "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae"
+        ]
+      }
+    }
+  ],
+  "readings": [
+    {
+      "tag": "portal-deadlines-cancelled",
+      "filter": "CANCELLED",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=CANCELLED",
+      "status": 200,
+      "api": [
+        {
+          "id": "c8acd640-d8b1-465b-b313-75c03b7bea27",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D130 mx0bixts past-cancelled",
+          "dueDate": "2026-11-24",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D130-mx0bixts-past-cancelled",
+          "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+        },
+        {
+          "id": "a4164077-1bc4-4495-ba1c-9110798cf40b",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — Pretoria High Court bi552",
+          "dueDate": "2026-11-25",
+          "status": "CANCELLED",
+          "descriptionSanitised": "PTA-D130-bi552",
+          "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+        },
+        {
+          "id": "a8137d2b-2ed8-4076-b594-1ec7eeb0b748",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — Pretoria High Court bab6t",
+          "dueDate": "2026-11-25",
+          "status": "CANCELLED",
+          "descriptionSanitised": "PTA-D130-bab6t",
+          "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+        },
+        {
+          "id": "48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D130 mx0bixts future-cancelled",
+          "dueDate": "2026-12-08",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D130-mx0bixts-future-cancelled",
+          "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-c8acd640-d8b1-465b-b313-75c03b7bea27",
+          "tone": "grey",
+          "text": "Hearing — OBS-D130 mx0bixts past-cancelled Court date Cancelled 24 Nov 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-a4164077-1bc4-4495-ba1c-9110798cf40b",
+          "tone": "grey",
+          "text": "Hearing — Pretoria High Court bi552 Court date Cancelled 25 Nov 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-a8137d2b-2ed8-4076-b594-1ec7eeb0b748",
+          "tone": "grey",
+          "text": "Hearing — Pretoria High Court bab6t Court date Cancelled 25 Nov 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+          "tone": "grey",
+          "text": "Hearing — OBS-D130 mx0bixts future-cancelled Court date Cancelled 8 Dec 2026"
+        }
+      ],
+      "empty": false
+    },
+    {
+      "tag": "portal-deadlines-all",
+      "filter": "ALL",
+      "requestUrl": "http://localhost:8081/portal/deadlines",
+      "status": 200,
+      "api": [
+        {
+          "id": "1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D130 mx0bixts control",
+          "dueDate": "2026-12-01",
+          "status": "DUE_SOON",
+          "descriptionSanitised": "D130-mx0bixts-control",
+          "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+        },
+        {
+          "id": "48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D130 mx0bixts future-cancelled",
+          "dueDate": "2026-12-08",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D130-mx0bixts-future-cancelled",
+          "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+          "tone": "red",
+          "text": "Hearing — OBS-D130 mx0bixts control Court date Due soon 1 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+          "tone": "grey",
+          "text": "Hearing — OBS-D130 mx0bixts future-cancelled Court date Cancelled 8 Dec 2026"
+        }
+      ],
+      "empty": false
+    },
+    {
+      "tag": "portal-deadlines-due_soon",
+      "filter": "DUE_SOON",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=DUE_SOON",
+      "status": 200,
+      "api": [
+        {
+          "id": "1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D130 mx0bixts control",
+          "dueDate": "2026-12-01",
+          "status": "DUE_SOON",
+          "descriptionSanitised": "D130-mx0bixts-control",
+          "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+          "tone": "red",
+          "text": "Hearing — OBS-D130 mx0bixts control Court date Due soon 1 Dec 2026"
+        }
+      ],
+      "empty": false
+    },
+    {
+      "tag": "portal-deadlines-upcoming",
+      "filter": "UPCOMING",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=UPCOMING",
+      "status": 200,
+      "api": [],
+      "rows": [],
+      "empty": true
+    },
+    {
+      "tag": "portal-deadlines-overdue",
+      "filter": "OVERDUE",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=OVERDUE",
+      "status": 200,
+      "api": [],
+      "rows": [],
+      "empty": true
+    }
+  ],
+  "panels": {
+    "future-cancelled": "Deadline details LABEL Hearing — OBS-D130 mx0bixts future-cancelled DUE DATE 8 Dec 2026 STATUS Cancelled DESCRIPTION D130-mx0bixts-future-cancelled SOURCE From: Court date",
+    "past-cancelled": "Deadline details LABEL Hearing — OBS-D130 mx0bixts past-cancelled DUE DATE 24 Nov 2026 STATUS Cancelled DESCRIPTION D130-mx0bixts-past-cancelled SOURCE From: Court date"
+  },
+  "home": {
+    "requestUrl": "http://localhost:8081/portal/deadlines?within=14d",
+    "apiIds": [
+      "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+      "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+    ],
+    "liveIds": [
+      "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae"
+    ],
+    "cancelledIds": [
+      "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+    ],
+    "shown": "1"
+  },
+  "restore": {
+    "originals": {
+      "CANCELLED": [
+        "COURT_DATE-a4164077-1bc4-4495-ba1c-9110798cf40b",
+        "COURT_DATE-a8137d2b-2ed8-4076-b594-1ec7eeb0b748"
+      ],
+      "ALL": [],
+      "DUE_SOON": [],
+      "UPCOMING": [],
+      "OVERDUE": []
+    },
+    "residue": [
+      {
+        "courtName": "OBS-D130 mx0bixts future-cancelled",
+        "date": "2026-12-08",
+        "portalId": "48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+        "why": "CANCELLED is terminal in the firm UI; the portal keeps it (D-130); stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-D130 mx0bixts past-cancelled",
+        "date": "2026-11-24",
+        "portalId": "c8acd640-d8b1-465b-b313-75c03b7bea27",
+        "why": "CANCELLED is terminal in the firm UI; the portal keeps it (D-130); stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-D130 mx0bixts control",
+        "date": "2026-12-01",
+        "portalId": "1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+        "why": "CANCELLED is terminal in the firm UI; the portal keeps it (D-130); stack wiped with e2e-down after OBS"
+      }
+    ],
+    "after": {
+      "CANCELLED": [
+        "COURT_DATE-c8acd640-d8b1-465b-b313-75c03b7bea27",
+        "COURT_DATE-a4164077-1bc4-4495-ba1c-9110798cf40b",
+        "COURT_DATE-a8137d2b-2ed8-4076-b594-1ec7eeb0b748",
+        "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+        "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+      ],
+      "ALL": [
+        "COURT_DATE-1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+        "COURT_DATE-48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6"
+      ],
+      "DUE_SOON": [],
+      "UPCOMING": [],
+      "OVERDUE": []
+    }
+  },
+  "deferred": [
+    {
+      "item": "weekly digest 'Upcoming deadlines' excludes a cancelled hearing",
+      "reason": "the digest is sent by a weekly scheduler; no firm or portal UI action triggers it. Covered by DeadlinePortalSyncIntegrationTest.theDigestDoesNotListACancelledHearingAsUpcoming (real assembler, real rows from a firm-service cancel)."
+    }
+  ],
+  "matter": {
+    "id": "2361d686-ecec-4b65-85ea-78efcb74c0d0",
+    "name": "Website Redesign"
+  },
+  "todaySA": "2026-11-28",
+  "projected": [
+    {
+      "id": "c8acd640-d8b1-465b-b313-75c03b7bea27",
+      "sourceEntity": "COURT_DATE",
+      "deadlineType": "COURT_DATE",
+      "label": "Hearing — OBS-D130 mx0bixts past-cancelled",
+      "dueDate": "2026-11-24",
+      "status": "CANCELLED",
+      "descriptionSanitised": "D130-mx0bixts-past-cancelled",
+      "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+    },
+    {
+      "id": "1ae7b0a2-309b-49fb-8b1a-04b85c7057ae",
+      "sourceEntity": "COURT_DATE",
+      "deadlineType": "COURT_DATE",
+      "label": "Hearing — OBS-D130 mx0bixts control",
+      "dueDate": "2026-12-01",
+      "status": "DUE_SOON",
+      "descriptionSanitised": "D130-mx0bixts-control",
+      "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+    },
+    {
+      "id": "48ef5b8e-6fd5-4aa7-902d-2c8b79df0ac6",
+      "sourceEntity": "COURT_DATE",
+      "deadlineType": "COURT_DATE",
+      "label": "Hearing — OBS-D130 mx0bixts future-cancelled",
+      "dueDate": "2026-12-08",
+      "status": "CANCELLED",
+      "descriptionSanitised": "D130-mx0bixts-future-cancelled",
+      "matterId": "2361d686-ecec-4b65-85ea-78efcb74c0d0"
+    }
+  ],
+  "initialRequest": "http://localhost:8081/portal/deadlines",
+  "finishedAt": "2026-11-28T11:19:54.486Z",
+  "allChecksPass": true
+}

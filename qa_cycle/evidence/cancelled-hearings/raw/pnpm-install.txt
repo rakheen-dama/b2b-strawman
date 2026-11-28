@@ -1,0 +1,19 @@
+Scope: all 5 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +700
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 700, reused 698, downloaded 0, added 226
+Progress: resolved 700, reused 698, downloaded 0, added 420
+Progress: resolved 700, reused 698, downloaded 0, added 642
+Progress: resolved 700, reused 698, downloaded 0, added 699
+Progress: resolved 700, reused 698, downloaded 0, added 700, done
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: esbuild@0.27.7, unrs-resolver@1.11.1.               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 9.4s using pnpm v10.26.1

@@ -1,0 +1,12 @@
+Sat Nov 28 11:19:39 UTC 2026
+
+> portal@0.1.0 start /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal
+> next start --port 3002
+
+▲ Next.js 16.3.8
+- Local:         http://localhost:3002
+- Network:       http://192.168.0.113:3002
+✓ Ready in 91ms
+✓ Running next.config.ts took 27ms
+⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+ ELIFECYCLE  Command failed with exit code 143.

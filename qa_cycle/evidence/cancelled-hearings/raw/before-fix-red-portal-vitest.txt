@@ -1,0 +1,67 @@
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal
+
+ ❯ app/(authenticated)/home/__tests__/deadlines-card.test.tsx (2 tests | 2 failed) 42ms
+     × does not count a cancelled hearing as upcoming 35ms
+     × reads 0 when every listed hearing is cancelled 7ms
+ ❯ components/deadlines/__tests__/deadline-list.test.tsx (20 tests | 1 failed) 140ms
+     × shows a cancelled hearing with a muted Cancelled badge and a grey date, past or near (D-130) 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/deadlines/__tests__/deadline-list.test.tsx > DeadlineList > shows a cancelled hearing with a muted Cancelled badge and a grey date, past or near (D-130)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"data-tone"[32m[39m[2m, [22m[32m[32m"grey"[32m[39m[2m) // element.getAttribute("data-tone") === "grey"[22m
+
+Expected the element to have attribute:
+[32m  data-tone="grey"[39m
+Received:
+[31m  data-tone="green"[39m
+ ❯ components/deadlines/__tests__/deadline-list.test.tsx:165:19
+    163|     for (const key of ["COURT_DATE-gone", "COURT_DATE-next"]) {
+    164|       const row = screen.getByTestId(`deadline-row-${key}`);
+    165|       expect(row).toHaveAttribute("data-tone", "grey");
+       |                   ^
+    166|       expect(row.textContent).toContain("Cancelled");
+    167|       expect(row.textContent).not.toContain("CANCELLED");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  app/(authenticated)/home/__tests__/deadlines-card.test.tsx > DeadlinesCard — upcoming count (D-130) > does not count a cancelled hearing as upcoming
+AssertionError: expected '3' to be '2' // Object.is equality
+
+Expected: "2"
+Received: "3"
+
+ ❯ app/(authenticated)/home/__tests__/deadlines-card.test.tsx:86:40
+     84|       ),
+     85|     );
+     86|     expect(await renderAndReadCount()).toBe("2");
+       |                                        ^
+     87|   });
+     88|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  app/(authenticated)/home/__tests__/deadlines-card.test.tsx > DeadlinesCard — upcoming count (D-130) > reads 0 when every listed hearing is cancelled
+AssertionError: expected '1' to be '0' // Object.is equality
+
+Expected: "0"
+Received: "1"
+
+ ❯ app/(authenticated)/home/__tests__/deadlines-card.test.tsx:97:40
+     95|       ),
+     96|     );
+     97|     expect(await renderAndReadCount()).toBe("0");
+       |                                        ^
+     98|   });
+     99| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 19 passed (22)
+   Start at  12:34:48
+   Duration  1.42s (transform 222ms, setup 257ms, import 497ms, tests 183ms, environment 339ms)
+
+exit=1

@@ -24,7 +24,7 @@ interface InfoRequestSummary {
 
 interface DeadlineSummary {
   id: string;
-  dueAt: string;
+  status: string;
 }
 
 interface TrustMovement {
@@ -144,7 +144,13 @@ function DeadlinesCard() {
     let cancelled = false;
     portalGet<DeadlineSummary[]>("/portal/deadlines?within=14d")
       .then((data) => {
-        if (!cancelled) setCount(Array.isArray(data) ? data.length : 0);
+        // A cancelled hearing stays listed, marked Cancelled (D-130); it is not upcoming.
+        if (!cancelled)
+          setCount(
+            Array.isArray(data)
+              ? data.filter((d) => d.status !== "CANCELLED").length
+              : 0,
+          );
       })
       .catch(() => {
         if (!cancelled) setCount(0);

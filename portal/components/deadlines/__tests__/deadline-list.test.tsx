@@ -134,6 +134,40 @@ describe("DeadlineList", () => {
     ).toHaveAttribute("data-tone", "green");
   });
 
+  it("shows a cancelled hearing with a muted Cancelled badge and a grey date, past or near (D-130)", () => {
+    const now = new Date("2026-04-20T12:00:00");
+    render(
+      <Harness
+        deadlines={[
+          deadline({
+            id: "gone",
+            sourceEntity: "COURT_DATE",
+            deadlineType: "COURT_DATE",
+            dueDate: "2026-04-10", // past → would be red-solid if derived
+            status: "CANCELLED",
+            label: "Hearing — Johannesburg High Court",
+          }),
+          deadline({
+            id: "next",
+            sourceEntity: "COURT_DATE",
+            deadlineType: "COURT_DATE",
+            dueDate: "2026-04-23", // ≤ 7 days → would be red if derived
+            status: "CANCELLED",
+            label: "Trial — Pretoria High Court",
+          }),
+        ]}
+        now={now}
+      />,
+    );
+
+    for (const key of ["COURT_DATE-gone", "COURT_DATE-next"]) {
+      const row = screen.getByTestId(`deadline-row-${key}`);
+      expect(row).toHaveAttribute("data-tone", "grey");
+      expect(row.textContent).toContain("Cancelled");
+      expect(row.textContent).not.toContain("CANCELLED");
+    }
+  });
+
   it("prints the client-facing status label on each row badge, not the raw enum (633C D2)", () => {
     render(
       <Harness

@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-28T12:11:18.391Z",
+  "run": "d7g7",
+  "pre": {
+    "trustAccounts": [
+      {
+        "id": "eb9b4723-22c2-4bfe-bba1-a66ae30b97f8",
+        "name": "Mathebula & Partners Trust Account",
+        "type": "GENERAL",
+        "isPrimary": true
+      }
+    ]
+  },
+  "seeded": [],
+  "steps": [],
+  "console": [],
+  "checks": [],
+  "notes": [
+    "'OBS Second''s list after step B is read through the API only: the Client Ledgers page has no account picker and shows the primary account.",
+    "Restore: no setting or pre-existing record was changed; only additive seed data (3 trust accounts, 5 clients, their matters, postings and one investment) on a fresh throwaway stack. Trust accounts cannot be deleted in the UI, so the stack is wiped afterwards (e2e-down.sh)."
+  ],
+  "deferred": [
+    "The old card showing 2 on this data was not observed in a browser (the stack runs the fix); the old figure is the primary account's nonZeroOnly totalElements (check 3, read-only GET), and the unfixed vitest shows the primary-only count (1 vs 2, 1 vs 3).",
+    "A closed trust account holding client money is not reachable through the UI (closing needs the account's client total and cashbook at R 0, and a per-client debit needs a posting past the sufficiency check) — covered by FirmActiveClientsIntegrationTest only. DEFERRED, not PASS."
+  ],
+  "error": "Error: expected a fresh stack with no trust account, found 1\n    at /Users/rakheendama/Projects/2026/wt-fix-dashboard-firmwide/qa_cycle/evidence/dashboard-firmwide-active-clients/scripts/obs.cjs:315:34\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)",
+  "pass": false
+}

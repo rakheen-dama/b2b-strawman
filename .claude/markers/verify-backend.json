@@ -1,7 +1,7 @@
 {
-  "commit": "278110eaba0a76b91b29c3bfe9b12da67c97e807",
-  "command": "bash backend/scripts/verify.sh -q (wt-fix-ledger-invested, fix/ledger-nonzero-incl-investments)",
+  "commit": "fcd5322ae8e6add0803588ed413f2c550bf793a1",
+  "command": "bash backend/scripts/verify.sh (= ./mvnw verify, wt-fix-dashboard-firmwide, fix/trust-dashboard-active-clients-firmwide)",
   "exit": 0,
-  "ts": "2026-11-28T08:42:26Z",
-  "summary": "Client ledgers non-zero filter keeps clients holding s86(4) money (D-126) @278110eab — 8249 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 08:16:44Z-08:42:26Z)"
+  "ts": "2026-11-28T11:56:39Z",
+  "summary": "Trust dashboard Active Clients firm-wide (D-133) @fcd5322ae — Tests run 8256 / 0 failures / 0 errors / 55 skipped, BUILD SUCCESS (11:31:43Z-11:56:39Z); log qa_cycle/evidence/dashboard-firmwide-active-clients/raw/verify-backend.txt.gz"
 }

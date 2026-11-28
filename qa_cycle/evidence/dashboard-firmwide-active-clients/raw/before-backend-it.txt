@@ -1,0 +1,686 @@
+base 59957145707e17e8fb602860275750ccf35c63ca + new test only (production change stashed) — 2026-11-28T11:20:09Z
+11:20:32.566 [main] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from file:/Users/rakheendama/Projects/2026/wt-fix-dashboard-firmwide/backend/target/test-classes/archunit.properties
+11:20:32.655 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest]: FirmActiveClientsIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:20:32.859 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.b2mash.b2b.b2bstrawman.BackendApplication for test class io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"160", Idempotency-Key:"a59c81ec-5d3d-4906-9614-e8530f162ef1"]
+             Body = {"clerkOrgId":"org_firm_active_clients_test","clerkUserId":"user_fac_owner","email":"fac_owner@test.com","name":"FAC Owner","avatarUrl":null,"orgRole":"owner"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/19b83189-8aa3-41ba-806b-a8c0da57e105", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"19b83189-8aa3-41ba-806b-a8c0da57e105","clerkUserId":"user_fac_owner","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/19b83189-8aa3-41ba-806b-a8c0da57e105
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"169", Idempotency-Key:"73090e1a-dbfc-4f4f-ad65-4abfc1f477fc"]
+             Body = {"clerkOrgId":"org_firm_active_clients_test","clerkUserId":"user_fac_approver","email":"fac_approver@test.com","name":"FAC Approver","avatarUrl":null,"orgRole":"owner"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/f51c9dee-bb18-45f8-9ba7-fa3ef38c4572", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"f51c9dee-bb18-45f8-9ba7-fa3ef38c4572","clerkUserId":"user_fac_approver","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/f51c9dee-bb18-45f8-9ba7-fa3ef38c4572
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"170", Idempotency-Key:"fd60a7db-ae0b-4c93-8ae0-edfddbe4d545"]
+             Body = {"clerkOrgId":"org_firm_active_clients_test","clerkUserId":"user_fac_no_trust","email":"fac_no_trust@test.com","name":"FAC No Trust","avatarUrl":null,"orgRole":"member"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/afd06e10-6cad-4f23-ba82-4ef9c8da3514", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"afd06e10-6cad-4f23-ba82-4ef9c8da3514","clerkUserId":"user_fac_no_trust","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/afd06e10-6cad-4f23-ba82-4ef9c8da3514
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/org-roles
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"84", Idempotency-Key:"a69c2332-ec30-4eda-ad94-661cf50b1d8f"]
+             Body = {"name":"FAC No Trust Role","description":"Test role","capabilities":["VIEW_LEGAL"]}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.orgrole.OrgRoleController
+           Method = io.b2mash.b2b.b2bstrawman.orgrole.OrgRoleController#createRole(CreateOrgRoleRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/api/org-roles/2eddaeae-f249-4663-81fc-cf33ee5cecd6", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"2eddaeae-f249-4663-81fc-cf33ee5cecd6","name":"FAC No Trust Role","slug":"fac-no-trust-role","description":"Test role","capabilities":["VIEW_LEGAL"],"isSystem":false,"memberCount":0,"createdAt":"2026-11-28T11:20:58.536608Z","updatedAt":"2026-11-28T11:20:58.536614Z"}
+    Forwarded URL = null
+   Redirected URL = /api/org-roles/2eddaeae-f249-4663-81fc-cf33ee5cecd6
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/members/afd06e10-6cad-4f23-ba82-4ef9c8da3514/role
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"77", Idempotency-Key:"672b96f0-9a9f-4abf-a9f4-b5e7bfad3c4c"]
+             Body = {"orgRoleId":"2eddaeae-f249-4663-81fc-cf33ee5cecd6","capabilityOverrides":[]}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.OrgMemberController
+           Method = io.b2mash.b2b.b2bstrawman.member.OrgMemberController#assignRole(UUID, AssignRoleRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"afd06e10-6cad-4f23-ba82-4ef9c8da3514","roleName":"FAC No Trust Role","roleCapabilities":["VIEW_LEGAL"],"overrides":[],"effectiveCapabilities":["VIEW_LEGAL"]}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"173", Idempotency-Key:"b2edb283-4c4d-458c-b550-30ee03460c6d"]
+             Body = {"clerkOrgId":"org_firm_active_clients_nomod","clerkUserId":"user_fac_nomod_owner","email":"fac_nomod@test.com","name":"FAC NoMod Owner","avatarUrl":null,"orgRole":"owner"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/ca1230f6-367b-4661-ad3a-c2a2a494918f", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"ca1230f6-367b-4661-ad3a-c2a2a494918f","clerkUserId":"user_fac_nomod_owner","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/ca1230f6-367b-4661-ad3a-c2a2a494918f
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-active-clients
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/trust-active-clients.","instance":"/api/trust-active-clients","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-active-clients
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/trust-active-clients.","instance":"/api/trust-active-clients","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/ae49f136-5dee-40f9-b288-c57d87d4865e/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[{"id":"0db029c3-dafa-4166-9ae8-75bab7b23998","trustAccountId":"ae49f136-5dee-40f9-b288-c57d87d4865e","clientId":"dc36f255-9ad9-4a58-bfb5-10cb4025a3a5","clientName":"Trust Books OnlyFirst 4","balance":1000.00,"totalDeposits":1000.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.621837Z","updatedAt":"2026-11-28T11:20:58.621837Z"},{"id":"b42243da-c9c9-4755-9d3e-4c07de6c69a5","trustAccountId":"ae49f136-5dee-40f9-b288-c57d87d4865e","clientId":"a360631b-445a-4c63-b8d2-65a853d79c20","clientName":"Trust Books OnBoth 8","balance":500.00,"totalDeposits":500.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.889980Z","updatedAt":"2026-11-28T11:20:58.889980Z"}],"page":{"size":100,"number":0,"totalElements":2,"totalPages":1}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/fda0b275-e0b2-409a-a448-e03b91118b80/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[{"id":"e55b23cd-bda4-44cb-bac8-6dab0217265e","trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"f6eae8c6-6363-4993-ac84-bd5eef9a093a","clientName":"Trust Books OnlySecond 6","balance":1000.00,"totalDeposits":1000.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.870629Z","updatedAt":"2026-11-28T11:20:58.870629Z"},{"id":"0ba60683-71ee-4170-b078-57afb7276940","trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"a360631b-445a-4c63-b8d2-65a853d79c20","clientName":"Trust Books OnBoth 8","balance":700.00,"totalDeposits":700.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.907708Z","updatedAt":"2026-11-28T11:20:58.907708Z"},{"id":"37db5d85-73a4-4058-babb-cdef76a6978f","trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"6eba97cf-d766-45ad-9885-909162da4e41","clientName":"Trust Books Invested 11","balance":0.00,"totalDeposits":20000.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":20000.00,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":20000.00,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.927920Z","updatedAt":"2026-11-28T11:20:58.927920Z"},{"id":null,"trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"4bfcdaba-f6ac-445d-93ab-87eb6681ac74","clientName":"Trust Books InDebit 17","balance":-200.00,"totalDeposits":0,"totalPayments":200.00,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":null,"updatedAt":null}],"page":{"size":100,"number":0,"totalElements":4,"totalPages":1}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/7f9f3537-3e68-49ef-96bd-6a0a830c662b/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[],"page":{"size":100,"number":0,"totalElements":0,"totalPages":0}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/4a446153-c424-42ad-9b3e-07712f084b37/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[{"id":"d3a99956-4ca1-4146-997a-036c61eac0d5","trustAccountId":"4a446153-c424-42ad-9b3e-07712f084b37","clientId":"5a17efcf-f5d0-421d-9b11-4af4e063bfcb","clientName":"Trust Books ClosedInCredit 20","balance":100.00,"totalDeposits":100.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:59.158453Z","updatedAt":"2026-11-28T11:20:59.158453Z"},{"id":null,"trustAccountId":"4a446153-c424-42ad-9b3e-07712f084b37","clientId":"deadeed2-2ea9-4694-b342-25bbec7a92a0","clientName":"Trust Books ClosedInDebit 22","balance":-100.00,"totalDeposits":0,"totalPayments":100.00,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":null,"updatedAt":null}],"page":{"size":100,"number":0,"totalElements":2,"totalPages":1}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/ae49f136-5dee-40f9-b288-c57d87d4865e/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[{"id":"0db029c3-dafa-4166-9ae8-75bab7b23998","trustAccountId":"ae49f136-5dee-40f9-b288-c57d87d4865e","clientId":"dc36f255-9ad9-4a58-bfb5-10cb4025a3a5","clientName":"Trust Books OnlyFirst 4","balance":1000.00,"totalDeposits":1000.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.621837Z","updatedAt":"2026-11-28T11:20:58.621837Z"},{"id":"b42243da-c9c9-4755-9d3e-4c07de6c69a5","trustAccountId":"ae49f136-5dee-40f9-b288-c57d87d4865e","clientId":"a360631b-445a-4c63-b8d2-65a853d79c20","clientName":"Trust Books OnBoth 8","balance":500.00,"totalDeposits":500.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.889980Z","updatedAt":"2026-11-28T11:20:58.889980Z"}],"page":{"size":100,"number":0,"totalElements":2,"totalPages":1}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/fda0b275-e0b2-409a-a448-e03b91118b80/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[{"id":"e55b23cd-bda4-44cb-bac8-6dab0217265e","trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"f6eae8c6-6363-4993-ac84-bd5eef9a093a","clientName":"Trust Books OnlySecond 6","balance":1000.00,"totalDeposits":1000.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.870629Z","updatedAt":"2026-11-28T11:20:58.870629Z"},{"id":"0ba60683-71ee-4170-b078-57afb7276940","trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"a360631b-445a-4c63-b8d2-65a853d79c20","clientName":"Trust Books OnBoth 8","balance":700.00,"totalDeposits":700.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.907708Z","updatedAt":"2026-11-28T11:20:58.907708Z"},{"id":"37db5d85-73a4-4058-babb-cdef76a6978f","trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"6eba97cf-d766-45ad-9885-909162da4e41","clientName":"Trust Books Invested 11","balance":0.00,"totalDeposits":20000.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":20000.00,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":20000.00,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:58.927920Z","updatedAt":"2026-11-28T11:20:58.927920Z"},{"id":null,"trustAccountId":"fda0b275-e0b2-409a-a448-e03b91118b80","clientId":"4bfcdaba-f6ac-445d-93ab-87eb6681ac74","clientName":"Trust Books InDebit 17","balance":-200.00,"totalDeposits":0,"totalPayments":200.00,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":null,"updatedAt":null}],"page":{"size":100,"number":0,"totalElements":4,"totalPages":1}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/7f9f3537-3e68-49ef-96bd-6a0a830c662b/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[],"page":{"size":100,"number":0,"totalElements":0,"totalPages":0}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-accounts/4a446153-c424-42ad-9b3e-07712f084b37/client-ledgers
+       Parameters = {nonZeroOnly=[true], size=[100]}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerController#listClientLedgers(UUID, boolean, String, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[{"id":"d3a99956-4ca1-4146-997a-036c61eac0d5","trustAccountId":"4a446153-c424-42ad-9b3e-07712f084b37","clientId":"5a17efcf-f5d0-421d-9b11-4af4e063bfcb","clientName":"Trust Books ClosedInCredit 20","balance":100.00,"totalDeposits":100.00,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":"2026-11-28T11:20:59.158453Z","updatedAt":"2026-11-28T11:20:59.158453Z"},{"id":null,"trustAccountId":"4a446153-c424-42ad-9b3e-07712f084b37","clientId":"deadeed2-2ea9-4694-b342-25bbec7a92a0","clientName":"Trust Books ClosedInDebit 22","balance":-100.00,"totalDeposits":0,"totalPayments":100.00,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-03-01","createdAt":null,"updatedAt":null}],"page":{"size":100,"number":0,"totalElements":2,"totalPages":1}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/trust-active-clients
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/trust-active-clients.","instance":"/api/trust-active-clients","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 27.60 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest.countsDistinctClientsActiveOnAnyTrustAccount -- Time elapsed: 0.313 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest.countsDistinctClientsActiveOnAnyTrustAccount(FirmActiveClientsIntegrationTest.java:186)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest.requiresViewTrustAndTheTrustModule -- Time elapsed: 0.013 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest.requiresViewTrustAndTheTrustModule(FirmActiveClientsIntegrationTest.java:239)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest.isTheDistinctUnionOfEveryAccountsNonZeroList_notThePrimaryAccountsCount -- Time elapsed: 0.121 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest.activeClients(FirmActiveClientsIntegrationTest.java:255)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.FirmActiveClientsIntegrationTest.isTheDistinctUnionOfEveryAccountsNonZeroList_notThePrimaryAccountsCount(FirmActiveClientsIntegrationTest.java:230)
+
+[ERROR] Failures: 
+[ERROR]   FirmActiveClientsIntegrationTest.countsDistinctClientsActiveOnAnyTrustAccount:186 Status expected:<200> but was:<404>
+[ERROR]   FirmActiveClientsIntegrationTest.isTheDistinctUnionOfEveryAccountsNonZeroList_notThePrimaryAccountsCount:230->activeClients:255 Status expected:<200> but was:<404>
+[ERROR]   FirmActiveClientsIntegrationTest.requiresViewTrustAndTheTrustModule:239 Status expected:<403> but was:<404>
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/wt-fix-dashboard-firmwide/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

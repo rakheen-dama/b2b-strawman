@@ -1,0 +1,10 @@
+working tree on 59957145707e17e8fb602860275750ccf35c63ca + fix (uncommitted) — 2026-11-28T11:23:46Z, node v20.11.1
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/wt-fix-dashboard-firmwide/frontend
+
+
+ Test Files  22 passed (22)
+      Tests  212 passed (212)
+   Start at  13:23:46
+   Duration  3.42s (transform 3.24s, setup 1.71s, import 12.92s, tests 4.92s, environment 5.82s)
+

@@ -20,6 +20,10 @@ interface CourtDateListViewProps {
   onPostpone: (courtDate: CourtDate) => void;
   onCancel: (courtDate: CourtDate) => void;
   onRecordOutcome: (courtDate: CourtDate) => void;
+  /** D-132: correct the outcome of a HEARD court date. */
+  onEditOutcome: (courtDate: CourtDate) => void;
+  /** D-132: undo the outcome of a HEARD court date whose prior status is known. */
+  onReopen: (courtDate: CourtDate) => void;
   onSelect: (courtDate: CourtDate) => void;
 }
 
@@ -33,19 +37,42 @@ function dateTypeLabel(type: string): string {
     .join("-");
 }
 
-function canTransition(status: CourtDateStatus): {
+interface RowActions {
   canEdit: boolean;
   canPostpone: boolean;
   canCancel: boolean;
   canOutcome: boolean;
-} {
+  canEditOutcome: boolean;
+  canReopen: boolean;
+}
+
+const NO_ACTIONS: RowActions = {
+  canEdit: false,
+  canPostpone: false,
+  canCancel: false,
+  canOutcome: false,
+  canEditOutcome: false,
+  canReopen: false,
+};
+
+/**
+ * Mirrors the backend: SCHEDULED → edit / postpone / cancel / record outcome; POSTPONED → the same
+ * minus postpone; HEARD → edit outcome, and reopen when the status before the outcome is known
+ * (D-132); CANCELLED → none.
+ */
+function canTransition(
+  status: CourtDateStatus,
+  statusBeforeOutcome: CourtDate["statusBeforeOutcome"]
+): RowActions {
   switch (status) {
     case "SCHEDULED":
-      return { canEdit: true, canPostpone: true, canCancel: true, canOutcome: true };
+      return { ...NO_ACTIONS, canEdit: true, canPostpone: true, canCancel: true, canOutcome: true };
     case "POSTPONED":
-      return { canEdit: true, canPostpone: false, canCancel: true, canOutcome: true };
+      return { ...NO_ACTIONS, canEdit: true, canCancel: true, canOutcome: true };
+    case "HEARD":
+      return { ...NO_ACTIONS, canEditOutcome: true, canReopen: statusBeforeOutcome != null };
     default:
-      return { canEdit: false, canPostpone: false, canCancel: false, canOutcome: false };
+      return NO_ACTIONS;
   }
 }
 
@@ -55,6 +82,8 @@ export function CourtDateListView({
   onPostpone,
   onCancel,
   onRecordOutcome,
+  onEditOutcome,
+  onReopen,
   onSelect,
 }: CourtDateListViewProps) {
   const [sortField, setSortField] = useState<SortField>("scheduledDate");
@@ -145,9 +174,8 @@ export function CourtDateListView({
         </thead>
         <tbody>
           {sorted.map((cd) => {
-            const actions = canTransition(cd.status);
-            const hasActions =
-              actions.canEdit || actions.canPostpone || actions.canCancel || actions.canOutcome;
+            const actions = canTransition(cd.status, cd.statusBeforeOutcome);
+            const hasActions = Object.values(actions).some(Boolean);
 
             return (
               <tr
@@ -231,6 +259,26 @@ export function CourtDateListView({
                             }}
                           >
                             Record Outcome
+                          </DropdownMenuItem>
+                        )}
+                        {actions.canEditOutcome && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditOutcome(cd);
+                            }}
+                          >
+                            Edit Outcome
+                          </DropdownMenuItem>
+                        )}
+                        {actions.canReopen && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onReopen(cd);
+                            }}
+                          >
+                            Reopen
                           </DropdownMenuItem>
                         )}
                       </DropdownMenuContent>

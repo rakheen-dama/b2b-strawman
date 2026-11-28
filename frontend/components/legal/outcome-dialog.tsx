@@ -22,30 +22,58 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { outcomeSchema, type OutcomeFormData } from "@/lib/schemas/legal";
-import { recordOutcome } from "@/lib/actions/court-dates";
+import { editOutcome, recordOutcome } from "@/lib/actions/court-dates";
 
 interface OutcomeDialogProps {
   slug: string;
   courtDateId: string;
+  /**
+   * "record" (default) records the outcome of an open court date; "edit" corrects the outcome of a
+   * HEARD one (D-132), prefilled with `currentOutcome`.
+   */
+  mode?: "record" | "edit";
+  currentOutcome?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
 }
 
+const COPY = {
+  record: {
+    title: "Record Outcome",
+    description: "Record the outcome of this court date hearing.",
+    submit: "Record Outcome",
+    submitting: "Recording...",
+    failed: "Failed to record outcome",
+  },
+  edit: {
+    title: "Edit Outcome",
+    description:
+      "Correct the recorded outcome of this court date. The previous outcome stays in the audit log.",
+    submit: "Save Outcome",
+    submitting: "Saving...",
+    failed: "Failed to edit the outcome",
+  },
+} as const;
+
 export function OutcomeDialog({
   slug,
   courtDateId,
+  mode = "record",
+  currentOutcome,
   open,
   onOpenChange,
   onSuccess,
 }: OutcomeDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const copy = COPY[mode];
+  const initialOutcome = mode === "edit" ? (currentOutcome ?? "") : "";
 
   const form = useForm<OutcomeFormData>({
     resolver: zodResolver(outcomeSchema),
     defaultValues: {
-      outcome: "",
+      outcome: initialOutcome,
     },
   });
 
@@ -54,13 +82,16 @@ export function OutcomeDialog({
     setIsSubmitting(true);
 
     try {
-      const result = await recordOutcome(slug, courtDateId, values);
+      const result =
+        mode === "edit"
+          ? await editOutcome(slug, courtDateId, values)
+          : await recordOutcome(slug, courtDateId, values);
       if (result.success) {
         form.reset();
         onOpenChange(false);
         onSuccess?.();
       } else {
-        setError(result.error ?? "Failed to record outcome");
+        setError(result.error ?? copy.failed);
       }
     } catch {
       setError("An unexpected error occurred");
@@ -75,15 +106,15 @@ export function OutcomeDialog({
       onOpenChange={(v) => {
         if (v) {
           setError(null);
-          form.reset();
+          form.reset({ outcome: initialOutcome });
         }
         onOpenChange(v);
       }}
     >
       <DialogContent data-testid="outcome-dialog">
         <DialogHeader>
-          <DialogTitle>Record Outcome</DialogTitle>
-          <DialogDescription>Record the outcome of this court date hearing.</DialogDescription>
+          <DialogTitle>{copy.title}</DialogTitle>
+          <DialogDescription>{copy.description}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -118,7 +149,7 @@ export function OutcomeDialog({
                 Cancel
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Recording..." : "Record Outcome"}
+                {isSubmitting ? copy.submitting : copy.submit}
               </Button>
             </DialogFooter>
           </form>

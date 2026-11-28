@@ -52,6 +52,14 @@ public class CourtDate {
   @Column(name = "outcome", columnDefinition = "TEXT")
   private String outcome;
 
+  /**
+   * The status this court date had when its outcome was recorded (SCHEDULED or POSTPONED), so a
+   * reopen can return to it (D-132, tenant V38). Null unless HEARD, and null for an outcome
+   * recorded before V38 whose prior status the audit trail could not prove.
+   */
+  @Column(name = "status_before_outcome", length = 20)
+  private String statusBeforeOutcome;
+
   @Column(name = "reminder_days", nullable = false)
   private int reminderDays;
 
@@ -176,6 +184,14 @@ public class CourtDate {
 
   public void setOutcome(String outcome) {
     this.outcome = outcome;
+  }
+
+  public String getStatusBeforeOutcome() {
+    return statusBeforeOutcome;
+  }
+
+  public void setStatusBeforeOutcome(String statusBeforeOutcome) {
+    this.statusBeforeOutcome = statusBeforeOutcome;
   }
 
   public int getReminderDays() {

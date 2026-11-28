@@ -421,6 +421,9 @@ public class ActivityMessageFormatter {
       case "court_date.cancelled" -> "%s cancelled a court date".formatted(actorName);
       case "court_date.outcome_recorded" ->
           "%s recorded the outcome of a court date".formatted(actorName);
+      case "court_date.outcome_updated" ->
+          "%s corrected the outcome of a court date".formatted(actorName);
+      case "court_date.reopened" -> "%s reopened a court date".formatted(actorName);
       case "prescription_tracker.created" -> {
         String prescribes = date(details, "prescription_date");
         yield prescribes != null

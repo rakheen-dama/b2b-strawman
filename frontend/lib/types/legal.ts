@@ -27,6 +27,11 @@ export interface CourtDate {
   description: string | null;
   status: CourtDateStatus;
   outcome: string | null;
+  /**
+   * HEARD only: the status a reopen returns to (D-132) — SCHEDULED, or POSTPONED for a postponed
+   * original. Null when unknown (an outcome recorded before it was tracked), so Reopen is not offered.
+   */
+  statusBeforeOutcome?: "SCHEDULED" | "POSTPONED" | null;
   reminderDays: number;
   createdBy: string;
   createdAt: string;

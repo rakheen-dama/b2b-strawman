@@ -3,6 +3,9 @@ package io.b2mash.b2b.b2bstrawman.customerbackend.service;
 import static io.b2mash.b2b.b2bstrawman.testutil.TestCustomerFactory.createActiveCustomer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
 import io.b2mash.b2b.b2bstrawman.config.KaziTime;
@@ -24,6 +27,7 @@ import io.b2mash.b2b.b2bstrawman.portal.notification.PortalDigestContentAssemble
 import io.b2mash.b2b.b2bstrawman.project.Project;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.provisioning.TenantProvisioningService;
+import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarService.CancelRequest;
@@ -48,6 +52,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
@@ -79,13 +84,22 @@ class DeadlinePortalSyncIntegrationTest {
   private static final String DESCRIPTION = "Privileged: client admitted liability";
   private static final String NOTES = "Cause: slip at Sandton City";
   private static final String OUTCOME = "Judgment for plaintiff, costs reserved";
+  private static final String CORRECTED_OUTCOME = "Corrected: absolution from the instance";
   private static final String CANCEL_REASON = "Client settled privately";
   private static final String POSTPONE_REASON = "Court roll full, judge recused";
   private static final String INTERRUPTION_REASON = "Summons served 2026-10-01";
   private static final String MEMBER_NAME = "Deadline Sync Owner";
+  private static final String MEMBER_SUBJECT = "user_deadline_sync_633b";
   private static final List<String> FIRM_ONLY =
       List.of(
-          JUDGE, DESCRIPTION, NOTES, OUTCOME, CANCEL_REASON, POSTPONE_REASON, INTERRUPTION_REASON);
+          JUDGE,
+          DESCRIPTION,
+          NOTES,
+          OUTCOME,
+          CORRECTED_OUTCOME,
+          CANCEL_REASON,
+          POSTPONE_REASON,
+          INTERRUPTION_REASON);
 
   @Autowired private MockMvc mockMvc;
   @Autowired private TenantProvisioningService provisioningService;
@@ -119,7 +133,7 @@ class DeadlinePortalSyncIntegrationTest {
             TestMemberHelper.syncMember(
                 mockMvc,
                 ORG_ID,
-                "user_deadline_sync_633b",
+                MEMBER_SUBJECT,
                 "deadline_sync_633b@test.com",
                 MEMBER_NAME,
                 "owner"));
@@ -399,6 +413,120 @@ class DeadlinePortalSyncIntegrationTest {
         .isEmpty();
   }
 
+  // ── D-132: correcting a recorded outcome ──
+
+  @Test
+  void editingAnOutcomeLeavesThePortalRowAsItWasAndNeverSendsTheOutcome() throws Exception {
+    UUID id = createCourtDate("HEARING", today().plusDays(5), COURT, "2026/8001");
+    inTenant(() -> courtCalendarService.recordOutcome(id, new OutcomeRequest(OUTCOME)));
+    PortalDeadlineView before = courtRow(ownerId, id);
+    assertThat(before.status()).isEqualTo("COMPLETED");
+    int scheduledBefore = scheduledEventsFor(id).size();
+
+    editOutcome(id, CORRECTED_OUTCOME);
+
+    PortalDeadlineView after = courtRow(ownerId, id);
+    assertThat(after).isEqualTo(before); // same status, copy and lastSyncedAt: nothing re-synced
+    assertThat(scheduledEventsFor(id)).hasSize(scheduledBefore);
+    assertThat(cancelledEventsFor(id)).isEmpty();
+    assertNoLeak(after);
+    PortalDeadlineResponse detail =
+        inCustomer(() -> portalDeadlineService.getForContact("COURT_DATE", id));
+    assertThat(detail.status()).isEqualTo("COMPLETED");
+    for (String s : FIRM_ONLY) {
+      assertThat(detail.label()).doesNotContain(s);
+      assertThat(detail.descriptionSanitised()).doesNotContain(s);
+    }
+  }
+
+  @Test
+  void reopeningAHeardHearingRestoresItsDerivedPortalStatus() throws Exception {
+    UUID dueSoon = createCourtDate("HEARING", today().plusDays(5), COURT, "2026/8101");
+    UUID upcoming = createCourtDate("HEARING", today().plusDays(20), COURT, "2026/8102");
+    UUID overdue = createCourtDate("HEARING", today().minusDays(3), COURT, "2026/8103");
+    for (UUID id : List.of(dueSoon, upcoming, overdue)) {
+      inTenant(() -> courtCalendarService.recordOutcome(id, new OutcomeRequest(OUTCOME)));
+      assertThat(courtRow(ownerId, id).status()).isEqualTo("COMPLETED");
+      reopen(id);
+    }
+
+    assertThat(courtRow(ownerId, dueSoon).status()).isEqualTo("DUE_SOON");
+    assertThat(courtRow(ownerId, upcoming).status()).isEqualTo("UPCOMING");
+    assertThat(courtRow(ownerId, overdue).status()).isEqualTo("OVERDUE");
+    assertThat(portalList("DUE_SOON")).extracting(PortalDeadlineResponse::id).contains(dueSoon);
+    assertThat(portalList("UPCOMING")).extracting(PortalDeadlineResponse::id).contains(upcoming);
+    assertThat(portalList("OVERDUE")).extracting(PortalDeadlineResponse::id).contains(overdue);
+    assertThat(portalList("COMPLETED"))
+        .extracting(PortalDeadlineResponse::id)
+        .doesNotContain(dueSoon, upcoming, overdue);
+    for (UUID id : List.of(dueSoon, upcoming, overdue)) {
+      PortalDeadlineView row = courtRow(ownerId, id);
+      assertNoLeak(row);
+      assertThat(row.label()).isEqualTo("Hearing — Johannesburg High Court");
+      assertThat(scheduledEventsFor(id).getLast().status()).isEqualTo("SCHEDULED");
+    }
+  }
+
+  @Test
+  void reopeningAPostponedOriginalKeepsItOffThePortal() throws Exception {
+    UUID originalId = createCourtDate("HEARING", today().plusDays(20), COURT, "2026/8201");
+    UUID newId =
+        inTenant(
+            () ->
+                courtCalendarService
+                    .postponeCourtDate(
+                        originalId, new PostponeRequest(today().plusDays(40), POSTPONE_REASON))
+                    .id());
+    inTenant(() -> courtCalendarService.recordOutcome(originalId, new OutcomeRequest(OUTCOME)));
+    PortalDeadlineView replacementBefore = courtRow(ownerId, newId);
+
+    reopen(originalId);
+
+    assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(ownerId, "COURT_DATE", originalId))
+        .isEmpty();
+    assertThat(scheduledEventsFor(originalId))
+        .extracting(CourtDateScheduledEvent::status)
+        .containsExactly("SCHEDULED"); // only the create — the reopen never re-publishes it
+    assertThat(cancelledEventsFor(originalId))
+        .extracting(CourtDateCancelledEvent::reason)
+        .containsOnly("POSTPONED");
+    assertThat(courtRow(ownerId, newId)).isEqualTo(replacementBefore);
+    assertThat(portalList(null))
+        .extracting(PortalDeadlineResponse::id)
+        .contains(newId)
+        .doesNotContain(originalId);
+  }
+
+  @Test
+  void cancellingAfterAReopenFollowsTheCancelRule() throws Exception {
+    // A reopened SCHEDULED hearing that is then cancelled stays on the portal as Cancelled (D-130).
+    UUID scheduled = createCourtDate("HEARING", today().plusDays(12), COURT, "2026/8301");
+    inTenant(() -> courtCalendarService.recordOutcome(scheduled, new OutcomeRequest(OUTCOME)));
+    reopen(scheduled);
+    inTenant(
+        () -> courtCalendarService.cancelCourtDate(scheduled, new CancelRequest(CANCEL_REASON)));
+    PortalDeadlineView cancelledRow = courtRow(ownerId, scheduled);
+    assertThat(cancelledRow.status()).isEqualTo("CANCELLED");
+    assertNoLeak(cancelledRow);
+
+    // A reopened POSTPONED original that is then cancelled stays off the portal (#1901).
+    UUID originalId = createCourtDate("HEARING", today().plusDays(14), COURT, "2026/8302");
+    UUID newId =
+        inTenant(
+            () ->
+                courtCalendarService
+                    .postponeCourtDate(
+                        originalId, new PostponeRequest(today().plusDays(44), POSTPONE_REASON))
+                    .id());
+    inTenant(() -> courtCalendarService.recordOutcome(originalId, new OutcomeRequest(OUTCOME)));
+    reopen(originalId);
+    inTenant(
+        () -> courtCalendarService.cancelCourtDate(originalId, new CancelRequest(CANCEL_REASON)));
+    assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(ownerId, "COURT_DATE", originalId))
+        .isEmpty();
+    assertThat(courtRow(ownerId, newId).status()).isEqualTo("UPCOMING");
+  }
+
   @Test
   void blankCourtReferenceFallsBackToHumanisedCopy() {
     UUID id = createCourtDate("HEARING", today().plusDays(20), COURT, null);
@@ -538,6 +666,24 @@ class DeadlinePortalSyncIntegrationTest {
   }
 
   // ── helpers ──
+
+  private void editOutcome(UUID id, String outcome) throws Exception {
+    mockMvc
+        .perform(
+            put("/api/court-dates/" + id + "/outcome")
+                .with(TestJwtFactory.ownerJwt(ORG_ID, MEMBER_SUBJECT))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"outcome\": \"%s\"}".formatted(outcome)))
+        .andExpect(status().isOk());
+  }
+
+  private void reopen(UUID id) throws Exception {
+    mockMvc
+        .perform(
+            post("/api/court-dates/" + id + "/reopen")
+                .with(TestJwtFactory.ownerJwt(ORG_ID, MEMBER_SUBJECT)))
+        .andExpect(status().isOk());
+  }
 
   private UUID createCourtDate(String type, LocalDate date, String court, String reference) {
     return inTenant(

@@ -7,6 +7,7 @@ import { EditCourtDateDialog } from "@/components/legal/edit-court-date-dialog";
 import { PostponeDialog } from "@/components/legal/postpone-dialog";
 import { CancelCourtDateDialog } from "@/components/legal/cancel-court-date-dialog";
 import { OutcomeDialog } from "@/components/legal/outcome-dialog";
+import { ReopenCourtDateDialog } from "@/components/legal/reopen-court-date-dialog";
 import { CreateCourtDateDialog } from "@/components/legal/create-court-date-dialog";
 import { PrescriptionTrackerList } from "@/components/legal/prescription-tracker-list";
 import { fetchCourtDates, fetchPrescriptionTrackers } from "@/lib/actions/court-dates";
@@ -31,6 +32,8 @@ export function ProjectCourtDatesTab({
   const [postponeTarget, setPostponeTarget] = useState<CourtDate | null>(null);
   const [cancelTarget, setCancelTarget] = useState<CourtDate | null>(null);
   const [outcomeTarget, setOutcomeTarget] = useState<CourtDate | null>(null);
+  const [editOutcomeTarget, setEditOutcomeTarget] = useState<CourtDate | null>(null);
+  const [reopenTarget, setReopenTarget] = useState<CourtDate | null>(null);
 
   const { data, isLoading, mutate } = useSWR(
     `project-court-dates-${projectId}`,
@@ -69,6 +72,8 @@ export function ProjectCourtDatesTab({
           onPostpone={setPostponeTarget}
           onCancel={setCancelTarget}
           onRecordOutcome={setOutcomeTarget}
+          onEditOutcome={setEditOutcomeTarget}
+          onReopen={setReopenTarget}
           onSelect={() => {}}
         />
       )}
@@ -134,6 +139,35 @@ export function ProjectCourtDatesTab({
           onOpenChange={(open) => !open && setOutcomeTarget(null)}
           onSuccess={() => {
             setOutcomeTarget(null);
+            mutate();
+          }}
+        />
+      )}
+
+      {editOutcomeTarget && (
+        <OutcomeDialog
+          slug={slug}
+          courtDateId={editOutcomeTarget.id}
+          mode="edit"
+          currentOutcome={editOutcomeTarget.outcome}
+          open={!!editOutcomeTarget}
+          onOpenChange={(open) => !open && setEditOutcomeTarget(null)}
+          onSuccess={() => {
+            setEditOutcomeTarget(null);
+            mutate();
+          }}
+        />
+      )}
+
+      {reopenTarget?.statusBeforeOutcome && (
+        <ReopenCourtDateDialog
+          slug={slug}
+          courtDateId={reopenTarget.id}
+          reopensTo={reopenTarget.statusBeforeOutcome}
+          open={!!reopenTarget}
+          onOpenChange={(open) => !open && setReopenTarget(null)}
+          onSuccess={() => {
+            setReopenTarget(null);
             mutate();
           }}
         />

@@ -142,6 +142,34 @@ export async function recordOutcome(
   }
 }
 
+/** D-132: corrects the recorded outcome of a HEARD court date (it stays HEARD). */
+export async function editOutcome(
+  slug: string,
+  id: string,
+  data: { outcome: string }
+): Promise<ActionResult> {
+  try {
+    await api.put(`/api/court-dates/${id}/outcome`, data);
+    revalidatePath(`/org/${slug}/diary`);
+    return { success: true };
+  } catch (error) {
+    const message = error instanceof ApiError ? error.message : "Failed to edit the outcome";
+    return { success: false, error: message };
+  }
+}
+
+/** D-132: undoes a recorded outcome — the court date goes back to Scheduled or Postponed. */
+export async function reopenCourtDate(slug: string, id: string): Promise<ActionResult> {
+  try {
+    await api.post(`/api/court-dates/${id}/reopen`);
+    revalidatePath(`/org/${slug}/diary`);
+    return { success: true };
+  } catch (error) {
+    const message = error instanceof ApiError ? error.message : "Failed to reopen the court date";
+    return { success: false, error: message };
+  }
+}
+
 // ── Prescription Tracker actions ───────────────────────────────────
 
 export async function fetchPrescriptionTrackers(filters?: {

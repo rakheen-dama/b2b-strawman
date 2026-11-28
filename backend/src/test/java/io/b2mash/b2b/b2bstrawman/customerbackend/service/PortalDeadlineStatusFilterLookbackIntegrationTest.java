@@ -192,7 +192,7 @@ class PortalDeadlineStatusFilterLookbackIntegrationTest {
   }
 
   private List<PortalDeadlineResponse> list(LocalDate from, LocalDate to, String status) {
-    return inCustomer(() -> service().listForContact(from, to, status));
+    return inCustomer(() -> service().listForContact(from, to, null, status));
   }
 
   private static List<UUID> ids(List<PortalDeadlineResponse> rows) {

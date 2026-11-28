@@ -36,7 +36,8 @@ public class PortalDeadlineController {
    * Lists deadlines visible to the authenticated portal contact's customer. Defaults to {@code
    * today..today+60d} when {@code from}/{@code to} are omitted, except that the {@code OVERDUE},
    * {@code COMPLETED} and {@code CANCELLED} filters have no lower bound when {@code from} is
-   * omitted (D-127; computed by the service).
+   * omitted (D-127). {@code within=<N>d} (1..365) sets the upper bound to today+N instead of the
+   * 60-day default; it cannot be combined with {@code to} (400). All computed by the service.
    */
   @GetMapping
   public ResponseEntity<List<PortalDeadlineResponse>> list(
@@ -44,8 +45,9 @@ public class PortalDeadlineController {
           LocalDate from,
       @RequestParam(value = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
           LocalDate to,
+      @RequestParam(value = "within", required = false) String within,
       @RequestParam(value = "status", required = false) String status) {
-    return ResponseEntity.ok(portalDeadlineService.listForContact(from, to, status));
+    return ResponseEntity.ok(portalDeadlineService.listForContact(from, to, within, status));
   }
 
   /**

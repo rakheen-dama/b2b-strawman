@@ -13,13 +13,15 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 
 /**
  * Service backing the portal deadline endpoints (Epic 497A). Owns the module gate, default
- * date-range computation (today..today+60d; no lower bound for the past-looking status filters,
- * D-127), read-model queries, and response-record mapping so the controller stays thin per
- * CLAUDE.md controller discipline.
+ * date-range computation (today..today+60d, or today..today+N for {@code within=<N>d}; no lower
+ * bound for the past-looking status filters, D-127), read-model queries, and response-record
+ * mapping so the controller stays thin per CLAUDE.md controller discipline.
  *
  * <p>Status is derived at read time (G89-F71): every response carries {@link
  * PortalDeadlineStatus#effective} on {@code LocalDate.now(clock)}, and the {@code status} filter
@@ -42,6 +44,12 @@ public class PortalDeadlineService {
 
   /** Default list window when {@code to} is not supplied by the caller. */
   private static final int DEFAULT_LOOKAHEAD_DAYS = 60;
+
+  /** Largest {@code within=<N>d} window a caller may ask for. */
+  private static final int MAX_WITHIN_DAYS = 365;
+
+  /** {@code within} is a whole number of days with a {@code d} suffix, e.g. {@code 14d}. */
+  private static final Pattern WITHIN_PATTERN = Pattern.compile("([0-9]{1,3})d");
 
   /**
    * Status filters that look into the past (D-127): an overdue deadline is due before today, and a
@@ -77,7 +85,11 @@ public class PortalDeadlineService {
    * Lists deadlines visible to the authenticated portal contact's customer, ordered by due date.
    *
    * <ul>
-   *   <li>Null {@code to} defaults to {@code today+60d}.
+   *   <li>Null {@code to} defaults to {@code today+60d}, or to {@code today+N} when {@code
+   *       within=<N>d} is sent (N from 1 to 365, on the same SA-calendar today). The portal home
+   *       card sends {@code within=14d}. {@code within} only moves the upper bound; the lower bound
+   *       follows the rules below. Sending both {@code within} and {@code to} is a 400, as is a
+   *       malformed or out-of-range {@code within}. A blank {@code within} counts as absent.
    *   <li>Null {@code from} defaults to {@code today} for "all statuses", {@code UPCOMING} and
    *       {@code DUE_SOON}. For {@code OVERDUE}, {@code COMPLETED} and {@code CANCELLED} it means
    *       no lower bound (D-127): those rows are mostly due before today, so a window starting at
@@ -89,7 +101,8 @@ public class PortalDeadlineService {
    *       returning an empty list.
    * </ul>
    */
-  public List<PortalDeadlineResponse> listForContact(LocalDate from, LocalDate to, String status) {
+  public List<PortalDeadlineResponse> listForContact(
+      LocalDate from, LocalDate to, String within, String status) {
     requireDeadlinesEnabled();
     LocalDate today = LocalDate.now(clock);
     String normalisedStatus = null;
@@ -111,7 +124,12 @@ public class PortalDeadlineService {
     } else {
       effectiveFrom = today;
     }
-    LocalDate effectiveTo = to != null ? to : today.plusDays(DEFAULT_LOOKAHEAD_DAYS);
+    Integer withinDays = parseWithinDays(within);
+    if (withinDays != null && to != null) {
+      throw new InvalidStateException("Invalid window", "Send either within or to, not both");
+    }
+    LocalDate effectiveTo =
+        to != null ? to : today.plusDays(withinDays != null ? withinDays : DEFAULT_LOOKAHEAD_DAYS);
     if (effectiveFrom != null && effectiveFrom.isAfter(effectiveTo)) {
       throw new InvalidStateException("Invalid date range", "from must be on or before to");
     }
@@ -136,6 +154,25 @@ public class PortalDeadlineService {
         .findByCustomerIdAndSourceEntityAndId(customerId, sourceEntity, id)
         .map(v -> toResponse(v, today))
         .orElseThrow(() -> new ResourceNotFoundException("Deadline", id));
+  }
+
+  /**
+   * Parses {@code within=<N>d} into N. Null or blank → null (not sent); anything other than a whole
+   * number of days from 1 to {@link #MAX_WITHIN_DAYS} with a {@code d} suffix → 400.
+   */
+  private static Integer parseWithinDays(String within) {
+    if (within == null || within.isBlank()) {
+      return null;
+    }
+    Matcher m = WITHIN_PATTERN.matcher(within);
+    if (m.matches()) {
+      int days = Integer.parseInt(m.group(1));
+      if (days >= 1 && days <= MAX_WITHIN_DAYS) {
+        return days;
+      }
+    }
+    throw new InvalidStateException(
+        "Invalid window", "within must be a whole number of days from 1d to 365d");
   }
 
   // ── Gates ─────────────────────────────────────────────────────────────

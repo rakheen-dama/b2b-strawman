@@ -1,0 +1,14 @@
+Sat Nov 28 11:26:37 UTC 2026
+{
+  "allChecksPass": true,
+  "checks": 26,
+  "failed": [],
+  "deferred": [
+    {
+      "item": "weekly digest 'Upcoming deadlines' excludes a cancelled hearing",
+      "reason": "the digest is sent by a weekly scheduler; no firm or portal UI action triggers it. Covered by DeadlinePortalSyncIntegrationTest.theDigestDoesNotListACancelledHearingAsUpcoming (real assembler, real rows from a firm-service cancel)."
+    }
+  ]
+}
+exit=0
+Sat Nov 28 11:26:47 UTC 2026

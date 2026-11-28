@@ -225,14 +225,16 @@ class PortalDeadlineBackfillRunnerTest {
   }
 
   @Test
-  void reconcileRemovesARowWhoseCourtDateWasCancelledMidRun() {
-    // Race (D7, 633A precedent): the backfill read X and Y, then X was cancelled and Y heard (their
-    // AFTER_COMMIT listeners ran before our upsert), then the backfill wrote stale rows for both.
-    UUID[] ids = new UUID[2];
+  void reconcileKeepsACourtDateCancelledMidRunAsCancelledAndRemovesAPostponedOne() {
+    // Race (D7, 633A precedent): the backfill read X, Y and Z, then X was cancelled, Y heard and Z
+    // postponed (their AFTER_COMMIT listeners ran before our upsert), then the backfill wrote stale
+    // rows for all three. D-130: the live cancel keeps the row as CANCELLED, so reconcile must too.
+    UUID[] ids = new UUID[3];
     inTenantTx(
         () -> {
           ids[0] = court("SCHEDULED", LocalDate.of(2030, 4, 1));
           ids[1] = court("SCHEDULED", LocalDate.of(2030, 4, 2));
+          ids[2] = court("SCHEDULED", LocalDate.of(2030, 4, 3));
           return null;
         });
     var written =
@@ -240,7 +242,9 @@ class PortalDeadlineBackfillRunnerTest {
             DeadlinePortalSyncService.courtDateSource(
                 ids[0], ownerId, matterId, "HEARING", LocalDate.of(2030, 4, 1), COURT, null, null),
             DeadlinePortalSyncService.courtDateSource(
-                ids[1], ownerId, matterId, "HEARING", LocalDate.of(2030, 4, 2), COURT, null, null));
+                ids[1], ownerId, matterId, "HEARING", LocalDate.of(2030, 4, 2), COURT, null, null),
+            DeadlinePortalSyncService.courtDateSource(
+                ids[2], ownerId, matterId, "HEARING", LocalDate.of(2030, 4, 3), COURT, null, null));
     written.forEach(syncService::upsertFromDeadline);
     inTenantTx(
         () -> {
@@ -250,6 +254,9 @@ class PortalDeadlineBackfillRunnerTest {
           var y = courtDateRepository.findById(ids[1]).orElseThrow();
           y.setStatus("HEARD");
           courtDateRepository.save(y);
+          var z = courtDateRepository.findById(ids[2]).orElseThrow();
+          z.setStatus("POSTPONED");
+          courtDateRepository.save(z);
           return null;
         });
 
@@ -257,9 +264,35 @@ class PortalDeadlineBackfillRunnerTest {
         fixedClockService.reconcile(ORG_ID, mapping.getSchemaName(), mapping.getShardId(), written);
 
     assertThat(removed).isEqualTo(1);
-    assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(ownerId, "COURT_DATE", ids[0]))
-        .isEmpty();
+    PortalDeadlineView cancelled = ownerRow("COURT_DATE", ids[0]);
+    assertThat(cancelled.status()).isEqualTo("CANCELLED");
+    assertThat(cancelled.dueDate()).isEqualTo(LocalDate.of(2030, 4, 1));
+    assertNoLeak(cancelled);
     assertThat(ownerRow("COURT_DATE", ids[1]).status()).isEqualTo("COMPLETED");
+    assertThat(deadlineRepo.findByCustomerIdAndSourceEntityAndId(ownerId, "COURT_DATE", ids[2]))
+        .isEmpty();
+  }
+
+  @Test
+  void backfillLeavesACancelledRowTheLiveSyncKeptAlone() {
+    // The live cancel listener kept cancelledCourt's row as CANCELLED (D-130); the backfill reads
+    // only SCHEDULED court dates, so it neither re-creates nor removes that row.
+    syncService.upsertFromDeadline(
+        DeadlinePortalSyncService.courtDateSource(
+            cancelledCourt,
+            ownerId,
+            matterId,
+            "HEARING",
+            LocalDate.of(2030, 3, 1),
+            COURT,
+            "2026/1234",
+            "CANCELLED"));
+
+    fixedClockRunner.backfillTenant(mapping);
+
+    PortalDeadlineView row = ownerRow("COURT_DATE", cancelledCourt);
+    assertThat(row.status()).isEqualTo("CANCELLED");
+    assertThat(row.dueDate()).isEqualTo(LocalDate.of(2030, 3, 1));
   }
 
   @Test

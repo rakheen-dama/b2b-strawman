@@ -1,0 +1,42 @@
+Scope: all 5 workspace projects
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: esbuild@0.27.7, unrs-resolver@1.11.1.               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 671ms using pnpm v10.26.1
+install exit=0
+
+> portal@0.1.0 lint /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal
+> eslint
+
+
+/Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal/app/accept/[token]/acceptance-page.tsx
+  251:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal/app/login/page.tsx
+   47:7   warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/set-state-in-effect')
+  143:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  199:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 4 problems (0 errors, 4 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+lint exit=0
+
+> portal@0.1.0 typecheck /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal
+> next typegen && tsc --noEmit -p .
+
+Generating route types...
+✓ Types generated successfully
+typecheck exit=0
+
+> portal@0.1.0 format:check /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+format exit=0

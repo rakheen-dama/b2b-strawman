@@ -1,0 +1,108 @@
+10:31:26.556 [main] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from file:/Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/backend/target/test-classes/archunit.properties
+10:31:26.670 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest]: DeadlinePortalSyncIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:31:26.832 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.b2mash.b2b.b2bstrawman.BackendApplication for test class io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[ERROR] Tests run: 17, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 26.14 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.cancellingAPostponedOriginalKeepsItOffThePortal -- Time elapsed: 0.030 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Expecting actual:
+  ["POSTPONED", "CANCELLED"]
+to contain exactly (and in same order):
+  ["POSTPONED"]
+but some elements were not expected:
+  ["CANCELLED"]
+
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.cancellingAPostponedOriginalKeepsItOffThePortal(DeadlinePortalSyncIntegrationTest.java:370)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.cancelKeepsTheRowAsCancelledWithTheSanitisedCopyOnly -- Time elapsed: 0.014 s <<< ERROR!
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.courtRow(DeadlinePortalSyncIntegrationTest.java:619)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.cancelKeepsTheRowAsCancelledWithTheSanitisedCopyOnly(DeadlinePortalSyncIntegrationTest.java:282)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.aCancelledHearingReadsCancelledInThePortalAndNeverAsUpcoming -- Time elapsed: 0.027 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[Cancelled filter lists both, past and future] 
+Expecting actual:
+  []
+to contain exactly (and in same order):
+  [(d6916165-52a4-4268-a2bb-a340a62cab68, "CANCELLED"),
+    (fb05961d-92d1-44f9-9bb8-db09436e6b94, "CANCELLED")]
+but could not find the following elements:
+  [(d6916165-52a4-4268-a2bb-a340a62cab68, "CANCELLED"),
+    (fb05961d-92d1-44f9-9bb8-db09436e6b94, "CANCELLED")]
+
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.aCancelledHearingReadsCancelledInThePortalAndNeverAsUpcoming(DeadlinePortalSyncIntegrationTest.java:309)
+
+[ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.823 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.customerbackend.service.PortalDeadlineBackfillRunnerTest
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.PortalDeadlineBackfillRunnerTest.reconcileKeepsACourtDateCancelledMidRunAsCancelledAndRemovesAPostponedOne -- Time elapsed: 0.013 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 1
+ but was: 2
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.PortalDeadlineBackfillRunnerTest.reconcileKeepsACourtDateCancelledMidRunAsCancelledAndRemovesAPostponedOne(PortalDeadlineBackfillRunnerTest.java:266)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.PortalDeadlineBackfillRunnerTest.backfillLeavesACancelledRowTheLiveSyncKeptAlone -- Time elapsed: 0.015 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "CANCELLED"
+ but was: "UPCOMING"
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.PortalDeadlineBackfillRunnerTest.backfillLeavesACancelledRowTheLiveSyncKeptAlone(PortalDeadlineBackfillRunnerTest.java:294)
+
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.355 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlineCopyRuleTest
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlineCopyRuleTest.courtDateCopy -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "CANCELLED"
+ but was: null
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlineCopyRuleTest.courtDateCopy(DeadlineCopyRuleTest.java:169)
+
+[ERROR] Failures: 
+[ERROR]   DeadlineCopyRuleTest.courtDateCopy:169 
+expected: "CANCELLED"
+ but was: null
+[ERROR]   DeadlinePortalSyncIntegrationTest.aCancelledHearingReadsCancelledInThePortalAndNeverAsUpcoming:309 [Cancelled filter lists both, past and future] 
+Expecting actual:
+  []
+to contain exactly (and in same order):
+  [(d6916165-52a4-4268-a2bb-a340a62cab68, "CANCELLED"),
+    (fb05961d-92d1-44f9-9bb8-db09436e6b94, "CANCELLED")]
+but could not find the following elements:
+  [(d6916165-52a4-4268-a2bb-a340a62cab68, "CANCELLED"),
+    (fb05961d-92d1-44f9-9bb8-db09436e6b94, "CANCELLED")]
+
+[ERROR]   DeadlinePortalSyncIntegrationTest.cancellingAPostponedOriginalKeepsItOffThePortal:370 
+Expecting actual:
+  ["POSTPONED", "CANCELLED"]
+to contain exactly (and in same order):
+  ["POSTPONED"]
+but some elements were not expected:
+  ["CANCELLED"]
+
+[ERROR]   PortalDeadlineBackfillRunnerTest.backfillLeavesACancelledRowTheLiveSyncKeptAlone:294 
+expected: "CANCELLED"
+ but was: "UPCOMING"
+[ERROR]   PortalDeadlineBackfillRunnerTest.reconcileKeepsACourtDateCancelledMidRunAsCancelledAndRemovesAPostponedOne:266 
+expected: 1
+ but was: 2
+[ERROR] Errors: 
+[ERROR]   DeadlinePortalSyncIntegrationTest.cancelKeepsTheRowAsCancelledWithTheSanitisedCopyOnly:282->courtRow:619 » NoSuchElement No value present
+[ERROR] Tests run: 29, Failures: 5, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+exit=1

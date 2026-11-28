@@ -155,6 +155,22 @@ class DeadlineCopyRuleTest {
     assertThat(heard.overrideStatus()).isEqualTo("COMPLETED");
     assertThat(heard.descriptionRaw()).isEqualTo("2026/1234");
 
+    // D-130: a cancelled hearing stays on the portal as CANCELLED, with the same sanitised copy.
+    DeadlineSource cancelled =
+        DeadlinePortalSyncService.courtDateSource(
+            ID,
+            CUSTOMER,
+            MATTER,
+            "HEARING",
+            DATE,
+            "Johannesburg High Court",
+            "2026/1234",
+            "CANCELLED");
+    assertThat(cancelled.overrideStatus()).isEqualTo("CANCELLED");
+    assertThat(cancelled.label()).isEqualTo("Hearing — Johannesburg High Court");
+    assertThat(cancelled.descriptionRaw()).isEqualTo("2026/1234");
+    assertThat(cancelled.dueDate()).isEqualTo(DATE);
+
     DeadlineSource blankCourt =
         DeadlinePortalSyncService.courtDateSource(
             ID, CUSTOMER, MATTER, "HEARING", DATE, "  ", null, "SCHEDULED");

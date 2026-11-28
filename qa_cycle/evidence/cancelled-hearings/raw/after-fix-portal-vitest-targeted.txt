@@ -1,0 +1,10 @@
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/wt-fix-cancelled-hearings/portal
+
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  12:34:56
+   Duration  745ms (transform 169ms, setup 107ms, import 462ms, tests 210ms, environment 350ms)
+
+exit=0

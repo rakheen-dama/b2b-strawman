@@ -29,6 +29,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * private — same package) so the sanitiser, the copy rule, the owning-client rule and the status
  * derivation are the live path's. "Today" is South African business time from the injected {@link
  * Clock}. {@code FILING_SCHEDULE} stays dormant (ADR-330).
+ *
+ * <p>Cancelled court dates are not read (D-130): a cancel made through the live path already keeps
+ * its row as {@code CANCELLED}, and the backfill never removes a row it did not write. Court dates
+ * cancelled before D-130 have no row and are not re-created — a CANCELLED court date cannot be told
+ * apart from a cancelled POSTPONED original, which must stay off the portal.
  */
 @Service
 public class PortalDeadlineBackfillService {
@@ -40,6 +45,10 @@ public class PortalDeadlineBackfillService {
    * #currentTracker} so the backfill read and the reconcile re-read cannot drift.
    */
   private static final List<String> DEAD_TRACKER_STATUSES = List.of("INTERRUPTED", "EXPIRED");
+
+  /** Court-date statuses whose portal row stays on the portal (POSTPONED is removed, B4). */
+  private static final List<String> PORTAL_COURT_STATUSES =
+      List.of(SCHEDULED, "HEARD", "CANCELLED");
 
   private final CourtDateRepository courtDateRepository;
   private final PrescriptionTrackerRepository prescriptionTrackerRepository;
@@ -104,10 +113,10 @@ public class PortalDeadlineBackfillService {
    * D7 (633A precedent, PR #1730): a cancel / postpone / outcome / interrupt that committed between
    * our tenant read and our upsert had its live listener run first, so our upsert may have
    * re-created or overwritten its row. Re-reads the written ids in the tenant and re-syncs them
-   * from current state: a court date that is gone, CANCELLED or POSTPONED and a tracker that is
-   * gone, INTERRUPTED or EXPIRED are deleted; the rest are re-upserted (HEARD → COMPLETED). Never
-   * touches ids this run did not write. Returns how many rows were removed. Package-private for
-   * tests.
+   * from current state: a court date that is gone or POSTPONED and a tracker that is gone,
+   * INTERRUPTED or EXPIRED are deleted; the rest are re-upserted (HEARD → COMPLETED, CANCELLED →
+   * CANCELLED, as the live cancel keeps it — D-130). Never touches ids this run did not write.
+   * Returns how many rows were removed. Package-private for tests.
    */
   int reconcile(
       String orgId, String tenantSchema, @Nullable String shardId, List<DeadlineSource> written) {
@@ -149,9 +158,13 @@ public class PortalDeadlineBackfillService {
     return resync.deletes().size();
   }
 
-  /** Current mapping of a court date, or null when it is no longer a portal deadline. */
+  /**
+   * Current mapping of a court date, or null when it is no longer on the portal (gone or
+   * POSTPONED). This run read it as SCHEDULED, so a CANCELLED one was cancelled live and keeps its
+   * CANCELLED row (D-130).
+   */
   private DeadlineSource currentCourtDate(@Nullable CourtDate cd) {
-    if (cd == null || !(SCHEDULED.equals(cd.getStatus()) || "HEARD".equals(cd.getStatus()))) {
+    if (cd == null || !PORTAL_COURT_STATUSES.contains(cd.getStatus())) {
       return null;
     }
     return courtDateSource(cd);

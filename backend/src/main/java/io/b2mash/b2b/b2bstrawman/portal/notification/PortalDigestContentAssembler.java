@@ -1,6 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.portal.notification;
 
 import io.b2mash.b2b.b2bstrawman.customerbackend.model.PortalAcceptanceView;
+import io.b2mash.b2b.b2bstrawman.customerbackend.model.PortalDeadlineStatus;
 import io.b2mash.b2b.b2bstrawman.customerbackend.model.PortalDeadlineView;
 import io.b2mash.b2b.b2bstrawman.customerbackend.model.PortalInvoiceView;
 import io.b2mash.b2b.b2bstrawman.customerbackend.model.PortalRequestView;
@@ -158,8 +159,13 @@ public class PortalDigestContentAssembler {
     }
 
     // ── Upcoming deadlines (today..today+lookback) ──
+    // A cancelled hearing keeps its portal row, marked CANCELLED (D-130); it is not upcoming.
     List<PortalDeadlineView> upcomingDeadlines =
-        portalDeadlineViewRepository.findByCustomer(customerId, today, upcomingTo, null, today);
+        portalDeadlineViewRepository
+            .findByCustomer(customerId, today, upcomingTo, null, today)
+            .stream()
+            .filter(d -> !PortalDeadlineStatus.CANCELLED.equals(d.status()))
+            .toList();
 
     boolean allEmpty =
         recentInvoices.isEmpty()

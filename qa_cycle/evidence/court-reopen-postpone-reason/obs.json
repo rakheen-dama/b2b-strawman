@@ -1,0 +1,478 @@
+{
+  "startedAt": "2026-11-28T19:05:19.491Z",
+  "gitHead": "1a60a179a49ae0673d3d5aa74e099d9a0dd8f4cd",
+  "run": "mx0s5myr",
+  "journal": [
+    {
+      "key": "P-postponed-original",
+      "date": "2026-12-03",
+      "newDate": "2026-12-28",
+      "courtName": "OBS-D135 mx0s5myr P",
+      "reference": "D135-mx0s5myr-P",
+      "state": "cancelled",
+      "label": "Hearing — OBS-D135 mx0s5myr P",
+      "portalId": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+      "id": "059391bf-c425-4f7c-9691-7a17e1cd3f89"
+    },
+    {
+      "key": "P-replacement",
+      "date": "2026-12-28",
+      "courtName": "OBS-D135 mx0s5myr P",
+      "label": "Hearing — OBS-D135 mx0s5myr P",
+      "state": "cancelled",
+      "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+      "portalId": "c59380f1-08b1-465a-9924-894ef24122c0"
+    }
+  ],
+  "steps": [
+    "2026-11-28T19:05:19.955Z portal sign-in via /login + Mailpit message XkKmxEekNuxkVszScbwsoh → /matters",
+    "2026-11-28T19:05:21.538Z firm UI: scheduled HEARING \"OBS-D135 mx0s5myr P\" on 2026-12-03 (+5); portal row 059391bf-c425-4f7c-9691-7a17e1cd3f89",
+    "2026-11-28T19:05:22.429Z firm UI: postponed P to 2026-12-28 with reason \"Counsel unavailable mx0s5myr\"",
+    "2026-11-28T19:05:23.330Z firm UI: recorded an outcome on the postponed original",
+    "2026-11-28T19:05:24.631Z firm UI: reopened P (back to Postponed)",
+    "2026-11-28T19:05:30.946Z restore: cancelled \"OBS-D135 mx0s5myr P\" (2026-12-03)",
+    "2026-11-28T19:05:32.135Z restore: cancelled \"OBS-D135 mx0s5myr P\" (2026-12-28)"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "after postpone: the original is POSTPONED with outcome \"Postponed: <reason>\" (API)",
+      "ok": true,
+      "detail": {
+        "id": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+        "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+        "matterName": "Website Redesign",
+        "clientId": "8884de50-447d-4771-8491-3310141702cb",
+        "clientName": "Acme Corp",
+        "dateType": "HEARING",
+        "scheduledDate": "2026-12-03",
+        "scheduledTime": null,
+        "courtName": "OBS-D135 mx0s5myr P",
+        "courtReference": "D135-mx0s5myr-P",
+        "judgeMagistrate": null,
+        "description": null,
+        "status": "POSTPONED",
+        "outcome": "Postponed: Counsel unavailable mx0s5myr",
+        "statusBeforeOutcome": null,
+        "reminderDays": 7,
+        "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+        "createdAt": "2026-11-28T19:05:21.257278Z",
+        "updatedAt": "2026-11-28T19:05:22.268255Z"
+      }
+    },
+    {
+      "name": "after postpone: portal drops the original and lists the replacement",
+      "ok": true,
+      "detail": {
+        "original": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+        "replacement": {
+          "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D135 mx0s5myr P",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D135-mx0s5myr-P",
+          "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8"
+        }
+      }
+    },
+    {
+      "name": "after outcome: HEARD, outcome replaced, reopens to POSTPONED (API)",
+      "ok": true,
+      "detail": {
+        "id": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+        "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+        "matterName": "Website Redesign",
+        "clientId": "8884de50-447d-4771-8491-3310141702cb",
+        "clientName": "Acme Corp",
+        "dateType": "HEARING",
+        "scheduledDate": "2026-12-03",
+        "scheduledTime": null,
+        "courtName": "OBS-D135 mx0s5myr P",
+        "courtReference": "D135-mx0s5myr-P",
+        "judgeMagistrate": null,
+        "description": null,
+        "status": "HEARD",
+        "outcome": "FIRMONLY-OUTCOME struck from the roll mx0s5myr",
+        "statusBeforeOutcome": "POSTPONED",
+        "reminderDays": 7,
+        "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+        "createdAt": "2026-11-28T19:05:21.257278Z",
+        "updatedAt": "2026-11-28T19:05:23.189792Z"
+      }
+    },
+    {
+      "name": "after outcome: Edit Outcome is prefilled with the recorded outcome (the postpone text is gone from the row)",
+      "ok": true,
+      "detail": "FIRMONLY-OUTCOME struck from the roll mx0s5myr"
+    },
+    {
+      "name": "Reopen confirmation names Postponed",
+      "ok": true,
+      "detail": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen"
+    },
+    {
+      "name": "reopened: firm list shows Postponed with the Postponed actions",
+      "ok": true,
+      "detail": [
+        "Edit",
+        "Cancel",
+        "Record Outcome"
+      ]
+    },
+    {
+      "name": "D-135(c) reopened: outcome is \"Postponed: <reason>\" again (API)",
+      "ok": true,
+      "detail": {
+        "id": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+        "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+        "matterName": "Website Redesign",
+        "clientId": "8884de50-447d-4771-8491-3310141702cb",
+        "clientName": "Acme Corp",
+        "dateType": "HEARING",
+        "scheduledDate": "2026-12-03",
+        "scheduledTime": null,
+        "courtName": "OBS-D135 mx0s5myr P",
+        "courtReference": "D135-mx0s5myr-P",
+        "judgeMagistrate": null,
+        "description": null,
+        "status": "POSTPONED",
+        "outcome": "Postponed: Counsel unavailable mx0s5myr",
+        "statusBeforeOutcome": null,
+        "reminderDays": 7,
+        "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+        "createdAt": "2026-11-28T19:05:21.257278Z",
+        "updatedAt": "2026-11-28T19:05:24.562278Z"
+      }
+    },
+    {
+      "name": "reopened: the replacement is untouched (SCHEDULED, new date, no outcome)",
+      "ok": true,
+      "detail": {
+        "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+        "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+        "matterName": "Website Redesign",
+        "clientId": "8884de50-447d-4771-8491-3310141702cb",
+        "clientName": "Acme Corp",
+        "dateType": "HEARING",
+        "scheduledDate": "2026-12-28",
+        "scheduledTime": null,
+        "courtName": "OBS-D135 mx0s5myr P",
+        "courtReference": "D135-mx0s5myr-P",
+        "judgeMagistrate": null,
+        "description": "Rescheduled from 2026-12-03",
+        "status": "SCHEDULED",
+        "outcome": null,
+        "statusBeforeOutcome": null,
+        "reminderDays": 7,
+        "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+        "createdAt": "2026-11-28T19:05:22.268341Z",
+        "updatedAt": "2026-11-28T19:05:22.268341Z"
+      }
+    },
+    {
+      "name": "firm audit trail: the reopen shows the outcome going back to \"Postponed: <reason>\"",
+      "ok": true,
+      "detail": "28 Nov 2026, 21:05 INFO Court date reopened Alice Owner Court date 059391bf Object(4) status: Object(2) to: POSTPONED from: HEARD outcome: Object(2) to: Postponed: Counsel unavailable mx0s5myr from: FIRMONLY-OUTCOME struck from the roll mx0s5myr actor_name: Alice Owner project_id: 88b08810-ddd9-4bb1-bc14-457890e32db8 Source: API IP: 172.18.0.7 Agent: node"
+    },
+    {
+      "name": "after-reopen-all: rendered row ids = API row ids (2)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0",
+          "deadline-row-COURT_DATE-e009a68a-f192-4d72-9ee4-d53f09d118da"
+        ],
+        "api": [
+          "COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0",
+          "COURT_DATE-e009a68a-f192-4d72-9ee4-d53f09d118da"
+        ]
+      }
+    },
+    {
+      "name": "after-reopen-upcoming: rendered row ids = API row ids (1)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0"
+        ],
+        "api": [
+          "COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0"
+        ]
+      }
+    },
+    {
+      "name": "after-reopen-completed: rendered row ids = API row ids (0)",
+      "ok": true,
+      "detail": {
+        "rows": [],
+        "api": []
+      }
+    },
+    {
+      "name": "after-reopen-due_soon: rendered row ids = API row ids (0)",
+      "ok": true,
+      "detail": {
+        "rows": [],
+        "api": []
+      }
+    },
+    {
+      "name": "reopened: the original date is on no portal view",
+      "ok": true,
+      "detail": {
+        "ALL": [
+          "COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0",
+          "COURT_DATE-e009a68a-f192-4d72-9ee4-d53f09d118da"
+        ],
+        "UPCOMING": [
+          "COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0"
+        ],
+        "COMPLETED": [],
+        "DUE_SOON": []
+      }
+    },
+    {
+      "name": "reopened: the replacement portal row is unchanged (same id, date, Upcoming)",
+      "ok": true,
+      "detail": {
+        "replacement": {
+          "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D135 mx0s5myr P",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D135-mx0s5myr-P",
+          "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8"
+        },
+        "repAfter": {
+          "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D135 mx0s5myr P",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D135-mx0s5myr-P",
+          "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8"
+        }
+      }
+    },
+    {
+      "name": "no reason / outcome text in any portal reading",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no console errors on the portal",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors on the firm app",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "readings": [
+    {
+      "tag": "after-reopen-all",
+      "status": "ALL",
+      "requestUrl": "http://localhost:8081/portal/deadlines",
+      "api": [
+        {
+          "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D135 mx0s5myr P",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D135-mx0s5myr-P",
+          "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8"
+        },
+        {
+          "id": "e009a68a-f192-4d72-9ee4-d53f09d118da",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D135 mx0s4y8m P",
+          "dueDate": "2026-12-28",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D135-mx0s4y8m-P",
+          "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0",
+          "text": "Hearing — OBS-D135 mx0s5myr P Court date Upcoming 28 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-e009a68a-f192-4d72-9ee4-d53f09d118da",
+          "text": "Hearing — OBS-D135 mx0s4y8m P Court date Cancelled 28 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "after-reopen-upcoming",
+      "status": "UPCOMING",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=UPCOMING",
+      "api": [
+        {
+          "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D135 mx0s5myr P",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D135-mx0s5myr-P",
+          "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-c59380f1-08b1-465a-9924-894ef24122c0",
+          "text": "Hearing — OBS-D135 mx0s5myr P Court date Upcoming 28 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "after-reopen-completed",
+      "status": "COMPLETED",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=COMPLETED",
+      "api": [],
+      "rows": []
+    },
+    {
+      "tag": "after-reopen-due_soon",
+      "status": "DUE_SOON",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=DUE_SOON",
+      "api": [],
+      "rows": []
+    }
+  ],
+  "firm": {
+    "afterPostpone": {
+      "id": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+      "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+      "matterName": "Website Redesign",
+      "clientId": "8884de50-447d-4771-8491-3310141702cb",
+      "clientName": "Acme Corp",
+      "dateType": "HEARING",
+      "scheduledDate": "2026-12-03",
+      "scheduledTime": null,
+      "courtName": "OBS-D135 mx0s5myr P",
+      "courtReference": "D135-mx0s5myr-P",
+      "judgeMagistrate": null,
+      "description": null,
+      "status": "POSTPONED",
+      "outcome": "Postponed: Counsel unavailable mx0s5myr",
+      "statusBeforeOutcome": null,
+      "reminderDays": 7,
+      "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+      "createdAt": "2026-11-28T19:05:21.257278Z",
+      "updatedAt": "2026-11-28T19:05:22.268255Z"
+    },
+    "afterOutcome": {
+      "id": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+      "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+      "matterName": "Website Redesign",
+      "clientId": "8884de50-447d-4771-8491-3310141702cb",
+      "clientName": "Acme Corp",
+      "dateType": "HEARING",
+      "scheduledDate": "2026-12-03",
+      "scheduledTime": null,
+      "courtName": "OBS-D135 mx0s5myr P",
+      "courtReference": "D135-mx0s5myr-P",
+      "judgeMagistrate": null,
+      "description": null,
+      "status": "HEARD",
+      "outcome": "FIRMONLY-OUTCOME struck from the roll mx0s5myr",
+      "statusBeforeOutcome": "POSTPONED",
+      "reminderDays": 7,
+      "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+      "createdAt": "2026-11-28T19:05:21.257278Z",
+      "updatedAt": "2026-11-28T19:05:23.189792Z"
+    },
+    "editPrefill": "FIRMONLY-OUTCOME struck from the roll mx0s5myr",
+    "reopenConfirm": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen",
+    "menu": [
+      "Edit",
+      "Cancel",
+      "Record Outcome"
+    ],
+    "afterReopen": {
+      "id": "059391bf-c425-4f7c-9691-7a17e1cd3f89",
+      "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+      "matterName": "Website Redesign",
+      "clientId": "8884de50-447d-4771-8491-3310141702cb",
+      "clientName": "Acme Corp",
+      "dateType": "HEARING",
+      "scheduledDate": "2026-12-03",
+      "scheduledTime": null,
+      "courtName": "OBS-D135 mx0s5myr P",
+      "courtReference": "D135-mx0s5myr-P",
+      "judgeMagistrate": null,
+      "description": null,
+      "status": "POSTPONED",
+      "outcome": "Postponed: Counsel unavailable mx0s5myr",
+      "statusBeforeOutcome": null,
+      "reminderDays": 7,
+      "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+      "createdAt": "2026-11-28T19:05:21.257278Z",
+      "updatedAt": "2026-11-28T19:05:24.562278Z"
+    },
+    "replacementAfter": {
+      "id": "c59380f1-08b1-465a-9924-894ef24122c0",
+      "matterId": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+      "matterName": "Website Redesign",
+      "clientId": "8884de50-447d-4771-8491-3310141702cb",
+      "clientName": "Acme Corp",
+      "dateType": "HEARING",
+      "scheduledDate": "2026-12-28",
+      "scheduledTime": null,
+      "courtName": "OBS-D135 mx0s5myr P",
+      "courtReference": "D135-mx0s5myr-P",
+      "judgeMagistrate": null,
+      "description": "Rescheduled from 2026-12-03",
+      "status": "SCHEDULED",
+      "outcome": null,
+      "statusBeforeOutcome": null,
+      "reminderDays": 7,
+      "createdBy": "2d91cfb8-d9ea-4124-9afe-e54104d13123",
+      "createdAt": "2026-11-28T19:05:22.268341Z",
+      "updatedAt": "2026-11-28T19:05:22.268341Z"
+    },
+    "audit": [
+      "28 Nov 2026, 21:05 INFO Court date reopened Alice Owner Court date 059391bf",
+      "Object(4) status: Object(2) to: POSTPONED from: HEARD outcome: Object(2) to: Postponed: Counsel unavailable mx0s5myr from: FIRMONLY-OUTCOME struck from the roll mx0s5myr actor_name: Alice Owner project_id: 88b08810-ddd9-4bb1-bc14-457890e32db8 Source: API IP: 172.18.0.7 Agent: node",
+      "28 Nov 2026, 21:05 INFO Court date outcome recorded Alice Owner Court date 059391bf",
+      "Object(2) outcome: FIRMONLY-OUTCOME struck from the roll mx0s5myr actor_name: Alice Owner Source: API IP: 172.18.0.7 Agent: node",
+      "28 Nov 2026, 21:05 INFO Court date postponed Alice Owner Court date 059391bf",
+      "Object(4) reason: Counsel unavailable mx0s5myr new_date: 2026-12-28 actor_name: Alice Owner new_entry_id: c59380f1-08b1-465a-9924-894ef24122c0 Source: API IP: 172.18.0.7 Agent: node",
+      "28 Nov 2026, 21:05 INFO Court date created Alice Owner Court date 059391bf",
+      "Object(5) date_type: HEARING actor_name: Alice Owner court_name: OBS-D135 mx0s5myr P project_id: 88b08810-ddd9-4bb1-bc14-457890e32db8 scheduled_date: 2026-12-03 Source: API IP: 172.18.0.7 Agent: node"
+    ]
+  },
+  "restore": {
+    "residue": [
+      {
+        "courtName": "OBS-D135 mx0s5myr P",
+        "date": "2026-12-03",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-D135 mx0s5myr P",
+        "date": "2026-12-28",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      }
+    ]
+  },
+  "matter": {
+    "id": "88b08810-ddd9-4bb1-bc14-457890e32db8",
+    "name": "Website Redesign"
+  },
+  "todaySA": "2026-11-28",
+  "finishedAt": "2026-11-28T19:05:32.136Z",
+  "allChecksPass": true
+}

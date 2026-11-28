@@ -51,8 +51,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       the audit keeps the old and the new text.
  *   <li><b>Reopen</b> ({@code POST /api/court-dates/{id}/reopen}) — back to the status the court
  *       date had when the outcome was recorded (SCHEDULED, or POSTPONED for a postponed original
- *       whose replacement exists), the outcome cleared (kept in the audit), and the normal actions
- *       available again. A HEARD row whose prior status is unknown is refused, never guessed.
+ *       whose replacement exists), the outcome put back to the one it replaced (a postponed
+ *       original's "Postponed: reason", D-135(c); otherwise none — the audit keeps the removed
+ *       one), and the normal actions available again. A HEARD row whose prior status is unknown is
+ *       refused, never guessed.
  * </ul>
  *
  * Driven over HTTP so the endpoints, the capability gate and the ProblemDetail shape are covered.
@@ -281,16 +283,17 @@ class CourtDateOutcomeCorrectionIntegrationTest {
         .andExpect(jsonPath("$.status").value("HEARD"))
         .andExpect(jsonPath("$.statusBeforeOutcome").value("POSTPONED"));
 
+    // D-135(c): the postpone reason the outcome overwrote comes back with the POSTPONED status.
     mockMvc
         .perform(post("/api/court-dates/" + originalId + "/reopen").with(owner()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("POSTPONED"))
         .andExpect(jsonPath("$.scheduledDate").value("2026-12-11"))
-        .andExpect(jsonPath("$.outcome").doesNotExist());
+        .andExpect(jsonPath("$.outcome").value("Postponed: Roll full"));
 
     assertThat(singleAudit(originalId, "court_date.reopened").getDetails())
         .containsEntry("status", Map.of("from", "HEARD", "to", "POSTPONED"))
-        .containsEntry("outcome", Map.of("from", WRONG, "to", ""));
+        .containsEntry("outcome", Map.of("from", WRONG, "to", "Postponed: Roll full"));
     // The replacement is untouched.
     mockMvc
         .perform(get("/api/court-dates/" + replacementId).with(owner()))
@@ -307,8 +310,103 @@ class CourtDateOutcomeCorrectionIntegrationTest {
     recordOutcome(originalId, RIGHT);
     mockMvc
         .perform(post("/api/court-dates/" + originalId + "/reopen").with(owner()))
-        .andExpect(jsonPath("$.status").value("POSTPONED"));
+        .andExpect(jsonPath("$.status").value("POSTPONED"))
+        .andExpect(jsonPath("$.outcome").value("Postponed: Roll full"));
     cancel(originalId);
+  }
+
+  // ── D-135(c): reopening a postponed original restores its "Postponed: reason" text ──
+
+  @Test
+  void reopen_aPostponedOriginal_restoresThePostponeReasonTheOutcomeReplaced() throws Exception {
+    String originalId = createCourtDate("2026-12-18");
+    postpone(originalId, "2027-02-05", "Counsel unavailable");
+    mockMvc
+        .perform(get("/api/court-dates/" + originalId).with(owner()))
+        .andExpect(jsonPath("$.status").value("POSTPONED"))
+        .andExpect(jsonPath("$.outcome").value("Postponed: Counsel unavailable"));
+    recordOutcome(originalId, WRONG);
+    mockMvc
+        .perform(get("/api/court-dates/" + originalId).with(owner()))
+        .andExpect(jsonPath("$.outcome").value(WRONG));
+
+    mockMvc
+        .perform(post("/api/court-dates/" + originalId + "/reopen").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("POSTPONED"))
+        .andExpect(jsonPath("$.outcome").value("Postponed: Counsel unavailable"))
+        .andExpect(jsonPath("$.statusBeforeOutcome").doesNotExist());
+    mockMvc
+        .perform(get("/api/court-dates/" + originalId).with(owner()))
+        .andExpect(jsonPath("$.status").value("POSTPONED"))
+        .andExpect(jsonPath("$.outcome").value("Postponed: Counsel unavailable"));
+
+    // A second outcome + reopen restores it again (the reopen leaves the row as the postpone did).
+    recordOutcome(originalId, RIGHT);
+    mockMvc
+        .perform(post("/api/court-dates/" + originalId + "/reopen").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.outcome").value("Postponed: Counsel unavailable"));
+  }
+
+  /** Editing the recorded outcome corrects the outcome only, never what a reopen restores. */
+  @Test
+  void reopen_afterAnOutcomeEdit_stillRestoresThePostponeReason() throws Exception {
+    String originalId = createCourtDate("2026-12-19");
+    postpone(originalId, "2027-02-06", "Counsel unavailable");
+    recordOutcome(originalId, WRONG);
+    mockMvc
+        .perform(
+            put("/api/court-dates/" + originalId + "/outcome")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(outcomeJson(RIGHT)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.outcome").value(RIGHT));
+
+    mockMvc
+        .perform(post("/api/court-dates/" + originalId + "/reopen").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("POSTPONED"))
+        .andExpect(jsonPath("$.outcome").value("Postponed: Counsel unavailable"));
+    assertThat(singleAudit(originalId, "court_date.reopened").getDetails())
+        .containsEntry("outcome", Map.of("from", RIGHT, "to", "Postponed: Counsel unavailable"));
+  }
+
+  /** A postpone without a reason wrote no outcome, so there is nothing to restore. */
+  @Test
+  void reopen_aPostponedOriginalWithoutAReason_comesBackWithoutAnOutcome() throws Exception {
+    String originalId = createCourtDate("2026-12-20");
+    postpone(originalId, "2027-02-07", null);
+    recordOutcome(originalId, WRONG);
+
+    mockMvc
+        .perform(post("/api/court-dates/" + originalId + "/reopen").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("POSTPONED"))
+        .andExpect(jsonPath("$.outcome").doesNotExist());
+  }
+
+  /** Regression: a SCHEDULED hearing had no outcome before its outcome, so the reopen clears it. */
+  @Test
+  void reopen_aScheduledHearing_stillClearsTheOutcome() throws Exception {
+    String id = createCourtDate("2026-12-21");
+    recordOutcome(id, WRONG);
+    mockMvc
+        .perform(
+            put("/api/court-dates/" + id + "/outcome")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(outcomeJson(RIGHT)))
+        .andExpect(status().isOk());
+
+    mockMvc
+        .perform(post("/api/court-dates/" + id + "/reopen").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("SCHEDULED"))
+        .andExpect(jsonPath("$.outcome").doesNotExist());
+    assertThat(singleAudit(id, "court_date.reopened").getDetails())
+        .containsEntry("outcome", Map.of("from", RIGHT, "to", ""));
   }
 
   @Test
@@ -444,13 +542,21 @@ class CourtDateOutcomeCorrectionIntegrationTest {
   }
 
   private String postpone(String id, String newDate) throws Exception {
+    return postpone(id, newDate, "Roll full");
+  }
+
+  private String postpone(String id, String newDate, String reason) throws Exception {
+    String body =
+        reason == null
+            ? "{\"newDate\": \"%s\"}".formatted(newDate)
+            : "{\"newDate\": \"%s\", \"reason\": \"%s\"}".formatted(newDate, reason);
     var result =
         mockMvc
             .perform(
                 post("/api/court-dates/" + id + "/postpone")
                     .with(owner())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"newDate\": \"%s\", \"reason\": \"Roll full\"}".formatted(newDate)))
+                    .content(body))
             .andExpect(status().isOk())
             .andReturn();
     return JsonPath.read(result.getResponse().getContentAsString(), "$.id");

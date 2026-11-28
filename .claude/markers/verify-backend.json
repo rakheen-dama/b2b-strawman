@@ -1,7 +1,7 @@
 {
-  "commit": "d2c3696036bd25e4d3313982d580ff17df670dcc",
-  "command": "bash backend/scripts/verify.sh -q (agent-ae588762725691c88 worktree, fix/portal-home-14-day-card; run on the working tree committed unchanged as d2c369603)",
+  "commit": "1a60a179a49ae0673d3d5aa74e099d9a0dd8f4cd",
+  "command": "bash backend/scripts/verify.sh -q (worktree agent-a24513c0977579d98, fix/court-date-reopen-restores-postpone-reason)",
   "exit": 0,
-  "ts": "2026-11-28T18:08:00Z",
-  "summary": "Portal home card within=14d + heard hearing not upcoming @d2c369603 — 940 suites, 8288 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0). Log /tmp/portal14-verify-1795887852.log; copy in qa_cycle/evidence/portal-home-14-day/raw/verify-backend.txt.gz"
+  "ts": "2026-11-28T19:02:22Z",
+  "summary": "Reopen restores the postpone reason (D-135c) @1a60a179a — 940 suites, 8288 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 18:36:01Z-19:02:22Z). The next commit adds only qa_cycle/ evidence and this marker."
 }

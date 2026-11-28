@@ -379,8 +379,10 @@ public class CourtCalendarService {
     // A POSTPONED original is no longer a portal deadline — its outcome publishes nothing (R6.4).
     boolean wasScheduled = SCHEDULED.equals(courtDate.getStatus());
 
-    // D-132: remembered so a reopen can return to it (a postponed original stays POSTPONED).
+    // D-132: remembered so a reopen can return to it (a postponed original stays POSTPONED), and
+    // D-135(c): with the outcome it overwrites (a postponed original's "Postponed: reason").
     courtDate.setStatusBeforeOutcome(courtDate.getStatus());
+    courtDate.setOutcomeBeforeOutcome(courtDate.getOutcome());
     courtDate.setStatus(HEARD);
     courtDate.setOutcome(request.outcome());
     courtDate.setUpdatedAt(Instant.now());
@@ -446,7 +448,9 @@ public class CourtCalendarService {
    * was recorded ({@code statusBeforeOutcome}): SCHEDULED, or POSTPONED for a postponed original —
    * its replacement exists, so it must not come back as a live date. An outcome whose prior status
    * is unknown (recorded before tenant V38 and not provable from the audit trail) is refused, never
-   * guessed. The outcome is cleared (the audit keeps it). Nothing else the outcome did is undone.
+   * guessed. The outcome goes back to the one it replaced ({@code outcomeBeforeOutcome}, D-135(c)):
+   * a postponed original's "Postponed: reason", otherwise none (the audit keeps the removed one).
+   * Nothing else the outcome did is undone.
    *
    * <p>Portal: SCHEDULED publishes {@link CourtDateScheduledEvent}, so the row goes from COMPLETED
    * back to its derived status; POSTPONED publishes the postpone's {@link CourtDateCancelledEvent}
@@ -470,10 +474,12 @@ public class CourtCalendarService {
               + " cannot be reopened. Edit the outcome instead.");
     }
     String previousOutcome = courtDate.getOutcome();
+    String restoredOutcome = courtDate.getOutcomeBeforeOutcome();
 
     courtDate.setStatus(reopenTo);
-    courtDate.setOutcome(null);
+    courtDate.setOutcome(restoredOutcome);
     courtDate.setStatusBeforeOutcome(null);
+    courtDate.setOutcomeBeforeOutcome(null);
     courtDate.setUpdatedAt(Instant.now(clock));
     var saved = courtDateRepository.save(courtDate);
 
@@ -481,7 +487,7 @@ public class CourtCalendarService {
     details.putAll(
         new AuditDeltaBuilder()
             .track("status", HEARD, reopenTo)
-            .track("outcome", previousOutcome, null)
+            .track("outcome", previousOutcome, restoredOutcome)
             .build());
     details.put("project_id", saved.getProjectId().toString());
     auditService.log(

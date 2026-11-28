@@ -23,13 +23,15 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-const { mockPush, mockRefresh, mockCompleteTask, mockPostpone, mockToast } = vi.hoisted(() => ({
-  mockPush: vi.fn(),
-  mockRefresh: vi.fn(),
-  mockCompleteTask: vi.fn(),
-  mockPostpone: vi.fn(),
-  mockToast: { success: vi.fn(), error: vi.fn() },
-}));
+const { mockPush, mockRefresh, mockCompleteTask, mockPostpone, mockRecordOutcome, mockToast } =
+  vi.hoisted(() => ({
+    mockPush: vi.fn(),
+    mockRefresh: vi.fn(),
+    mockCompleteTask: vi.fn(),
+    mockPostpone: vi.fn(),
+    mockRecordOutcome: vi.fn(),
+    mockToast: { success: vi.fn(), error: vi.fn() },
+  }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush, replace: vi.fn(), refresh: mockRefresh, prefetch: vi.fn() }),
@@ -39,7 +41,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/actions/court-dates", () => ({
   postponeCourtDate: mockPostpone,
   cancelCourtDate: vi.fn().mockResolvedValue({ success: true }),
-  recordOutcome: vi.fn().mockResolvedValue({ success: true }),
+  recordOutcome: mockRecordOutcome,
   createCourtDate: vi.fn().mockResolvedValue({ success: true }),
   createPrescriptionTracker: vi.fn().mockResolvedValue({ success: true }),
   fetchProjects: vi.fn().mockResolvedValue([]),
@@ -266,6 +268,7 @@ function clientProps(overrides: Partial<DiaryPageClientProps> = {}): DiaryPageCl
 describe("DiaryPageClient row-action host", () => {
   beforeEach(() => {
     mockPostpone.mockResolvedValue({ success: true });
+    mockRecordOutcome.mockResolvedValue({ success: true });
   });
 
   it("opens the retained Postpone dialog for that court date and refreshes after saving", async () => {
@@ -300,6 +303,55 @@ describe("DiaryPageClient row-action host", () => {
     await user.click(screen.getByRole("button", { name: /Actions for Johannesburg/ }));
     await user.click(screen.getByRole("menuitem", { name: "Cancel" }));
     expect(await screen.findByTestId("cancel-court-date-dialog")).toBeInTheDocument();
+  });
+
+  it("after recording an outcome, toasts a View on matter link to the matter's Court dates tab", async () => {
+    // D-135(a): a HEARD court date leaves the open-items Diary, so the success toast points the
+    // user at the matter's Court dates tab, where Edit Outcome and Reopen live.
+    const user = userEvent.setup();
+    const hearing = {
+      ...scheduled,
+      matterId: "m-7",
+      href: "/matters/m-7?tab=court-dates&courtDateId=cd-1",
+    };
+    render(<DiaryPageClient {...clientProps({ events: [hearing] })} />);
+    await user.click(screen.getByRole("button", { name: /Actions for Johannesburg/ }));
+    await user.click(screen.getByRole("menuitem", { name: "Record outcome" }));
+
+    const dialog = await screen.findByTestId("outcome-dialog");
+    await user.type(within(dialog).getByLabelText("Outcome"), "Order granted with costs");
+    await user.click(within(dialog).getByRole("button", { name: "Record Outcome" }));
+
+    await waitFor(() =>
+      expect(mockRecordOutcome).toHaveBeenCalledWith("acme", "cd-1", {
+        outcome: "Order granted with costs",
+      })
+    );
+    await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
+    await waitFor(() => expect(mockToast.success).toHaveBeenCalledTimes(1));
+    const [message, options] = mockToast.success.mock.calls[0];
+    expect(message).toBe("Outcome recorded");
+    expect(options.action.label).toBe("View on matter");
+
+    expect(mockPush).not.toHaveBeenCalled();
+    options.action.onClick();
+    expect(mockPush).toHaveBeenCalledWith("/org/acme/matters/m-7?tab=court-dates&courtDateId=cd-1");
+  });
+
+  it("does not toast or refresh when recording the outcome fails", async () => {
+    const user = userEvent.setup();
+    mockRecordOutcome.mockResolvedValue({ success: false, error: "Court date is not open" });
+    render(<DiaryPageClient {...clientProps()} />);
+    await user.click(screen.getByRole("button", { name: /Actions for Johannesburg/ }));
+    await user.click(screen.getByRole("menuitem", { name: "Record outcome" }));
+
+    const dialog = await screen.findByTestId("outcome-dialog");
+    await user.type(within(dialog).getByLabelText("Outcome"), "Order granted");
+    await user.click(within(dialog).getByRole("button", { name: "Record Outcome" }));
+
+    expect(await within(dialog).findByText("Court date is not open")).toBeInTheDocument();
+    expect(mockToast.success).not.toHaveBeenCalled();
+    expect(mockRefresh).not.toHaveBeenCalled();
   });
 
   it("marks an in-progress task done, toasts and refreshes", async () => {

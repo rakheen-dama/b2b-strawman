@@ -1,0 +1,1 @@
+commit a129ebf1b706909c5b3fc1afde00a64150791f96; bash backend/scripts/verify.sh -q; 12:30:22Z-12:54:33Z; exit 0; surefire reports: suites=938 testcases=8277 failures=0 errors=0 skipped=55. The single [ERROR] line is Surefire's 'kill self fork JVM ... 60 seconds after System.exit(0)', not a test result.

@@ -1,7 +1,7 @@
 {
-  "commit": "2906237cb1ef0089a46508288f2be9a6e22e65b4",
-  "command": "bash backend/scripts/verify.sh -q (wt-fix-cancelled-hearings, fix/portal-cancelled-hearings-visible)",
+  "commit": "a129ebf1b706909c5b3fc1afde00a64150791f96",
+  "command": "bash backend/scripts/verify.sh -q (wt-fix-court-outcome-correct, fix/court-date-correct-outcome)",
   "exit": 0,
-  "ts": "2026-11-28T11:09:39Z",
-  "summary": "Portal keeps a cancelled court date visible, marked Cancelled (D-130) @2906237cb — 936 suites, 8257 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 10:43:54Z-11:09:39Z)"
+  "ts": "2026-11-28T12:54:33Z",
+  "summary": "Correct a recorded court-date outcome: edit / reopen (D-132) @a129ebf1b — 938 suites, 8277 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 12:30:22Z-12:54:33Z)"
 }

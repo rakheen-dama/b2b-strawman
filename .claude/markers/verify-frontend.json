@@ -1,7 +1,7 @@
 {
-  "commit": "602885673",
-  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm format:check (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', wt-fix-dashboard-active-clients; the next commit adds only qa_cycle/ evidence and this marker)",
+  "commit": "a129ebf1b706909c5b3fc1afde00a64150791f96",
+  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm format:check (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', wt-fix-court-outcome-correct; the next commit adds only qa_cycle/ evidence and the markers)",
   "exit": 0,
-  "ts": "2026-11-28T10:30:47Z",
-  "summary": "fix/trust-dashboard-active-clients @602885673 — lint 0 errors (75 pre-existing warnings), typecheck 0, build ok, vitest 559 files / 5733 passed + 2 skipped, format:check clean. e2e (fresh stacks from the worktree): legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped, exit-month 16/16 (portal :3002); OBS 11/11."
+  "ts": "2026-11-28T12:57:14Z",
+  "summary": "fix/court-date-correct-outcome @a129ebf1b — lint 0 errors (75 pre-existing warnings), typecheck 0, build ok, vitest 560 files / 5746 passed + 2 skipped, format:check clean. e2e (fresh stack from the worktree): test:e2e:portal 34/34, legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped; OBS 34/34."
 }

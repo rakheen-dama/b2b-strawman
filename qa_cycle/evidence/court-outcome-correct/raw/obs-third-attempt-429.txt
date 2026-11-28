@@ -1,0 +1,10 @@
+2026-11-28T13:06:46Z
+{
+  "allChecksPass": false,
+  "error": "Error: request-link -> 429 (429 = per-email cap)\n    at portalLogin (/Users/rakheendama/Projects/2026/wt-fix-court-outcome-correct/qa_cycle/evidence/court-outcome-correct/scripts/obs.cjs:111:35)\n    at runNextTicks (node:internal/process/task_queues:60:5)\n    at process.processImmediate (node:internal/timers:449:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)\n    at async /Users/rakheendama/Projects/2026/wt-fix-court-outcome-correct/qa_cycle/evidence/court-outcome-correct/scripts/obs.cjs:281:19",
+  "checks": 0,
+  "failed": [],
+  "deferred": []
+}
+exit 1
+2026-11-28T13:06:47Z

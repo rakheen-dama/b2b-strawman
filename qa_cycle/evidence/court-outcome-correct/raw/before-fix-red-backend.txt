@@ -1,0 +1,1768 @@
+HEAD e9f5ef97d25fc0c3c8d6579913f4e3330e12acf8 (unfixed production code + new tests, working tree)
+2026-11-28T12:17:49Z
+12:18:11.177 [main] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from file:/Users/rakheendama/Projects/2026/wt-fix-court-outcome-correct/backend/target/test-classes/archunit.properties
+[ERROR] Tests run: 247, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.298 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.activity.ActivityMessageFormatterTest
+[ERROR] io.b2mash.b2b.b2bstrawman.activity.ActivityMessageFormatterTest.legalTemplateRendersSentence(String, String, Map, String)[116] -- Time elapsed: 0.007 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "Alice corrected the outcome of a court date"
+ but was: "Alice updated a court date"
+	at io.b2mash.b2b.b2bstrawman.activity.ActivityMessageFormatterTest.legalTemplateRendersSentence(ActivityMessageFormatterTest.java:1702)
+
+12:18:11.628 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest]: DeadlinePortalSyncIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:18:11.808 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.b2mash.b2b.b2bstrawman.BackendApplication for test class io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/court-dates/29197398-e201-4ca3-8d6a-ac6c41fde87d/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"54", Idempotency-Key:"480f2dfb-00e4-4a0e-885a-d72f3289f5bb"]
+             Body = {"outcome": "Corrected: absolution from the instance"}
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.HttpRequestMethodNotSupportedException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 405
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Allow:"POST", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"Method 'PUT' is not supported.","instance":"/api/court-dates/29197398-e201-4ca3-8d6a-ac6c41fde87d/outcome","status":405,"title":"Method Not Allowed"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/d64ecebd-a394-480c-bf09-e3ff1cb4c600/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"f946833c-37f7-4620-86f7-c50bdf38b5ca"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/court-dates/d64ecebd-a394-480c-bf09-e3ff1cb4c600/reopen.","instance":"/api/court-dates/d64ecebd-a394-480c-bf09-e3ff1cb4c600/reopen","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/8115733b-fdb4-404b-b276-a69a8cb5c2be/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"bc292037-50bb-417a-a55a-f978b06dd6fb"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/court-dates/8115733b-fdb4-404b-b276-a69a8cb5c2be/reopen.","instance":"/api/court-dates/8115733b-fdb4-404b-b276-a69a8cb5c2be/reopen","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/1040b3ea-b60f-4880-8a05-8ed3d8cde45c/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"d5d58458-3393-473a-8209-b92bdd5c9c42"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/court-dates/1040b3ea-b60f-4880-8a05-8ed3d8cde45c/reopen.","instance":"/api/court-dates/1040b3ea-b60f-4880-8a05-8ed3d8cde45c/reopen","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 21, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 24.10 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.editingAnOutcomeLeavesThePortalRowAsItWasAndNeverSendsTheOutcome -- Time elapsed: 0.040 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.editOutcome(DeadlinePortalSyncIntegrationTest.java:677)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.editingAnOutcomeLeavesThePortalRowAsItWasAndNeverSendsTheOutcome(DeadlinePortalSyncIntegrationTest.java:426)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.cancellingAfterAReopenFollowsTheCancelRule -- Time elapsed: 0.022 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.reopen(DeadlinePortalSyncIntegrationTest.java:685)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.cancellingAfterAReopenFollowsTheCancelRule(DeadlinePortalSyncIntegrationTest.java:505)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.reopeningAHeardHearingRestoresItsDerivedPortalStatus -- Time elapsed: 0.032 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.reopen(DeadlinePortalSyncIntegrationTest.java:685)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.reopeningAHeardHearingRestoresItsDerivedPortalStatus(DeadlinePortalSyncIntegrationTest.java:450)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.reopeningAPostponedOriginalKeepsItOffThePortal -- Time elapsed: 0.027 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.reopen(DeadlinePortalSyncIntegrationTest.java:685)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.reopeningAPostponedOriginalKeepsItOffThePortal(DeadlinePortalSyncIntegrationTest.java:483)
+
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.642 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.V38CourtDateStatusBeforeOutcomeTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.V38CourtDateStatusBeforeOutcomeTest -- Time elapsed: 0.642 s <<< ERROR!
+org.flywaydb.core.api.FlywayException: No migration with a target version 38 could be found. Ensure target is specified correctly and the migration exists.
+	at org.flywaydb.core.internal.info.MigrationInfoServiceImpl.validateTarget(MigrationInfoServiceImpl.java:261)
+	at org.flywaydb.core.internal.info.MigrationInfoServiceImpl.refresh(MigrationInfoServiceImpl.java:127)
+	at org.flywaydb.core.internal.command.DbValidate.lambda$validate$0(DbValidate.java:112)
+	at org.flywaydb.core.internal.jdbc.TransactionalExecutionTemplate.execute(TransactionalExecutionTemplate.java:59)
+	at org.flywaydb.core.internal.command.DbValidate.validate(DbValidate.java:105)
+	at org.flywaydb.core.Flyway.doValidate(Flyway.java:521)
+	at org.flywaydb.core.Flyway.lambda$migrate$3(Flyway.java:197)
+	at org.flywaydb.core.FlywayExecutor.execute(FlywayExecutor.java:240)
+	at org.flywaydb.core.Flyway.migrate(Flyway.java:186)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.V38CourtDateStatusBeforeOutcomeTest.migrateScratchSchemaFromV37(V38CourtDateStatusBeforeOutcomeTest.java:162)
+
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"177", Idempotency-Key:"2e323a4d-41ef-422b-8d04-afcbadef8f0f"]
+             Body = {"clerkOrgId":"org_court_outcome_correct_d132","clerkUserId":"user_court_d132_owner","email":"court_d132@test.com","name":"Court D132 Owner","avatarUrl":null,"orgRole":"owner"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/eff90c2a-0963-458a-aef8-61c031aec57b", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"eff90c2a-0963-458a-aef8-61c031aec57b","clerkUserId":"user_court_d132_owner","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/eff90c2a-0963-458a-aef8-61c031aec57b
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"187", Idempotency-Key:"a7ccd3d1-a63d-46f5-8b64-8fe3b9ff755f"]
+             Body = {"clerkOrgId":"org_court_outcome_correct_d132","clerkUserId":"user_court_d132_member","email":"court_d132_member@test.com","name":"Court D132 Member","avatarUrl":null,"orgRole":"member"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/28175b8c-db54-4522-a60f-4c4ef6bb79b8", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"28175b8c-db54-4522-a60f-4c4ef6bb79b8","clerkUserId":"user_court_d132_member","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/28175b8c-db54-4522-a60f-4c4ef6bb79b8
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"1b593ce9-c065-478b-a668-9d0c4b44539d"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-10",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"2d27d735-8e46-473b-ac36-5670923e066e","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-10","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:36.925279Z","updatedAt":"2026-11-28T12:18:36.925279Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/2d27d735-8e46-473b-ac36-5670923e066e/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"73423d02-0ee7-478c-be55-305d361943e9"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"2d27d735-8e46-473b-ac36-5670923e066e","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-10","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:36.925279Z","updatedAt":"2026-11-28T12:18:36.939249Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/2d27d735-8e46-473b-ac36-5670923e066e/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"9deaaccb-949f-48b3-9393-7277980baa29"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/court-dates/2d27d735-8e46-473b-ac36-5670923e066e/reopen.","instance":"/api/court-dates/2d27d735-8e46-473b-ac36-5670923e066e/reopen","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"da64b825-fb9d-444f-9fe4-41ba71fa43ef"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-04",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"b5f7c825-f397-411a-b4a1-6919f87002a4","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-04","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:36.960698Z","updatedAt":"2026-11-28T12:18:36.960698Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/b5f7c825-f397-411a-b4a1-6919f87002a4/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"f832dce4-e396-493c-8a43-d267a014f317"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"b5f7c825-f397-411a-b4a1-6919f87002a4","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-04","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:36.960698Z","updatedAt":"2026-11-28T12:18:36.971709Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/court-dates/b5f7c825-f397-411a-b4a1-6919f87002a4/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"d1ddba31-9304-42d1-bb24-50f2ee61eea1"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.HttpRequestMethodNotSupportedException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 405
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Allow:"POST", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"Method 'PUT' is not supported.","instance":"/api/court-dates/b5f7c825-f397-411a-b4a1-6919f87002a4/outcome","status":405,"title":"Method Not Allowed"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"cc671e77-b764-4de3-ac0e-d42cd8822acb"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-11",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"1b6be9a0-d620-4a5f-84a7-b2f979a41b9a","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-11","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:36.990580Z","updatedAt":"2026-11-28T12:18:36.990580Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/1b6be9a0-d620-4a5f-84a7-b2f979a41b9a/postpone
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"48", Idempotency-Key:"0c4c9017-8cc0-4b37-b7a9-8b152266e6c3"]
+             Body = {"newDate": "2027-01-25", "reason": "Roll full"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#postpone(UUID, PostponeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"43cd1afb-1fae-4854-84e9-3f62ae08cba0","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2027-01-25","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":"Rescheduled from 2026-12-11","status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.005085Z","updatedAt":"2026-11-28T12:18:37.005085Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/1b6be9a0-d620-4a5f-84a7-b2f979a41b9a/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"7cf54964-37b6-4b21-9875-cea9c2226d8c"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"1b6be9a0-d620-4a5f-84a7-b2f979a41b9a","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-11","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:36.990580Z","updatedAt":"2026-11-28T12:18:37.016085Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/court-dates/1b6be9a0-d620-4a5f-84a7-b2f979a41b9a
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#getById(UUID)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"1b6be9a0-d620-4a5f-84a7-b2f979a41b9a","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-11","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:36.990580Z","updatedAt":"2026-11-28T12:18:37.016085Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"7edbc711-9ce1-4908-95c5-44328cf00fed"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-16",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"d2b7c6fb-2acb-4776-abf4-df284bd679d4","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-16","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.036995Z","updatedAt":"2026-11-28T12:18:37.036996Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/d2b7c6fb-2acb-4776-abf4-df284bd679d4/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"da4e4e95-8647-4d7c-a914-332008dedef7"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"d2b7c6fb-2acb-4776-abf4-df284bd679d4","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-16","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.036995Z","updatedAt":"2026-11-28T12:18:37.047610Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"73ce230a-0f24-45d1-82ec-99c4edb332dd"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-17",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"8edb0bd2-6b6c-41be-83ec-d15e8d6be94b","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-17","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.056703Z","updatedAt":"2026-11-28T12:18:37.056704Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/8edb0bd2-6b6c-41be-83ec-d15e8d6be94b/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"6bab5a17-d359-4e05-97c6-9b9615a935c5"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.security.authorization.AuthorizationDeniedException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 403
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"Insufficient permissions for this operation","instance":"/api/court-dates/8edb0bd2-6b6c-41be-83ec-d15e8d6be94b/outcome","status":403,"title":"Access denied"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/court-dates/d2b7c6fb-2acb-4776-abf4-df284bd679d4/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"52", Idempotency-Key:"10113a98-8061-4cd1-a871-b477f43708a7"]
+             Body = {"outcome": "Judgment for the defendant with costs"}
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.HttpRequestMethodNotSupportedException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 405
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Allow:"POST", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"Method 'PUT' is not supported.","instance":"/api/court-dates/d2b7c6fb-2acb-4776-abf4-df284bd679d4/outcome","status":405,"title":"Method Not Allowed"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"60a5bce9-9756-4409-b904-c8e880cca2a8"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-08",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"3ee7f658-61f3-45e9-b269-b94855f93fc5","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-08","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.086721Z","updatedAt":"2026-11-28T12:18:37.086722Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/3ee7f658-61f3-45e9-b269-b94855f93fc5/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"94b122ea-b7b1-4edb-8a99-78a9860d3f8e"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"3ee7f658-61f3-45e9-b269-b94855f93fc5","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-08","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.086721Z","updatedAt":"2026-11-28T12:18:37.094863Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/court-dates/3ee7f658-61f3-45e9-b269-b94855f93fc5
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#getById(UUID)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"3ee7f658-61f3-45e9-b269-b94855f93fc5","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-08","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.086721Z","updatedAt":"2026-11-28T12:18:37.094863Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"bc00fe41-b052-449b-b894-7e82cbd77180"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-03",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"401c875a-283d-4c44-95c7-752bf630f8de","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-03","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.115804Z","updatedAt":"2026-11-28T12:18:37.115805Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/401c875a-283d-4c44-95c7-752bf630f8de/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"560f75af-0db9-4b8c-bcb1-2e1dfd049aea"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"401c875a-283d-4c44-95c7-752bf630f8de","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-03","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.115804Z","updatedAt":"2026-11-28T12:18:37.123961Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/court-dates/401c875a-283d-4c44-95c7-752bf630f8de/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"52", Idempotency-Key:"d171a130-5b06-4714-9fae-8bb4820634af"]
+             Body = {"outcome": "Judgment for the defendant with costs"}
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.HttpRequestMethodNotSupportedException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 405
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Allow:"POST", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"Method 'PUT' is not supported.","instance":"/api/court-dates/401c875a-283d-4c44-95c7-752bf630f8de/outcome","status":405,"title":"Method Not Allowed"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"a3be5e96-4252-4db0-afff-89586354da5f"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-07",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"043619af-b62b-4730-99e8-46e1c47e81ed","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-07","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.142015Z","updatedAt":"2026-11-28T12:18:37.142015Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/043619af-b62b-4730-99e8-46e1c47e81ed/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"7f2c4533-a68e-4f11-9f53-a83f8b692fde"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"043619af-b62b-4730-99e8-46e1c47e81ed","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-07","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.142015Z","updatedAt":"2026-11-28T12:18:37.152066Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/court-dates/043619af-b62b-4730-99e8-46e1c47e81ed/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"16", Idempotency-Key:"b84a3fe0-0702-4c6b-a24f-c2260e089076"]
+             Body = {"outcome": " "}
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.HttpRequestMethodNotSupportedException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 405
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Allow:"POST", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"Method 'PUT' is not supported.","instance":"/api/court-dates/043619af-b62b-4730-99e8-46e1c47e81ed/outcome","status":405,"title":"Method Not Allowed"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"53732b90-3412-4ae0-9270-d2effd05665e"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-12",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"0df54f32-b278-4a79-a7ad-e26b4db77bba","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-12","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.170730Z","updatedAt":"2026-11-28T12:18:37.170731Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"dde71fe3-0900-41ea-929c-77a68c38995e"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-13",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"15ea44be-f004-469b-a015-4cfa90b2c535","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-13","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.179962Z","updatedAt":"2026-11-28T12:18:37.179962Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/15ea44be-f004-469b-a015-4cfa90b2c535/postpone
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"48", Idempotency-Key:"f8df77bf-5069-4b90-b480-9e8d7973d6a7"]
+             Body = {"newDate": "2027-01-30", "reason": "Roll full"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#postpone(UUID, PostponeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"87fc23d5-736c-4ef9-afcc-a3a1f6f5f62c","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2027-01-30","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":"Rescheduled from 2026-12-13","status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.189127Z","updatedAt":"2026-11-28T12:18:37.189127Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"e31d9dc9-ab11-4ac2-8446-a72a473d2c15"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-14",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"2763ffb6-95bf-4d93-85d9-85eaa21c3e8d","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-14","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.200236Z","updatedAt":"2026-11-28T12:18:37.200237Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/2763ffb6-95bf-4d93-85d9-85eaa21c3e8d/cancel
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"21", Idempotency-Key:"e9270ed0-a87e-44c5-8a18-fcd6ebb574df"]
+             Body = {"reason": "Settled"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#cancel(UUID, CancelRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"2763ffb6-95bf-4d93-85d9-85eaa21c3e8d","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-14","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"CANCELLED","outcome":"Settled","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.200236Z","updatedAt":"2026-11-28T12:18:37.210269Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/2763ffb6-95bf-4d93-85d9-85eaa21c3e8d/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"69e8d5e9-3546-4647-b54b-68e7733d1fcb"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"No static resource api/court-dates/2763ffb6-95bf-4d93-85d9-85eaa21c3e8d/reopen.","instance":"/api/court-dates/2763ffb6-95bf-4d93-85d9-85eaa21c3e8d/reopen","status":404,"title":"Not Found"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"a3ca677a-f371-4d32-9f70-73f3380739e9"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-15",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"069436b1-e28d-408c-b3a5-db843f62ba60","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-15","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.231345Z","updatedAt":"2026-11-28T12:18:37.231345Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/069436b1-e28d-408c-b3a5-db843f62ba60/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"57", Idempotency-Key:"1b427b1c-66a2-4894-979a-d040c87c701a"]
+             Body = {"outcome": "Judgment for the plaintiff, costs reserved"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#recordOutcome(UUID, OutcomeRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"069436b1-e28d-408c-b3a5-db843f62ba60","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-15","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"HEARD","outcome":"Judgment for the plaintiff, costs reserved","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.231345Z","updatedAt":"2026-11-28T12:18:37.240268Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"4aa6b4c5-f4ac-4b46-8a16-e26baed122a6"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-05",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"f5e585a4-5144-497b-a609-c0e69c1e20d6","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-05","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.255554Z","updatedAt":"2026-11-28T12:18:37.255554Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"168", Idempotency-Key:"b7d9b43e-bb87-4598-ab39-ec79e26de1ea"]
+             Body = {"matterId": "207c174e-3a37-4393-bdfb-253240ba1214", "dateType": "HEARING", "scheduledDate": "2026-12-06",
+ "courtName": "D132 Court", "judgeMagistrate": "Judge D132"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#create(CreateCourtDateRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"3f566568-d51f-4bab-8db5-32d207e83fc1","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-06","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"SCHEDULED","outcome":null,"reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.265858Z","updatedAt":"2026-11-28T12:18:37.265858Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/court-dates/3f566568-d51f-4bab-8db5-32d207e83fc1/cancel
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"21", Idempotency-Key:"3f05270e-135d-42fc-a9f9-d22b49ed371d"]
+             Body = {"reason": "Settled"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarController#cancel(UUID, CancelRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"3f566568-d51f-4bab-8db5-32d207e83fc1","matterId":"207c174e-3a37-4393-bdfb-253240ba1214","matterName":"D132 v. Outcome","clientId":"6e44bb05-69ca-4597-a5f8-3f63d625838f","clientName":"D132 Client","dateType":"HEARING","scheduledDate":"2026-12-06","scheduledTime":null,"courtName":"D132 Court","courtReference":null,"judgeMagistrate":"Judge D132","description":null,"status":"CANCELLED","outcome":"Settled","reminderDays":7,"createdBy":"eff90c2a-0963-458a-aef8-61c031aec57b","createdAt":"2026-11-28T12:18:37.265858Z","updatedAt":"2026-11-28T12:18:37.275392Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/court-dates/f5e585a4-5144-497b-a609-c0e69c1e20d6/outcome
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"52", Idempotency-Key:"956b7297-911d-4227-b334-29d6ffd75144"]
+             Body = {"outcome": "Judgment for the defendant with costs"}
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.HttpRequestMethodNotSupportedException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 405
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Allow:"POST", Content-Type:"application/problem+json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/problem+json
+             Body = {"detail":"Method 'PUT' is not supported.","instance":"/api/court-dates/f5e585a4-5144-497b-a609-c0e69c1e20d6/outcome","status":405,"title":"Method Not Allowed"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 10, Failures: 9, Errors: 1, Skipped: 0, Time elapsed: 0.961 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_aScheduledHearing_canBePostponedAgain -- Time elapsed: 0.044 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_aScheduledHearing_canBePostponedAgain(CourtDateOutcomeCorrectionIntegrationTest.java:258)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_withTheSameText_changesNothingAndWritesNoAudit -- Time elapsed: 0.029 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_withTheSameText_changesNothingAndWritesNoAudit(CourtDateOutcomeCorrectionIntegrationTest.java:158)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_aPostponedOriginal_returnsToPostponed -- Time elapsed: 0.046 s <<< FAILURE!
+java.lang.AssertionError: No value at JSON path "$.statusBeforeOutcome"
+	at org.springframework.test.util.JsonPathExpectationsHelper.evaluateJsonPath(JsonPathExpectationsHelper.java:350)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:148)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_aPostponedOriginal_returnsToPostponed(CourtDateOutcomeCorrectionIntegrationTest.java:282)
+Caused by: com.jayway.jsonpath.PathNotFoundException: No results for path: $['statusBeforeOutcome']
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.aMemberWithoutManageLegal_cannotEditOrReopenAnOutcome -- Time elapsed: 0.049 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.aMemberWithoutManageLegal_cannotEditOrReopenAnOutcome(CourtDateOutcomeCorrectionIntegrationTest.java:385)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_aScheduledHearing_returnsToScheduled_clearsTheOutcome_andTheActionsComeBack -- Time elapsed: 0.028 s <<< FAILURE!
+java.lang.AssertionError: No value at JSON path "$.statusBeforeOutcome"
+	at org.springframework.test.util.JsonPathExpectationsHelper.evaluateJsonPath(JsonPathExpectationsHelper.java:350)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:148)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_aScheduledHearing_returnsToScheduled_clearsTheOutcome_andTheActionsComeBack(CourtDateOutcomeCorrectionIntegrationTest.java:212)
+Caused by: com.jayway.jsonpath.PathNotFoundException: No results for path: $['statusBeforeOutcome']
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_changesTheOutcome_keepsHeard_andAuditsOldAndNew -- Time elapsed: 0.026 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_changesTheOutcome_keepsHeard_andAuditsOldAndNew(CourtDateOutcomeCorrectionIntegrationTest.java:130)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_withABlankOutcome_returns400 -- Time elapsed: 0.029 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_withABlankOutcome_returns400(CourtDateOutcomeCorrectionIntegrationTest.java:197)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_isRefusedUnlessTheCourtDateIsHeard -- Time elapsed: 0.060 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_isRefusedUnlessTheCourtDateIsHeard(CourtDateOutcomeCorrectionIntegrationTest.java:326)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_withAnUnknownPriorStatus_isRefused_butTheOutcomeCanStillBeEdited -- Time elapsed: 0.025 s <<< ERROR!
+org.postgresql.util.PSQLException: 
+ERROR: column "status_before_outcome" of relation "court_dates" does not exist
+  Position: 46
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2846)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2531)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:429)
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:526)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:436)
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196)
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:157)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.clearStatusBeforeOutcome(CourtDateOutcomeCorrectionIntegrationTest.java:494)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.reopen_withAnUnknownPriorStatus_isRefused_butTheOutcomeCanStillBeEdited(CourtDateOutcomeCorrectionIntegrationTest.java:342)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_isRefusedUnlessTheCourtDateIsHeard -- Time elapsed: 0.037 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest.editOutcome_isRefusedUnlessTheCourtDateIsHeard(CourtDateOutcomeCorrectionIntegrationTest.java:177)
+
+[ERROR] Failures: 
+[ERROR]   ActivityMessageFormatterTest.legalTemplateRendersSentence:1702 
+expected: "Alice corrected the outcome of a court date"
+ but was: "Alice updated a court date"
+[ERROR]   DeadlinePortalSyncIntegrationTest.cancellingAfterAReopenFollowsTheCancelRule:505->reopen:685 Status expected:<200> but was:<404>
+[ERROR]   DeadlinePortalSyncIntegrationTest.editingAnOutcomeLeavesThePortalRowAsItWasAndNeverSendsTheOutcome:426->editOutcome:677 Status expected:<200> but was:<405>
+[ERROR]   DeadlinePortalSyncIntegrationTest.reopeningAHeardHearingRestoresItsDerivedPortalStatus:450->reopen:685 Status expected:<200> but was:<404>
+[ERROR]   DeadlinePortalSyncIntegrationTest.reopeningAPostponedOriginalKeepsItOffThePortal:483->reopen:685 Status expected:<200> but was:<404>
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.aMemberWithoutManageLegal_cannotEditOrReopenAnOutcome:385 Status expected:<403> but was:<405>
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.editOutcome_changesTheOutcome_keepsHeard_andAuditsOldAndNew:130 Status expected:<200> but was:<405>
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.editOutcome_isRefusedUnlessTheCourtDateIsHeard:177 Status expected:<400> but was:<405>
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.editOutcome_withABlankOutcome_returns400:197 Status expected:<400> but was:<405>
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.editOutcome_withTheSameText_changesNothingAndWritesNoAudit:158 Status expected:<200> but was:<405>
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.reopen_aPostponedOriginal_returnsToPostponed:282 No value at JSON path "$.statusBeforeOutcome"
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.reopen_aScheduledHearing_canBePostponedAgain:258 Status expected:<200> but was:<404>
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.reopen_aScheduledHearing_returnsToScheduled_clearsTheOutcome_andTheActionsComeBack:212 No value at JSON path "$.statusBeforeOutcome"
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.reopen_isRefusedUnlessTheCourtDateIsHeard:326 Status expected:<400> but was:<404>
+[ERROR] Errors: 
+[ERROR]   CourtDateOutcomeCorrectionIntegrationTest.reopen_withAnUnknownPriorStatus_isRefused_butTheOutcomeCanStillBeEdited:342->clearStatusBeforeOutcome:494 » PSQL ERROR: column "status_before_outcome" of relation "court_dates" does not exist
+  Position: 46
+[ERROR]   V38CourtDateStatusBeforeOutcomeTest.migrateScratchSchemaFromV37:162 » Flyway No migration with a target version 38 could be found. Ensure target is specified correctly and the migration exists.
+[ERROR] Tests run: 279, Failures: 14, Errors: 2, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/wt-fix-court-outcome-correct/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+exit 1

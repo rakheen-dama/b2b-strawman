@@ -61,7 +61,7 @@ async function renderAndReadCount(): Promise<string> {
   return tile.textContent ?? "";
 }
 
-describe("DeadlinesCard — upcoming count (D-130)", () => {
+describe("DeadlinesCard — upcoming count (D-130, 14-day window)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -84,6 +84,26 @@ describe("DeadlinesCard — upcoming count (D-130)", () => {
       ),
     );
     expect(await renderAndReadCount()).toBe("2");
+  });
+
+  it("does not count a heard (completed) hearing as upcoming, even with a future date", async () => {
+    mockPortalGet.mockImplementation((path: string) =>
+      Promise.resolve(
+        path.startsWith("/portal/deadlines")
+          ? [
+              deadline("a", "UPCOMING", "2026-12-01"),
+              deadline("h", "COMPLETED", "2026-12-03"),
+            ]
+          : [],
+      ),
+    );
+    expect(await renderAndReadCount()).toBe("1");
+  });
+
+  it("asks the backend for the next 14 days only", async () => {
+    mockPortalGet.mockImplementation(() => Promise.resolve([]));
+    await renderAndReadCount();
+    expect(mockPortalGet).toHaveBeenCalledWith("/portal/deadlines?within=14d");
   });
 
   it("reads 0 when every listed hearing is cancelled", async () => {

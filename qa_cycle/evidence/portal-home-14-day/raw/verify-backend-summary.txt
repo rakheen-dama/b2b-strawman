@@ -1,0 +1,1 @@
+bash backend/scripts/verify.sh -q; exit=0; suites=940 testcase=8288 failures=0 errors=0 skipped=55; log /tmp/portal14-verify-1795887852.log

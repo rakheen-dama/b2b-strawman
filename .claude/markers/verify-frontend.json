@@ -1,7 +1,7 @@
 {
-  "commit": "a129ebf1b706909c5b3fc1afde00a64150791f96",
-  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm format:check (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', wt-fix-court-outcome-correct; the next commit adds only qa_cycle/ evidence and the markers)",
+  "commit": "151f6e9ca276128a724d3b553841532417390a85",
+  "command": "cd frontend && pnpm install --frozen-lockfile && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree agent-aa004579128d6452f; the next commit adds only qa_cycle/ evidence and this marker)",
   "exit": 0,
-  "ts": "2026-11-28T12:57:14Z",
-  "summary": "fix/court-date-correct-outcome @a129ebf1b — lint 0 errors (75 pre-existing warnings), typecheck 0, build ok, vitest 560 files / 5746 passed + 2 skipped, format:check clean. e2e (fresh stack from the worktree): test:e2e:portal 34/34, legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped; OBS 34/34."
+  "ts": "2026-11-28T19:37:00Z",
+  "summary": "fix/court-date-outcome-shown @151f6e9ca — lint 0 errors (75 pre-existing warnings, none in changed files), format:check clean, typecheck 0, vitest 561 files / 5753 passed + 2 skipped, build ok. e2e (fresh stacks from the worktree): legal-lifecycle 105/105, legal-depth-ii 40 passed + 4 skipped (opt-in null-prefetch probes); OBS 14/14 checks."
 }

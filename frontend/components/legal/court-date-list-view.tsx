@@ -37,6 +37,29 @@ function dateTypeLabel(type: string): string {
     .join("-");
 }
 
+const COLUMN_COUNT = 8;
+
+/**
+ * What was recorded on a court date, labelled for its status, or null when nothing was. The
+ * backend keeps all three in `outcome`: the hearing's outcome (HEARD), "Postponed: <reason>"
+ * (POSTPONED; the prefix is dropped so the label does not repeat it) and the bare cancel reason
+ * (CANCELLED) — CourtCalendarService.recordOutcome / postponeCourtDate / cancelCourtDate.
+ */
+function recordedOutcome(cd: CourtDate): { label: string; text: string } | null {
+  const outcome = cd.outcome?.trim();
+  if (!outcome) return null;
+  switch (cd.status) {
+    case "POSTPONED": {
+      const reason = outcome.replace(/^Postponed:\s*/, "");
+      return reason ? { label: "Postponement reason", text: reason } : null;
+    }
+    case "CANCELLED":
+      return { label: "Cancellation reason", text: outcome };
+    default:
+      return { label: "Outcome", text: outcome };
+  }
+}
+
 interface RowActions {
   canEdit: boolean;
   canPostpone: boolean;
@@ -172,19 +195,21 @@ export function CourtDateListView({
             </th>
           </tr>
         </thead>
-        <tbody>
-          {sorted.map((cd) => {
-            const actions = canTransition(cd.status, cd.statusBeforeOutcome);
-            const hasActions = Object.values(actions).some(Boolean);
+        {sorted.map((cd) => {
+          const actions = canTransition(cd.status, cd.statusBeforeOutcome);
+          const hasActions = Object.values(actions).some(Boolean);
+          const recorded = recordedOutcome(cd);
 
-            return (
-              <tr
-                key={cd.id}
-                className={cn(
-                  "group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"
-                )}
-                onClick={() => onSelect(cd)}
-              >
+          // One <tbody> per court date: the row and its outcome line share one border and hover.
+          return (
+            <tbody
+              key={cd.id}
+              className={cn(
+                "group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"
+              )}
+              onClick={() => onSelect(cd)}
+            >
+              <tr>
                 <td className="px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400">
                   {cd.scheduledDate}
                 </td>
@@ -286,9 +311,24 @@ export function CourtDateListView({
                   )}
                 </td>
               </tr>
-            );
-          })}
-        </tbody>
+              {recorded && (
+                <tr>
+                  <td colSpan={COLUMN_COUNT} className="px-4 pt-0 pb-3">
+                    <p
+                      data-testid={`court-date-outcome-${cd.id}`}
+                      className="max-w-prose text-sm wrap-anywhere whitespace-normal text-slate-600 dark:text-slate-400"
+                    >
+                      <span className="font-medium text-slate-700 dark:text-slate-300">
+                        {recorded.label}:
+                      </span>{" "}
+                      {recorded.text}
+                    </p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          );
+        })}
       </table>
     </div>
   );

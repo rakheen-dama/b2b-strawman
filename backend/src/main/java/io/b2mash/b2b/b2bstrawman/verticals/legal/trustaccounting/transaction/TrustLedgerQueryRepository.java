@@ -423,6 +423,24 @@ public interface TrustLedgerQueryRepository extends Repository<TrustTransaction,
       @Param("search") String search,
       Pageable pageable);
 
+  /**
+   * The client ids of {@link #clientBalancePage}'s rows on one account, unpaged and unsearched —
+   * the same {@link #CLIENT_LEDGER_ROWS} and {@link #NON_ZERO_ONLY} fragments, so with {@code
+   * nonZeroOnly} they are exactly the clients its "Non-zero balances only" list counts (D-126). The
+   * trust dashboard's firm-wide Active Clients figure is the distinct union of these over every
+   * trust account (D-133, {@code ClientLedgerService.countActiveClients}).
+   */
+  @Query(
+      nativeQuery = true,
+      value =
+          CLIENT_LEDGER_ROWS
+              + """
+          SELECT l.customer_id FROM ledgers l
+            JOIN customers c ON c.id = l.customer_id"""
+              + NON_ZERO_ONLY)
+  List<UUID> clientIdsOnAccount(
+      @Param("trustAccountId") UUID trustAccountId, @Param("nonZeroOnly") boolean nonZeroOnly);
+
   /** One client on one account (the client-ledger card): empty when it has no posted row. */
   @Query(
       nativeQuery = true,

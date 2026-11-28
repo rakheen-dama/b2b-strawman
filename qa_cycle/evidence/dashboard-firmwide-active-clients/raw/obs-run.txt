@@ -1,0 +1,20 @@
+2026-11-28T12:16:59Z
+commit fcd5322ae8e6add0803588ed413f2c550bf793a1 — stack 4 (fresh 12:12:53Z) after the take-on capstone
+PASS pre: G is General and not primary; the primary is a different General account — {"G":"Take-on Trust Banking Account","P":"Mathebula & Partners Trust Account"}
+PASS pre: G holds 3 clients (taken on through the UI); the primary holds none — {"G":[{"id":"6b5439fd-8160-47d0-a2ec-a8b6708b2b47","name":"Amahle Zulu","balance":300000,"invested":200000},{"id":"dbcd52b0-8276-42f3-9439-cbee046e5b86","name":"Bongani Nkosi","balance":150000,"invested":0},{"id":"fe237a4e-38b6-4c0a-9cd1-8f397d96f621","name":"Chantal Pillay","balance":49500,"invested":0}],"primary":0}
+PASS 0. dashboard: Active Clients reads 3 — G's clients — while the primary's own count is 0 (the old card's figure) — "Active Clients3Clients with trust balances, all trust accounts"
+PASS 0. card hint reads 'Clients with trust balances, all trust accounts' — "Active Clients3Clients with trust balances, all trust accounts"
+PASS seed: Bongani Nkosi R 700 on the primary and R 150 000 on G (cards, read-only GETs) — {"bothOnPrimary":700,"bothOnG":150000,"investedPrimary":{"balance":0,"investedBalance":20000}}
+PASS seed: InvestedPrimary general R 0 on the primary, R 20 000 invested from it — {"balance":0,"investedBalance":20000}
+PASS 1. dashboard: Active Clients reads 5 (G's 3 + OnlyPrimary + InvestedPrimary; Bongani once; Settled not counted) — "Active Clients5Clients with trust balances, all trust accounts"
+PASS 2. primary Client Ledgers, Non-zero only (UI): 3 clients found — OnlyPrimary, Bongani Nkosi, InvestedPrimary — {"desc":"3 clients found","names":["OBS FW OnlyPrimary kith","Bongani Nkosi","OBS FW InvestedPrimary kith"]}
+PASS 3. GET /api/trust-active-clients = 5 = the card — {"activeClients":5}
+PASS 3. primary nonZeroOnly (API) = the UI list's ids (the old card's figure, 3) — {"id":"e623c6f1-d151-44f6-8653-40d74ecee8d6","type":"GENERAL","isPrimary":true,"status":"ACTIVE","nonZeroTotal":3,"clients":[{"id":"c052e310-49e8-4eaa-b628-75de17833be0","name":"OBS FW OnlyPrimary kith","balance":1000,"invested":0},{"id":"dbcd52b0-8276-42f3-9439-cbee046e5b86","name":"Bongani Nkosi","balance":700,"invested":0},{"id":"0fe13318-deea-472f-b4d8-a4af77571d79","name":"OBS FW InvestedPrimary kith","balance":0,"invested":20000}]}
+PASS 3. G nonZeroOnly unchanged by seed 2 (Amahle Zulu, Bongani Nkosi, Chantal Pillay) — {"id":"1cb50821-dd26-4c05-859b-d34418f5a8df","type":"GENERAL","isPrimary":false,"status":"ACTIVE","nonZeroTotal":3,"clients":[{"id":"6b5439fd-8160-47d0-a2ec-a8b6708b2b47","name":"Amahle Zulu","balance":300000,"invested":200000},{"id":"dbcd52b0-8276-42f3-9439-cbee046e5b86","name":"Bongani Nkosi","balance":150000,"invested":0},{"id":"fe237a4e-38b6-4c0a-9cd1-8f397d96f621","name":"Chantal Pillay","balance":49500,"invested":0}]}
+PASS 3. the investment accounts' nonZeroOnly lists are empty (invested money counts through its funding account) — ["Take-on Investment 6573001","Take-on Investment 6574001"]
+PASS 3. union of every account's nonZeroOnly client ids = the 5 expected clients (Settled absent) — {"union":["0fe13318-deea-472f-b4d8-a4af77571d79","6b5439fd-8160-47d0-a2ec-a8b6708b2b47","c052e310-49e8-4eaa-b628-75de17833be0","dbcd52b0-8276-42f3-9439-cbee046e5b86","fe237a4e-38b6-4c0a-9cd1-8f397d96f621"],"expected":["0fe13318-deea-472f-b4d8-a4af77571d79","6b5439fd-8160-47d0-a2ec-a8b6708b2b47","c052e310-49e8-4eaa-b628-75de17833be0","dbcd52b0-8276-42f3-9439-cbee046e5b86","fe237a4e-38b6-4c0a-9cd1-8f397d96f621"]}
+PASS 3. card == size of that union — {"card":"5","union":5}
+PASS console: no errors — []
+OBS PASS
+exit=0
+2026-11-28T12:17:29Z

@@ -1,0 +1,25 @@
+
+> portal@0.1.0 dev /Users/rakheendama/Projects/2026/wt-fix-dashboard-firmwide/portal
+> next dev --port 3002
+
+▲ Next.js 16.3.8 (Turbopack)
+- Local:         http://localhost:3002
+- Network:       http://192.168.0.113:3002
+✓ Ready in 452ms
+✓ Running next.config.ts took 84ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+- Experiments (use with caution):
+  ⨯ useTypeScriptCli
+
+ GET /login 200 in 1486ms (next.js: 1282ms, application-code: 204ms)
+ GET /trust/64bfe134-cd15-46b9-98df-1b6b8805269b 200 in 714ms (next.js: 646ms, application-code: 68ms)
+ GET /trust/64bfe134-cd15-46b9-98df-1b6b8805269b 200 in 23ms (next.js: 3ms, application-code: 19ms)
+ GET /login 200 in 20ms (next.js: 1.7ms, application-code: 18ms)
+ GET /trust/9e64d198-9204-4c68-aa5a-61cc991a6255 200 in 26ms (next.js: 4ms, application-code: 23ms)
+ GET /trust/9e64d198-9204-4c68-aa5a-61cc991a6255 200 in 25ms (next.js: 2ms, application-code: 22ms)
+[?25h

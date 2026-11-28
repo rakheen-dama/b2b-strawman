@@ -1,7 +1,7 @@
 {
-  "commit": "2906237cb1ef0089a46508288f2be9a6e22e65b4",
-  "command": "bash backend/scripts/verify.sh -q (wt-fix-cancelled-hearings, fix/portal-cancelled-hearings-visible)",
+  "commit": "fcd5322ae8e6add0803588ed413f2c550bf793a1",
+  "command": "bash backend/scripts/verify.sh (= ./mvnw verify, wt-fix-dashboard-firmwide, fix/trust-dashboard-active-clients-firmwide)",
   "exit": 0,
-  "ts": "2026-11-28T11:09:39Z",
-  "summary": "Portal keeps a cancelled court date visible, marked Cancelled (D-130) @2906237cb — 936 suites, 8257 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 10:43:54Z-11:09:39Z)"
+  "ts": "2026-11-28T11:56:39Z",
+  "summary": "Trust dashboard Active Clients firm-wide (D-133) @fcd5322ae — Tests run 8256 / 0 failures / 0 errors / 55 skipped, BUILD SUCCESS (11:31:43Z-11:56:39Z); log qa_cycle/evidence/dashboard-firmwide-active-clients/raw/verify-backend.txt.gz"
 }

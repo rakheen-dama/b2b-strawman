@@ -1,0 +1,57 @@
+{
+  "dates": {
+    "today": "2026-11-28",
+    "c": "2026-09-30"
+  },
+  "downloads": {
+    "results-step-take-on-report-take-on-trust-banking-account-2026-09-30.pdf": "a2c70c4c1b71574eec3eab56d003680c9edd6b9210db2505562b9652fc0de3cb",
+    "results-step-take-on-report-take-on-trust-banking-account-2026-09-30.csv": "3f811738f4817f0a8e2248300f88e256b64d6780550c6543d23a13ab68ce0ab3",
+    "reports-card-take-on-report-take-on-trust-banking-account-2026-09-30.pdf": "a2c70c4c1b71574eec3eab56d003680c9edd6b9210db2505562b9652fc0de3cb",
+    "reports-card-take-on-report-take-on-trust-banking-account-2026-09-30.csv": "3f811738f4817f0a8e2248300f88e256b64d6780550c6543d23a13ab68ce0ab3"
+  },
+  "mailpit": {
+    "clients commit": {
+      "before": 2,
+      "after": 2
+    },
+    "portal access": {
+      "before": 2,
+      "after": 2
+    },
+    "matters commit": {
+      "before": 2,
+      "after": 2
+    },
+    "trust sign-off": {
+      "before": 2,
+      "after": 2
+    },
+    "trust commit": {
+      "before": 2,
+      "after": 2
+    },
+    "debtors commit": {
+      "before": 2,
+      "after": 2
+    },
+    "first-month reconciliation": {
+      "before": 2,
+      "after": 2
+    },
+    "whole run": {
+      "before": 2,
+      "after": 2
+    }
+  },
+  "mailpitStart": {
+    "at": "2026-11-28T12:12:55.901Z",
+    "total": 2,
+    "latest": {
+      "id": "5FQtjnihHYgbSMbLXLHR4F",
+      "subject": "Information request REQ-0001 from E2E Test Organization",
+      "created": "2026-11-28T12:12:50.88Z"
+    }
+  },
+  "trustBatch": "c923e0fa-09c2-4429-856f-423c017ec4be",
+  "reportId": "2e16dfcd-6afa-42cb-a7f4-1bc14c43f833"
+}

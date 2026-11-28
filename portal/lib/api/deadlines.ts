@@ -7,8 +7,10 @@ import { portalGet } from "@/lib/api-client";
  * module-gated server-side — if `deadlines` is disabled for the authenticated
  * customer's tenant, the backend returns **404** (not 403).
  *
- * The controller also returns 400 if `from.isAfter(to)` or if `status` is an
- * unknown enum value.
+ * The controller also returns 400 if `from.isAfter(to)`, if `status` is an
+ * unknown enum value, if `within` is not `1d`..`365d`, or if `within` and `to`
+ * are both sent. `within=<N>d` sets the upper bound to SA today + N (instead of
+ * the 60-day default).
  */
 
 export type PortalDeadlineStatus =
@@ -17,6 +19,15 @@ export type PortalDeadlineStatus =
   | "OVERDUE"
   | "COMPLETED"
   | "CANCELLED";
+
+/**
+ * A completed (e.g. a hearing already heard) or cancelled deadline is not
+ * upcoming, even when its date is in the future. Mirrors the backend's
+ * `PortalDeadlineStatus.isTerminal`, which the portal digest uses.
+ */
+export function isUpcomingDeadline(status: PortalDeadlineStatus): boolean {
+  return status !== "COMPLETED" && status !== "CANCELLED";
+}
 
 export type PortalDeadlineSourceEntity =
   | "FILING_SCHEDULE"

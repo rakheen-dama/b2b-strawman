@@ -362,6 +362,23 @@ class DeadlinePortalSyncIntegrationTest {
   }
 
   @Test
+  void theDigestDoesNotListAHeardHearingAsUpcoming() {
+    // A hearing whose outcome is recorded before its date (heard early) is COMPLETED on the
+    // portal; its future date must not make it "upcoming".
+    UUID live = createCourtDate("HEARING", today().plusDays(4), COURT, "2026/7111");
+    UUID heard = createCourtDate("HEARING", today().plusDays(6), COURT, "2026/7112");
+    inTenant(() -> courtCalendarService.recordOutcome(heard, new OutcomeRequest(OUTCOME)));
+    assertThat(courtRow(ownerId, heard).status()).isEqualTo("COMPLETED");
+
+    @SuppressWarnings("unchecked")
+    List<PortalDeadlineView> upcoming =
+        (List<PortalDeadlineView>)
+            inTenant(() -> digestAssembler.assemble(portalContactId, 30)).get("upcomingDeadlines");
+
+    assertThat(upcoming).extracting(PortalDeadlineView::id).contains(live).doesNotContain(heard);
+  }
+
+  @Test
   void cancellingAPostponedOriginalKeepsItOffThePortal() {
     // The postpone already removed the original from the portal (D5); cancelling it later must not
     // bring it back as Cancelled next to the rescheduled row (mirrors outcome on a postponed row).
@@ -743,7 +760,7 @@ class DeadlinePortalSyncIntegrationTest {
 
   /** The portal Diary dates list as the client's portal session reads it (no from / to). */
   private List<PortalDeadlineResponse> portalList(String status) {
-    return inCustomer(() -> portalDeadlineService.listForContact(null, null, status));
+    return inCustomer(() -> portalDeadlineService.listForContact(null, null, null, status));
   }
 
   private <T> T inCustomer(Callable<T> action) {

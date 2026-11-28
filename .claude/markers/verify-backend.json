@@ -1,7 +1,7 @@
 {
-  "commit": "a129ebf1b706909c5b3fc1afde00a64150791f96",
-  "command": "bash backend/scripts/verify.sh -q (wt-fix-court-outcome-correct, fix/court-date-correct-outcome)",
+  "commit": "1a60a179a49ae0673d3d5aa74e099d9a0dd8f4cd",
+  "command": "bash backend/scripts/verify.sh -q (worktree agent-a24513c0977579d98, fix/court-date-reopen-restores-postpone-reason)",
   "exit": 0,
-  "ts": "2026-11-28T12:54:33Z",
-  "summary": "Correct a recorded court-date outcome: edit / reopen (D-132) @a129ebf1b — 938 suites, 8277 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 12:30:22Z-12:54:33Z)"
+  "ts": "2026-11-28T19:02:22Z",
+  "summary": "Reopen restores the postpone reason (D-135c) @1a60a179a — 940 suites, 8288 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 18:36:01Z-19:02:22Z). The next commit adds only qa_cycle/ evidence and this marker."
 }

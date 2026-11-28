@@ -1,0 +1,7 @@
+{
+  "allChecksPass": false,
+  "checks": 18,
+  "failed": [
+    "firm audit trail: the reopen shows the outcome going back to \"Postponed: <reason>\""
+  ]
+}

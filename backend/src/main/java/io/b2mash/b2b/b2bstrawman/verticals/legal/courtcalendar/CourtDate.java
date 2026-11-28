@@ -60,6 +60,14 @@ public class CourtDate {
   @Column(name = "status_before_outcome", length = 20)
   private String statusBeforeOutcome;
 
+  /**
+   * The outcome text this court date had when its outcome was recorded — the "Postponed: reason" of
+   * a postponed original — which a reopen restores (D-135(c), tenant V39). Null for a SCHEDULED
+   * hearing, and null unless HEARD. Firm-only, like the outcome; not in the API response.
+   */
+  @Column(name = "outcome_before_outcome", columnDefinition = "TEXT")
+  private String outcomeBeforeOutcome;
+
   @Column(name = "reminder_days", nullable = false)
   private int reminderDays;
 
@@ -192,6 +200,14 @@ public class CourtDate {
 
   public void setStatusBeforeOutcome(String statusBeforeOutcome) {
     this.statusBeforeOutcome = statusBeforeOutcome;
+  }
+
+  public String getOutcomeBeforeOutcome() {
+    return outcomeBeforeOutcome;
+  }
+
+  public void setOutcomeBeforeOutcome(String outcomeBeforeOutcome) {
+    this.outcomeBeforeOutcome = outcomeBeforeOutcome;
   }
 
   public int getReminderDays() {

@@ -1,0 +1,26 @@
+{
+  "allChecksPass": false,
+  "mail": {
+    "id": "CULLFgNL3daAGTbnhpa5db",
+    "subject": "E2E Test Organization: Your weekly update",
+    "created": "2026-11-28T19:28:46.717Z",
+    "to": [
+      "contact@acme.example.com"
+    ],
+    "upcomingSectionText": "-->"
+  },
+  "trigger": {
+    "url": "POST http://localhost:8081/internal/portal/digest/run-weekly?targetEmail=contact@acme.example.com",
+    "status": 200,
+    "body": {
+      "tenantsProcessed": 1,
+      "digestsSent": 1,
+      "skipped": 0,
+      "dryRun": false,
+      "errors": []
+    }
+  },
+  "failed": [
+    "email lists the open +4 hearing (L) with its date"
+  ]
+}

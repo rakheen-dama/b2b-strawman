@@ -159,12 +159,13 @@ public class PortalDigestContentAssembler {
     }
 
     // ── Upcoming deadlines (today..today+lookback) ──
-    // A cancelled hearing keeps its portal row, marked CANCELLED (D-130); it is not upcoming.
+    // A terminal row is not upcoming, even with a future date: a cancelled hearing keeps its
+    // portal row, marked CANCELLED (D-130), and a hearing heard early is COMPLETED.
     List<PortalDeadlineView> upcomingDeadlines =
         portalDeadlineViewRepository
             .findByCustomer(customerId, today, upcomingTo, null, today)
             .stream()
-            .filter(d -> !PortalDeadlineStatus.CANCELLED.equals(d.status()))
+            .filter(d -> !PortalDeadlineStatus.isTerminal(d.status()))
             .toList();
 
     boolean allEmpty =

@@ -1,0 +1,208 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/Users/rakheendama/.m2/repository/com/diffplug/spotless/spotless-lib/4.3.0/spotless-lib-4.3.0.jar)
+WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+17:39:48.112 [main] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from file:/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae588762725691c88/backend/target/test-classes/archunit.properties
+17:39:48.385 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.b2mash.b2b.b2bstrawman.BackendApplication for test class io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /portal/deadlines
+       Parameters = {within=[14d]}
+          Headers = [Authorization:"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0NDI4NzZlNC03YTI5LTQ3ZTgtOGZiNS01N2E4ZTc0YWZkZjciLCJ0eXBlIjoiY3VzdG9tZXIiLCJleHAiOjE3OTU4OTEyMTUsImlhdCI6MTc5NTg4NzYxNSwib3JnX2lkIjoib3JnX3BvcnRhbF9kZWFkbGluZV9jdHJsX2xlZ2FsIiwianRpIjoiZTVlODhhYjAtYTE3Ny00NTU5LTkwNDUtM2ZhMzA0OTFlMjZkIn0.1D56zt6aDyVHFJoJwTy5R50V68IqklZYVMgGyP_OI4s"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineController
+           Method = io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineController#list(LocalDate, LocalDate, String)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = [{"id":"42475e4f-fa2a-49a5-a48e-04d408ff37b1","sourceEntity":"COURT_DATE","deadlineType":"COURT_DATE","label":"Motion hearing","dueDate":"2026-12-03","status":"DUE_SOON","descriptionSanitised":"First motion hearing","matterId":null},{"id":"8d1c06af-7e2f-4ab0-b5d7-066ccc073867","sourceEntity":"FILING_SCHEDULE","deadlineType":"FILING","label":"VAT 201 filing","dueDate":"2026-12-28","status":"UPCOMING","descriptionSanitised":"Quarterly VAT return","matterId":null}]
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /portal/deadlines
+       Parameters = {within=[14d], to=[2026-12-28]}
+          Headers = [Authorization:"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0NDI4NzZlNC03YTI5LTQ3ZTgtOGZiNS01N2E4ZTc0YWZkZjciLCJ0eXBlIjoiY3VzdG9tZXIiLCJleHAiOjE3OTU4OTEyMTUsImlhdCI6MTc5NTg4NzYxNSwib3JnX2lkIjoib3JnX3BvcnRhbF9kZWFkbGluZV9jdHJsX2xlZ2FsIiwianRpIjoiZTVlODhhYjAtYTE3Ny00NTU5LTkwNDUtM2ZhMzA0OTFlMjZkIn0.1D56zt6aDyVHFJoJwTy5R50V68IqklZYVMgGyP_OI4s"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineController
+           Method = io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineController#list(LocalDate, LocalDate, String)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = [{"id":"42475e4f-fa2a-49a5-a48e-04d408ff37b1","sourceEntity":"COURT_DATE","deadlineType":"COURT_DATE","label":"Motion hearing","dueDate":"2026-12-03","status":"DUE_SOON","descriptionSanitised":"First motion hearing","matterId":null},{"id":"8d1c06af-7e2f-4ab0-b5d7-066ccc073867","sourceEntity":"FILING_SCHEDULE","deadlineType":"FILING","label":"VAT 201 filing","dueDate":"2026-12-28","status":"UPCOMING","descriptionSanitised":"Quarterly VAT return","matterId":null}]
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /portal/deadlines
+       Parameters = {within=[14]}
+          Headers = [Authorization:"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0NDI4NzZlNC03YTI5LTQ3ZTgtOGZiNS01N2E4ZTc0YWZkZjciLCJ0eXBlIjoiY3VzdG9tZXIiLCJleHAiOjE3OTU4OTEyMTUsImlhdCI6MTc5NTg4NzYxNSwib3JnX2lkIjoib3JnX3BvcnRhbF9kZWFkbGluZV9jdHJsX2xlZ2FsIiwianRpIjoiZTVlODhhYjAtYTE3Ny00NTU5LTkwNDUtM2ZhMzA0OTFlMjZkIn0.1D56zt6aDyVHFJoJwTy5R50V68IqklZYVMgGyP_OI4s"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineController
+           Method = io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineController#list(LocalDate, LocalDate, String)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = [{"id":"42475e4f-fa2a-49a5-a48e-04d408ff37b1","sourceEntity":"COURT_DATE","deadlineType":"COURT_DATE","label":"Motion hearing","dueDate":"2026-12-03","status":"DUE_SOON","descriptionSanitised":"First motion hearing","matterId":null},{"id":"8d1c06af-7e2f-4ab0-b5d7-066ccc073867","sourceEntity":"FILING_SCHEDULE","deadlineType":"FILING","label":"VAT 201 filing","dueDate":"2026-12-28","status":"UPCOMING","descriptionSanitised":"Quarterly VAT return","matterId":null}]
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 9, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 27.96 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest.list_within14dLimitsTheWindowToTheNextFourteenDays -- Time elapsed: 0.075 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.length()" expected:<1> but was:<2>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:172)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest.list_within14dLimitsTheWindowToTheNextFourteenDays(PortalDeadlineControllerIntegrationTest.java:381)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest.list_withinAndToTogetherIsABadRequest -- Time elapsed: 0.016 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest.list_withinAndToTogetherIsABadRequest(PortalDeadlineControllerIntegrationTest.java:413)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest.list_withinRejectsAValueThatIsNotOneTo365Days -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.customerbackend.controller.PortalDeadlineControllerIntegrationTest.list_withinRejectsAValueThatIsNotOneTo365Days(PortalDeadlineControllerIntegrationTest.java:395)
+
+[ERROR] Tests run: 22, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.644 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.theDigestDoesNotListAHeardHearingAsUpcoming -- Time elapsed: 0.024 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting
+  [36072419-ecf1-47e1-8d41-db46ebea6c1a,
+    e471796b-7114-4852-ad6c-bdd8584158e0,
+    4278186f-96d1-4e84-8f2e-9cec4d793bf1,
+    af4ae5ed-5b0e-4e1a-9771-7e6b9da957d7,
+    eeb9e199-9b1a-4569-ba39-582f66cf863c,
+    1a15a10f-7742-48f0-910b-b695c57fc3e8,
+    135eed9d-fa95-45f5-ae4f-37d23d5e3bcc,
+    4b5e5996-cfd4-4452-8a1b-2e571a583a3a,
+    ab013f14-d6d7-448f-9e55-5aa46d9cf1ad,
+    c4be445b-9216-4c55-ba1c-a7ee777918bb,
+    a7583341-130d-4bfa-a845-2891b5c293a0,
+    a7eb1918-f89d-4232-899c-9f67b67af612]
+not to contain
+  [1a15a10f-7742-48f0-910b-b695c57fc3e8]
+but found
+  [1a15a10f-7742-48f0-910b-b695c57fc3e8]
+
+	at io.b2mash.b2b.b2bstrawman.customerbackend.service.DeadlinePortalSyncIntegrationTest.theDigestDoesNotListAHeardHearingAsUpcoming(DeadlinePortalSyncIntegrationTest.java:378)
+
+[ERROR] Failures: 
+[ERROR]   PortalDeadlineControllerIntegrationTest.list_within14dLimitsTheWindowToTheNextFourteenDays:381 JSON path "$.length()" expected:<1> but was:<2>
+[ERROR]   PortalDeadlineControllerIntegrationTest.list_withinAndToTogetherIsABadRequest:413 Status expected:<400> but was:<200>
+[ERROR]   PortalDeadlineControllerIntegrationTest.list_withinRejectsAValueThatIsNotOneTo365Days:395 Status expected:<400> but was:<200>
+[ERROR]   DeadlinePortalSyncIntegrationTest.theDigestDoesNotListAHeardHearingAsUpcoming:378 
+Expecting
+  [36072419-ecf1-47e1-8d41-db46ebea6c1a,
+    e471796b-7114-4852-ad6c-bdd8584158e0,
+    4278186f-96d1-4e84-8f2e-9cec4d793bf1,
+    af4ae5ed-5b0e-4e1a-9771-7e6b9da957d7,
+    eeb9e199-9b1a-4569-ba39-582f66cf863c,
+    1a15a10f-7742-48f0-910b-b695c57fc3e8,
+    135eed9d-fa95-45f5-ae4f-37d23d5e3bcc,
+    4b5e5996-cfd4-4452-8a1b-2e571a583a3a,
+    ab013f14-d6d7-448f-9e55-5aa46d9cf1ad,
+    c4be445b-9216-4c55-ba1c-a7ee777918bb,
+    a7583341-130d-4bfa-a845-2891b5c293a0,
+    a7eb1918-f89d-4232-899c-9f67b67af612]
+not to contain
+  [1a15a10f-7742-48f0-910b-b695c57fc3e8]
+but found
+  [1a15a10f-7742-48f0-910b-b695c57fc3e8]
+
+[ERROR] Tests run: 31, Failures: 4, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae588762725691c88/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

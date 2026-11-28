@@ -1,0 +1,30 @@
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae588762725691c88/portal
+
+ ❯ app/(authenticated)/home/__tests__/deadlines-card.test.tsx (4 tests | 1 failed) 45ms
+     × does not count a heard (completed) hearing as upcoming, even with a future date 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/(authenticated)/home/__tests__/deadlines-card.test.tsx > DeadlinesCard — upcoming count (D-130, 14-day window) > does not count a heard (completed) hearing as upcoming, even with a future date
+AssertionError: expected '2' to be '1' // Object.is equality
+
+Expected: "1"
+Received: "2"
+
+ ❯ app/(authenticated)/home/__tests__/deadlines-card.test.tsx:100:40
+     98|       ),
+     99|     );
+    100|     expect(await renderAndReadCount()).toBe("1");
+       |                                        ^
+    101|   });
+    102|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  19:40:57
+   Duration  523ms (transform 73ms, setup 58ms, import 172ms, tests 45ms, environment 147ms)
+

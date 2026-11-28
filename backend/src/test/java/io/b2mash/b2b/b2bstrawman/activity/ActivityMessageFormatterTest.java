@@ -1477,6 +1477,16 @@ class ActivityMessageFormatterTest {
             d("outcome", "Granted"),
             "Alice recorded the outcome of a court date"),
         Arguments.of(
+            "court_date.outcome_updated",
+            "court_date",
+            d("outcome", Map.of("from", "Granted", "to", "Dismissed")),
+            "Alice corrected the outcome of a court date"),
+        Arguments.of(
+            "court_date.reopened",
+            "court_date",
+            d("status", Map.of("from", "HEARD", "to", "SCHEDULED")),
+            "Alice reopened a court date"),
+        Arguments.of(
             "prescription_tracker.created",
             "prescription_tracker",
             d("prescription_type", "GENERAL_3Y", "prescription_date", "2029-03-01"),

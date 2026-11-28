@@ -1,0 +1,812 @@
+{
+  "startedAt": "2026-11-28T13:20:54.141Z",
+  "gitHead": "a129ebf1b706909c5b3fc1afde00a64150791f96",
+  "run": "mx0fuph9",
+  "journal": [
+    {
+      "key": "A-scheduled",
+      "date": "2026-12-01",
+      "courtName": "OBS-D132 mx0fuph9 A",
+      "reference": "D132-mx0fuph9-A",
+      "state": "cancelled",
+      "label": "Hearing — OBS-D132 mx0fuph9 A",
+      "portalId": "6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+    },
+    {
+      "key": "B-postponed",
+      "date": "2026-12-03",
+      "newDate": "2026-12-28",
+      "courtName": "OBS-D132 mx0fuph9 B",
+      "reference": "D132-mx0fuph9-B",
+      "state": "cancelled",
+      "label": "Hearing — OBS-D132 mx0fuph9 B",
+      "portalId": "d748268c-e4e8-46cb-87d9-28ea978e5ad0",
+      "restoredByCancel": true
+    },
+    {
+      "key": "B-replacement",
+      "date": "2026-12-28",
+      "courtName": "OBS-D132 mx0fuph9 B",
+      "label": "Hearing — OBS-D132 mx0fuph9 B",
+      "state": "cancelled",
+      "portalId": "a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+      "restoredByCancel": true
+    }
+  ],
+  "steps": [
+    "2026-11-28T13:20:55.073Z portal sign-in via /login + Mailpit message cquo9rsNa96VC9WqYhfTMz → /matters",
+    "2026-11-28T13:20:56.834Z firm UI: scheduled HEARING \"OBS-D132 mx0fuph9 A\" on 2026-12-01 (+3) with firm-only judge + description",
+    "2026-11-28T13:20:57.554Z firm UI: recorded the outcome of A (firm-only text 1)",
+    "2026-11-28T13:20:58.757Z firm UI: edited the outcome of A (text 1 → text 2)",
+    "2026-11-28T13:21:04.122Z firm UI: reopened A",
+    "2026-11-28T13:21:07.580Z firm UI: cancelled A after the reopen",
+    "2026-11-28T13:21:09.809Z firm UI: created B on 2026-12-03 and postponed it to 2026-12-28",
+    "2026-11-28T13:21:10.623Z firm UI: recorded an outcome on the postponed original B",
+    "2026-11-28T13:21:11.471Z firm UI: reopened B (back to Postponed)",
+    "2026-11-28T13:21:16.598Z restore: cancelled \"OBS-D132 mx0fuph9 B\" (2026-12-03)",
+    "2026-11-28T13:21:17.754Z restore: cancelled \"OBS-D132 mx0fuph9 B\" (2026-12-28)"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "A created: portal row DUE_SOON",
+      "ok": true,
+      "detail": {
+        "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+        "sourceEntity": "COURT_DATE",
+        "deadlineType": "COURT_DATE",
+        "label": "Hearing — OBS-D132 mx0fuph9 A",
+        "dueDate": "2026-12-01",
+        "status": "DUE_SOON",
+        "descriptionSanitised": "D132-mx0fuph9-A",
+        "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+      }
+    },
+    {
+      "name": "A heard: firm menu offers Edit Outcome and Reopen only",
+      "ok": true,
+      "detail": [
+        "Edit Outcome",
+        "Reopen"
+      ]
+    },
+    {
+      "name": "A-after-outcome-completed: rendered row ids = API row ids (1)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+        ],
+        "api": [
+          "COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+        ]
+      }
+    },
+    {
+      "name": "A heard: portal Completed filter lists A as Completed",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+        "text": "Hearing — OBS-D132 mx0fuph9 A Court date Completed 1 Dec 2026"
+      }
+    },
+    {
+      "name": "Edit Outcome dialog opens prefilled with the recorded outcome",
+      "ok": true,
+      "detail": "FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9"
+    },
+    {
+      "name": "A after edit: firm still shows Heard",
+      "ok": true,
+      "detail": "Heard"
+    },
+    {
+      "name": "A after edit: the firm shows the new outcome (Edit Outcome prefill)",
+      "ok": true,
+      "detail": "FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9"
+    },
+    {
+      "name": "A-after-edit-completed: rendered row ids = API row ids (1)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+        ],
+        "api": [
+          "COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+        ]
+      }
+    },
+    {
+      "name": "A after edit: portal row unchanged (same API row JSON), still Completed",
+      "ok": true,
+      "detail": {
+        "beforeEdit": {
+          "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 A",
+          "dueDate": "2026-12-01",
+          "status": "COMPLETED",
+          "descriptionSanitised": "D132-mx0fuph9-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        "afterEdit": {
+          "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 A",
+          "dueDate": "2026-12-01",
+          "status": "COMPLETED",
+          "descriptionSanitised": "D132-mx0fuph9-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      }
+    },
+    {
+      "name": "A after edit: portal row and panel carry no outcome or other firm-only text",
+      "ok": true,
+      "detail": "Deadline details LABEL Hearing — OBS-D132 mx0fuph9 A DUE DATE 1 Dec 2026 STATUS Completed DESCRIPTION D132-mx0fuph9-A SOURCE From: Court date"
+    },
+    {
+      "name": "Reopen asks for confirmation and names Scheduled",
+      "ok": true,
+      "detail": "Reopen Court Date The recorded outcome is removed and this court date goes back to Scheduled, so it can be postponed, cancelled or given an outcome again. The client portal no longer shows it as completed. The removed outcome stays in the audit log. Cancel Reopen"
+    },
+    {
+      "name": "A reopened: firm shows Scheduled with the normal actions back",
+      "ok": true,
+      "detail": [
+        "Edit",
+        "Postpone",
+        "Cancel",
+        "Record Outcome"
+      ]
+    },
+    {
+      "name": "A-after-reopen-due-soon: rendered row ids = API row ids (1)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+        ],
+        "api": [
+          "COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+        ]
+      }
+    },
+    {
+      "name": "A reopened: portal Due soon filter lists A as Due soon (+3, derived)",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+        "text": "Hearing — OBS-D132 mx0fuph9 A Court date Due soon 1 Dec 2026"
+      }
+    },
+    {
+      "name": "A-after-reopen-completed: rendered row ids = API row ids (0)",
+      "ok": true,
+      "detail": {
+        "rows": [],
+        "api": []
+      }
+    },
+    {
+      "name": "A reopened: portal Completed filter no longer lists A",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "A reopened: same portal row id as before the outcome",
+      "ok": true,
+      "detail": {
+        "before": "6661fa9c-577e-4da8-8c5f-81c88a2743a7"
+      }
+    },
+    {
+      "name": "firm audit trail: the outcome edit shows the old and the new outcome",
+      "ok": true,
+      "detail": [
+        "28 Nov 2026, 15:21 INFO Court date reopened Alice Owner Court date 6661fa9c",
+        "Object(4) status: Object(2) to: SCHEDULED from: HEARD outcome: Object(2) to: \"\" from: FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9 actor_name: Alice Owner project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d Source: API IP: 172.18.0.7 Agent: node",
+        "28 Nov 2026, 15:20 INFO Court date outcome updated Alice Owner Court date 6661fa9c",
+        "Object(3) outcome: Object(2) to: FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9 from: FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9 actor_name: Alice Owner project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d Source: API IP: 172.18.0.7 Agent: node",
+        "28 Nov 2026, 15:20 INFO Court date outcome recorded Alice Owner Court date 6661fa9c",
+        "Object(2) outcome: FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9 actor_name: Alice Owner Source: API IP: 172.18.0.7 Agent: node",
+        "28 Nov 2026, 15:20 INFO Court date created Alice Owner Court date 6661fa9c",
+        "Object(5) date_type: HEARING actor_name: Alice Owner court_name: OBS-D132 mx0fuph9 A project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d scheduled_date: 2026-12-01 Source: API IP: 172.18.0.7 Agent: node"
+      ]
+    },
+    {
+      "name": "firm audit trail: the reopen is recorded (HEARD → SCHEDULED)",
+      "ok": true,
+      "detail": [
+        "28 Nov 2026, 15:21 INFO Court date reopened Alice Owner Court date 6661fa9c",
+        "Object(4) status: Object(2) to: SCHEDULED from: HEARD outcome: Object(2) to: \"\" from: FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9 actor_name: Alice Owner project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d Source: API IP: 172.18.0.7 Agent: node",
+        "28 Nov 2026, 15:20 INFO Court date outcome updated Alice Owner Court date 6661fa9c",
+        "Object(3) outcome: Object(2) to: FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9 from: FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9 actor_name: Alice Owner project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d Source: API IP: 172.18.0.7 Agent: node",
+        "28 Nov 2026, 15:20 INFO Court date outcome recorded Alice Owner Court date 6661fa9c",
+        "Object(2) outcome: FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9 actor_name: Alice Owner Source: API IP: 172.18.0.7 Agent: node",
+        "28 Nov 2026, 15:20 INFO Court date created Alice Owner Court date 6661fa9c",
+        "Object(5) date_type: HEARING actor_name: Alice Owner court_name: OBS-D132 mx0fuph9 A project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d scheduled_date: 2026-12-01 Source: API IP: 172.18.0.7 Agent: node"
+      ]
+    },
+    {
+      "name": "matter Activity: shows the corrected outcome and the reopen",
+      "ok": true,
+      "detail": [
+        "Alice Owner reopened a court date just now",
+        "Alice Owner corrected the outcome of a court date just now",
+        "Alice Owner diarised a court date for 1 December 2026 just now",
+        "Alice Owner reopened a court date 14 minutes ago",
+        "Alice Owner diarised a court date for 3 December 2026 14 minutes ago",
+        "Alice Owner reopened a court date 14 minutes ago",
+        "Alice Owner corrected the outcome of a court date 14 minutes ago",
+        "Alice Owner diarised a court date for 1 December 2026 14 minutes ago"
+      ]
+    },
+    {
+      "name": "A-after-cancel-cancelled: rendered row ids = API row ids (6)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-1974659a-a0eb-4c35-b69a-3af0bcbfacc6",
+          "deadline-row-COURT_DATE-122a1892-6a6d-4051-912f-23d7c28e7203",
+          "deadline-row-COURT_DATE-591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "deadline-row-COURT_DATE-5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "deadline-row-COURT_DATE-c13de35c-c294-4031-bec3-7b0ce594b46e"
+        ],
+        "api": [
+          "COURT_DATE-1974659a-a0eb-4c35-b69a-3af0bcbfacc6",
+          "COURT_DATE-122a1892-6a6d-4051-912f-23d7c28e7203",
+          "COURT_DATE-591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "COURT_DATE-5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "COURT_DATE-c13de35c-c294-4031-bec3-7b0ce594b46e"
+        ]
+      }
+    },
+    {
+      "name": "A cancelled after reopen: portal Cancelled filter lists A as Cancelled (D-130)",
+      "ok": true,
+      "detail": {
+        "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+        "sourceEntity": "COURT_DATE",
+        "deadlineType": "COURT_DATE",
+        "label": "Hearing — OBS-D132 mx0fuph9 A",
+        "dueDate": "2026-12-01",
+        "status": "CANCELLED",
+        "descriptionSanitised": "D132-mx0fuph9-A",
+        "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+      }
+    },
+    {
+      "name": "B postponed: the original's portal row is gone and the replacement is listed",
+      "ok": true,
+      "detail": {
+        "original": "d748268c-e4e8-46cb-87d9-28ea978e5ad0",
+        "replacement": {
+          "id": "a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 B",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D132-mx0fuph9-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      }
+    },
+    {
+      "name": "Reopen of the postponed original names Postponed",
+      "ok": true,
+      "detail": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen"
+    },
+    {
+      "name": "B reopened: firm shows Postponed with the Postponed actions",
+      "ok": true,
+      "detail": [
+        "Edit",
+        "Cancel",
+        "Record Outcome"
+      ]
+    },
+    {
+      "name": "B-after-reopen-all: rendered row ids = API row ids (6)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-122a1892-6a6d-4051-912f-23d7c28e7203",
+          "deadline-row-COURT_DATE-591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "deadline-row-COURT_DATE-5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "deadline-row-COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "deadline-row-COURT_DATE-c13de35c-c294-4031-bec3-7b0ce594b46e"
+        ],
+        "api": [
+          "COURT_DATE-122a1892-6a6d-4051-912f-23d7c28e7203",
+          "COURT_DATE-591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "COURT_DATE-5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "COURT_DATE-c13de35c-c294-4031-bec3-7b0ce594b46e"
+        ]
+      }
+    },
+    {
+      "name": "B-after-reopen-upcoming: rendered row ids = API row ids (1)",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "deadline-row-COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d"
+        ],
+        "api": [
+          "COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d"
+        ]
+      }
+    },
+    {
+      "name": "B-after-reopen-completed: rendered row ids = API row ids (0)",
+      "ok": true,
+      "detail": {
+        "rows": [],
+        "api": []
+      }
+    },
+    {
+      "name": "B-after-reopen-due_soon: rendered row ids = API row ids (0)",
+      "ok": true,
+      "detail": {
+        "rows": [],
+        "api": []
+      }
+    },
+    {
+      "name": "B reopened: the original date is on no portal view",
+      "ok": true,
+      "detail": {
+        "ALL": [
+          "COURT_DATE-122a1892-6a6d-4051-912f-23d7c28e7203",
+          "COURT_DATE-591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "COURT_DATE-5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "COURT_DATE-c13de35c-c294-4031-bec3-7b0ce594b46e"
+        ],
+        "UPCOMING": [
+          "COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d"
+        ],
+        "COMPLETED": [],
+        "DUE_SOON": []
+      }
+    },
+    {
+      "name": "B reopened: the replacement row is unchanged (same id, date, Upcoming)",
+      "ok": true,
+      "detail": {
+        "replacement": {
+          "id": "a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 B",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D132-mx0fuph9-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        "repAfter": {
+          "id": "a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 B",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D132-mx0fuph9-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      }
+    },
+    {
+      "name": "no firm-only text in any portal reading",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no console errors on the portal",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors on the firm app",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "readings": [
+    {
+      "tag": "A-after-outcome-completed",
+      "status": "COMPLETED",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=COMPLETED",
+      "api": [
+        {
+          "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 A",
+          "dueDate": "2026-12-01",
+          "status": "COMPLETED",
+          "descriptionSanitised": "D132-mx0fuph9-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "text": "Hearing — OBS-D132 mx0fuph9 A Court date Completed 1 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "A-after-edit-completed",
+      "status": "COMPLETED",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=COMPLETED",
+      "api": [
+        {
+          "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 A",
+          "dueDate": "2026-12-01",
+          "status": "COMPLETED",
+          "descriptionSanitised": "D132-mx0fuph9-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "text": "Hearing — OBS-D132 mx0fuph9 A Court date Completed 1 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "A-after-reopen-due-soon",
+      "status": "DUE_SOON",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=DUE_SOON",
+      "api": [
+        {
+          "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 A",
+          "dueDate": "2026-12-01",
+          "status": "DUE_SOON",
+          "descriptionSanitised": "D132-mx0fuph9-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "text": "Hearing — OBS-D132 mx0fuph9 A Court date Due soon 1 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "A-after-reopen-completed",
+      "status": "COMPLETED",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=COMPLETED",
+      "api": [],
+      "rows": []
+    },
+    {
+      "tag": "A-after-cancel-cancelled",
+      "status": "CANCELLED",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=CANCELLED",
+      "api": [
+        {
+          "id": "1974659a-a0eb-4c35-b69a-3af0bcbfacc6",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — Pretoria High Court f3hde",
+          "dueDate": "2026-11-25",
+          "status": "CANCELLED",
+          "descriptionSanitised": "PTA-D130-f3hde",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "122a1892-6a6d-4051-912f-23d7c28e7203",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fartf A",
+          "dueDate": "2026-12-01",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fartf-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fbpri A",
+          "dueDate": "2026-12-01",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fbpri-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 A",
+          "dueDate": "2026-12-01",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fuph9-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fbpri B",
+          "dueDate": "2026-12-28",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fbpri-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "c13de35c-c294-4031-bec3-7b0ce594b46e",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fartf B",
+          "dueDate": "2026-12-28",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fartf-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-1974659a-a0eb-4c35-b69a-3af0bcbfacc6",
+          "text": "Hearing — Pretoria High Court f3hde Court date Cancelled 25 Nov 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-122a1892-6a6d-4051-912f-23d7c28e7203",
+          "text": "Hearing — OBS-D132 mx0fartf A Court date Cancelled 1 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "text": "Hearing — OBS-D132 mx0fbpri A Court date Cancelled 1 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "text": "Hearing — OBS-D132 mx0fuph9 A Court date Cancelled 1 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "text": "Hearing — OBS-D132 mx0fbpri B Court date Cancelled 28 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-c13de35c-c294-4031-bec3-7b0ce594b46e",
+          "text": "Hearing — OBS-D132 mx0fartf B Court date Cancelled 28 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "B-after-reopen-all",
+      "status": "ALL",
+      "requestUrl": "http://localhost:8081/portal/deadlines",
+      "api": [
+        {
+          "id": "122a1892-6a6d-4051-912f-23d7c28e7203",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fartf A",
+          "dueDate": "2026-12-01",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fartf-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fbpri A",
+          "dueDate": "2026-12-01",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fbpri-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 A",
+          "dueDate": "2026-12-01",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fuph9-A",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fbpri B",
+          "dueDate": "2026-12-28",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fbpri-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 B",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D132-mx0fuph9-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        },
+        {
+          "id": "c13de35c-c294-4031-bec3-7b0ce594b46e",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fartf B",
+          "dueDate": "2026-12-28",
+          "status": "CANCELLED",
+          "descriptionSanitised": "D132-mx0fartf-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-122a1892-6a6d-4051-912f-23d7c28e7203",
+          "text": "Hearing — OBS-D132 mx0fartf A Court date Cancelled 1 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-591056d0-cb99-4283-b3b6-8ccdc54836c1",
+          "text": "Hearing — OBS-D132 mx0fbpri A Court date Cancelled 1 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+          "text": "Hearing — OBS-D132 mx0fuph9 A Court date Cancelled 1 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-5f355951-b799-4478-8b66-2d821ed7e3f5",
+          "text": "Hearing — OBS-D132 mx0fbpri B Court date Cancelled 28 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "text": "Hearing — OBS-D132 mx0fuph9 B Court date Upcoming 28 Dec 2026"
+        },
+        {
+          "testid": "deadline-row-COURT_DATE-c13de35c-c294-4031-bec3-7b0ce594b46e",
+          "text": "Hearing — OBS-D132 mx0fartf B Court date Cancelled 28 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "B-after-reopen-upcoming",
+      "status": "UPCOMING",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=UPCOMING",
+      "api": [
+        {
+          "id": "a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "sourceEntity": "COURT_DATE",
+          "deadlineType": "COURT_DATE",
+          "label": "Hearing — OBS-D132 mx0fuph9 B",
+          "dueDate": "2026-12-28",
+          "status": "UPCOMING",
+          "descriptionSanitised": "D132-mx0fuph9-B",
+          "matterId": "f56c2e42-6ce8-4492-a61d-407b8d8f927d"
+        }
+      ],
+      "rows": [
+        {
+          "testid": "deadline-row-COURT_DATE-a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+          "text": "Hearing — OBS-D132 mx0fuph9 B Court date Upcoming 28 Dec 2026"
+        }
+      ]
+    },
+    {
+      "tag": "B-after-reopen-completed",
+      "status": "COMPLETED",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=COMPLETED",
+      "api": [],
+      "rows": []
+    },
+    {
+      "tag": "B-after-reopen-due_soon",
+      "status": "DUE_SOON",
+      "requestUrl": "http://localhost:8081/portal/deadlines?status=DUE_SOON",
+      "api": [],
+      "rows": []
+    }
+  ],
+  "firm": {
+    "menuHeard": [
+      "Edit Outcome",
+      "Reopen"
+    ],
+    "editPrefill1": "FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9",
+    "statusAfterEdit": "Heard",
+    "editPrefill2": "FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9",
+    "panelAfterEdit": "Deadline details LABEL Hearing — OBS-D132 mx0fuph9 A DUE DATE 1 Dec 2026 STATUS Completed DESCRIPTION D132-mx0fuph9-A SOURCE From: Court date",
+    "reopenConfirmA": "Reopen Court Date The recorded outcome is removed and this court date goes back to Scheduled, so it can be postponed, cancelled or given an outcome again. The client portal no longer shows it as completed. The removed outcome stays in the audit log. Cancel Reopen",
+    "menuReopened": [
+      "Edit",
+      "Postpone",
+      "Cancel",
+      "Record Outcome"
+    ],
+    "auditA": [
+      "28 Nov 2026, 15:21 INFO Court date reopened Alice Owner Court date 6661fa9c",
+      "Object(4) status: Object(2) to: SCHEDULED from: HEARD outcome: Object(2) to: \"\" from: FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9 actor_name: Alice Owner project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d Source: API IP: 172.18.0.7 Agent: node",
+      "28 Nov 2026, 15:20 INFO Court date outcome updated Alice Owner Court date 6661fa9c",
+      "Object(3) outcome: Object(2) to: FIRMONLY-OUTCOME-2 absolution from the instance mx0fuph9 from: FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9 actor_name: Alice Owner project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d Source: API IP: 172.18.0.7 Agent: node",
+      "28 Nov 2026, 15:20 INFO Court date outcome recorded Alice Owner Court date 6661fa9c",
+      "Object(2) outcome: FIRMONLY-OUTCOME-1 judgment for plaintiff mx0fuph9 actor_name: Alice Owner Source: API IP: 172.18.0.7 Agent: node",
+      "28 Nov 2026, 15:20 INFO Court date created Alice Owner Court date 6661fa9c",
+      "Object(5) date_type: HEARING actor_name: Alice Owner court_name: OBS-D132 mx0fuph9 A project_id: f56c2e42-6ce8-4492-a61d-407b8d8f927d scheduled_date: 2026-12-01 Source: API IP: 172.18.0.7 Agent: node"
+    ],
+    "activity": [
+      "Alice Owner reopened a court date just now",
+      "Alice Owner corrected the outcome of a court date just now",
+      "Alice Owner diarised a court date for 1 December 2026 just now",
+      "Alice Owner reopened a court date 14 minutes ago",
+      "Alice Owner diarised a court date for 3 December 2026 14 minutes ago",
+      "Alice Owner reopened a court date 14 minutes ago",
+      "Alice Owner corrected the outcome of a court date 14 minutes ago",
+      "Alice Owner diarised a court date for 1 December 2026 14 minutes ago",
+      "Alice Owner reopened a court date 15 minutes ago",
+      "Alice Owner diarised a court date for 3 December 2026 15 minutes ago",
+      "Alice Owner reopened a court date 15 minutes ago",
+      "Alice Owner corrected the outcome of a court date 15 minutes ago",
+      "Alice Owner diarised a court date for 1 December 2026 15 minutes ago",
+      "Alice Owner diarised a court date for 25 November 2026 21 minutes ago",
+      "Alice Owner started tracking prescription (prescribes 18 December 2026) 21 minutes ago",
+      "Alice Owner diarised a court date for 12 December 2026 21 minutes ago",
+      "AC Acme Corp downloaded document \"statement-of-account-website-redesign-2026-11-28.pdf\" Client portal 21 minutes ago",
+      "Alice Owner generated receipt INV-0002/R1 for fee note INV-0002 21 minutes ago",
+      "Alice Owner recorded a part payment of R500,00 on fee note INV-0002 21 minutes ago",
+      "Alice Owner sent fee note INV-0002 21 minutes ago"
+    ],
+    "reopenConfirmB": "Reopen Court Date The recorded outcome is removed and this court date goes back to Postponed. Its rescheduled date is not changed. The removed outcome stays in the audit log. Cancel Reopen",
+    "menuB": [
+      "Edit",
+      "Cancel",
+      "Record Outcome"
+    ]
+  },
+  "restore": {
+    "residue": [
+      {
+        "courtName": "OBS-D132 mx0fuph9 A",
+        "date": "2026-12-01",
+        "portalId": "6661fa9c-577e-4da8-8c5f-81c88a2743a7",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-D132 mx0fuph9 B",
+        "date": "2026-12-03",
+        "portalId": "d748268c-e4e8-46cb-87d9-28ea978e5ad0",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      },
+      {
+        "courtName": "OBS-D132 mx0fuph9 B",
+        "date": "2026-12-28",
+        "portalId": "a1a4ebfd-19cf-4539-a859-b973fd3cd20d",
+        "why": "CANCELLED is terminal in the firm UI; stack wiped with e2e-down after OBS"
+      }
+    ]
+  },
+  "deferred": [],
+  "matter": {
+    "id": "f56c2e42-6ce8-4492-a61d-407b8d8f927d",
+    "name": "Website Redesign"
+  },
+  "todaySA": "2026-11-28",
+  "finishedAt": "2026-11-28T13:21:17.754Z",
+  "allChecksPass": true
+}

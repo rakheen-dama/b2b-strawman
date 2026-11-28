@@ -1,7 +1,7 @@
 {
-  "commit": "fcd5322ae8e6add0803588ed413f2c550bf793a1",
-  "command": "bash backend/scripts/verify.sh (= ./mvnw verify, wt-fix-dashboard-firmwide, fix/trust-dashboard-active-clients-firmwide)",
+  "commit": "a129ebf1b706909c5b3fc1afde00a64150791f96",
+  "command": "bash backend/scripts/verify.sh -q (wt-fix-court-outcome-correct, fix/court-date-correct-outcome)",
   "exit": 0,
-  "ts": "2026-11-28T11:56:39Z",
-  "summary": "Trust dashboard Active Clients firm-wide (D-133) @fcd5322ae — Tests run 8256 / 0 failures / 0 errors / 55 skipped, BUILD SUCCESS (11:31:43Z-11:56:39Z); log qa_cycle/evidence/dashboard-firmwide-active-clients/raw/verify-backend.txt.gz"
+  "ts": "2026-11-28T12:54:33Z",
+  "summary": "Correct a recorded court-date outcome: edit / reopen (D-132) @a129ebf1b — 938 suites, 8277 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 12:30:22Z-12:54:33Z)"
 }

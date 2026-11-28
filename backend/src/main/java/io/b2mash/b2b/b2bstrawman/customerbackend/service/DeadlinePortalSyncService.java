@@ -45,9 +45,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       method and call {@link #upsertFromDeadline(DeadlineSource)} with the filing-row fields.
  *   <li><b>COURT_DATE</b> — {@link CourtDateScheduledEvent} / {@link CourtDateCancelledEvent}
  *       (Phase 89 633B, ADR-363). <b>Wired.</b> Scheduled (create, portal-relevant update, the new
- *       row of a postpone, outcome → {@code COMPLETED}) upserts; cancel upserts the row as {@code
- *       CANCELLED}, so the client keeps seeing the hearing, marked Cancelled (D-130); the original
- *       row of a postpone DELETES the portal row (B4).
+ *       row of a postpone, outcome → {@code COMPLETED}, a reopen to SCHEDULED → derived status
+ *       again, D-132) upserts; cancel upserts the row as {@code CANCELLED}, so the client keeps
+ *       seeing the hearing, marked Cancelled (D-130); the original row of a postpone (and a reopen
+ *       back to POSTPONED) DELETES the portal row (B4). Correcting an outcome publishes nothing.
  *   <li><b>PRESCRIPTION_TRACKER</b> — {@link PrescriptionDeadlineSetEvent} / {@link
  *       PrescriptionDeadlineClearedEvent} (Phase 89 633B). <b>Wired.</b> Create / update upsert;
  *       interrupt DELETES the portal row (B4).

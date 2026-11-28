@@ -140,6 +140,8 @@ describe("CourtDateListView", () => {
         onPostpone={vi.fn()}
         onCancel={vi.fn()}
         onRecordOutcome={vi.fn()}
+        onEditOutcome={vi.fn()}
+        onReopen={vi.fn()}
         onSelect={vi.fn()}
       />
     );
@@ -163,6 +165,8 @@ describe("CourtDateListView", () => {
         onPostpone={vi.fn()}
         onCancel={vi.fn()}
         onRecordOutcome={vi.fn()}
+        onEditOutcome={vi.fn()}
+        onReopen={vi.fn()}
         onSelect={vi.fn()}
       />
     );
@@ -626,6 +630,8 @@ describe("Court date detail actions", () => {
         onPostpone={onPostpone}
         onCancel={onCancel}
         onRecordOutcome={onOutcome}
+        onEditOutcome={vi.fn()}
+        onReopen={vi.fn()}
         onEdit={vi.fn()}
         onSelect={vi.fn()}
       />
@@ -636,8 +642,10 @@ describe("Court date detail actions", () => {
     expect(actionsButton).toBeInTheDocument();
   });
 
-  it("hides action buttons for HEARD status", () => {
-    const courtDates = [makeCourtDate({ status: "HEARD" })];
+  // D-132: a HEARD court date now offers Edit Outcome / Reopen (court-date-outcome-correction.test.tsx);
+  // a CANCELLED one is still terminal.
+  it("hides action buttons for CANCELLED status", () => {
+    const courtDates = [makeCourtDate({ status: "CANCELLED" })];
 
     render(
       <CourtDateListView
@@ -646,11 +654,13 @@ describe("Court date detail actions", () => {
         onPostpone={vi.fn()}
         onCancel={vi.fn()}
         onRecordOutcome={vi.fn()}
+        onEditOutcome={vi.fn()}
+        onReopen={vi.fn()}
         onSelect={vi.fn()}
       />
     );
 
-    // HEARD status should have no actions dropdown
+    // CANCELLED status should have no actions dropdown
     expect(screen.queryByRole("button", { name: "Actions" })).not.toBeInTheDocument();
   });
 });

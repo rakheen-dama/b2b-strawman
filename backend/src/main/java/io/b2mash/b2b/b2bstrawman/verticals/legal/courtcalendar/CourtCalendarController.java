@@ -97,6 +97,23 @@ public class CourtCalendarController {
     return ResponseEntity.ok(courtCalendarService.recordOutcome(id, request));
   }
 
+  /** D-132: corrects the recorded outcome of a HEARD court date (status stays HEARD). */
+  @PutMapping("/{id}/outcome")
+  @RequiresCapability("MANAGE_LEGAL")
+  public ResponseEntity<CourtDateResponse> editOutcome(
+      @PathVariable UUID id, @Valid @RequestBody OutcomeRequest request) {
+    return ResponseEntity.ok(courtCalendarService.editOutcome(id, request));
+  }
+
+  /**
+   * D-132: undoes a recorded outcome — back to SCHEDULED, or POSTPONED for a postponed original.
+   */
+  @PostMapping("/{id}/reopen")
+  @RequiresCapability("MANAGE_LEGAL")
+  public ResponseEntity<CourtDateResponse> reopen(@PathVariable UUID id) {
+    return ResponseEntity.ok(courtCalendarService.reopenCourtDate(id));
+  }
+
   @GetMapping("/upcoming")
   @RequiresCapability("VIEW_LEGAL")
   public ResponseEntity<UpcomingResponse> upcoming() {

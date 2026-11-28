@@ -1,0 +1,2076 @@
+frontend vitest: e9f5ef97d25fc0c3c8d6579913f4e3330e12acf8 list view / outcome dialog / tab / type UNFIXED; only the new reopen-court-date-dialog.tsx + server actions present
+2026-11-28T12:22:38Z
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/wt-fix-court-outcome-correct/frontend
+
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx (13 tests | 6 failed) 336ms
+     × offers Edit Outcome and Reopen, and nothing that needs an open court date 57ms
+     × hands the row to the edit and reopen handlers 26ms
+     × offers only Edit Outcome when the status before the outcome is unknown 23ms
+     × opens prefilled with the recorded outcome and saves the corrected text 31ms
+     × shows the backend's refusal and stays open 21ms
+     × opens the edit dialog with the recorded outcome and the reopen confirmation 44ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/legal/court-date-outcome-correction.test.tsx > CourtDateListView actions on a HEARD court date (D-132) > offers Edit Outcome and Reopen, and nothing that needs an open court date
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Actions"
+
+Here are the accessible roles:
+
+  table:
+
+  Name "":
+  [36m<table[39m
+    [33mclass[39m=[32m"w-full"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  [36m<thead />[39m
+
+  Name "":
+  [36m<tbody />[39m
+
+  --------------------------------------------------
+  row:
+
+  Name "Date Time Type Court Matter Client Status Actions":
+  [36m<tr[39m
+    [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+  [36m/>[39m
+
+  Name "2026-11-20 10:00 Hearing Gauteng Division, Pretoria Dlamini v Standard Bank Sipho Dlamini Heard":
+  [36m<tr[39m
+    [33mclass[39m=[32m"group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Date":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Time":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Type":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Matter":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Client":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-2 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Actions":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Date":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  cell:
+
+  Name "2026-11-20":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "10:00":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Hearing":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3"[39m
+  [36m/>[39m
+
+  Name "Gauteng Division, Pretoria":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Dlamini v Standard Bank":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm font-medium text-slate-950 dark:text-slate-50"[39m
+  [36m/>[39m
+
+  Name "Sipho Dlamini":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Heard":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-2 py-3"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"overflow-x-auto"[39m
+      [33mdata-testid[39m=[32m"court-date-list"[39m
+    [36m>[39m
+      [36m<table[39m
+        [33mclass[39m=[32m"w-full"[39m
+      [36m>[39m
+        [36m<thead>[39m
+          [36m<tr[39m
+            [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+          [36m>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mDate [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mTime[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mType[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mCourt [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mMatter[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mClient[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-2 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mStatus [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mActions[0m
+            [36m</th>[39m
+          [36m</tr>[39m
+        [36m</thead>[39m
+        [36m<tbody>[39m
+          [36m<tr[39m
+            [33mclass[39m=[32m"group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"[39m
+          [36m>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400"[39m
+            [36m>[39m
+              [0m2026-11-20[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-600 dark:text-slate-400"[39m
+            [36m>[39m
+              [0m10:00[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden border-slate-200 text-slate-700 bg-transparent dark:border-slate-700 dark:text-slate-300"[39m
+                [33mdata-slot[39m=[32m"badge"[39m
+                [33mdata-variant[39m=[32m"outline"[39m
+              [36m>[39m
+                [0mHearing[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+            [36m>[39m
+              [0mGauteng Division, Pretoria[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm font-medium text-slate-950 dark:text-slate-50"[39m
+            [36m>[39m
+              [0mDlamini v Standard Bank[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+            [36m>[39m
+              [0mSipho Dlamini[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-2 py-3"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"[39m
+                [33mdata-slot[39m=[32m"badge"[39m
+                [33mdata-status[39m=[32m"HEARD"[39m
+                [33mdata-variant[39m=[32m"success"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-calendar-check2 lucide-calendar-check-2"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 2v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 2v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M21 14V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M3 10h18"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m16 20 2 2 4-4"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [0mHeard[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-right"[39m
+            [36m/>[39m
+          [36m</tr>[39m
+        [36m</tbody>[39m
+      [36m</table>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ menuItems __tests__/legal/court-date-outcome-correction.test.tsx:91:27
+     89|
+     90| async function menuItems(user: ReturnType<typeof userEvent.setup>) {
+     91|   await user.click(screen.getByRole("button", { name: "Actions" }));
+       |                           ^
+     92|   return screen.getAllByRole("menuitem").map((item) => item.textConten…
+     93| }
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx:100:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  __tests__/legal/court-date-outcome-correction.test.tsx > CourtDateListView actions on a HEARD court date (D-132) > hands the row to the edit and reopen handlers
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Actions"
+
+Here are the accessible roles:
+
+  table:
+
+  Name "":
+  [36m<table[39m
+    [33mclass[39m=[32m"w-full"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  [36m<thead />[39m
+
+  Name "":
+  [36m<tbody />[39m
+
+  --------------------------------------------------
+  row:
+
+  Name "Date Time Type Court Matter Client Status Actions":
+  [36m<tr[39m
+    [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+  [36m/>[39m
+
+  Name "2026-11-20 10:00 Hearing Gauteng Division, Pretoria Dlamini v Standard Bank Sipho Dlamini Heard":
+  [36m<tr[39m
+    [33mclass[39m=[32m"group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Date":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Time":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Type":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Matter":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Client":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-2 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Actions":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Date":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  cell:
+
+  Name "2026-11-20":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "10:00":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Hearing":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3"[39m
+  [36m/>[39m
+
+  Name "Gauteng Division, Pretoria":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Dlamini v Standard Bank":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm font-medium text-slate-950 dark:text-slate-50"[39m
+  [36m/>[39m
+
+  Name "Sipho Dlamini":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Heard":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-2 py-3"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"overflow-x-auto"[39m
+      [33mdata-testid[39m=[32m"court-date-list"[39m
+    [36m>[39m
+      [36m<table[39m
+        [33mclass[39m=[32m"w-full"[39m
+      [36m>[39m
+        [36m<thead>[39m
+          [36m<tr[39m
+            [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+          [36m>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mDate [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mTime[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mType[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mCourt [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mMatter[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mClient[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-2 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mStatus [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mActions[0m
+            [36m</th>[39m
+          [36m</tr>[39m
+        [36m</thead>[39m
+        [36m<tbody>[39m
+          [36m<tr[39m
+            [33mclass[39m=[32m"group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"[39m
+          [36m>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400"[39m
+            [36m>[39m
+              [0m2026-11-20[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-600 dark:text-slate-400"[39m
+            [36m>[39m
+              [0m10:00[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden border-slate-200 text-slate-700 bg-transparent dark:border-slate-700 dark:text-slate-300"[39m
+                [33mdata-slot[39m=[32m"badge"[39m
+                [33mdata-variant[39m=[32m"outline"[39m
+              [36m>[39m
+                [0mHearing[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+            [36m>[39m
+              [0mGauteng Division, Pretoria[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm font-medium text-slate-950 dark:text-slate-50"[39m
+            [36m>[39m
+              [0mDlamini v Standard Bank[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+            [36m>[39m
+              [0mSipho Dlamini[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-2 py-3"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"[39m
+                [33mdata-slot[39m=[32m"badge"[39m
+                [33mdata-status[39m=[32m"HEARD"[39m
+                [33mdata-variant[39m=[32m"success"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-calendar-check2 lucide-calendar-check-2"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 2v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 2v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M21 14V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M3 10h18"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m16 20 2 2 4-4"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [0mHeard[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-right"[39m
+            [36m/>[39m
+          [36m</tr>[39m
+        [36m</tbody>[39m
+      [36m</table>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx:108:29
+    106|     const handlers = renderList([row]);
+    107|
+    108|     await user.click(screen.getByRole("button", { name: "Actions" }));
+       |                             ^
+    109|     await user.click(screen.getByRole("menuitem", { name: "Edit Outcom…
+    110|     expect(handlers.onEditOutcome).toHaveBeenCalledWith(row);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  __tests__/legal/court-date-outcome-correction.test.tsx > CourtDateListView actions on a HEARD court date (D-132) > offers only Edit Outcome when the status before the outcome is unknown
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Actions"
+
+Here are the accessible roles:
+
+  table:
+
+  Name "":
+  [36m<table[39m
+    [33mclass[39m=[32m"w-full"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  [36m<thead />[39m
+
+  Name "":
+  [36m<tbody />[39m
+
+  --------------------------------------------------
+  row:
+
+  Name "Date Time Type Court Matter Client Status Actions":
+  [36m<tr[39m
+    [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+  [36m/>[39m
+
+  Name "2026-11-20 10:00 Hearing Gauteng Division, Pretoria Dlamini v Standard Bank Sipho Dlamini Heard":
+  [36m<tr[39m
+    [33mclass[39m=[32m"group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Date":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Time":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Type":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Matter":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Client":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-2 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Actions":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Date":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  cell:
+
+  Name "2026-11-20":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "10:00":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Hearing":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3"[39m
+  [36m/>[39m
+
+  Name "Gauteng Division, Pretoria":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Dlamini v Standard Bank":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm font-medium text-slate-950 dark:text-slate-50"[39m
+  [36m/>[39m
+
+  Name "Sipho Dlamini":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Heard":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-2 py-3"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"overflow-x-auto"[39m
+      [33mdata-testid[39m=[32m"court-date-list"[39m
+    [36m>[39m
+      [36m<table[39m
+        [33mclass[39m=[32m"w-full"[39m
+      [36m>[39m
+        [36m<thead>[39m
+          [36m<tr[39m
+            [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+          [36m>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mDate [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mTime[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mType[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mCourt [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mMatter[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mClient[0m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-2 py-3 text-left"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                [33mdata-size[39m=[32m"sm"[39m
+                [33mdata-slot[39m=[32m"button"[39m
+                [33mdata-variant[39m=[32m"ghost"[39m
+              [36m>[39m
+                [0mStatus [0m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 20V4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 4v16"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</th>[39m
+            [36m<th[39m
+              [33mclass[39m=[32m"px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+            [36m>[39m
+              [0mActions[0m
+            [36m</th>[39m
+          [36m</tr>[39m
+        [36m</thead>[39m
+        [36m<tbody>[39m
+          [36m<tr[39m
+            [33mclass[39m=[32m"group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"[39m
+          [36m>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400"[39m
+            [36m>[39m
+              [0m2026-11-20[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-600 dark:text-slate-400"[39m
+            [36m>[39m
+              [0m10:00[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden border-slate-200 text-slate-700 bg-transparent dark:border-slate-700 dark:text-slate-300"[39m
+                [33mdata-slot[39m=[32m"badge"[39m
+                [33mdata-variant[39m=[32m"outline"[39m
+              [36m>[39m
+                [0mHearing[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+            [36m>[39m
+              [0mGauteng Division, Pretoria[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm font-medium text-slate-950 dark:text-slate-50"[39m
+            [36m>[39m
+              [0mDlamini v Standard Bank[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+            [36m>[39m
+              [0mSipho Dlamini[0m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-2 py-3"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"[39m
+                [33mdata-slot[39m=[32m"badge"[39m
+                [33mdata-status[39m=[32m"HEARD"[39m
+                [33mdata-variant[39m=[32m"success"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-calendar-check2 lucide-calendar-check-2"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 2v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 2v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M21 14V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M3 10h18"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m16 20 2 2 4-4"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [0mHeard[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"px-4 py-3 text-right"[39m
+            [36m/>[39m
+          [36m</tr>[39m
+        [36m</tbody>[39m
+      [36m</table>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ menuItems __tests__/legal/court-date-outcome-correction.test.tsx:91:27
+     89|
+     90| async function menuItems(user: ReturnType<typeof userEvent.setup>) {
+     91|   await user.click(screen.getByRole("button", { name: "Actions" }));
+       |                           ^
+     92|   return screen.getAllByRole("menuitem").map((item) => item.textConten…
+     93| }
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx:122:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  __tests__/legal/court-date-outcome-correction.test.tsx > OutcomeDialog in edit mode > opens prefilled with the recorded outcome and saves the corrected text
+TestingLibraryElementError: Unable to find an accessible element with the role "dialog" and name "Edit Outcome"
+
+Here are the accessible roles:
+
+  dialog:
+
+  Name "Record Outcome":
+  [36m<div[39m
+    [33maria-describedby[39m=[32m"radix-_r_8_"[39m
+    [33maria-labelledby[39m=[32m"radix-_r_7_"[39m
+    [33mclass[39m=[32m"data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 fixed top-[50%] left-[50%] z-50 w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] duration-150 outline-none sm:max-w-lg"[39m
+    [33mdata-slot[39m=[32m"dialog-content"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mdata-testid[39m=[32m"outcome-dialog"[39m
+    [33mid[39m=[32m"radix-_r_6_"[39m
+    [33mrole[39m=[32m"dialog"[39m
+    [33mstyle[39m=[32m"opacity: 0; transform: scale(0.95); pointer-events: auto;"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Record Outcome":
+  [36m<h2[39m
+    [33mclass[39m=[32m"text-lg leading-none font-semibold"[39m
+    [33mdata-slot[39m=[32m"dialog-title"[39m
+    [33mid[39m=[32m"radix-_r_7_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+    [33mdata-slot[39m=[32m"dialog-description"[39m
+    [33mid[39m=[32m"radix-_r_8_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Outcome":
+  [36m<textarea[39m
+    [33maria-describedby[39m=[32m"_r_9_-form-item-description"[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33mclass[39m=[32m"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-base transition-[color,box-shadow] outline-none placeholder:text-slate-400 focus-visible:border-slate-500 focus-visible:ring-[3px] focus-visible:ring-slate-500/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:border-slate-700"[39m
+    [33mdata-slot[39m=[32m"form-control"[39m
+    [33mid[39m=[32m"_r_9_-form-item"[39m
+    [33mmaxlength[39m=[32m"2000"[39m
+    [33mname[39m=[32m"outcome"[39m
+    [33mplaceholder[39m=[32m"Describe the outcome of the hearing..."[39m
+    [33mrows[39m=[32m"4"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Cancel":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive text-slate-700 hover:text-slate-950 p-0 dark:text-slate-400 dark:hover:text-slate-100 h-9 px-4 py-2 has-[>svg]:px-3"[39m
+    [33mdata-size[39m=[32m"default"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"plain"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Record Outcome":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-9 px-4 py-2 has-[>svg]:px-3"[39m
+    [33mdata-size[39m=[32m"default"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"default"[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  Name "Close":
+  [36m<button[39m
+    [33mclass[39m=[32m"ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"[39m
+    [33mdata-slot[39m=[32m"dialog-close"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"opacity: 0; position: fixed; pointer-events: none; outline-color: none; outline-style: none; outline-width: initial;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-slate-950/30 backdrop-blur-[2px]"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-slot[39m=[32m"dialog-overlay"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-describedby[39m=[32m"radix-_r_8_"[39m
+    [33maria-labelledby[39m=[32m"radix-_r_7_"[39m
+    [33mclass[39m=[32m"data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 fixed top-[50%] left-[50%] z-50 w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] duration-150 outline-none sm:max-w-lg"[39m
+    [33mdata-slot[39m=[32m"dialog-content"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mdata-testid[39m=[32m"outcome-dialog"[39m
+    [33mid[39m=[32m"radix-_r_6_"[39m
+    [33mrole[39m=[32m"dialog"[39m
+    [33mstyle[39m=[32m"opacity: 0; transform: scale(0.95); pointer-events: auto;"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"bg-background grid gap-4 rounded-xl border p-6 shadow-lg"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-2 text-center sm:text-left"[39m
+        [33mdata-slot[39m=[32m"dialog-header"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg leading-none font-semibold"[39m
+          [33mdata-slot[39m=[32m"dialog-title"[39m
+          [33mid[39m=[32m"radix-_r_7_"[39m
+        [36m>[39m
+          [0mRecord Outcome[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+          [33mdata-slot[39m=[32m"dialog-description"[39m
+          [33mid[39m=[32m"radix-_r_8_"[39m
+        [36m>[39m
+          [0mRecord the outcome of this court date hearing.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-2"[39m
+          [33mdata-slot[39m=[32m"form-item"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"_r_9_-form-item"[39m
+          [36m>[39m
+            [0mOutcome[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33maria-describedby[39m=[32m"_r_9_-form-item-description"[39m
+            [33maria-invalid[39m=[32m"false"[39m
+            [33mclass[39m=[32m"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-base transition-[color,box-shadow] outline-none placeholder:text-slate-400 focus-visible:border-slate-500 focus-visible:ring-[3px] focus-visible:ring-slate-500/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:border-slate-700"[39m
+            [33mdata-slot[39m=[32m"form-control"[39m
+            [33mid[39m=[32m"_r_9_-form-item"[39m
+            [33mmaxlength[39m=[32m"2000"[39m
+            [33mname[39m=[32m"outcome"[39m
+            [33mplaceholder[39m=[32m"Describe the outcome of the hearing..."[39m
+            [33mrows[39m=[32m"4"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"[39m
+          [33mdata-slot[39m=[32m"dialog-footer"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive text-slate-700 hover:text-slate-950 p-0 dark:text-slate-400 dark:hover:text-slate-100 h-9 px-4 py-2 has-[>svg]:px-3"[39m
+            [33mdata-size[39m=[32m"default"[39m
+            [33mdata-slot[39m=[32m"button"[39m
+            [33mdata-variant[39m=[32m"plain"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mCancel[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-9 px-4 py-2 has-[>svg]:px-3"[39m
+            [33mdata-size[39m=[32m"default"[39m
+            [33mdata-slot[39m=[32m"button"[39m
+            [33mdata-variant[39m=[32m"default"[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mRecord Outcome[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"[39m
+        [33mdata-slot[39m=[32m"dialog-close"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-x"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M18 6 6 18"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 6 12 12"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"sr-only"[39m
+        [36m>[39m
+          [0mClose[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"opacity: 0; position: fixed; pointer-events: none; outline-color: none; outline-style: none; outline-width: initial;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx:155:27
+    153|     );
+    154|
+    155|     const dialog = screen.getByRole("dialog", { name: "Edit Outcome" }…
+       |                           ^
+    156|     const field = within(dialog).getByLabelText("Outcome");
+    157|     expect(field).toHaveValue("Judgment for the plaintiff");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  __tests__/legal/court-date-outcome-correction.test.tsx > OutcomeDialog in edit mode > shows the backend's refusal and stays open
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Save Outcome"
+
+Here are the accessible roles:
+
+  dialog:
+
+  Name "Record Outcome":
+  [36m<div[39m
+    [33maria-describedby[39m=[32m"radix-_r_c_"[39m
+    [33maria-labelledby[39m=[32m"radix-_r_b_"[39m
+    [33mclass[39m=[32m"data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 fixed top-[50%] left-[50%] z-50 w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] duration-150 outline-none sm:max-w-lg"[39m
+    [33mdata-slot[39m=[32m"dialog-content"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mdata-testid[39m=[32m"outcome-dialog"[39m
+    [33mid[39m=[32m"radix-_r_a_"[39m
+    [33mrole[39m=[32m"dialog"[39m
+    [33mstyle[39m=[32m"opacity: 0; transform: scale(0.95); pointer-events: auto;"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Record Outcome":
+  [36m<h2[39m
+    [33mclass[39m=[32m"text-lg leading-none font-semibold"[39m
+    [33mdata-slot[39m=[32m"dialog-title"[39m
+    [33mid[39m=[32m"radix-_r_b_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+    [33mdata-slot[39m=[32m"dialog-description"[39m
+    [33mid[39m=[32m"radix-_r_c_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Outcome":
+  [36m<textarea[39m
+    [33maria-describedby[39m=[32m"_r_d_-form-item-description"[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33mclass[39m=[32m"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-base transition-[color,box-shadow] outline-none placeholder:text-slate-400 focus-visible:border-slate-500 focus-visible:ring-[3px] focus-visible:ring-slate-500/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:border-slate-700"[39m
+    [33mdata-slot[39m=[32m"form-control"[39m
+    [33mid[39m=[32m"_r_d_-form-item"[39m
+    [33mmaxlength[39m=[32m"2000"[39m
+    [33mname[39m=[32m"outcome"[39m
+    [33mplaceholder[39m=[32m"Describe the outcome of the hearing..."[39m
+    [33mrows[39m=[32m"4"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Cancel":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive text-slate-700 hover:text-slate-950 p-0 dark:text-slate-400 dark:hover:text-slate-100 h-9 px-4 py-2 has-[>svg]:px-3"[39m
+    [33mdata-size[39m=[32m"default"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"plain"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Record Outcome":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-9 px-4 py-2 has-[>svg]:px-3"[39m
+    [33mdata-size[39m=[32m"default"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"default"[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  Name "Close":
+  [36m<button[39m
+    [33mclass[39m=[32m"ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"[39m
+    [33mdata-slot[39m=[32m"dialog-close"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"opacity: 0; position: fixed; pointer-events: none; outline-color: none; outline-style: none; outline-width: initial;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-slate-950/30 backdrop-blur-[2px]"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-slot[39m=[32m"dialog-overlay"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-describedby[39m=[32m"radix-_r_c_"[39m
+    [33maria-labelledby[39m=[32m"radix-_r_b_"[39m
+    [33mclass[39m=[32m"data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 fixed top-[50%] left-[50%] z-50 w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] duration-150 outline-none sm:max-w-lg"[39m
+    [33mdata-slot[39m=[32m"dialog-content"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mdata-testid[39m=[32m"outcome-dialog"[39m
+    [33mid[39m=[32m"radix-_r_a_"[39m
+    [33mrole[39m=[32m"dialog"[39m
+    [33mstyle[39m=[32m"opacity: 0; transform: scale(0.95); pointer-events: auto;"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"bg-background grid gap-4 rounded-xl border p-6 shadow-lg"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-2 text-center sm:text-left"[39m
+        [33mdata-slot[39m=[32m"dialog-header"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg leading-none font-semibold"[39m
+          [33mdata-slot[39m=[32m"dialog-title"[39m
+          [33mid[39m=[32m"radix-_r_b_"[39m
+        [36m>[39m
+          [0mRecord Outcome[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+          [33mdata-slot[39m=[32m"dialog-description"[39m
+          [33mid[39m=[32m"radix-_r_c_"[39m
+        [36m>[39m
+          [0mRecord the outcome of this court date hearing.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-2"[39m
+          [33mdata-slot[39m=[32m"form-item"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"_r_d_-form-item"[39m
+          [36m>[39m
+            [0mOutcome[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33maria-describedby[39m=[32m"_r_d_-form-item-description"[39m
+            [33maria-invalid[39m=[32m"false"[39m
+            [33mclass[39m=[32m"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-base transition-[color,box-shadow] outline-none placeholder:text-slate-400 focus-visible:border-slate-500 focus-visible:ring-[3px] focus-visible:ring-slate-500/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:border-slate-700"[39m
+            [33mdata-slot[39m=[32m"form-control"[39m
+            [33mid[39m=[32m"_r_d_-form-item"[39m
+            [33mmaxlength[39m=[32m"2000"[39m
+            [33mname[39m=[32m"outcome"[39m
+            [33mplaceholder[39m=[32m"Describe the outcome of the hearing..."[39m
+            [33mrows[39m=[32m"4"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"[39m
+          [33mdata-slot[39m=[32m"dialog-footer"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive text-slate-700 hover:text-slate-950 p-0 dark:text-slate-400 dark:hover:text-slate-100 h-9 px-4 py-2 has-[>svg]:px-3"[39m
+            [33mdata-size[39m=[32m"default"[39m
+            [33mdata-slot[39m=[32m"button"[39m
+            [33mdata-variant[39m=[32m"plain"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mCancel[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-9 px-4 py-2 has-[>svg]:px-3"[39m
+            [33mdata-size[39m=[32m"default"[39m
+            [33mdata-slot[39m=[32m"button"[39m
+            [33mdata-variant[39m=[32m"default"[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mRecord Outcome[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"[39m
+        [33mdata-slot[39m=[32m"dialog-close"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-x"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M18 6 6 18"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 6 12 12"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"sr-only"[39m
+        [36m>[39m
+          [0mClose[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"opacity: 0; position: fixed; pointer-events: none; outline-color: none; outline-style: none; outline-width: initial;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx:187:29
+    185|     );
+    186|
+    187|     await user.click(screen.getByRole("button", { name: "Save Outcome"…
+       |                             ^
+    188|
+    189|     expect(await screen.findByText("Court date has no recorded outcome…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  __tests__/legal/court-date-outcome-correction.test.tsx > ProjectCourtDatesTab wiring > opens the edit dialog with the recorded outcome and the reopen confirmation
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Actions"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Court Dates":
+  [36m<h3[39m
+    [33mclass[39m=[32m"text-sm font-medium text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Prescription trackers":
+  [36m<h3[39m
+    [33mclass[39m=[32m"flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "New Court Date":
+  [36m<button[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"dialog"[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground hover:bg-primary/90 h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-testid[39m=[32m"create-court-date-trigger"[39m
+    [33mdata-variant[39m=[32m"default"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Date":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+    [33mdata-size[39m=[32m"sm"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mdata-variant[39m=[32m"ghost"[39m
+  [36m/>[39m
+
+  Name "Help: Last day to serve":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"radix-_r_11_"[39m
+    [33maria-expanded[39m=[32m"false"[39m
+    [33maria-haspopup[39m=[32m"dialog"[39m
+    [33maria-label[39m=[32m"Help: Last day to serve"[39m
+    [33mclass[39m=[32m"inline-flex cursor-pointer text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"[39m
+    [33mdata-slot[39m=[32m"popover-trigger"[39m
+    [33mdata-state[39m=[32m"closed"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  [36m<table[39m
+    [33mclass[39m=[32m"w-full"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  [36m<thead />[39m
+
+  Name "":
+  [36m<tbody />[39m
+
+  --------------------------------------------------
+  row:
+
+  Name "Date Time Type Court Matter Client Status Actions":
+  [36m<tr[39m
+    [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+  [36m/>[39m
+
+  Name "2026-11-20 10:00 Hearing Gauteng Division, Pretoria Dlamini v Standard Bank Sipho Dlamini Heard":
+  [36m<tr[39m
+    [33mclass[39m=[32m"group cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900/50"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Date":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Time":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Type":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Court":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Matter":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Client":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Status":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-2 py-3 text-left"[39m
+  [36m/>[39m
+
+  Name "Actions":
+  [36m<th[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  cell:
+
+  Name "2026-11-20":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 font-mono text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "10:00":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-600 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  Name "Hearing":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3"[39m
+  [36m/>[39m
+
+  Name "Gauteng Division, Pretoria":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Dlamini v Standard Bank":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm font-medium text-slate-950 dark:text-slate-50"[39m
+  [36m/>[39m
+
+  Name "Sipho Dlamini":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-sm text-slate-700 dark:text-slate-300"[39m
+  [36m/>[39m
+
+  Name "Heard":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-2 py-3"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<td[39m
+    [33mclass[39m=[32m"px-4 py-3 text-right"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-slate-500 dark:text-slate-400"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"space-y-4"[39m
+      [33mdata-testid[39m=[32m"project-court-dates-tab"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between"[39m
+      [36m>[39m
+        [36m<h3[39m
+          [33mclass[39m=[32m"text-sm font-medium text-slate-700 dark:text-slate-300"[39m
+        [36m>[39m
+          [0mCourt Dates[0m
+        [36m</h3>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"dialog"[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground hover:bg-primary/90 h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5"[39m
+          [33mdata-size[39m=[32m"sm"[39m
+          [33mdata-slot[39m=[32m"button"[39m
+          [33mdata-testid[39m=[32m"create-court-date-trigger"[39m
+          [33mdata-variant[39m=[32m"default"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-plus mr-1.5 size-4"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mNew Court Date[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"overflow-x-auto"[39m
+        [33mdata-testid[39m=[32m"court-date-list"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"w-full"[39m
+        [36m>[39m
+          [36m<thead>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"border-b border-slate-200 dark:border-slate-800"[39m
+            [36m>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                  [33mdata-size[39m=[32m"sm"[39m
+                  [33mdata-slot[39m=[32m"button"[39m
+                  [33mdata-variant[39m=[32m"ghost"[39m
+                [36m>[39m
+                  [0mDate [0m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1 size-3"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"24"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"24"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"m21 16-4 4-4-4"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M17 20V4"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"m3 8 4-4 4 4"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M7 4v16"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+              [36m>[39m
+                [0mTime[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"px-4 py-3 text-left text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"[39m
+              [36m>[39m
+                [0mType[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"px-4 py-3 text-left"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 text-xs font-medium tracking-wide text-slate-600 uppercase hover:text-slate-900 dark:text-slate-400"[39m
+                  [33mdata-size[39m=[32m"sm"[39m
+                  [33mdata-slot[39m=[32m"button"[39m
+                  [33mdata-variant[39m=[32m"ghost"[39m
+                [36m>[39m
+                  [0mCourt [0m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-arrow-up-down ml-1...
+ ❯ Object.getElementError ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx:295:29
+    293|
+    294|     await screen.findByText("Gauteng Division, Pretoria");
+    295|     await user.click(screen.getByRole("button", { name: "Actions" }));
+       |                             ^
+    296|     await user.click(screen.getByRole("menuitem", { name: "Edit Outcom…
+    297|     const editDialog = await screen.findByRole("dialog", { name: "Edit…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 7 passed (13)
+   Start at  14:22:38
+   Duration  1.12s (transform 194ms, setup 60ms, import 496ms, tests 336ms, environment 133ms)
+
+exit 1

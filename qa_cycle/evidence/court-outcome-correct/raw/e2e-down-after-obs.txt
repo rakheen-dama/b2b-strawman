@@ -1,0 +1,5 @@
+2026-11-28T13:21:35Z
+
+Stack stopped. All containers and volumes removed.
+Run 'bash compose/scripts/e2e-up.sh' to start fresh.
+2026-11-28T13:21:38Z

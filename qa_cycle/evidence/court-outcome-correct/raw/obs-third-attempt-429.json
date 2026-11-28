@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-11-28T13:06:47.218Z",
+  "gitHead": "a129ebf1b706909c5b3fc1afde00a64150791f96",
+  "run": "mx0fcjzm",
+  "journal": [],
+  "steps": [],
+  "console": [],
+  "checks": [],
+  "readings": [],
+  "firm": {},
+  "restore": {
+    "residue": []
+  },
+  "deferred": [],
+  "matter": {
+    "id": "f56c2e42-6ce8-4492-a61d-407b8d8f927d",
+    "name": "Website Redesign"
+  },
+  "todaySA": "2026-11-28",
+  "error": "Error: request-link -> 429 (429 = per-email cap)\n    at portalLogin (/Users/rakheendama/Projects/2026/wt-fix-court-outcome-correct/qa_cycle/evidence/court-outcome-correct/scripts/obs.cjs:111:35)\n    at runNextTicks (node:internal/process/task_queues:60:5)\n    at process.processImmediate (node:internal/timers:449:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)\n    at async /Users/rakheendama/Projects/2026/wt-fix-court-outcome-correct/qa_cycle/evidence/court-outcome-correct/scripts/obs.cjs:281:19",
+  "finishedAt": "2026-11-28T13:06:47.633Z",
+  "allChecksPass": false
+}

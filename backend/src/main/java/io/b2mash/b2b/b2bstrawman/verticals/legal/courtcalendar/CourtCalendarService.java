@@ -1,5 +1,6 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar;
 
+import io.b2mash.b2b.b2bstrawman.audit.AuditDeltaBuilder;
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
 import io.b2mash.b2b.b2bstrawman.audit.AuditService;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
@@ -19,6 +20,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,6 +52,8 @@ public class CourtCalendarService {
           "OTHER");
 
   private static final String SCHEDULED = "SCHEDULED";
+  private static final String POSTPONED = "POSTPONED";
+  private static final String HEARD = "HEARD";
 
   private static final Map<String, Set<String>> ALLOWED_TRANSITIONS =
       Map.of(
@@ -125,6 +129,7 @@ public class CourtCalendarService {
       String description,
       String status,
       String outcome,
+      String statusBeforeOutcome,
       int reminderDays,
       UUID createdBy,
       Instant createdAt,
@@ -370,11 +375,13 @@ public class CourtCalendarService {
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
 
-    validateTransition(courtDate.getStatus(), "HEARD");
+    validateTransition(courtDate.getStatus(), HEARD);
     // A POSTPONED original is no longer a portal deadline — its outcome publishes nothing (R6.4).
     boolean wasScheduled = SCHEDULED.equals(courtDate.getStatus());
 
-    courtDate.setStatus("HEARD");
+    // D-132: remembered so a reopen can return to it (a postponed original stays POSTPONED).
+    courtDate.setStatusBeforeOutcome(courtDate.getStatus());
+    courtDate.setStatus(HEARD);
     courtDate.setOutcome(request.outcome());
     courtDate.setUpdatedAt(Instant.now());
 
@@ -390,6 +397,106 @@ public class CourtCalendarService {
 
     if (wasScheduled) {
       publishScheduled(saved, RequestScopes.requireMemberId());
+    }
+
+    return toResponse(saved);
+  }
+
+  /**
+   * D-132: corrects the recorded outcome of a HEARD court date. The status stays HEARD and nothing
+   * is published — the portal row (COMPLETED, or none for a postponed original) is unchanged, and
+   * the outcome is firm-only (B10). Audited with the old and the new text; the same text is a
+   * no-op.
+   */
+  @Transactional
+  public CourtDateResponse editOutcome(UUID id, OutcomeRequest request) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    var courtDate =
+        courtDateRepository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+
+    requireRecordedOutcome(courtDate);
+    String previous = courtDate.getOutcome();
+    if (request.outcome().equals(previous)) {
+      return toResponse(courtDate);
+    }
+
+    courtDate.setOutcome(request.outcome());
+    courtDate.setUpdatedAt(Instant.now(clock));
+    var saved = courtDateRepository.save(courtDate);
+
+    var details = new LinkedHashMap<String, Object>();
+    details.putAll(new AuditDeltaBuilder().track("outcome", previous, request.outcome()).build());
+    details.put("project_id", saved.getProjectId().toString());
+    auditService.log(
+        AuditEventBuilder.builder()
+            .eventType("court_date.outcome_updated")
+            .entityType("court_date")
+            .entityId(saved.getId())
+            .details(details)
+            .build());
+
+    return toResponse(saved);
+  }
+
+  /**
+   * D-132: undoes a recorded outcome. The court date returns to the status it had when the outcome
+   * was recorded ({@code statusBeforeOutcome}): SCHEDULED, or POSTPONED for a postponed original —
+   * its replacement exists, so it must not come back as a live date. An outcome whose prior status
+   * is unknown (recorded before tenant V38 and not provable from the audit trail) is refused, never
+   * guessed. The outcome is cleared (the audit keeps it). Nothing else the outcome did is undone.
+   *
+   * <p>Portal: SCHEDULED publishes {@link CourtDateScheduledEvent}, so the row goes from COMPLETED
+   * back to its derived status; POSTPONED publishes the postpone's {@link CourtDateCancelledEvent}
+   * (reason POSTPONED), which deletes the original's row exactly as the postpone did (B4).
+   */
+  @Transactional
+  public CourtDateResponse reopenCourtDate(UUID id) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    var courtDate =
+        courtDateRepository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+
+    requireRecordedOutcome(courtDate);
+    String reopenTo = courtDate.getStatusBeforeOutcome();
+    if (!SCHEDULED.equals(reopenTo) && !POSTPONED.equals(reopenTo)) {
+      throw new InvalidStateException(
+          "Cannot reopen this court date",
+          "The status this court date had before its outcome was recorded is not known, so it"
+              + " cannot be reopened. Edit the outcome instead.");
+    }
+    String previousOutcome = courtDate.getOutcome();
+
+    courtDate.setStatus(reopenTo);
+    courtDate.setOutcome(null);
+    courtDate.setStatusBeforeOutcome(null);
+    courtDate.setUpdatedAt(Instant.now(clock));
+    var saved = courtDateRepository.save(courtDate);
+
+    var details = new LinkedHashMap<String, Object>();
+    details.putAll(
+        new AuditDeltaBuilder()
+            .track("status", HEARD, reopenTo)
+            .track("outcome", previousOutcome, null)
+            .build());
+    details.put("project_id", saved.getProjectId().toString());
+    auditService.log(
+        AuditEventBuilder.builder()
+            .eventType("court_date.reopened")
+            .entityType("court_date")
+            .entityId(saved.getId())
+            .details(details)
+            .build());
+
+    UUID actorId = RequestScopes.requireMemberId();
+    if (SCHEDULED.equals(reopenTo)) {
+      publishScheduled(saved, actorId);
+    } else {
+      publishCancelled(saved, POSTPONED, actorId);
     }
 
     return toResponse(saved);
@@ -530,6 +637,16 @@ public class CourtCalendarService {
     }
   }
 
+  /** Edit outcome and reopen act on a court date with a recorded outcome only (D-132). */
+  private void requireRecordedOutcome(CourtDate courtDate) {
+    if (!HEARD.equals(courtDate.getStatus())) {
+      throw new InvalidStateException(
+          "Court date has no recorded outcome",
+          "Only a court date with a recorded outcome can be corrected or reopened; this one is "
+              + courtDate.getStatus());
+    }
+  }
+
   private void validateTransition(String currentStatus, String targetStatus) {
     var allowed = ALLOWED_TRANSITIONS.getOrDefault(currentStatus, Set.of());
     if (!allowed.contains(targetStatus)) {
@@ -593,6 +710,7 @@ public class CourtCalendarService {
         entity.getDescription(),
         entity.getStatus(),
         entity.getOutcome(),
+        entity.getStatusBeforeOutcome(),
         entity.getReminderDays(),
         entity.getCreatedBy(),
         entity.getCreatedAt(),

@@ -92,6 +92,31 @@ class ProjectLifecycleClosureTest {
   }
 
   @Test
+  void genericReopen_onClosedMatter_throws_andLeavesTheCloseIntact() {
+    var project = new Project("Smith v Jones", "matter", MEMBER_ID);
+    Instant closedAt = Instant.parse("2026-10-22T09:00:00Z");
+    project.closeMatter(closedAt, YEARS);
+
+    // Only MatterClosureService may reopen a CLOSED matter (via reopenMatter), so the module,
+    // retention, notes and closure-log steps cannot be skipped.
+    assertThatThrownBy(project::reopen)
+        .isInstanceOf(InvalidStateException.class)
+        .satisfies(
+            e -> {
+              var problem = ((InvalidStateException) e).getBody();
+              assertThat(problem.getTitle()).isEqualTo("Use the matter closure reopen");
+              assertThat(problem.getDetail())
+                  .isEqualTo(
+                      "This matter is closed. Reopen it from the matter's closure panel, which"
+                          + " records why it was reopened.");
+            });
+
+    assertThat(project.getStatus()).isEqualTo(ProjectStatus.CLOSED);
+    assertThat(project.getClosedAt()).isEqualTo(closedAt);
+    assertThat(project.getRetentionEndsOn()).isEqualTo(LocalDate.of(2031, 10, 22));
+  }
+
+  @Test
   void reClose_resetsClockAndEndsOn() {
     var project = new Project("Smith v Jones", "matter", MEMBER_ID);
     project.closeMatter(Instant.parse("2026-10-22T09:00:00Z"), YEARS);

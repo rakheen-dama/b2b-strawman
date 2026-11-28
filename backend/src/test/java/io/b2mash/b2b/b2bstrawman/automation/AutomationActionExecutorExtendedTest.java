@@ -16,6 +16,7 @@ import io.b2mash.b2b.b2bstrawman.notification.NotificationRepository;
 import io.b2mash.b2b.b2bstrawman.orgrole.OrgRoleRepository;
 import io.b2mash.b2b.b2bstrawman.project.Project;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
+import io.b2mash.b2b.b2bstrawman.project.ProjectStatus;
 import io.b2mash.b2b.b2bstrawman.projecttemplate.ProjectTemplate;
 import io.b2mash.b2b.b2bstrawman.projecttemplate.ProjectTemplateRepository;
 import io.b2mash.b2b.b2bstrawman.provisioning.TenantProvisioningService;
@@ -227,6 +228,45 @@ class AutomationActionExecutorExtendedTest {
               assertThat(result).isInstanceOf(ActionFailure.class);
               var failure = (ActionFailure) result;
               assertThat(failure.errorMessage()).contains("Invalid task status transition");
+            });
+  }
+
+  @Test
+  void updateProjectStatus_toActive_onClosedMatter_failsAndLeavesItClosed() {
+    ScopedValue.where(RequestScopes.TENANT_ID, schemaName)
+        .where(RequestScopes.ORG_ID, ORG_ID)
+        .run(
+            () -> {
+              // A CLOSED matter may only be reopened through the closure reopen (closure log,
+              // retention check, notes) — an automation must not slip it back to ACTIVE.
+              var closed = new Project("Closed Automation Matter", null, actorMemberId);
+              closed.closeMatter(Instant.now(), 5);
+              projectRepository.save(closed);
+              projectMemberRepository.save(
+                  new ProjectMember(closed.getId(), actorMemberId, Roles.PROJECT_LEAD, null));
+
+              var rule = createRule("Reopen closed matter rule", TriggerType.TASK_STATUS_CHANGED);
+              ruleRepository.save(rule);
+              var action =
+                  new AutomationAction(
+                      rule.getId(),
+                      1,
+                      ActionType.UPDATE_STATUS,
+                      Map.of("targetEntityType", "PROJECT", "newStatus", "ACTIVE"),
+                      null,
+                      null);
+              actionRepository.save(action);
+
+              var context = buildTaskContext();
+              context.get("project").put("id", closed.getId().toString());
+              var result =
+                  automationActionExecutor.execute(action, createExecution(rule.getId()), context);
+
+              // The refusal's own text is not asserted: the isolated action transaction reports
+              // any rolled-back service failure as a generic "rollback-only" message.
+              assertThat(result).isInstanceOf(ActionFailure.class);
+              assertThat(projectRepository.findById(closed.getId()).orElseThrow().getStatus())
+                  .isEqualTo(ProjectStatus.CLOSED);
             });
   }
 

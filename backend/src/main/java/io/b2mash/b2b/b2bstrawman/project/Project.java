@@ -282,11 +282,19 @@ public class Project {
     this.updatedAt = Instant.now();
   }
 
-  /** Reopens a COMPLETED or ARCHIVED project back to ACTIVE. Clears lifecycle timestamps. */
+  /**
+   * Reopens a COMPLETED or ARCHIVED project back to ACTIVE. Clears lifecycle timestamps.
+   *
+   * <p>Refuses a CLOSED matter: that reopen belongs to {@code MatterClosureService} (via {@link
+   * #reopenMatter()}), which checks the module, the retention end date and the reopen notes, and
+   * records the reopen on the closure log. Letting this generic path through would skip all of it.
+   */
   public void reopen() {
     if (this.status == ProjectStatus.CLOSED) {
-      reopenMatter();
-      return;
+      throw new InvalidStateException(
+          "Use the matter closure reopen",
+          "This matter is closed. Reopen it from the matter's closure panel, which records why it"
+              + " was reopened.");
     }
     requireTransition(ProjectStatus.ACTIVE, "reopen");
     this.status = ProjectStatus.ACTIVE;
@@ -323,7 +331,8 @@ public class Project {
   /**
    * Reopens a CLOSED matter back to ACTIVE (Phase 67, ADR-248). Clears {@code closedAt} and {@code
    * retentionEndsOn} — an open matter has no scheduled retention end — but keeps {@code
-   * retentionClockStartedAt} for audit; the next close overwrites it (ADR-354).
+   * retentionClockStartedAt} for audit; the next close overwrites it (ADR-354). Called only by
+   * {@code MatterClosureService.reopen}; the generic {@link #reopen()} refuses a CLOSED matter.
    */
   public void reopenMatter() {
     requireTransition(ProjectStatus.ACTIVE, "reopen");

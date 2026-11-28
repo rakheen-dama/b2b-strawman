@@ -51,6 +51,8 @@ import org.springframework.test.web.servlet.MockMvc;
  *   <li>Detail endpoint also returns 404 when the {@code deadlines} module is disabled.
  *   <li>Detail endpoint enforces per-customer scoping — a portal contact scoped to customer A
  *       cannot read customer B's deadline by guessing {@code (sourceEntity, id)} (ADR-253).
+ *   <li>{@code within=<N>d} narrows the upper bound to today+N; a bad value, or {@code within}
+ *       together with {@code to}, is a 400 ProblemDetail.
  * </ol>
  *
  * <p>The {@link VerticalModuleGuard} mock is declared once in a {@link TestConfiguration} rather
@@ -358,5 +360,59 @@ class PortalDeadlineControllerIntegrationTest {
             get("/portal/deadlines/{sourceEntity}/{id}", "FILING_SCHEDULE", otherCustomerDeadlineId)
                 .header("Authorization", "Bearer " + legalPortalToken))
         .andExpect(status().isNotFound());
+  }
+
+  // ==========================================================================
+  // Scenario 7 — within=<N>d sets the upper bound to SA today + N (portal home card)
+  // ==========================================================================
+
+  @Test
+  void list_within14dLimitsTheWindowToTheNextFourteenDays() throws Exception {
+    when(moduleGuard.isModuleEnabled(DEADLINES_MODULE)).thenReturn(true);
+
+    // The home card sends within=14d: dueSoon (today+5) is in, upcoming (today+30) is out — the
+    // 60-day default used to count it. The lower bound stays today, so overdue stays out.
+    mockMvc
+        .perform(
+            get("/portal/deadlines")
+                .param("within", "14d")
+                .header("Authorization", "Bearer " + legalPortalToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].id").value(dueSoonId.toString()));
+  }
+
+  @Test
+  void list_withinRejectsAValueThatIsNotOneTo365Days() throws Exception {
+    when(moduleGuard.isModuleEnabled(DEADLINES_MODULE)).thenReturn(true);
+
+    for (String bad : new String[] {"14", "0d", "366d", "-1d", "abc", "14days", "1.5d", "d"}) {
+      mockMvc
+          .perform(
+              get("/portal/deadlines")
+                  .param("within", bad)
+                  .header("Authorization", "Bearer " + legalPortalToken))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value(400))
+          .andExpect(jsonPath("$.title").value("Invalid window"))
+          .andExpect(
+              jsonPath("$.detail").value("within must be a whole number of days from 1d to 365d"));
+    }
+  }
+
+  @Test
+  void list_withinAndToTogetherIsABadRequest() throws Exception {
+    when(moduleGuard.isModuleEnabled(DEADLINES_MODULE)).thenReturn(true);
+
+    mockMvc
+        .perform(
+            get("/portal/deadlines")
+                .param("within", "14d")
+                .param("to", LocalDate.now().plusDays(30).toString())
+                .header("Authorization", "Bearer " + legalPortalToken))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value("Invalid window"))
+        .andExpect(jsonPath("$.detail").value("Send either within or to, not both"));
   }
 }

@@ -212,7 +212,7 @@ class PortalDeadlineStatusStalenessIntegrationTest {
 
   private List<PortalDeadlineResponse> list(
       LocalDate today, LocalDate from, LocalDate to, String status) {
-    return inCustomer(() -> serviceAt(today).listForContact(from, to, status));
+    return inCustomer(() -> serviceAt(today).listForContact(from, to, null, status));
   }
 
   private static PortalDeadlineResponse find(

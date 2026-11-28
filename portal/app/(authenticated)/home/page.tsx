@@ -14,6 +14,10 @@ import { useModules } from "@/hooks/use-portal-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@b2mash/ui/card";
 import { formatCurrency, formatLocalDate } from "@b2mash/shared/format";
 import type { PortalInvoice, PortalPendingAcceptance } from "@/lib/types";
+import {
+  isUpcomingDeadline,
+  type PortalDeadlineStatus,
+} from "@/lib/api/deadlines";
 
 interface InfoRequestSummary {
   id: string;
@@ -24,7 +28,7 @@ interface InfoRequestSummary {
 
 interface DeadlineSummary {
   id: string;
-  status: string;
+  status: PortalDeadlineStatus;
 }
 
 interface TrustMovement {
@@ -144,11 +148,13 @@ function DeadlinesCard() {
     let cancelled = false;
     portalGet<DeadlineSummary[]>("/portal/deadlines?within=14d")
       .then((data) => {
-        // A cancelled hearing stays listed, marked Cancelled (D-130); it is not upcoming.
+        // within=14d: the backend returns today..today+14 on the SA calendar.
+        // A cancelled (D-130) or already-heard hearing stays listed on
+        // /deadlines but is not upcoming, even with a future date.
         if (!cancelled)
           setCount(
             Array.isArray(data)
-              ? data.filter((d) => d.status !== "CANCELLED").length
+              ? data.filter((d) => isUpcomingDeadline(d.status)).length
               : 0,
           );
       })

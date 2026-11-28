@@ -1,7 +1,7 @@
 {
-  "commit": "2906237cb1ef0089a46508288f2be9a6e22e65b4",
-  "command": "cd portal && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', wt-fix-cancelled-hearings)",
+  "commit": "d2c3696036bd25e4d3313982d580ff17df670dcc",
+  "command": "cd portal && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.9.0, SHELL=/bin/bash NODE_OPTIONS='', agent-ae588762725691c88 worktree; run on the working tree committed unchanged as d2c369603)",
   "exit": 0,
-  "ts": "2026-11-28T11:10:20Z",
-  "summary": "fix/portal-cancelled-hearings-visible @2906237cb — lint 0 errors (4 pre-existing warnings), typecheck 0, format:check clean, vitest 53 files / 316 passed, build ok."
+  "ts": "2026-11-28T17:46:00Z",
+  "summary": "fix/portal-home-14-day-card @d2c369603 — lint 0 errors (4 pre-existing warnings in app/accept/[token]/acceptance-page.tsx and app/login/page.tsx), typecheck 0, format:check clean, vitest 53 files / 318 passed, build ok. Portal e2e (test:e2e:portal) 34/34 on a clean stack."
 }

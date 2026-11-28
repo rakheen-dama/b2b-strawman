@@ -1,0 +1,45 @@
+commit f8b694b91fa9266f3cf15b7d3aba512ac63f3ad1 start=2026-11-28T22:52:56Z
+
+> portal@0.1.0 test:e2e:portal /Users/rakheendama/Projects/2026/wt-court-closed-guard/portal
+> PORTAL_CONTACT_EMAIL=${PORTAL_CONTACT_EMAIL:-contact@acme.example.com} playwright test --config=playwright.portal.config.ts --project=chromium --project=portal-client-90day
+
+
+Running 34 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ sm (375x667) › home-populated (499ms)
+  ✓   2 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ sm (375x667) › trust-matter-list (187ms)
+  ✓   3 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ sm (375x667) › deadlines-list (273ms)
+  ✓   4 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ sm (375x667) › invoices-list (201ms)
+  ✓   5 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ sm (375x667) › matters-list (287ms)
+  ✓   6 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ sm (375x667) › settings-notifications (285ms)
+  ✓   7 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ sm (375x667) › profile (285ms)
+  ✓   8 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ md (768x1024) › home-populated (326ms)
+  ✓   9 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ md (768x1024) › trust-matter-list (216ms)
+  ✓  10 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ md (768x1024) › deadlines-list (297ms)
+  ✓  11 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ md (768x1024) › invoices-list (209ms)
+  ✓  12 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ md (768x1024) › matters-list (209ms)
+  ✓  13 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ md (768x1024) › settings-notifications (311ms)
+  ✓  14 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ md (768x1024) › profile (198ms)
+  ✓  15 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ lg (1280x800) › home-populated (335ms)
+  ✓  16 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ lg (1280x800) › trust-matter-list (217ms)
+  ✓  17 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ lg (1280x800) › deadlines-list (313ms)
+  ✓  18 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ lg (1280x800) › invoices-list (217ms)
+  ✓  19 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ lg (1280x800) › matters-list (213ms)
+  ✓  20 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ lg (1280x800) › settings-notifications (312ms)
+  ✓  21 [chromium] › e2e/tests/responsive/portal-pages.spec.ts:236:11 › portal @ lg (1280x800) › profile (210ms)
+  ✓  22 [portal-client-90day] › e2e/tests/portal-client-90day/day-00-07.spec.ts:118:7 › Day 0–7 — Portal Client Lifecycle (Checkpoints 1–3) › Day 0: Client lands on /home and sees the pending info requests and the sent fee note (356ms)
+  ✓  23 [portal-client-90day] › e2e/tests/portal-client-90day/day-00-07.spec.ts:140:7 › Day 0–7 — Portal Client Lifecycle (Checkpoints 1–3) › Day 0: Client opens the new info request from Home and sees its upload slot (436ms)
+  ✓  24 [portal-client-90day] › e2e/tests/portal-client-90day/day-00-07.spec.ts:180:7 › Day 0–7 — Portal Client Lifecycle (Checkpoints 1–3) › Day 3: Client uploads the document and submits the info request (656ms)
+  ✓  25 [portal-client-90day] › e2e/tests/portal-client-90day/day-00-07.spec.ts:220:7 › Day 0–7 — Portal Client Lifecycle (Checkpoints 1–3) › Day 7: Diary dates page renders for the client (no portal-visible deadlines on the e2e tenant) (310ms)
+  ✓  26 [portal-client-90day] › e2e/tests/portal-client-90day/day-14-30.spec.ts:77:7 › Day 14–30 — Portal Client Lifecycle (Checkpoint 5) › Day 21 [legal-za]: Client follows the trust-activity email to the balance and the new deposit (491ms)
+  ✓  27 [portal-client-90day] › e2e/tests/portal-client-90day/day-14-30.spec.ts:164:7 › Day 14–30 — Portal Client Lifecycle (Checkpoint 5) › Day 30 [legal-za]: Client downloads the receipt for a part payment on a fee note (806ms)
+  ✓  28 [portal-client-90day] › e2e/tests/portal-client-90day/day-45-75.spec.ts:62:7 › Day 45–75 — Portal Client Lifecycle (Checkpoints 7–9) › Day 45: Client opens the seeded SENT fee note (345ms)
+  ✓  29 [portal-client-90day] › e2e/tests/portal-client-90day/day-45-75.spec.ts:94:7 › Day 45–75 — Portal Client Lifecycle (Checkpoints 7–9) › Day 45: SENT fee note offers no online payment without a PSP (359ms)
+  ✓  30 [portal-client-90day] › e2e/tests/portal-client-90day/day-45-75.spec.ts:126:7 › Day 45–75 — Portal Client Lifecycle (Checkpoints 7–9) › Day 60 [legal-za]: Client downloads the Statement of Account from the matter page (410ms)
+  ✓  31 [portal-client-90day] › e2e/tests/portal-client-90day/day-45-75.spec.ts:186:7 › Day 45–75 — Portal Client Lifecycle (Checkpoints 7–9) › Day 75 [legal-za]: Client sees the court date and the prescription on Diary dates, sanitised, and a cancelled hearing marked Cancelled (1.2s)
+  ✓  32 [portal-client-90day] › e2e/tests/portal-client-90day/day-85-90.spec.ts:57:7 › Day 85–90 — Portal Client Lifecycle (Checkpoints 10–11) › Day 85: Profile shows the client's contact details (read-only) (231ms)
+  ✓  33 [portal-client-90day] › e2e/tests/portal-client-90day/day-85-90.spec.ts:86:7 › Day 85–90 — Portal Client Lifecycle (Checkpoints 10–11) › Day 85: Notifications page shows the firm's bi-weekly digest cadence (read-only) (320ms)
+  ✓  34 [portal-client-90day] › e2e/tests/portal-client-90day/day-85-90.spec.ts:110:7 › Day 85–90 — Portal Client Lifecycle (Checkpoints 10–11) › Day 90: Activity trail shows this run's submit and download (255ms)
+
+  34 passed (13.7s)
+rc=0

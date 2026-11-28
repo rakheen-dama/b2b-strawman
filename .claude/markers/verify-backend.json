@@ -1,7 +1,7 @@
 {
-  "commit": "1a60a179a49ae0673d3d5aa74e099d9a0dd8f4cd",
-  "command": "bash backend/scripts/verify.sh -q (worktree agent-a24513c0977579d98, fix/court-date-reopen-restores-postpone-reason)",
+  "commit": "f8b694b91fa9266f3cf15b7d3aba512ac63f3ad1",
+  "command": "bash backend/scripts/verify.sh -q (worktree wt-court-closed-guard, fix/court-date-closed-matter-guard, under caffeinate -dimsu)",
   "exit": 0,
-  "ts": "2026-11-28T19:02:22Z",
-  "summary": "Reopen restores the postpone reason (D-135c) @1a60a179a — 940 suites, 8288 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 18:36:01Z-19:02:22Z). The next commit adds only qa_cycle/ evidence and this marker."
+  "ts": "2026-11-28T22:37:04Z",
+  "summary": "Court dates on a closed matter cannot be changed (D-135b) @f8b694b91 (rebased on origin/main b4e44195e, #1907) \u2014 943 suites, 8305 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 22:10:28Z-22:37:04Z; log /tmp/closed-matter-guard-verify-20261129-001028.log, copy in qa_cycle/evidence/court-date-closed-matter-guard/raw/verify-backend.txt.gz). The next commit adds only qa_cycle/ evidence and the markers."
 }

@@ -1,0 +1,210 @@
+{
+  "startedAt": "2026-11-28T22:42:50.051Z",
+  "gitHead": "f8b694b91fa9266f3cf15b7d3aba512ac63f3ad1",
+  "run": "mx0zxcub",
+  "steps": [
+    "2026-11-28T22:42:52.831Z firm UI: scheduled HEARING \"OBS-D135b mx0zxcub\" on 2026-12-04 (SA today +5), id a629c574-9957-4f99-be38-c9be270ca37d",
+    "2026-11-28T22:42:54.647Z firm UI: closed the matter with override",
+    "2026-11-28T22:42:55.231Z API: direct cancel + create on the closed matter refused",
+    "2026-11-28T22:43:26.573Z restore: reopened the matter",
+    "2026-11-28T22:43:27.786Z restore: cancelled \"OBS-D135b mx0zxcub\""
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "ACTIVE: New Court Date shown, row actions shown, no note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 1,
+        "actionsButtons": 1,
+        "note": null
+      }
+    },
+    {
+      "name": "ACTIVE: H offers Edit / Postpone / Cancel / Record Outcome",
+      "ok": true,
+      "detail": [
+        "Edit",
+        "Postpone",
+        "Cancel",
+        "Record Outcome"
+      ]
+    },
+    {
+      "name": "closed through the UI: matter status CLOSED (read-only GET)",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "the closure dialog's failing gates included NO_OPEN_COURT_DATES",
+      "ok": true,
+      "detail": [
+        "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+        "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+      ]
+    },
+    {
+      "name": "CLOSED: H still listed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "CLOSED: no New Court Date, no row actions, the note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 0,
+        "actionsButtons": 0,
+        "note": "This matter is closed. Reopen it to change court dates."
+      }
+    },
+    {
+      "name": "API: direct cancel on the closed matter → 400 \"Matter is closed\" / detail",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/court-dates/a629c574-9957-4f99-be38-c9be270ca37d/cancel",
+        "body": {
+          "reason": "direct write on a closed matter"
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is closed. Reopen it to change court dates.",
+          "instance": "/api/court-dates/a629c574-9957-4f99-be38-c9be270ca37d/cancel",
+          "status": 400,
+          "title": "Matter is closed"
+        }
+      }
+    },
+    {
+      "name": "API: direct create on the closed matter → 400 \"Matter is closed\" / detail",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/court-dates",
+        "body": {
+          "matterId": "0aa91949-26c0-4edd-b833-74be301edd09",
+          "dateType": "HEARING",
+          "scheduledDate": "2027-01-08",
+          "courtName": "OBS-D135b mx0zxcub direct"
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is closed. Reopen it to change court dates.",
+          "instance": "/api/court-dates",
+          "status": 400,
+          "title": "Matter is closed"
+        }
+      }
+    },
+    {
+      "name": "API: H still SCHEDULED, no court date created",
+      "ok": true,
+      "detail": "SCHEDULED"
+    }
+  ],
+  "api": {
+    "cancel": {
+      "request": "POST /api/court-dates/a629c574-9957-4f99-be38-c9be270ca37d/cancel",
+      "body": {
+        "reason": "direct write on a closed matter"
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is closed. Reopen it to change court dates.",
+        "instance": "/api/court-dates/a629c574-9957-4f99-be38-c9be270ca37d/cancel",
+        "status": 400,
+        "title": "Matter is closed"
+      }
+    },
+    "create": {
+      "request": "POST /api/court-dates",
+      "body": {
+        "matterId": "0aa91949-26c0-4edd-b833-74be301edd09",
+        "dateType": "HEARING",
+        "scheduledDate": "2027-01-08",
+        "courtName": "OBS-D135b mx0zxcub direct"
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is closed. Reopen it to change court dates.",
+        "instance": "/api/court-dates",
+        "status": 400,
+        "title": "Matter is closed"
+      }
+    },
+    "HafterDirect": {
+      "id": "a629c574-9957-4f99-be38-c9be270ca37d",
+      "matterId": "0aa91949-26c0-4edd-b833-74be301edd09",
+      "matterName": "Website Redesign",
+      "clientId": "ffa9ed04-666e-41c9-85e2-58f25fb5a272",
+      "clientName": "Acme Corp",
+      "dateType": "HEARING",
+      "scheduledDate": "2026-12-04",
+      "scheduledTime": null,
+      "courtName": "OBS-D135b mx0zxcub",
+      "courtReference": "D135b-mx0zxcub",
+      "judgeMagistrate": null,
+      "description": null,
+      "status": "SCHEDULED",
+      "outcome": null,
+      "statusBeforeOutcome": null,
+      "reminderDays": 7,
+      "createdBy": "83b1a099-56b5-4954-81c6-3db3ca75da32",
+      "createdAt": "2026-11-28T22:42:52.547338Z",
+      "updatedAt": "2026-11-28T22:42:52.547340Z"
+    }
+  },
+  "ui": {
+    "active": {
+      "newCourtDate": 1,
+      "actionsButtons": 1,
+      "note": null
+    },
+    "activeMenu": [
+      "Edit",
+      "Postpone",
+      "Cancel",
+      "Record Outcome"
+    ],
+    "closureGateFails": [
+      "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "closed": {
+      "newCourtDate": 0,
+      "actionsButtons": 0,
+      "note": "This matter is closed. Reopen it to change court dates."
+    },
+    "closedRowListed": true
+  },
+  "restore": {
+    "matterStatus": "ACTIVE",
+    "residue": [
+      {
+        "courtName": "OBS-D135b mx0zxcub",
+        "date": "2026-12-04",
+        "why": "CANCELLED is terminal in the firm UI; the closure log entry stays; stack wiped with e2e-down after OBS"
+      }
+    ]
+  },
+  "matter": {
+    "id": "0aa91949-26c0-4edd-b833-74be301edd09",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "afterClose": "CLOSED"
+  },
+  "todaySA": "2026-11-29",
+  "H": {
+    "courtName": "OBS-D135b mx0zxcub",
+    "reference": "D135b-mx0zxcub",
+    "state": "cancelled",
+    "date": "2026-12-04",
+    "id": "a629c574-9957-4f99-be38-c9be270ca37d"
+  },
+  "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('diary-event-a629c574-9957-4f99-be38-c9be270ca37d') to be visible\u001b[22m\n\n    at /Users/rakheendama/Projects/2026/wt-court-closed-guard/qa_cycle/evidence/court-date-closed-matter-guard/scripts/obs.cjs:232:14",
+  "finishedAt": "2026-11-28T22:43:27.786Z",
+  "allChecksPass": false
+}

@@ -229,7 +229,7 @@ describe("ReopenCourtDateDialog", () => {
     expect(onSuccess).toHaveBeenCalled();
   });
 
-  it("says a postponed original goes back to Postponed and its new date is unchanged", () => {
+  it("says a postponed original goes back to Postponed with its note, new date unchanged", () => {
     render(
       <ReopenCourtDateDialog
         slug="acme"
@@ -241,7 +241,11 @@ describe("ReopenCourtDateDialog", () => {
     );
 
     const dialog = screen.getByRole("alertdialog", { name: "Reopen Court Date" });
-    expect(dialog).toHaveTextContent("goes back to Postponed");
+    // PR #1906 (D-135c): the reopen restores the "Postponed: <reason>" note — when there was one
+    // (a postponement without a reason, or a row the V39 backfill left NULL, has none).
+    expect(dialog).toHaveTextContent(
+      "goes back to Postponed, with its postponement note if it had one."
+    );
     expect(dialog).toHaveTextContent("rescheduled date is not changed");
   });
 

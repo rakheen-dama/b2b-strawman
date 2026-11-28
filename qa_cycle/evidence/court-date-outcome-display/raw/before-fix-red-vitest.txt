@@ -1,0 +1,68 @@
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-aa004579128d6452f/frontend
+
+ ❯ __tests__/legal/court-date-outcome-display.test.tsx (10 tests | 2 failed) 112ms
+     × wraps a long outcome instead of widening the table 8ms
+     × keeps the line breaks of an outcome typed over several lines 8ms
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx (13 tests | 1 failed) 495ms
+     × says a postponed original goes back to Postponed with its note, new date unchanged 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/legal/court-date-outcome-correction.test.tsx > ReopenCourtDateDialog > says a postponed original goes back to Postponed with its note, new date unchanged
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  goes back to Postponed, with its postponement note if it had one.[39m
+Received:
+[31m  Reopen Court DateThe recorded outcome is removed and this court date goes back to Postponed, with its postponement note. Its rescheduled date is not changed. The removed outcome stays in the audit log.CancelReopen[39m
+ ❯ __tests__/legal/court-date-outcome-correction.test.tsx:246:20
+    244|     // PR #1906 (D-135c): the reopen restores the "Postponed: <reason>…
+    245|     // (a postponement without a reason, or a row the V39 backfill lef…
+    246|     expect(dialog).toHaveTextContent(
+       |                    ^
+    247|       "goes back to Postponed, with its postponement note if it had on…
+    248|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  __tests__/legal/court-date-outcome-display.test.tsx > CourtDateListView shows the recorded outcome > wraps a long outcome instead of widening the table
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"whitespace-pre-line wrap-anywhere max-w-prose"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  whitespace-pre-line wrap-anywhere max-w-prose[39m
+Received:
+[31m  max-w-prose text-sm wrap-anywhere whitespace-normal text-slate-600 dark:text-slate-400[39m
+ ❯ __tests__/legal/court-date-outcome-display.test.tsx:119:18
+    117|     // pre-line wraps like normal text but keeps typed line breaks; wr…
+    118|     // token shrink the table's min width; max-w-prose bounds the line…
+    119|     expect(line).toHaveClass("whitespace-pre-line", "wrap-anywhere", "…
+       |                  ^
+    120|   });
+    121|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  __tests__/legal/court-date-outcome-display.test.tsx > CourtDateListView shows the recorded outcome > keeps the line breaks of an outcome typed over several lines
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"whitespace-pre-line"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  whitespace-pre-line[39m
+Received:
+[31m  max-w-prose text-sm wrap-anywhere whitespace-normal text-slate-600 dark:text-slate-400[39m
+ ❯ __tests__/legal/court-date-outcome-display.test.tsx:130:18
+    128|     expect(line.textContent).toBe(`Outcome: ${multiLine}`);
+    129|     // … and white-space: pre-line renders them as line breaks.
+    130|     expect(line).toHaveClass("whitespace-pre-line");
+       |                  ^
+    131|     expect(line).not.toHaveClass("whitespace-normal");
+    132|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 20 passed (23)
+   Start at  23:35:46
+   Duration  1.64s (transform 294ms, setup 219ms, import 1.11s, tests 607ms, environment 440ms)
+

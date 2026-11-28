@@ -1,6 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger;
 
 import io.b2mash.b2b.b2bstrawman.orgrole.RequiresCapability;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.ActiveClientsResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.ClientHistoryFilter;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.ClientLedgerCardResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.ClientLedgerListFilter;
@@ -36,6 +37,13 @@ public class ClientLedgerController {
     return ResponseEntity.ok(
         clientLedgerService.listClientLedgers(
             accountId, new ClientLedgerListFilter(nonZeroOnly, search), pageable));
+  }
+
+  /** The trust dashboard's firm-wide Active Clients figure (D-133). */
+  @GetMapping("/api/trust-active-clients")
+  @RequiresCapability("VIEW_TRUST")
+  public ResponseEntity<ActiveClientsResponse> countActiveClients() {
+    return ResponseEntity.ok(clientLedgerService.countActiveClients());
   }
 
   @GetMapping("/api/trust-accounts/{accountId}/client-ledgers/{clientId}")

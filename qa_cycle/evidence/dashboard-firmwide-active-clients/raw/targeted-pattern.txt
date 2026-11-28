@@ -1,0 +1,1 @@
+**/verticals/legal/**/*,**/architecture/**/*,**/project/WireVocabularyContractTest,**/dashboard/**/*,**/mcp/tool/*,**/customer/*,**/customerbackend/service/*,**/demo/seed/*,**/integration/accounting/sync/*,**/integration/ai/skill/complianceaudit/*,**/takeon/*,**/project/*

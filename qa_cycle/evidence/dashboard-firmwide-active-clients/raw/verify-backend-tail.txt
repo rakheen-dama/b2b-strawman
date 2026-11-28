@@ -1,0 +1,7 @@
+commit fcd5322ae8e6add0803588ed413f2c550bf793a1 — bash scripts/verify.sh (= ./mvnw verify) — start 2026-11-28T11:31:43Z
+preflight: :13025 free.
+preflight: clean — no stale Maven/Surefire JVMs.
+...
+[WARNING] Tests run: 8256, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+exit=0 end 2026-11-28T11:56:39Z

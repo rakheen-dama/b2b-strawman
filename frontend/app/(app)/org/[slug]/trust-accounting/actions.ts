@@ -14,7 +14,6 @@ import type {
   TrustTransaction,
   TrustTransactionTypeInfo,
   CashbookBalance,
-  ClientLedgerCard,
   TrustDashboardData,
   TrustAlert,
 } from "@/lib/types";
@@ -100,20 +99,24 @@ export async function fetchCashbookBalance(accountId: string): Promise<CashbookB
 
 // ── Dashboard aggregation ──────────────────────────────────────────
 
+/** The firm-wide Active Clients figure (D-133) — `GET /api/trust-active-clients`. */
+interface ActiveClientsResponse {
+  activeClients: number;
+}
+
 export async function fetchDashboardData(accountId: string): Promise<TrustDashboardData> {
-  const [cashbook, activeLedgers, pendingApprovals, recentTransactions] = await Promise.all([
+  const [cashbook, active, pendingApprovals, recentTransactions] = await Promise.all([
     fetchCashbookBalance(accountId),
-    // "Active" = holds money in trust on the account: a general balance or s86(4) invested money
-    // (D-126/D-131). The server's nonZeroOnly filter applies that rule to every ledger in its count
-    // query, so one row is enough to read the total.
-    api.get<PaginatedResponse<ClientLedgerCard>>(
-      `/api/trust-accounts/${accountId}/client-ledgers?nonZeroOnly=true&size=1`
-    ),
+    // "Active" = distinct clients holding money in trust on any of the firm's trust accounts: on
+    // each account a general balance or s86(4) money placed from it (the client-ledgers list's
+    // "Non-zero balances only", D-126/D-131), each client once (D-133). Firm-wide, like the
+    // Cashbook tile; the other figures here are the account's.
+    api.get<ActiveClientsResponse>("/api/trust-active-clients"),
     fetchPendingApprovals(accountId),
     fetchRecentTransactions(accountId),
   ]);
 
-  const activeClients = activeLedgers.page.totalElements;
+  const activeClients = active.activeClients;
 
   // Build alerts from pending approvals aging
   const alerts: TrustAlert[] = [];

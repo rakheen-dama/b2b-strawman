@@ -1,0 +1,477 @@
+{
+  "at": "2026-11-28T12:16:59.717Z",
+  "run": "kith",
+  "pre": {
+    "perAccount": {
+      "Mathebula & Partners Trust Account": {
+        "id": "e623c6f1-d151-44f6-8653-40d74ecee8d6",
+        "type": "GENERAL",
+        "isPrimary": true,
+        "status": "ACTIVE",
+        "nonZeroTotal": 0,
+        "clients": []
+      },
+      "Take-on Trust Banking Account": {
+        "id": "1cb50821-dd26-4c05-859b-d34418f5a8df",
+        "type": "GENERAL",
+        "isPrimary": false,
+        "status": "ACTIVE",
+        "nonZeroTotal": 3,
+        "clients": [
+          {
+            "id": "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+            "name": "Amahle Zulu",
+            "balance": 300000,
+            "invested": 200000
+          },
+          {
+            "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+            "name": "Bongani Nkosi",
+            "balance": 150000,
+            "invested": 0
+          },
+          {
+            "id": "fe237a4e-38b6-4c0a-9cd1-8f397d96f621",
+            "name": "Chantal Pillay",
+            "balance": 49500,
+            "invested": 0
+          }
+        ]
+      },
+      "Take-on Investment 6573001": {
+        "id": "519441fc-8562-476e-a5e4-fb87100a2f58",
+        "type": "INVESTMENT",
+        "isPrimary": false,
+        "status": "ACTIVE",
+        "nonZeroTotal": 0,
+        "clients": []
+      },
+      "Take-on Investment 6574001": {
+        "id": "876c5e6c-692f-49ab-8018-dcd71a62e817",
+        "type": "INVESTMENT",
+        "isPrimary": false,
+        "status": "ACTIVE",
+        "nonZeroTotal": 0,
+        "clients": []
+      }
+    },
+    "union": [
+      "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+      "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+      "fe237a4e-38b6-4c0a-9cd1-8f397d96f621"
+    ],
+    "apiActiveClients": 3
+  },
+  "seeded": [
+    {
+      "key": "onlyPrimary",
+      "id": "c052e310-49e8-4eaa-b628-75de17833be0",
+      "name": "OBS FW OnlyPrimary kith",
+      "matterId": "b74a7ba8-7ead-4b2e-b257-0f326d9247bc",
+      "ms": 4383
+    },
+    {
+      "key": "both",
+      "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+      "name": "Bongani Nkosi",
+      "note": "taken on onto G; R 700 deposited on the primary to its first matter"
+    },
+    {
+      "key": "investedPrimary",
+      "id": "0fe13318-deea-472f-b4d8-a4af77571d79",
+      "name": "OBS FW InvestedPrimary kith",
+      "matterId": "b2a8c6b3-98ef-4134-962c-568e46ee2aaf",
+      "ms": 4391
+    },
+    {
+      "key": "settled",
+      "id": "a3da7fd5-927b-4dac-8900-8b2e92b9a86a",
+      "name": "OBS FW Settled kith",
+      "matterId": "f29ece6c-c8a6-423a-b604-b83ac1157ddb",
+      "ms": 4326
+    }
+  ],
+  "steps": [
+    {
+      "label": "dashboard-after-take-on",
+      "url": "/org/e2e-test-org/trust-accounting",
+      "activeClients": "3",
+      "cardText": "Active Clients3Clients with trust balances, all trust accounts",
+      "shot": "01-dashboard-after-take-on.png"
+    },
+    {
+      "label": "dashboard-firmwide",
+      "url": "/org/e2e-test-org/trust-accounting",
+      "activeClients": "5",
+      "cardText": "Active Clients5Clients with trust balances, all trust accounts",
+      "shot": "02-dashboard-firmwide.png"
+    },
+    {
+      "label": "ledgers-primary-nonzero",
+      "url": "/org/e2e-test-org/trust-accounting/client-ledgers?nonZeroOnly=true",
+      "desc": "3 clients found",
+      "headers": [
+        "Client Name",
+        "General balance",
+        "Total Deposits",
+        "Total Payments",
+        "Total Fee Transfers",
+        "Total Refunds",
+        "Placed in s86(4)",
+        "Invested (s86(4))",
+        "Last Transaction"
+      ],
+      "rowCount": 3,
+      "rows": [
+        {
+          "id": "c052e310-49e8-4eaa-b628-75de17833be0",
+          "name": "OBS FW OnlyPrimary kith",
+          "balance": 1000,
+          "invested": 0,
+          "cells": {
+            "Client Name": "OBS FW OnlyPrimary kith",
+            "General balance": "R 1 000,00",
+            "Total Deposits": "R 1 000,00",
+            "Total Payments": "R 0,00",
+            "Total Fee Transfers": "R 0,00",
+            "Total Refunds": "R 0,00",
+            "Placed in s86(4)": "R 0,00",
+            "Invested (s86(4))": "R 0,00",
+            "Last Transaction": "28 Nov 2026"
+          }
+        },
+        {
+          "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+          "name": "Bongani Nkosi",
+          "balance": 700,
+          "invested": 0,
+          "cells": {
+            "Client Name": "Bongani Nkosi",
+            "General balance": "R 700,00",
+            "Total Deposits": "R 700,00",
+            "Total Payments": "R 0,00",
+            "Total Fee Transfers": "R 0,00",
+            "Total Refunds": "R 0,00",
+            "Placed in s86(4)": "R 0,00",
+            "Invested (s86(4))": "R 0,00",
+            "Last Transaction": "28 Nov 2026"
+          }
+        },
+        {
+          "id": "0fe13318-deea-472f-b4d8-a4af77571d79",
+          "name": "OBS FW InvestedPrimary kith",
+          "balance": 0,
+          "invested": 20000,
+          "cells": {
+            "Client Name": "OBS FW InvestedPrimary kith",
+            "General balance": "R 0,00",
+            "Total Deposits": "R 20 000,00",
+            "Total Payments": "R 0,00",
+            "Total Fee Transfers": "R 0,00",
+            "Total Refunds": "R 0,00",
+            "Placed in s86(4)": "R 20 000,00",
+            "Invested (s86(4))": "R 20 000,00",
+            "Last Transaction": "28 Nov 2026"
+          }
+        }
+      ],
+      "shot": "03-ledgers-primary-nonzero.png"
+    }
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "pre: G is General and not primary; the primary is a different General account",
+      "ok": true,
+      "detail": {
+        "G": "Take-on Trust Banking Account",
+        "P": "Mathebula & Partners Trust Account"
+      }
+    },
+    {
+      "name": "pre: G holds 3 clients (taken on through the UI); the primary holds none",
+      "ok": true,
+      "detail": {
+        "G": [
+          {
+            "id": "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+            "name": "Amahle Zulu",
+            "balance": 300000,
+            "invested": 200000
+          },
+          {
+            "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+            "name": "Bongani Nkosi",
+            "balance": 150000,
+            "invested": 0
+          },
+          {
+            "id": "fe237a4e-38b6-4c0a-9cd1-8f397d96f621",
+            "name": "Chantal Pillay",
+            "balance": 49500,
+            "invested": 0
+          }
+        ],
+        "primary": 0
+      }
+    },
+    {
+      "name": "0. dashboard: Active Clients reads 3 — G's clients — while the primary's own count is 0 (the old card's figure)",
+      "ok": true,
+      "detail": "Active Clients3Clients with trust balances, all trust accounts"
+    },
+    {
+      "name": "0. card hint reads 'Clients with trust balances, all trust accounts'",
+      "ok": true,
+      "detail": "Active Clients3Clients with trust balances, all trust accounts"
+    },
+    {
+      "name": "seed: Bongani Nkosi R 700 on the primary and R 150 000 on G (cards, read-only GETs)",
+      "ok": true,
+      "detail": {
+        "bothOnPrimary": 700,
+        "bothOnG": 150000,
+        "investedPrimary": {
+          "balance": 0,
+          "investedBalance": 20000
+        }
+      }
+    },
+    {
+      "name": "seed: InvestedPrimary general R 0 on the primary, R 20 000 invested from it",
+      "ok": true,
+      "detail": {
+        "balance": 0,
+        "investedBalance": 20000
+      }
+    },
+    {
+      "name": "1. dashboard: Active Clients reads 5 (G's 3 + OnlyPrimary + InvestedPrimary; Bongani once; Settled not counted)",
+      "ok": true,
+      "detail": "Active Clients5Clients with trust balances, all trust accounts"
+    },
+    {
+      "name": "2. primary Client Ledgers, Non-zero only (UI): 3 clients found — OnlyPrimary, Bongani Nkosi, InvestedPrimary",
+      "ok": true,
+      "detail": {
+        "desc": "3 clients found",
+        "names": [
+          "OBS FW OnlyPrimary kith",
+          "Bongani Nkosi",
+          "OBS FW InvestedPrimary kith"
+        ]
+      }
+    },
+    {
+      "name": "3. GET /api/trust-active-clients = 5 = the card",
+      "ok": true,
+      "detail": {
+        "activeClients": 5
+      }
+    },
+    {
+      "name": "3. primary nonZeroOnly (API) = the UI list's ids (the old card's figure, 3)",
+      "ok": true,
+      "detail": {
+        "id": "e623c6f1-d151-44f6-8653-40d74ecee8d6",
+        "type": "GENERAL",
+        "isPrimary": true,
+        "status": "ACTIVE",
+        "nonZeroTotal": 3,
+        "clients": [
+          {
+            "id": "c052e310-49e8-4eaa-b628-75de17833be0",
+            "name": "OBS FW OnlyPrimary kith",
+            "balance": 1000,
+            "invested": 0
+          },
+          {
+            "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+            "name": "Bongani Nkosi",
+            "balance": 700,
+            "invested": 0
+          },
+          {
+            "id": "0fe13318-deea-472f-b4d8-a4af77571d79",
+            "name": "OBS FW InvestedPrimary kith",
+            "balance": 0,
+            "invested": 20000
+          }
+        ]
+      }
+    },
+    {
+      "name": "3. G nonZeroOnly unchanged by seed 2 (Amahle Zulu, Bongani Nkosi, Chantal Pillay)",
+      "ok": true,
+      "detail": {
+        "id": "1cb50821-dd26-4c05-859b-d34418f5a8df",
+        "type": "GENERAL",
+        "isPrimary": false,
+        "status": "ACTIVE",
+        "nonZeroTotal": 3,
+        "clients": [
+          {
+            "id": "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+            "name": "Amahle Zulu",
+            "balance": 300000,
+            "invested": 200000
+          },
+          {
+            "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+            "name": "Bongani Nkosi",
+            "balance": 150000,
+            "invested": 0
+          },
+          {
+            "id": "fe237a4e-38b6-4c0a-9cd1-8f397d96f621",
+            "name": "Chantal Pillay",
+            "balance": 49500,
+            "invested": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "3. the investment accounts' nonZeroOnly lists are empty (invested money counts through its funding account)",
+      "ok": true,
+      "detail": [
+        "Take-on Investment 6573001",
+        "Take-on Investment 6574001"
+      ]
+    },
+    {
+      "name": "3. union of every account's nonZeroOnly client ids = the 5 expected clients (Settled absent)",
+      "ok": true,
+      "detail": {
+        "union": [
+          "0fe13318-deea-472f-b4d8-a4af77571d79",
+          "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+          "c052e310-49e8-4eaa-b628-75de17833be0",
+          "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+          "fe237a4e-38b6-4c0a-9cd1-8f397d96f621"
+        ],
+        "expected": [
+          "0fe13318-deea-472f-b4d8-a4af77571d79",
+          "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+          "c052e310-49e8-4eaa-b628-75de17833be0",
+          "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+          "fe237a4e-38b6-4c0a-9cd1-8f397d96f621"
+        ]
+      }
+    },
+    {
+      "name": "3. card == size of that union",
+      "ok": true,
+      "detail": {
+        "card": "5",
+        "union": 5
+      }
+    },
+    {
+      "name": "console: no errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "notes": [
+    "Seed 1 is the take-on capstone spec (UI only, raw/e2e-take-on-seed.txt) on fresh stack 4; seed 2 is this script, UI only. Attempt 1 (stack 3, raw/obs-attempt1-*) stopped at its pre-check: the e2e seed creates a primary trust account, so 'record on a second account while it is the only one' was impossible.",
+    "Restore: no setting or pre-existing record was changed; only additive seed data on a throwaway stack. Trust accounts and postings cannot be deleted in the UI, so the stack is wiped afterwards (e2e-down.sh)."
+  ],
+  "deferred": [
+    "The old card on this data was not observed in a browser (the stack runs the fix): the old figure is the primary account's nonZeroOnly totalElements by read-only GET (0 at step 0, 3 after seed 2), and the unfixed vitest shows the primary-only count. DEFERRED, not PASS.",
+    "G's 'Non-zero balances only' list cannot be opened in the UI (the Client Ledgers page shows the primary account; there is no account picker): G's per-account list is read by API only. DEFERRED, not PASS.",
+    "A closed trust account holding client money, and a client in debit, are not reachable through the UI (closing needs the account's client total and cashbook at R 0; a debit needs a posting past the sufficiency check): covered by FirmActiveClientsIntegrationTest only. DEFERRED, not PASS."
+  ],
+  "investmentId": "ec155cef-f6df-4f72-8caa-2c2c21c058e7",
+  "cards": {
+    "bothOnPrimary": 700,
+    "bothOnG": 150000,
+    "investedPrimary": {
+      "balance": 0,
+      "investedBalance": 20000
+    }
+  },
+  "api": {
+    "activeClients": 5
+  },
+  "perAccount": {
+    "Mathebula & Partners Trust Account": {
+      "id": "e623c6f1-d151-44f6-8653-40d74ecee8d6",
+      "type": "GENERAL",
+      "isPrimary": true,
+      "status": "ACTIVE",
+      "nonZeroTotal": 3,
+      "clients": [
+        {
+          "id": "c052e310-49e8-4eaa-b628-75de17833be0",
+          "name": "OBS FW OnlyPrimary kith",
+          "balance": 1000,
+          "invested": 0
+        },
+        {
+          "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+          "name": "Bongani Nkosi",
+          "balance": 700,
+          "invested": 0
+        },
+        {
+          "id": "0fe13318-deea-472f-b4d8-a4af77571d79",
+          "name": "OBS FW InvestedPrimary kith",
+          "balance": 0,
+          "invested": 20000
+        }
+      ]
+    },
+    "Take-on Trust Banking Account": {
+      "id": "1cb50821-dd26-4c05-859b-d34418f5a8df",
+      "type": "GENERAL",
+      "isPrimary": false,
+      "status": "ACTIVE",
+      "nonZeroTotal": 3,
+      "clients": [
+        {
+          "id": "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+          "name": "Amahle Zulu",
+          "balance": 300000,
+          "invested": 200000
+        },
+        {
+          "id": "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+          "name": "Bongani Nkosi",
+          "balance": 150000,
+          "invested": 0
+        },
+        {
+          "id": "fe237a4e-38b6-4c0a-9cd1-8f397d96f621",
+          "name": "Chantal Pillay",
+          "balance": 49500,
+          "invested": 0
+        }
+      ]
+    },
+    "Take-on Investment 6573001": {
+      "id": "519441fc-8562-476e-a5e4-fb87100a2f58",
+      "type": "INVESTMENT",
+      "isPrimary": false,
+      "status": "ACTIVE",
+      "nonZeroTotal": 0,
+      "clients": []
+    },
+    "Take-on Investment 6574001": {
+      "id": "876c5e6c-692f-49ab-8018-dcd71a62e817",
+      "type": "INVESTMENT",
+      "isPrimary": false,
+      "status": "ACTIVE",
+      "nonZeroTotal": 0,
+      "clients": []
+    }
+  },
+  "union": [
+    "0fe13318-deea-472f-b4d8-a4af77571d79",
+    "6b5439fd-8160-47d0-a2ec-a8b6708b2b47",
+    "c052e310-49e8-4eaa-b628-75de17833be0",
+    "dbcd52b0-8276-42f3-9439-cbee046e5b86",
+    "fe237a4e-38b6-4c0a-9cd1-8f397d96f621"
+  ],
+  "pass": true
+}

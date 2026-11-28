@@ -183,9 +183,9 @@ export default async function TrustAccountingPage({
   let integrity: WidgetResult<FirmIntegrityReport> = { state: "absent" };
   if (primary) {
     // The tiles' cashbook / ledger / pending / reconciliation figures come from trust-position
-    // (the Home widget's read, 643A); Active Clients, alerts and recent transactions from the
-    // dashboard aggregation; the firm-wide tiles and the integrity card from the integrity check
-    // (649C). The settled reads never throw except to re-login (401).
+    // (the Home widget's read, 643A); Active Clients (firm-wide, D-133), alerts and recent
+    // transactions from the dashboard aggregation; the firm-wide tiles and the integrity card from
+    // the integrity check (649C). The settled reads never throw except to re-login (401).
     [dashboardData, position, trend, integrity] = await Promise.all([
       fetchDashboardData(primary.id).catch((dashboardErr: unknown) => {
         // Dashboard payload fetch failed, but the account list loaded. We still want the
@@ -289,7 +289,7 @@ export default async function TrustAccountingPage({
                 label="Active Clients"
                 icon={<Users />}
                 value={dashboardData.activeClients}
-                hint="Clients with trust balances"
+                hint="Clients with trust balances, all trust accounts"
               />
 
               <StatCard

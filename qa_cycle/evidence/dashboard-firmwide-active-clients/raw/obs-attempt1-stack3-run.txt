@@ -1,0 +1,8 @@
+2026-11-28T12:11:18Z
+commit fcd5322ae8e6add0803588ed413f2c550bf793a1 — fresh stack 3
+Error: expected a fresh stack with no trust account, found 1
+    at /Users/rakheendama/Projects/2026/wt-fix-dashboard-firmwide/qa_cycle/evidence/dashboard-firmwide-active-clients/scripts/obs.cjs:315:34
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+OBS FAIL
+exit=1
+2026-11-28T12:11:18Z

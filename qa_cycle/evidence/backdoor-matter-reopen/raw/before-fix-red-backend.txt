@@ -1,0 +1,493 @@
+22:08:25.460 [main] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from file:/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ab2a07f24a64cc71b/backend/target/test-classes/archunit.properties
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.095 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleClosureTest
+[ERROR] io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleClosureTest.genericReopen_onClosedMatter_throws_andLeavesTheCloseIntact -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleClosureTest.genericReopen_onClosedMatter_throws_andLeavesTheCloseIntact(ProjectLifecycleClosureTest.java:102)
+
+22:08:25.690 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest]: ClosedMatterGenericReopenIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+22:08:25.864 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.b2mash.b2b.b2bstrawman.BackendApplication for test class io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"170", Idempotency-Key:"46250fc0-88ca-4390-a2c0-00a99aec970a"]
+             Body = {"clerkOrgId":"org_closed_matter_generic_reopen","clerkUserId":"user_cmgr_owner","email":"cmgr_owner@test.com","name":"Generic Owner","avatarUrl":null,"orgRole":"owner"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/e7e3ee93-6a0f-4eb0-9473-9126e8fd8193", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"e7e3ee93-6a0f-4eb0-9473-9126e8fd8193","clerkUserId":"user_cmgr_owner","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/e7e3ee93-6a0f-4eb0-9473-9126e8fd8193
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"170", Idempotency-Key:"c57c5e0f-33ae-4709-921c-165ce4466c8b"]
+             Body = {"clerkOrgId":"org_closed_matter_generic_reopen","clerkUserId":"user_cmgr_admin","email":"cmgr_admin@test.com","name":"Generic Admin","avatarUrl":null,"orgRole":"admin"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/0d5a1978-9918-4ace-9607-803be4dedb7a", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"0d5a1978-9918-4ace-9607-803be4dedb7a","clerkUserId":"user_cmgr_admin","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/0d5a1978-9918-4ace-9607-803be4dedb7a
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /internal/members/sync
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-KEY:"test-api-key", Content-Length:"177", Idempotency-Key:"55cd2b6f-427e-4f19-9a36-c288af62185d"]
+             Body = {"clerkOrgId":"org_closed_matter_generic_reopen","clerkUserId":"user_cmgr_manager","email":"cmgr_manager@test.com","name":"Generic Manager","avatarUrl":null,"orgRole":"member"}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.MemberSyncController
+           Method = io.b2mash.b2b.b2bstrawman.member.MemberSyncController#syncMember(SyncMemberRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/internal/members/79e368f6-94ad-4870-9fb6-3ded2916e80f", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"79e368f6-94ad-4870-9fb6-3ded2916e80f","clerkUserId":"user_cmgr_manager","action":"created"}
+    Forwarded URL = null
+   Redirected URL = /internal/members/79e368f6-94ad-4870-9fb6-3ded2916e80f
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/org-roles
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"103", Idempotency-Key:"45c2f806-7e5c-412b-a11d-df405192627a"]
+             Body = {"name":"Matter Manager","description":"PROJECT_MANAGEMENT only","capabilities":["PROJECT_MANAGEMENT"]}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.orgrole.OrgRoleController
+           Method = io.b2mash.b2b.b2bstrawman.orgrole.OrgRoleController#createRole(CreateOrgRoleRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Location:"/api/org-roles/8b4d5fac-d14f-4d35-9b50-0b5c03b0d8bf", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"8b4d5fac-d14f-4d35-9b50-0b5c03b0d8bf","name":"Matter Manager","slug":"matter-manager","description":"PROJECT_MANAGEMENT only","capabilities":["PROJECT_MANAGEMENT"],"isSystem":false,"memberCount":0,"createdAt":"2026-11-28T22:08:51.532690Z","updatedAt":"2026-11-28T22:08:51.532691Z"}
+    Forwarded URL = null
+   Redirected URL = /api/org-roles/8b4d5fac-d14f-4d35-9b50-0b5c03b0d8bf
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PUT
+      Request URI = /api/members/79e368f6-94ad-4870-9fb6-3ded2916e80f/role
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"77", Idempotency-Key:"758494b2-b643-4c51-80bc-f8263895ccb8"]
+             Body = {"orgRoleId":"8b4d5fac-d14f-4d35-9b50-0b5c03b0d8bf","capabilityOverrides":[]}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.member.OrgMemberController
+           Method = io.b2mash.b2b.b2bstrawman.member.OrgMemberController#assignRole(UUID, AssignRoleRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"memberId":"79e368f6-94ad-4870-9fb6-3ded2916e80f","roleName":"Matter Manager","roleCapabilities":["PROJECT_MANAGEMENT"],"overrides":[],"effectiveCapabilities":["PROJECT_MANAGEMENT"]}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/matters/625f6951-5de5-4cd4-a21d-5f412d18f986/closure/close
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"229", Idempotency-Key:"8f645061-aec1-4216-8a09-78410bdb6955"]
+             Body = {
+  "reason": "CONCLUDED",
+  "notes": "All work done; client wants file closed.",
+  "generateClosureLetter": false,
+  "override": true,
+  "overrideJustification": "Senior partner approved override for the generic reopen test."
+}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureController#close(UUID, ClosureRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"matterId":"625f6951-5de5-4cd4-a21d-5f412d18f986","status":"CLOSED","closedAt":"2026-11-28T22:08:51.960843Z","closureLogId":"6beabc02-746d-4eb4-baf4-d34992c70ef4","closureLetterDocumentId":null,"statementOfAccountDocumentId":null,"retentionEndsAt":"2031-11-29"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PATCH
+      Request URI = /api/matters/625f6951-5de5-4cd4-a21d-5f412d18f986/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"487d7d6c-487e-4aeb-9ad4-1c4c4b8c490b"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.project.ProjectController
+           Method = io.b2mash.b2b.b2bstrawman.project.ProjectController#reopenProject(UUID, ActorContext)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"625f6951-5de5-4cd4-a21d-5f412d18f986","name":"Closed Matter Owner Backdoor","description":"generic reopen test matter","status":"ACTIVE","clientId":"e1391a5f-878e-40fe-bb88-000e3fed11f4","dueDate":null,"createdBy":"e7e3ee93-6a0f-4eb0-9473-9126e8fd8193","createdByName":"Generic Owner","createdAt":"2026-11-28T22:08:51.881322Z","updatedAt":"2026-11-28T22:08:52.004012Z","completedAt":null,"completedBy":null,"completedByName":null,"archivedAt":null,"retentionClockStartedAt":"2026-11-28T22:08:51.960843Z","retentionEndsOn":null,"matterRole":null,"customFields":{},"appliedFieldGroups":null,"tags":[],"referenceNumber":null,"priority":null,"workType":null}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/matters/ff4884b3-ff14-428b-bd3f-66bc602f0d17/closure/close
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"229", Idempotency-Key:"4cededa6-7193-4a98-83a3-76627eabda06"]
+             Body = {
+  "reason": "CONCLUDED",
+  "notes": "All work done; client wants file closed.",
+  "generateClosureLetter": false,
+  "override": true,
+  "overrideJustification": "Senior partner approved override for the generic reopen test."
+}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureController#close(UUID, ClosureRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"matterId":"ff4884b3-ff14-428b-bd3f-66bc602f0d17","status":"CLOSED","closedAt":"2026-11-28T22:08:52.268301Z","closureLogId":"207d229e-7dd7-44a5-9620-d610f8126a48","closureLetterDocumentId":null,"statementOfAccountDocumentId":null,"retentionEndsAt":"2031-11-29"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PATCH
+      Request URI = /api/matters/ff4884b3-ff14-428b-bd3f-66bc602f0d17/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"6b3a567a-6be7-4d7c-b239-bce16969e3af"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.project.ProjectController
+           Method = io.b2mash.b2b.b2bstrawman.project.ProjectController#reopenProject(UUID, ActorContext)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"ff4884b3-ff14-428b-bd3f-66bc602f0d17","name":"Closed Matter Admin Backdoor","description":"generic reopen test matter","status":"ACTIVE","clientId":"e1391a5f-878e-40fe-bb88-000e3fed11f4","dueDate":null,"createdBy":"e7e3ee93-6a0f-4eb0-9473-9126e8fd8193","createdByName":"Generic Owner","createdAt":"2026-11-28T22:08:52.248322Z","updatedAt":"2026-11-28T22:08:52.284547Z","completedAt":null,"completedBy":null,"completedByName":null,"archivedAt":null,"retentionClockStartedAt":"2026-11-28T22:08:52.268301Z","retentionEndsOn":null,"matterRole":null,"customFields":{},"appliedFieldGroups":null,"tags":[],"referenceNumber":null,"priority":null,"workType":null}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/matters/cc841880-47ff-4260-a988-e76c0c048269/closure/close
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"229", Idempotency-Key:"afe3e3ba-d161-42bb-83b5-93fc90fd317a"]
+             Body = {
+  "reason": "CONCLUDED",
+  "notes": "All work done; client wants file closed.",
+  "generateClosureLetter": false,
+  "override": true,
+  "overrideJustification": "Senior partner approved override for the generic reopen test."
+}
+
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureController#close(UUID, ClosureRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"matterId":"cc841880-47ff-4260-a988-e76c0c048269","status":"CLOSED","closedAt":"2026-11-28T22:08:52.336920Z","closureLogId":"ed5bf4d2-9140-4eee-ab0f-0274dc16be0f","closureLetterDocumentId":null,"statementOfAccountDocumentId":null,"retentionEndsAt":"2031-11-29"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = PATCH
+      Request URI = /api/matters/cc841880-47ff-4260-a988-e76c0c048269/reopen
+       Parameters = {}
+          Headers = [Idempotency-Key:"95758d79-249a-421e-98c7-53898f962241"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.project.ProjectController
+           Method = io.b2mash.b2b.b2bstrawman.project.ProjectController#reopenProject(UUID, ActorContext)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"cc841880-47ff-4260-a988-e76c0c048269","name":"Closed Matter Manager Backdoor","description":"generic reopen test matter","status":"ACTIVE","clientId":"e1391a5f-878e-40fe-bb88-000e3fed11f4","dueDate":null,"createdBy":"e7e3ee93-6a0f-4eb0-9473-9126e8fd8193","createdByName":"Generic Owner","createdAt":"2026-11-28T22:08:52.319466Z","updatedAt":"2026-11-28T22:08:52.351060Z","completedAt":null,"completedBy":null,"completedByName":null,"archivedAt":null,"retentionClockStartedAt":"2026-11-28T22:08:52.336920Z","retentionEndsOn":null,"matterRole":null,"customFields":{},"appliedFieldGroups":null,"tags":[],"referenceNumber":null,"priority":null,"workType":null}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 26.84 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asOwner_isRefused_andNothingChanges -- Time elapsed: 0.477 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.assertRefused(ClosedMatterGenericReopenIntegrationTest.java:293)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asOwner_isRefused_andNothingChanges(ClosedMatterGenericReopenIntegrationTest.java:190)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asAdmin_isRefused_andNothingChanges -- Time elapsed: 0.072 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.assertRefused(ClosedMatterGenericReopenIntegrationTest.java:293)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asAdmin_isRefused_andNothingChanges(ClosedMatterGenericReopenIntegrationTest.java:181)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asMemberWithProjectManagement_isRefused_andNothingChanges -- Time elapsed: 0.052 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.assertRefused(ClosedMatterGenericReopenIntegrationTest.java:293)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asMemberWithProjectManagement_isRefused_andNothingChanges(ClosedMatterGenericReopenIntegrationTest.java:172)
+
+[ERROR] Failures: 
+[ERROR]   ProjectLifecycleClosureTest.genericReopen_onClosedMatter_throws_andLeavesTheCloseIntact:102 
+Expecting code to raise a throwable.
+[ERROR]   ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asAdmin_isRefused_andNothingChanges:181->assertRefused:293 Status expected:<400> but was:<200>
+[ERROR]   ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asMemberWithProjectManagement_isRefused_andNothingChanges:172->assertRefused:293 Status expected:<400> but was:<200>
+[ERROR]   ClosedMatterGenericReopenIntegrationTest.patchReopen_closedMatter_asOwner_isRefused_andNothingChanges:190->assertRefused:293 Status expected:<400> but was:<200>
+[ERROR] Tests run: 21, Failures: 4, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ab2a07f24a64cc71b/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

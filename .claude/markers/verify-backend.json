@@ -1,7 +1,7 @@
 {
-  "commit": "1a60a179a49ae0673d3d5aa74e099d9a0dd8f4cd",
-  "command": "bash backend/scripts/verify.sh -q (worktree agent-a24513c0977579d98, fix/court-date-reopen-restores-postpone-reason)",
+  "commit": "0e14019182fb9c050cc043f2f6cbe01cef573400",
+  "command": "bash backend/scripts/verify.sh -q (worktree agent-ab2a07f24a64cc71b, fix/closed-matter-backdoor-reopen)",
   "exit": 0,
-  "ts": "2026-11-28T19:02:22Z",
-  "summary": "Reopen restores the postpone reason (D-135c) @1a60a179a — 940 suites, 8288 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 18:36:01Z-19:02:22Z). The next commit adds only qa_cycle/ evidence and this marker."
+  "ts": "2026-11-28T23:19:25Z",
+  "summary": "Generic PATCH reopen refuses a CLOSED matter @0e140191 — 942 suites, 8305 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 22:54:10Z-23:19:25Z). The next commit adds only qa_cycle/ evidence and this marker."
 }

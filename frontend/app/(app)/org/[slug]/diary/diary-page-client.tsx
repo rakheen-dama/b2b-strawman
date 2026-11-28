@@ -252,12 +252,12 @@ export function DiaryPageClient({
 
   /**
    * D-135(a): the Diary lists open items only, so a court date given an outcome leaves it on the
-   * refresh. The toast links to the hearing on the matter's Court dates tab (`event.href`, the
-   * row's own link), where Edit Outcome and Reopen live.
+   * refresh. The toast links to the hearing on the matter's Diary tab (its Court Dates panel;
+   * `event.href`, the row's own link), where Edit Outcome and Reopen live.
    */
   function afterOutcome(event: DiaryEventResponse) {
     toast.success("Outcome recorded", {
-      description: "To edit or reopen it, use the matter's Court dates tab.",
+      description: "To edit or reopen it, go to the matter's Diary tab.",
       // Longer than the 4 s default: the toast carries a sentence and a button to reach.
       duration: 10_000,
       action: {

@@ -1,0 +1,1 @@
+bash backend/scripts/verify.sh -q @27162d6d9 (rebased on 98f5a83a5): VERIFY_EXIT 0; 948 suites / 8339 testcase / 0 failures / 0 errors / 55 skipped (surefire xml written by this run); log /tmp/ks-guard-verify-20261129-094654.log, copy verify-backend.txt.gz

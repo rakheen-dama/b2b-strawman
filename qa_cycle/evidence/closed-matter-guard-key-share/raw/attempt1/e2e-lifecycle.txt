@@ -1,0 +1,76 @@
+commit 27162d6d9c4a068afd9d2eb6e8d17c7e9a04d1f2 start=2026-11-29T08:13:47Z PLAYWRIGHT_BASE_URL=http://localhost:3001
+
+> frontend@0.1.0 test:e2e:legal-lifecycle /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project chromium
+
+
+Running 105 tests using 1 worker
+
+  ✘    1 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:91:7 › Day 0 — Firm Setup › Alice: Home loads after login (2.3m)
+  -    2 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:101:7 › Day 0 — Firm Setup › Alice: Legal-za profile active — sidebar shows legal terms
+  -    3 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:118:7 › Day 0 — Firm Setup › Alice: Settings — currency is ZAR
+  -    4 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:126:7 › Day 0 — Firm Setup › Alice: Settings — set brand colour #1B3A4B
+  -    5 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:142:7 › Day 0 — Firm Setup › Alice: Settings — rate cards page loads
+  -    6 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:149:7 › Day 0 — Firm Setup › Alice: Settings — create billing rates Alice R2,500, Bob R1,200, Carol R550
+  -    7 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:158:7 › Day 0 — Firm Setup › Alice: Settings — create cost rates for Alice R1000, Bob R500, Carol R200
+  -    8 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:170:7 › Day 0 — Firm Setup › Alice: Settings — tax rates page loads
+  -    9 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:177:7 › Day 0 — Firm Setup › Alice: Settings — VAT 15% is seeded as the default tax rate
+  -   10 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:192:7 › Day 0 — Firm Setup › Alice: Team page shows Alice, Bob, Carol
+  -   11 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:201:7 › Day 0 — Firm Setup › Alice: Custom fields — SA Legal matter fields loaded (case number, court, opposing party)
+  -   12 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:220:7 › Day 0 — Firm Setup › Alice: 6 legal matter templates listed
+  -   13 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:241:7 › Day 0 — Firm Setup › Alice: Trust account — Mathebula & Partners Trust Account (GENERAL, Standard Bank) exists
+  -   14 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:261:7 › Day 0 — Firm Setup › Alice: Legal modules enabled (trust, court, conflict, tariff)
+  -   15 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:283:7 › Day 0 — Firm Setup › Alice: Capture dashboard with legal navigation
+  ✓   16 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:100:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Conflict check for Sipho Ndlovu — CLEAR (857ms)
+  ✓   17 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:108:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Create client Sipho Ndlovu (Individual) (2.1s)
+  ✓   18 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:130:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Transition Sipho to ONBOARDING (2.1s)
+  ✓   19 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:136:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Complete FICA checklist for Sipho — auto-transitions to ACTIVE (9.8s)
+  ✓   20 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:197:7 › Day 1 — Sipho Ndlovu Onboarding › Alice: Create Litigation matter for Sipho from template (2.3s)
+  ✓   21 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:222:7 › Day 1 — Sipho Ndlovu Onboarding › Alice: Add Carol to the Sipho matter team (Team tab) (2.2s)
+  ✓   22 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:248:7 › Day 1 — Sipho Ndlovu Onboarding › Day 5 — Alice: Matter header shows case number, court and opposing party (2.2s)
+  ✓   23 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:303:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Conflict check for Apex Holdings — CLEAR (520ms)
+  ✓   24 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:308:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Create client Apex Holdings (Company) and start onboarding (3.4s)
+  ✓   25 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:322:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Alice: Create Commercial matter for Apex from template (2.1s)
+  ✓   26 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:339:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Conflict check for Moroka Family Trust — CLEAR (531ms)
+  ✓   27 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:344:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Create client Moroka Family Trust (Trust) and start onboarding (2.7s)
+  ✓   28 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:355:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Alice: Create Deceased Estate matter for Moroka from template (2.1s)
+  ✓   29 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:377:7 › Day 3 — QuickCollect Services Onboarding › Bob: Conflict check for QuickCollect Services — CLEAR (494ms)
+  ✓   30 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:382:7 › Day 3 — QuickCollect Services Onboarding › Bob: Create client QuickCollect Services (Company) and start onboarding (3.4s)
+  ✓   31 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:394:7 › Day 3 — QuickCollect Services Onboarding › Alice: Create initial Collections matter for QuickCollect from template (2.2s)
+  ✓   32 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:413:7 › Day 3 — QuickCollect Services Onboarding › Alice: Verify 4 clients on client list (419ms)
+  ✓   33 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:54:7 › Day 7 — First Week of Work › Carol: Navigate to My Work page (779ms)
+[31mTimed out waiting 600s for the test suite to run[39m
+[31mTimed out waiting 600s for the teardown for test suite to run[39m
+
+
+  1) [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:91:7 › Day 0 — Firm Setup › Alice: Home loads after login 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - navigating to "http://localhost:3001/org/e2e-test-org/dashboard", waiting until "load"[22m
+
+
+      93 |     startLifecycleRun();
+      94 |     await loginAs(page, "alice");
+    > 95 |     await page.goto(`${BASE}/dashboard`);
+         |                ^
+      96 |     await expect(page).toHaveURL(/dashboard/);
+      97 |     await expect(homePage(page)).toBeVisible({ timeout: 15_000 });
+      98 |   });
+        at /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:95:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/day-00-firm-setup-Day-0-—--df87f-lice-Home-loads-after-login-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/day-00-firm-setup-Day-0-—--df87f-lice-Home-loads-after-login-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:91:7 › Day 0 — Firm Setup › Alice: Home loads after login 
+  86 did not run
+  18 passed (19.1m)
+  2 errors were not a part of any test, see above for details
+ ELIFECYCLE  Command failed with exit code 1.
+rc=1

@@ -1,4 +1,4 @@
-start=2026-11-29T10:12:39Z
+start=2026-11-29T12:39:22Z
 Stopping E2E mock-auth stack...
 
 Stack stopped. All containers and volumes removed.

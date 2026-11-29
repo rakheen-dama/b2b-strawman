@@ -1,4 +1,14 @@
-commit 27162d6d9; each suite on its own fresh e2e stack built from this worktree (e2e-down, e2e-up), under caffeinate -dimsu
-legal-lifecycle: 105 passed (3.0m) rc=0  raw/e2e-lifecycle.txt (+ .json)
-legal-depth-ii: 40 passed, 4 skipped (opt-in probes, as on main) rc=0  raw/e2e-depth-ii.txt (+ .json)
-Earlier lifecycle attempts 1-3 (raw/attempt1..3) timed out mid-run: not wrapped in caffeinate, macOS slept (raw/sleep-root-cause.txt). Not counted.
+legal-lifecycle (fix round, canonical): commit 729f6d33e, fresh e2e stack built from this worktree, under caffeinate -dimsu,
+  every output line UTC-timestamped: 105 passed (3.1m), rc=0, 12:41:00Z-12:44:04Z.
+  raw/e2e-lifecycle.txt (+ .json, backend-log-lifecycle.txt.gz, e2e-up/down-*-lifecycle.txt)
+
+legal-depth-ii: commit 27162d6d9, fresh stack, under caffeinate -dimsu: 40 passed, 4 skipped, rc=0.  raw/e2e-depth-ii.txt (+ .json)
+  The 4 skipped are the same as on main:
+  - 3 opt-in null-prefetch probes (null-prefetch-probe.spec.ts, run only with NULL_PREFETCH_PROBE set);
+  - 1 test.fixme "Alice: Statements-tab Download fetches the PDF" (day-30-45-soa-writeoff.spec.ts:361; the
+    LocalStack presigned URL is unreachable from inside the e2e-frontend container, see the spec's comment).
+  The fix round changed only a test harness and code comments; depth-ii was not re-run.
+
+Earlier legal-lifecycle runs, superseded:
+  attempt1-3 (raw/attempt1..3): timed out mid-run, not under caffeinate, macOS slept (raw/sleep-root-cause.txt).
+  attempt4 (raw/attempt4): commit 27162d6d9, under caffeinate, 105 passed (3.0m), rc=0, without per-line timestamps.

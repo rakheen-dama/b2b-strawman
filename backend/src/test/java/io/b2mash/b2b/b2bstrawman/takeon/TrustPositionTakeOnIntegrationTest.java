@@ -113,7 +113,8 @@ class TrustPositionTakeOnIntegrationTest {
     world =
         new TakeOnTrustWorld(
             mockMvc, jdbc, commitService, drain, ORG_ID, OWNER, schema, ownerId, "tpt");
-    world.takeOnClientsAndMatters(List.of("A", "B", "C", "D", "X", "Y", "Z", "PA", "PB", "PC"));
+    world.takeOnClientsAndMatters(
+        List.of("A", "B", "C", "D", "M", "X", "Y", "Z", "PA", "PB", "PC"));
   }
 
   @AfterAll
@@ -769,6 +770,38 @@ class TrustPositionTakeOnIntegrationTest {
                 + " it again, then sign it off.");
     assertCommitFailed(claimed.batchId(), "ROW_REDACTED");
     assertNothingPosted(claimed.batchId(), claimedAcc);
+  }
+
+  // 14c (founder ruling 2026-11-29): a closed matter takes no trust money, a take-on's included
+  @Test
+  void aMatterClosedAfterTheClaim_refusesTheCommit_andNothingIsPosted() throws Exception {
+    Accounts acc = world.freshAccounts();
+    var claimed = world.validated(acc.g(), withClient(world.files(acc), "M"), position());
+    world.signOff(claimed);
+    world.claim(claimed);
+    mockMvc
+        .perform(
+            post("/api/matters/" + world.matter("M1") + "/closure/close")
+                .with(world.owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"reason": "CONCLUDED", "notes": "Closed before the take-on posted.",
+                     "generateClosureLetter": false, "override": true,
+                     "overrideJustification": "Partner closed the matter during the take-on."}
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("CLOSED"));
+    world.drain();
+
+    String json = world.batchJson(claimed.batchId());
+    assertThat((String) JsonPath.read(json, "$.status")).isEqualTo("VALIDATED");
+    assertThat((String) JsonPath.read(json, "$.lastError"))
+        .isEqualTo(
+            "A balance in this trust take-on is on a matter that has since been closed. Reopen"
+                + " the matter, then commit the take-on again.");
+    assertCommitFailed(claimed.batchId(), "REFERENCE_UNRESOLVED");
+    assertNothingPosted(claimed.batchId(), acc);
   }
 
   // 14a (D-194, CR-2): only the redaction's JSON boolean marks a row redacted

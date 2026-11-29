@@ -374,6 +374,7 @@ export default async function ProjectDetailPage({
               projectId={id}
               slug={slug}
               showQuickActions={canManage}
+              projectStatus={project.status}
             />
           ) : undefined
         }

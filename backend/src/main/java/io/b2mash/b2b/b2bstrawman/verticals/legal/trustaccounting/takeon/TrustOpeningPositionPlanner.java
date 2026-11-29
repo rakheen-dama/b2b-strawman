@@ -18,6 +18,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.TrustOpe
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.TrustOpeningPlan.OutstandingKind;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.TrustOpeningPlan.UnidentifiedItem;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustClientMatterRule;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustPostingService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -36,8 +37,11 @@ import org.springframework.stereotype.Component;
  * client's ({@link TrustClientMatterRule#requireClientMatter}), and (after the accounts are locked,
  * {@link #checkInvestmentAccounts}) each investment account is still an investment account of the
  * row's basis. A failure is a {@link TakeOnCommitRefusal} ({@code REFERENCE_UNRESOLVED}): nothing
- * is posted. The client's lifecycle status is not checked (R-13, D-187: the trust posting path has
- * no lifecycle guard; a taken-on client is active).
+ * is posted. A matter closed (or archived) since the dry run refuses the commit too ({@code
+ * TrustPostingService.requireMatterOpen}, founder ruling 2026-11-29: a closed matter takes no trust
+ * money until it is reopened); its share lock is the commit's, taken here after the batch, client
+ * and row locks and before the client anchors. The client's lifecycle status is not checked (R-13,
+ * D-187: the trust posting path has no lifecycle guard; a taken-on client is active).
  *
  * <p>The interest rate: the dry run reads "7.25%" as the percent {@code 7.25}, while {@code
  * trust_investments.interest_rate} is a fraction ({@code numeric(5,4)}, 0..1). The planner stores
@@ -54,6 +58,10 @@ public class TrustOpeningPositionPlanner {
       "A balance in this trust take-on is no longer on one of its client's matters. Validate the"
           + " take-on again.";
 
+  static final String MATTER_CLOSED_MESSAGE =
+      "A balance in this trust take-on is on a matter that has since been closed. Reopen the"
+          + " matter, then commit the take-on again.";
+
   static final String INVESTMENT_ACCOUNT_CHANGED_MESSAGE =
       "An investment account named in this trust take-on is no longer an investment account of"
           + " that kind. Validate the take-on again.";
@@ -66,11 +74,15 @@ public class TrustOpeningPositionPlanner {
 
   private final CustomerRepository customers;
   private final TrustClientMatterRule clientMatterRule;
+  private final TrustPostingService posting;
 
   public TrustOpeningPositionPlanner(
-      CustomerRepository customers, TrustClientMatterRule clientMatterRule) {
+      CustomerRepository customers,
+      TrustClientMatterRule clientMatterRule,
+      TrustPostingService posting) {
     this.customers = customers;
     this.clientMatterRule = clientMatterRule;
+    this.posting = posting;
   }
 
   /** The plan of {@code batch} from its validated {@code rows}; refuses an unresolved reference. */
@@ -249,6 +261,13 @@ public class TrustOpeningPositionPlanner {
     String key = client.getId() + "|" + matterId;
     Project matter = matters.get(key);
     if (matter == null) {
+      try {
+        posting.requireMatterOpen(matterId);
+      } catch (InvalidStateException e) {
+        throw TakeOnCommitRefusal.referenceUnresolved(MATTER_CLOSED_MESSAGE);
+      } catch (ResourceNotFoundException e) {
+        throw TakeOnCommitRefusal.referenceUnresolved(MATTER_CHANGED_MESSAGE);
+      }
       try {
         matter = clientMatterRule.requireClientMatter(client, matterId);
       } catch (InvalidStateException | ResourceNotFoundException e) {

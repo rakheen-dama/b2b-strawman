@@ -1,0 +1,187 @@
+{
+  "startedAt": "2026-11-29T02:57:22.127Z",
+  "gitHead": "24f309a0764d589feadeebb9ac61316fb6662e54",
+  "run": "mx190oun",
+  "steps": [
+    "2026-11-29T02:57:23.367Z 1. deposit R1 000",
+    "2026-11-29T02:57:26.575Z 2. payment R1 000, Bob approves",
+    "2026-11-29T02:57:29.217Z 3. close the matter through the UI",
+    "2026-11-29T02:57:31.331Z 5. deposit on the closed matter from the Transactions dialog",
+    "2026-11-29T02:57:33.324Z 6. reopen the matter through the UI, deposit again"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE with R0,00 trust",
+      "ok": true,
+      "detail": {
+        "id": "3f042632-533d-480f-80f3-7cf198fde353",
+        "name": "Website Redesign",
+        "statusAtStart": "ACTIVE",
+        "customerId": "a9f61d9b-e6b1-4dc7-bf63-1a921627889b",
+        "balanceAtStart": 0,
+        "balanceAfterPayout": 0,
+        "afterClose": "CLOSED",
+        "balanceAfterRefusal": 0,
+        "afterReopen": "ACTIVE",
+        "balanceAfterReopenDeposit": 250
+      }
+    },
+    {
+      "name": "1. deposit R1 000 RECORDED",
+      "ok": true,
+      "detail": {
+        "id": "9e36018d-4e5e-4329-a677-e5b612978aae",
+        "text": "29 Nov 2026 OBS-DEP1-mx190oun Deposit R 1 000,00 RECORDED Reverse"
+      }
+    },
+    {
+      "name": "1. ACTIVE Trust tab: Deposit / Payment / Fee Transfer offered, no note",
+      "ok": true,
+      "detail": {
+        "balance": "R 1 000,00",
+        "recordDeposit": 1,
+        "recordPayment": 1,
+        "feeTransfer": 1,
+        "note": null
+      }
+    },
+    {
+      "name": "2. payment approved: the matter's trust balance is R0,00",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "3. closed through the UI: CLOSED; TRUST_BALANCE_ZERO did not fail",
+      "ok": true,
+      "detail": {
+        "status": "CLOSED",
+        "gateFails": [
+          "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+        ]
+      }
+    },
+    {
+      "name": "4. CLOSED Trust tab: balance shown, the lock note, no quick actions",
+      "ok": true,
+      "detail": {
+        "balance": "R 0,00",
+        "recordDeposit": 0,
+        "recordPayment": 0,
+        "feeTransfer": 0,
+        "note": "This matter is closed. Reopen it to post trust money to it."
+      }
+    },
+    {
+      "name": "5. the dialog shows the refusal and stays open",
+      "ok": true,
+      "detail": "This matter is closed. Reopen it to post trust money to it."
+    },
+    {
+      "name": "5. nothing posted: no row with the refused reference, balance still R0,00",
+      "ok": true,
+      "detail": {
+        "rows": 0,
+        "balance": 0
+      }
+    },
+    {
+      "name": "6. reopened through the UI: ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "6. reopened Trust tab: quick actions back, no note",
+      "ok": true,
+      "detail": {
+        "balance": "R 0,00",
+        "recordDeposit": 1,
+        "recordPayment": 1,
+        "feeTransfer": 1,
+        "note": null
+      }
+    },
+    {
+      "name": "6. deposit after reopen RECORDED; the matter holds R250,00",
+      "ok": true,
+      "detail": {
+        "row": {
+          "id": "8f81675f-4d1d-43d4-a8c2-368d2b562a52",
+          "text": "29 Nov 2026 OBS-DEP3-mx190oun Deposit R 250,00 RECORDED Reverse"
+        },
+        "balance": 250
+      }
+    },
+    {
+      "name": "no console errors on the firm app",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "api": {
+    "refusedRowCount": 0
+  },
+  "ui": {
+    "deposit1": {
+      "id": "9e36018d-4e5e-4329-a677-e5b612978aae",
+      "text": "29 Nov 2026 OBS-DEP1-mx190oun Deposit R 1 000,00 RECORDED Reverse"
+    },
+    "activeTab": {
+      "balance": "R 1 000,00",
+      "recordDeposit": 1,
+      "recordPayment": 1,
+      "feeTransfer": 1,
+      "note": null
+    },
+    "payment1": {
+      "id": "390be078-3d71-40ff-a9d5-7e385513874d",
+      "text": "29 Nov 2026 OBS-PAY1-mx190oun Payment R 1 000,00 AWAITING APPROVAL Approve Reject"
+    },
+    "closureGateFails": [
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "closedTab": {
+      "balance": "R 0,00",
+      "recordDeposit": 0,
+      "recordPayment": 0,
+      "feeTransfer": 0,
+      "note": "This matter is closed. Reopen it to post trust money to it."
+    },
+    "refusal": "This matter is closed. Reopen it to post trust money to it.",
+    "accountId": "e2d58eb4-4b7f-4ae7-9e20-a959a080ef66",
+    "reopenedTab": {
+      "balance": "R 0,00",
+      "recordDeposit": 1,
+      "recordPayment": 1,
+      "feeTransfer": 1,
+      "note": null
+    },
+    "deposit3": {
+      "id": "8f81675f-4d1d-43d4-a8c2-368d2b562a52",
+      "text": "29 Nov 2026 OBS-DEP3-mx190oun Deposit R 250,00 RECORDED Reverse"
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE",
+    "balance": 0
+  },
+  "todaySA": "2026-11-29",
+  "matter": {
+    "id": "3f042632-533d-480f-80f3-7cf198fde353",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "customerId": "a9f61d9b-e6b1-4dc7-bf63-1a921627889b",
+    "balanceAtStart": 0,
+    "balanceAfterPayout": 0,
+    "afterClose": "CLOSED",
+    "balanceAfterRefusal": 0,
+    "afterReopen": "ACTIVE",
+    "balanceAfterReopenDeposit": 250
+  },
+  "client": {
+    "id": "a9f61d9b-e6b1-4dc7-bf63-1a921627889b",
+    "name": "Acme Corp"
+  },
+  "finishedAt": "2026-11-29T02:57:39.933Z",
+  "allChecksPass": true
+}

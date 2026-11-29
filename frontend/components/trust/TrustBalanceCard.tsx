@@ -14,6 +14,7 @@ import {
   ArrowLeftRight,
   Loader2,
   AlertTriangle,
+  Lock,
 } from "lucide-react";
 import { RecordDepositDialog } from "@/components/trust/RecordDepositDialog";
 import { RecordPaymentDialog } from "@/components/trust/RecordPaymentDialog";
@@ -28,10 +29,21 @@ import {
 import { fetchClientLedger } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
 import type { WidgetResult } from "@/lib/dashboard-home";
 import type {
+  MatterStatus,
   MatterTrustBalance,
   TrustAccount,
   ClientLedgerCard as ClientLedgerCardType,
 } from "@/lib/types";
+
+/**
+ * Founder ruling 2026-11-29: a CLOSED or ARCHIVED matter takes no trust money until it is reopened
+ * (the backend refuses every trust posting for it); its Trust tab offers no posting actions and
+ * says how to unlock them.
+ */
+const LOCKED_MATTER_NOTE: Partial<Record<MatterStatus, string>> = {
+  CLOSED: "This matter is closed. Reopen it to post trust money to it.",
+  ARCHIVED: "This matter is archived. Restore it to post trust money to it.",
+};
 
 interface TrustBalanceCardProps {
   customerId: string;
@@ -39,6 +51,8 @@ interface TrustBalanceCardProps {
   projectId?: string;
   slug: string;
   showQuickActions?: boolean;
+  /** Matter mode: the matter's status; CLOSED or ARCHIVED hides the quick actions. */
+  projectStatus?: MatterStatus;
 }
 
 function formatCurrency(amount: number): string {
@@ -55,6 +69,7 @@ export function TrustBalanceCard({
   projectId,
   slug,
   showQuickActions = false,
+  projectStatus,
 }: TrustBalanceCardProps) {
   const { isModuleEnabled } = useOrgProfile();
   const moduleEnabled = isModuleEnabled("trust_accounting");
@@ -103,6 +118,7 @@ export function TrustBalanceCard({
   // Matter mode (G89-F14): on a matter's Trust tab the primary figure is the matter's own
   // sub-ledger — the same source as the closure gate and the Overview tile — not the client card.
   const isMatterMode = Boolean(projectId);
+  const lockedNote = isMatterMode && projectStatus ? LOCKED_MATTER_NOTE[projectStatus] : undefined;
   const matterCacheKey =
     trustReadable && projectId ? `matter-trust-balance-${slug}-${projectId}` : null;
   const {
@@ -219,7 +235,7 @@ export function TrustBalanceCard({
                 </>
               )}
 
-              {showQuickActions && resolvedAccountId && ledger && (
+              {showQuickActions && !lockedNote && resolvedAccountId && ledger && (
                 <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-2 dark:border-slate-800">
                   <Button variant="outline" size="sm" onClick={() => setDepositOpen(true)}>
                     <ArrowDownLeft className="mr-1.5 size-3.5" />
@@ -264,6 +280,16 @@ export function TrustBalanceCard({
                   />
                 </div>
               )}
+            </div>
+          )}
+
+          {settled && lockedNote && (
+            <div
+              data-testid="trust-matter-closed-note"
+              className="mt-4 flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-100 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+            >
+              <Lock className="size-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden />
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{lockedNote}</p>
             </div>
           )}
         </CardContent>

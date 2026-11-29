@@ -12,12 +12,20 @@ import java.util.UUID;
  * Propagation.MANDATORY}). It lives here so {@code transaction} never imports the creditor service,
  * and the implementation never depends on {@link TrustTransactionService} (no bean cycle).
  *
- * <p>Lock order: the resolution row (locked by the caller) → the item → the client's lock anchor →
- * (the caller) the trust account. On approval the item and the anchor are taken by {@link
- * #onResolutionApproving}, before the caller's first account lock (FU-9 R-1, the global order of
- * {@link TrustPostingService}).
+ * <p>Lock order: the resolution row (locked by the caller) → (an allocation's approval or reversal)
+ * the allocated matter, {@code FOR SHARE}, taken by the caller through {@link #allocatedMatterOf} →
+ * the item → the client's lock anchor → (the caller) the trust account. On approval the item and
+ * the anchor are taken by {@link #onResolutionApproving}, before the caller's first account lock
+ * (FU-9 R-1, the global order of {@link TrustPostingService}).
  */
 public interface UnidentifiedResolutionHooks {
+
+  /**
+   * The matter an allocation credits — its item's allocated matter (pending or completed) — so the
+   * caller can refuse an approval or a reversal on a closed matter before it takes the item's lock.
+   * A scalar read: loads no item. Empty for a payment to the Fund.
+   */
+  Optional<UUID> allocatedMatterOf(TrustTransaction resolution);
 
   /**
    * The resolution row is about to post (final approval), before any trust account lock: locks the

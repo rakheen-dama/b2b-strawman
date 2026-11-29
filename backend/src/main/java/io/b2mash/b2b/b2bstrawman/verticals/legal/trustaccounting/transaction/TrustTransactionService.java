@@ -425,6 +425,9 @@ public class TrustTransactionService {
             .orElseThrow(
                 () -> new ResourceNotFoundException(EntityNoun.CLIENT, request.clientId()));
 
+    // A closed (or archived) matter takes no trust money until it is reopened (founder ruling
+    // 2026-11-29): checked before the matter is loaded any other way, and before any lock anchor.
+    postingService.requireMatterOpen(request.matterId());
     clientMatterRule.requireClientMatter(customer, request.matterId());
 
     var memberId = RequestScopes.requireMemberId();
@@ -519,6 +522,9 @@ public class TrustTransactionService {
 
     // G89-F28 / D39: each leg sits on its own client's matter, both checked before either is
     // written — TRANSFER_OUT on the source's matter, TRANSFER_IN on the target's.
+    // A closed (or archived) matter on either leg takes no trust money until it is reopened
+    // (founder ruling 2026-11-29); both matters are checked before either is loaded.
+    postingService.requireMattersOpen(request.sourceMatterId(), request.targetMatterId());
     clientMatterRule.requireClientMatter(sourceCustomer, request.sourceMatterId());
     clientMatterRule.requireClientMatter(targetCustomer, request.targetMatterId());
 
@@ -664,6 +670,9 @@ public class TrustTransactionService {
             .orElseThrow(
                 () -> new ResourceNotFoundException(EntityNoun.CLIENT, request.clientId()));
 
+    // A closed (or archived) matter takes no trust money until it is reopened (founder ruling
+    // 2026-11-29): checked before the matter is loaded any other way, and before any lock anchor.
+    postingService.requireMatterOpen(request.matterId());
     clientMatterRule.requireClientMatter(customer, request.matterId());
 
     var memberId = RequestScopes.requireMemberId();
@@ -781,6 +790,9 @@ public class TrustTransactionService {
                   : invoice.getId().toString())
               + " does not belong to a single matter, so the transfer has no matter to post to.");
     }
+    // A closed (or archived) matter takes no trust money until it is reopened (founder ruling
+    // 2026-11-29): checked before the matter is loaded any other way, and before any lock anchor.
+    postingService.requireMatterOpen(inferredProjectId);
     clientMatterRule.requireClientMatter(customer, inferredProjectId);
 
     var transaction =
@@ -856,6 +868,9 @@ public class TrustTransactionService {
             .orElseThrow(
                 () -> new ResourceNotFoundException(EntityNoun.CLIENT, request.clientId()));
 
+    // A closed (or archived) matter takes no trust money until it is reopened (founder ruling
+    // 2026-11-29): checked before the matter is loaded any other way, and before any lock anchor.
+    postingService.requireMatterOpen(request.matterId());
     clientMatterRule.requireClientMatter(customer, request.matterId());
 
     var memberId = RequestScopes.requireMemberId();
@@ -935,6 +950,11 @@ public class TrustTransactionService {
           "Cannot approve transaction",
           "Transaction must be in AWAITING_APPROVAL status to be approved");
     }
+
+    // Founder ruling 2026-11-29: a row raised before its matter closed is not approved after it
+    // (first or final approval) until the matter is reopened; it can still be rejected. Lock
+    // order: this row, then its matter, before any hook, anchor or account lock.
+    postingService.requireMatterOpen(matterPostedBy(transaction));
 
     // Load trust account to determine approval mode
     var account =
@@ -1399,6 +1419,13 @@ public class TrustTransactionService {
           "Transaction type " + original.getTransactionType() + " cannot be reversed");
     }
 
+    // Founder ruling 2026-11-29: a closed matter's rows are not reversed until it is reopened —
+    // checked under the original's lock, before anything is written. A transfer checks both of its
+    // matters in reverseTransferOut; an allocation's matter is its item's.
+    if (type != TrustTransactionType.TRANSFER_OUT) {
+      postingService.requireMatterOpen(matterPostedBy(original));
+    }
+
     var reversalDate = resolveReversalDate(request.reversalDate(), original);
 
     // PAIR by type (647D, F-646E-3): each pair has its own second leg and its own lookup.
@@ -1479,6 +1506,8 @@ public class TrustTransactionService {
                 + ")");
       }
       requireReversible(original);
+      // Founder ruling 2026-11-29: a closed matter's rows are not reversed (before any contra)
+      postingService.requireMatterOpen(original.getProjectId());
       originals.add(
           new Unmatched(original, resolveReversalDate(line.getTransactionDate(), original)));
     }
@@ -1551,6 +1580,22 @@ public class TrustTransactionService {
       throw new InvalidStateException(
           "Cannot reverse transaction", "Transaction has already been reversed");
     }
+  }
+
+  /**
+   * The matter a row's posting moves money on: its own, or — for an unidentified deposit's
+   * allocation, whose rows sit on the unidentified-deposits ledger — the matter its item is
+   * allocated to (a scalar read through the hooks; the item is locked later, in the hooks' order).
+   * Null when the row moves no client's money on a matter.
+   */
+  private UUID matterPostedBy(TrustTransaction row) {
+    if (row.getProjectId() != null) {
+      return row.getProjectId();
+    }
+    return TrustTransactionType.of(row.getTransactionType())
+            == TrustTransactionType.UNIDENT_ALLOC_OUT
+        ? unidentifiedResolutionHooks.allocatedMatterOf(row).orElse(null)
+        : null;
   }
 
   /**
@@ -1725,6 +1770,10 @@ public class TrustTransactionService {
       throw new InvalidStateException(
           "Cannot reverse transaction", "Paired TRANSFER_IN has already been reversed");
     }
+
+    // Founder ruling 2026-11-29: both legs' matters must be open (ascending UUID order), before
+    // the client anchors.
+    postingService.requireMattersOpen(original.getProjectId(), pairedTransferIn.getProjectId());
 
     // Lock both ledger cards first, in deterministic UUID order to prevent deadlocks, so the
     // target's balances are checked under the lock and before anything is written.

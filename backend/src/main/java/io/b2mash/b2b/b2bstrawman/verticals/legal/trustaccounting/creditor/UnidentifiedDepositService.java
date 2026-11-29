@@ -322,6 +322,9 @@ public class UnidentifiedDepositService implements UnidentifiedResolutionHooks {
             .findById(request.clientId())
             .orElseThrow(
                 () -> new ResourceNotFoundException(EntityNoun.CLIENT, request.clientId()));
+    // A closed (or archived) matter takes no trust money until it is reopened (founder ruling
+    // 2026-11-29). Lock order: the item, the matter, then the client's anchor.
+    postingService.requireMatterOpen(request.matterId());
     var matter = clientMatterRule.requireClientMatter(client, request.matterId());
     var today = LocalDate.now(clock);
     var date =
@@ -406,6 +409,16 @@ public class UnidentifiedDepositService implements UnidentifiedResolutionHooks {
   }
 
   // --- Resolution hooks (UnidentifiedResolutionHooks; called by TrustTransactionService) ---
+
+  @Override
+  @Transactional(propagation = Propagation.MANDATORY)
+  public Optional<UUID> allocatedMatterOf(TrustTransaction resolution) {
+    if (!ALLOC_OUT.equals(resolution.getTransactionType())
+        || resolution.getUnidentifiedDepositId() == null) {
+      return Optional.empty();
+    }
+    return depositRepository.findAllocatedProjectIdById(resolution.getUnidentifiedDepositId());
+  }
 
   /**
    * Before the resolution posts (final approval; FU-9 R-1): the item, then — for an allocation —

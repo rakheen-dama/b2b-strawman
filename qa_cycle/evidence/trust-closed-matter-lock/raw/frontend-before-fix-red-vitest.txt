@@ -1,0 +1,6 @@
+     × CLOSED: no quick actions, a note says how to unlock it, the balance still shows 44ms
+     × ARCHIVED: no quick actions, the note says to restore it 12ms
+     × the note shows to a member without the quick actions too 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)

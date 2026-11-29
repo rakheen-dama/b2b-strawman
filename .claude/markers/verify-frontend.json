@@ -1,7 +1,7 @@
 {
-  "commit": "fa278bd5e34c4ba89690b96618051687e8fe4b36",
-  "command": "cd frontend && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree wt-court-closed-guard)",
+  "commit": "24f309a0764d589feadeebb9ac61316fb6662e54",
+  "command": "cd frontend && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree agent-afce289edbee3d2e8)",
   "exit": 0,
-  "ts": "2026-11-29T00:44:00Z",
-  "summary": "fix/court-date-closed-matter-guard fix round 1 @fa278bd5e \u2014 lint 0 errors (75 pre-existing warnings, none in changed files), format:check clean, typecheck 0, vitest 563 files / 5767 passed + 2 skipped, build ok. e2e (one fresh stack per run from the worktree, PLAYWRIGHT_BASE_URL=http://localhost:3001): legal-lifecycle 105/105, legal-depth-ii 40 passed + 4 skipped; OBS round 2 14/14 on its own fresh stack. Portal source unchanged (round 0: portal e2e 34/34)."
+  "ts": "2026-11-29T02:45:00Z",
+  "summary": "fix/trust-closed-matter-lock @24f309a07 — lint 0 errors (75 pre-existing warnings, none in changed files), format:check clean, typecheck 0, vitest 564 files / 5773 passed + 2 skipped, build ok. e2e (one fresh stack per run from the worktree, PLAYWRIGHT_BASE_URL=http://localhost:3001): legal-lifecycle 105/105, legal-depth-ii 40 passed + 4 skipped, exit-month 16/16 (portal dev :3002, PORTAL_BASE_URL set; a first run without the portal was an env miss, discarded), take-on 17/17; OBS 12/12 on its own fresh stack. Portal source unchanged."
 }

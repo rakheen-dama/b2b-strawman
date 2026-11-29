@@ -319,6 +319,13 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
       throw new InvalidStateException(PLACE_TITLE, "The deposit date cannot be in the future.");
     }
 
+    // A section 86(4) placement moves the client's money off its matter: a closed (or archived)
+    // matter takes no trust money until it is reopened (founder ruling 2026-11-29). Its share lock
+    // comes before the client's anchor and the accounts (TrustPostingService's global order).
+    if (request.investmentBasis() == InvestmentBasis.CLIENT_INSTRUCTION) {
+      postingService.requireMatterOpen(request.matterId());
+    }
+
     // Section 86(4): the client's lock anchor first (650A F-11) — the global lock order
     // (TrustPostingService) puts a client's anchor before the account rows, and a posting for the
     // client takes the anchor and then the account's posting lock. Taken only when the account and
@@ -638,6 +645,10 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
               + lastEntry.get()
               + ").");
     }
+    // Founder ruling 2026-11-29: the return leg posts on the placement's matter, which must be
+    // open — after the placement and investment rows, before the client's anchor (section 86(3)
+    // names no matter).
+    postingService.requireMatterOpen(investment.getProjectId());
     boolean forClient = investment.getInvestmentBasis() == InvestmentBasis.CLIENT_INSTRUCTION;
     if (forClient) {
       postingService.lockClient(investment.getTrustAccountId(), investment.getCustomerId());
@@ -873,6 +884,9 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
     if (!HELD.contains(investment.getStatus())) {
       throw new InvalidStateException(REVERSE_INTEREST_TITLE, WITHDRAWN_WITH_INTEREST);
     }
+    // Founder ruling 2026-11-29: the contra posts on the investment's matter, which must be open
+    // (after the investment and entry locks, before the entry's rows).
+    postingService.requireMatterOpen(investment.getProjectId());
     var account =
         trustAccountRepository
             .findById(investment.getInvestmentAccountId())
@@ -1007,6 +1021,9 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
       throw new InvalidStateException(
           INTEREST_TITLE, "Interest is recorded on an active section 86(4) investment only.");
     }
+    // Founder ruling 2026-11-29: the client's interest posts on the investment's matter, which
+    // must be open (after the line, investment and statement locks; before the posting lock).
+    postingService.requireMatterOpen(investment.getProjectId());
     var placement =
         transactionRepository
             .findById(investment.getDepositTransactionId())

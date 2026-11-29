@@ -1,0 +1,6 @@
+commit 24f309a07
+command: bash backend/scripts/verify.sh -q (under caffeinate -dimsu, heavy lock held)
+log: /tmp/trust-closed-verify-20261129-041331.log (gz copy here)
+exit: 0
+surefire: 947 suites, 8335 <testcase>, 0 failures, 0 errors, 55 skipped
+window: 02:13:31Z-02:37Z

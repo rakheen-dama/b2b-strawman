@@ -17,6 +17,10 @@ public interface UnidentifiedDepositRepository extends JpaRepository<Unidentifie
   @Query("SELECT d FROM UnidentifiedDeposit d WHERE d.id = :id")
   Optional<UnidentifiedDeposit> findByIdForUpdate(@Param("id") UUID id);
 
+  /** The matter the item's allocation names, or empty; a scalar, so no item enters the context. */
+  @Query("SELECT d.allocatedProjectId FROM UnidentifiedDeposit d WHERE d.id = :id")
+  Optional<UUID> findAllocatedProjectIdById(@Param("id") UUID id);
+
   /**
    * The item a recorded line opened (by its opening row — a line unmatched and re-recorded opens a
    * second item on the same line), locked: the unmatch hook (647B). Taken after the line lock and

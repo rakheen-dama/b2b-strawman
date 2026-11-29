@@ -1,0 +1,2 @@
+KEY SHARE guard + native FOR UPDATE closure lock: targeted run exit EXIT 0
+classes: MatterRowLockModeIntegrationTest (4), CourtDateClosureLockIntegrationTest (2, both orders), CourtDateClosedMatterGuardIntegrationTest, CourtDateReminderClosedMatterIntegrationTest, MatterClosure*Test

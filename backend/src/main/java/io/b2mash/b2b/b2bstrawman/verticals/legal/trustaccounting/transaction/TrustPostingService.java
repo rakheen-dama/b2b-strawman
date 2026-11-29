@@ -56,14 +56,14 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>the path's own rows, in the order documented at each path — a bank statement line, an
  *       unidentified deposit item, an investment's placement row then its investment row then an
  *       interest entry, trust transaction rows — and the bank statement;
- *   <li>the matter rows the path posts money to, {@code FOR SHARE} ({@link #requireMatterOpen},
+ *   <li>the matter rows the path posts money to, {@code FOR KEY SHARE} ({@link #requireMatterOpen},
  *       {@link #requireMattersOpen}: two matters in ascending UUID order) — as soon as the path
  *       knows the matter (from its request, or from the row it has just locked: an approval, a
  *       reversal, a withdrawal), and always before any client anchor or account row. The one
  *       relaxation of "never an earlier step after a later one": a path may lock further own rows
  *       (step 1) after its matter — a contra's original, an unidentified item, an investment or
- *       interest row — because share locks on a matter never block each other and the closure that
- *       takes it {@code FOR UPDATE} takes no trust lock;
+ *       interest row — because key-share locks on a matter never block each other and the closure
+ *       that takes it {@code FOR UPDATE} takes no trust lock;
  *   <li>client lock anchors ({@link #lockClient}; two clients in ascending UUID order);
  *   <li>trust account rows: the posting lock ({@code FOR SHARE}, {@link #postedNow}) or an
  *       account-level lock ({@code FOR UPDATE}: the Rule 54.15 list, an account's update or
@@ -89,22 +89,23 @@ import org.springframework.transaction.annotation.Transactional;
  * posting after it would put the closed file out of balance. Every path calls {@link
  * #requireMatterOpen} for each matter it posts to before any balance or cover check and before any
  * write. Every posting method here repeats the check on the row's matter (the backstop: re-taking a
- * share lock the path already holds); it refuses a matter that is already CLOSED, but it does not
- * close the race for a caller that loaded the matter before its first guard (the status it reads is
- * then the persistence context's) — only the early call, as the transaction's first load of the
- * matter, does. The matter's {@code FOR SHARE} is held to commit, so a concurrent closure ({@code
- * MatterClosureService}: the matter {@code FOR UPDATE}, then its gates, which only read) either
- * waits for the posting and counts it, or is waited for and refuses it. The lockers that conflict
- * with it are closure and reopen ({@code FOR UPDATE}) and a matter {@code UPDATE}; closure and
- * reopen take no trust lock, and no trust path updates the matter itself.
+ * key-share lock the path already holds). The guard reads the status as a scalar under the lock, so
+ * it never sees a stale persistence-context status. The matter's {@code FOR KEY SHARE} is held to
+ * commit, so a concurrent closure ({@code MatterClosureService}: the matter {@code FOR UPDATE},
+ * then its gates, which only read) either waits for the posting and counts it, or is waited for and
+ * refuses it. The only lockers that conflict with it are closure and reopen ({@code FOR UPDATE});
+ * an ordinary matter {@code UPDATE} ({@code FOR NO KEY UPDATE}) does not. Closure and reopen take
+ * no trust lock, and no trust path updates the matter itself. So CLOSED is serialised with closure,
+ * but the ARCHIVED refusal is best-effort: archive / restore are plain {@code UPDATE}s that do not
+ * wait for the posting, and a posting can commit on a matter archived concurrently (accepted, PR
+ * #1911: archive has no gates — a matter with trust money can already be archived — so the race
+ * allows nothing archive does not).
  *
  * <p>Automation: actions run {@code REQUIRES_NEW} on their own connection ({@code
- * AutomationActionExecutor.executeInNewTransaction}). One that updated a matter this transaction
- * holds {@code FOR SHARE} would wait on its own outer transaction — a hang (no {@code
- * lock_timeout}), not a detected deadlock. It is unreachable from trust today: the {@code
- * INVOICE_STATUS_CHANGED} context a fee transfer's payment raises carries no {@code project}, so
- * {@code UPDATE_STATUS} on a matter stops at "no project.id in context" before any SQL. Rejections,
- * bank-line links and reads are not postings and are never refused.
+ * AutomationActionExecutor.executeInNewTransaction}). An action that updates a matter this
+ * transaction holds is not blocked: {@code FOR KEY SHARE} does not conflict with a plain {@code
+ * UPDATE} (with the earlier {@code FOR SHARE} it would have waited on its own outer transaction).
+ * Rejections, bank-line links and reads are not postings and are never refused.
  *
  * <p>Phase 93 (657A, ADR-386): a take-on's opening entries post only through {@link
  * #recordOpening}, under an {@code OpeningAuthority} (the batch, its cutover date and the trust
@@ -157,9 +158,9 @@ public class TrustPostingService {
   /**
    * Refuses (400) trust money for a CLOSED or ARCHIVED matter: "Matter is closed" / "This matter is
    * closed. Reopen it to post trust money to it." (archived: "Restore it"). A null matter (a
-   * client-less or legacy row) is not checked. Reads the matter {@code FOR SHARE} and holds it to
-   * the end of the caller's transaction (class Javadoc, closed matters), so it must be the
-   * transaction's first load of the matter. {@code MANDATORY}: the lock is the caller's.
+   * client-less or legacy row) is not checked. Reads the matter's status {@code FOR KEY SHARE} and
+   * holds it to the end of the caller's transaction (class Javadoc, closed matters). {@code
+   * MANDATORY}: the lock is the caller's.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public void requireMatterOpen(UUID matterId) {

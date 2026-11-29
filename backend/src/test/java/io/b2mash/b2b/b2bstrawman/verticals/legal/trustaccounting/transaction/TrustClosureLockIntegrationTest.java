@@ -57,7 +57,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * TRUST_BALANCE_ZERO gate reads R0 before the deposit commits and the matter closes holding money
  * without an override — or a deposit lands on a matter that has just closed.
  *
- * <p>A trust posting reads the matter {@code FOR SHARE} ({@code ProjectLifecycleGuard
+ * <p>A trust posting reads the matter {@code FOR KEY SHARE} ({@code ProjectLifecycleGuard
  * .requireNotClosed}, through {@code TrustPostingService.requireMatterOpen}); the closure reads it
  * {@code FOR UPDATE} before it re-runs its gates. Whichever transaction is second waits for the
  * first to commit and then sees its outcome. Each test holds the first transaction open (latch),
@@ -145,10 +145,13 @@ class TrustClosureLockIntegrationTest {
    * on its matter: the closure waits, then reads the committed deposit and fails
    * TRUST_BALANCE_ZERO. The matter stays ACTIVE.
    *
-   * <p>The deposit's row is still unflushed at the latch (UUID ids defer the INSERT to commit), so
-   * the only lock it holds on the matter is the guard's {@code FOR SHARE}: without the guard the
-   * closure does not wait (observed red before the fix). Flushing the row here would add the
-   * foreign key's {@code FOR KEY SHARE} and make the wait prove nothing.
+   * <p>Re-checked under the KEY SHARE guard (PR #1911): the deposit's row is already written at the
+   * latch (a query after its save auto-flushes the persistence context), so its foreign key holds
+   * the matter {@code FOR KEY SHARE} as well as the guard. With the guard's lock removed this order
+   * still passes
+   * (qa_cycle/evidence/closed-matter-guard-key-share/raw/probe-guard-without-lock.txt): it proves
+   * the closure waits for an open deposit, not the guard itself. The reverse order (below) fails
+   * without the guard's lock and is the one that proves it.
    */
   @Test
   void closureStartedWhileADepositIsBeingRecorded_waits_thenFailsTheTrustBalanceGate()

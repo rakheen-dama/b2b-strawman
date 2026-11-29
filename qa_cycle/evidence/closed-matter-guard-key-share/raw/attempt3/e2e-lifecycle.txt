@@ -1,0 +1,36 @@
+commit 27162d6d9c4a068afd9d2eb6e8d17c7e9a04d1f2 start=2026-11-29T09:51:02Z PLAYWRIGHT_BASE_URL=http://localhost:3001
+
+> frontend@0.1.0 test:e2e:legal-lifecycle /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project chromium --reporter=list,json
+
+
+Running 105 tests using 1 worker
+
+  ✓    1 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:91:7 › Day 0 — Firm Setup › Alice: Home loads after login (931ms)
+  ✓    2 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:101:7 › Day 0 — Firm Setup › Alice: Legal-za profile active — sidebar shows legal terms (390ms)
+  ✓    3 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:118:7 › Day 0 — Firm Setup › Alice: Settings — currency is ZAR (523ms)
+  ✓    4 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:126:7 › Day 0 — Firm Setup › Alice: Settings — set brand colour #1B3A4B (1.0s)
+  ✓    5 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:142:7 › Day 0 — Firm Setup › Alice: Settings — rate cards page loads (378ms)
+  ✓    6 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:149:7 › Day 0 — Firm Setup › Alice: Settings — create billing rates Alice R2,500, Bob R1,200, Carol R550 (3.1s)
+  ✓    7 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:158:7 › Day 0 — Firm Setup › Alice: Settings — create cost rates for Alice R1000, Bob R500, Carol R200 (2.6s)
+  ✓    8 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:170:7 › Day 0 — Firm Setup › Alice: Settings — tax rates page loads (336ms)
+  ✓    9 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:177:7 › Day 0 — Firm Setup › Alice: Settings — VAT 15% is seeded as the default tax rate (355ms)
+  ✓   10 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:192:7 › Day 0 — Firm Setup › Alice: Team page shows Alice, Bob, Carol (422ms)
+  ✓   11 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:201:7 › Day 0 — Firm Setup › Alice: Custom fields — SA Legal matter fields loaded (case number, court, opposing party) (438ms)
+  ✓   12 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:220:7 › Day 0 — Firm Setup › Alice: 6 legal matter templates listed (407ms)
+  ✓   13 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:241:7 › Day 0 — Firm Setup › Alice: Trust account — Mathebula & Partners Trust Account (GENERAL, Standard Bank) exists (804ms)
+  ✓   14 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:261:7 › Day 0 — Firm Setup › Alice: Legal modules enabled (trust, court, conflict, tariff) (444ms)
+  ✓   15 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:283:7 › Day 0 — Firm Setup › Alice: Capture dashboard with legal navigation (357ms)
+  ✓   16 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:100:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Conflict check for Sipho Ndlovu — CLEAR (622ms)
+  ✓   17 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:108:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Create client Sipho Ndlovu (Individual) (2.0s)
+  ✓   18 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:130:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Transition Sipho to ONBOARDING (1.6s)
+  ✓   19 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:136:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Complete FICA checklist for Sipho — auto-transitions to ACTIVE (9.3s)
+[31mTimed out waiting 600s for the test suite to run[39m
+[31mTimed out waiting 600s for the teardown for test suite to run[39m
+
+  86 did not run
+  19 passed (15.9m)
+  2 errors were not a part of any test, see above for details
+ ELIFECYCLE  Command failed with exit code 1.
+rc=1
+end=2026-11-29T10:06:54Z

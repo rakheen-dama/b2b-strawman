@@ -1,0 +1,9 @@
+Guard's native status query temporarily switched to FOR SHARE (the lock mode on main), reverted after:
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 1981 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.project.MatterRowLockModeIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.project.MatterRowLockModeIntegrationTest.aStatusUpdatingAutomationInsideAGuardedTransaction_doesNotHang -- Time elapsed: 30.36 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: execution timed out after 30000 ms
+[ERROR] io.b2mash.b2b.b2bstrawman.project.MatterRowLockModeIntegrationTest.whileTheGuardHoldsTheMatter_aPlainStatusUpdateFromAnotherTransaction_isNotBlocked -- Time elapsed: 1013 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: execution timed out after 30000 ms
+[ERROR]   MatterRowLockModeIntegrationTest.aStatusUpdatingAutomationInsideAGuardedTransaction_doesNotHang:240 execution timed out after 30000 ms
+[ERROR]   MatterRowLockModeIntegrationTest.whileTheGuardHoldsTheMatter_aPlainStatusUpdateFromAnotherTransaction_isNotBlocked:127 execution timed out after 30000 ms
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0

@@ -1,0 +1,2674 @@
+{
+  "config": {
+    "configFile": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/e2e/playwright.legal-lifecycle.config.ts",
+    "rootDir": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/e2e/tests/legal-lifecycle",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 600000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/e2e/tests/legal-lifecycle",
+        "testIgnore": [
+          "**/trust-balanced-month.spec.ts",
+          "**/take-on.spec.ts"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "exit-month",
+        "name": "exit-month",
+        "testDir": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/e2e/tests/legal-lifecycle",
+        "testIgnore": [],
+        "testMatch": [
+          "**/trust-balanced-month.spec.ts"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "take-on",
+        "name": "take-on",
+        "testDir": "/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend/e2e/tests/legal-lifecycle",
+        "testIgnore": [],
+        "testMatch": [
+          "**/take-on.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "day-00-firm-setup.spec.ts",
+      "file": "day-00-firm-setup.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 0 — Firm Setup",
+          "file": "day-00-firm-setup.spec.ts",
+          "line": 89,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: Home loads after login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 931,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:03.782Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-c4c966ef0ead279378af",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 91,
+              "column": 7
+            },
+            {
+              "title": "Alice: Legal-za profile active — sidebar shows legal terms",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 390,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:04.987Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-43665ecd6df5aae6de41",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 101,
+              "column": 7
+            },
+            {
+              "title": "Alice: Settings — currency is ZAR",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 523,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:05.385Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-91ca0c4becce10fb4bfe",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 118,
+              "column": 7
+            },
+            {
+              "title": "Alice: Settings — set brand colour #1B3A4B",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1038,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:05.913Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-52cdf67f89c4177e8d4c",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 126,
+              "column": 7
+            },
+            {
+              "title": "Alice: Settings — rate cards page loads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 378,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:06.957Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-577b61b49df710553c4d",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 142,
+              "column": 7
+            },
+            {
+              "title": "Alice: Settings — create billing rates Alice R2,500, Bob R1,200, Carol R550",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3143,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:07.341Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-abf8a4eec06a1bf96cc2",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 149,
+              "column": 7
+            },
+            {
+              "title": "Alice: Settings — create cost rates for Alice R1000, Bob R500, Carol R200",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2647,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:10.491Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-a0d799d790488023054b",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 158,
+              "column": 7
+            },
+            {
+              "title": "Alice: Settings — tax rates page loads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 336,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:13.144Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-04f17698faeef8390789",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 170,
+              "column": 7
+            },
+            {
+              "title": "Alice: Settings — VAT 15% is seeded as the default tax rate",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 355,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:13.487Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-ca3f815e769783cc00a6",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 177,
+              "column": 7
+            },
+            {
+              "title": "Alice: Team page shows Alice, Bob, Carol",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 422,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:13.849Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-db2e8ffa2442a1e2e638",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 192,
+              "column": 7
+            },
+            {
+              "title": "Alice: Custom fields — SA Legal matter fields loaded (case number, court, opposing party)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 438,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:14.277Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-b6ef069634057be5ff57",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 201,
+              "column": 7
+            },
+            {
+              "title": "Alice: 6 legal matter templates listed",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 407,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:14.721Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-2e17261cff40355fafdd",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 220,
+              "column": 7
+            },
+            {
+              "title": "Alice: Trust account — Mathebula & Partners Trust Account (GENERAL, Standard Bank) exists",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 804,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:15.134Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-3e3cac3e1ff15165ed68",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 241,
+              "column": 7
+            },
+            {
+              "title": "Alice: Legal modules enabled (trust, court, conflict, tariff)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 444,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:15.944Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-bd1a5441cc82276c48c4",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 261,
+              "column": 7
+            },
+            {
+              "title": "Alice: Capture dashboard with legal navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 357,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:16.393Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b6963bebc012f0e76a9c-8ce3def849db05a22d6f",
+              "file": "day-00-firm-setup.spec.ts",
+              "line": 283,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "day-01-03-onboarding.spec.ts",
+      "file": "day-01-03-onboarding.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 1 — Sipho Ndlovu Onboarding",
+          "file": "day-01-03-onboarding.spec.ts",
+          "line": 98,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Bob: Conflict check for Sipho Ndlovu — CLEAR",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 622,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:16.762Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-0e4a3f8ddab1745d2a69",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 100,
+              "column": 7
+            },
+            {
+              "title": "Bob: Create client Sipho Ndlovu (Individual)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2011,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:17.389Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-f02bd9f6a32c65f70c3a",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 108,
+              "column": 7
+            },
+            {
+              "title": "Bob: Transition Sipho to ONBOARDING",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1603,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:19.405Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-70e67d2d9e4195b38043",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 130,
+              "column": 7
+            },
+            {
+              "title": "Bob: Complete FICA checklist for Sipho — auto-transitions to ACTIVE",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9304,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:21.013Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-504acc8b89f887b6f7b3",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 136,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create Litigation matter for Sipho from template",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T09:51:30.323Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-88915d3a8763a1ea756a",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 197,
+              "column": 7
+            },
+            {
+              "title": "Alice: Add Carol to the Sipho matter team (Team tab)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-f5bc3787308e1036e5d6",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 222,
+              "column": 7
+            },
+            {
+              "title": "Day 5 — Alice: Matter header shows case number, court and opposing party",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-d5787630d66285f015d4",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 248,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "Day 2 — Apex Holdings & Moroka Trust Onboarding",
+          "file": "day-01-03-onboarding.spec.ts",
+          "line": 301,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Bob: Conflict check for Apex Holdings — CLEAR",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-4612fe6fcd861a24a7de",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 303,
+              "column": 7
+            },
+            {
+              "title": "Bob: Create client Apex Holdings (Company) and start onboarding",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-61abf1711b0756440a34",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 308,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create Commercial matter for Apex from template",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-d3b1cb1c162af724cce3",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 322,
+              "column": 7
+            },
+            {
+              "title": "Bob: Conflict check for Moroka Family Trust — CLEAR",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-a6b5694c0b7fc702acb3",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 339,
+              "column": 7
+            },
+            {
+              "title": "Bob: Create client Moroka Family Trust (Trust) and start onboarding",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-8ef9702ae30c4ddc8627",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 344,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create Deceased Estate matter for Moroka from template",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-7f6d5c2669ebb418773c",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 355,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "Day 3 — QuickCollect Services Onboarding",
+          "file": "day-01-03-onboarding.spec.ts",
+          "line": 376,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Bob: Conflict check for QuickCollect Services — CLEAR",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-959f2c13077fbef15fd0",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 377,
+              "column": 7
+            },
+            {
+              "title": "Bob: Create client QuickCollect Services (Company) and start onboarding",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-d6ea3a0ae54af79c2d96",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 382,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create initial Collections matter for QuickCollect from template",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-2d140173f3cc594d3c62",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 394,
+              "column": 7
+            },
+            {
+              "title": "Alice: Verify 4 clients on client list",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3a835575ad9f45b2f0e-b95f00cae32620395e07",
+              "file": "day-01-03-onboarding.spec.ts",
+              "line": 413,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "day-07-14-work-trust.spec.ts",
+      "file": "day-07-14-work-trust.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 7 — First Week of Work",
+          "file": "day-07-14-work-trust.spec.ts",
+          "line": 52,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Carol: Navigate to My Work page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-129ccae81197d1b86d65",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 54,
+              "column": 7
+            },
+            {
+              "title": "Carol: Log 90min time on Sipho matter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-b3830628190cf84ba0e6",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 62,
+              "column": 7
+            },
+            {
+              "title": "Bob: Log 120min on Sipho — letter of demand",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-7dc9717b86a0a505ba32",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 78,
+              "column": 7
+            },
+            {
+              "title": "Bob: Add internal comment on the Sipho letter-of-demand task",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-030a3c19e397d0235bb9",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 98,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create court date for Sipho (Motion, 30 days out)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-ecc91d2100fe59685f76",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 119,
+              "column": 7
+            },
+            {
+              "title": "Alice: Log 60min on Moroka estate matter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-4e8f8f273cecf5e74bee",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 153,
+              "column": 7
+            },
+            {
+              "title": "Alice: My Work lists today's Moroka time entry",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-65ec7f210a02eb17d5b9",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 167,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "Day 14 — Trust Deposits & Conflict Detection",
+          "file": "day-07-14-work-trust.spec.ts",
+          "line": 184,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: Navigate to Trust Accounting",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-a1a5e0ece645dbd3f5a0",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 186,
+              "column": 7
+            },
+            {
+              "title": "Alice: Deposit R250,000 into trust for Moroka estate",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-98437494403f1664dcab",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 197,
+              "column": 7
+            },
+            {
+              "title": "Alice: Moroka trust deposit is RECORDED — no approval step",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-3f0c10c5edf08602767e",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 211,
+              "column": 7
+            },
+            {
+              "title": "Alice: Verify Moroka trust ledger balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-d96af83714f54afccdb2",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 221,
+              "column": 7
+            },
+            {
+              "title": "Alice: Deposit R45,000 into trust for QuickCollect",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-ed24b3a821beb577b2bb",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 245,
+              "column": 7
+            },
+            {
+              "title": "Alice: Add adverse party \"Road Accident Fund\" to registry",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-d873d9010aaab576cd8d",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 258,
+              "column": 7
+            },
+            {
+              "title": "Bob: Conflict check \"Road Accident Fund\" — adverse party match (Conflict Found)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-ced560195b4292cc130e",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 284,
+              "column": 7
+            },
+            {
+              "title": "Carol: Log additional time on the Sipho matter (letter of demand)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-80d97426cda079e1359e",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 299,
+              "column": 7
+            },
+            {
+              "title": "Alice: Trust dashboard overview",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f90ec391589a19d7411c-10ad375e50946ebe09ab",
+              "file": "day-07-14-work-trust.spec.ts",
+              "line": 323,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "day-30-billing.spec.ts",
+      "file": "day-30-billing.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 30 — First Billing Cycle",
+          "file": "day-30-billing.spec.ts",
+          "line": 79,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: Navigate to fee notes page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-5622d4457daa298aef20",
+              "file": "day-30-billing.spec.ts",
+              "line": 80,
+              "column": 7
+            },
+            {
+              "title": "Alice: Generate Sipho's fee note from unbilled time, add an LSSA tariff item and a sheriff disbursement line (VAT 15%)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-5ec333f3d62ca896f3df",
+              "file": "day-30-billing.spec.ts",
+              "line": 90,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create Apex fee note — fixed fee R35,000 + VAT = R40,250",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-a5c1e4ae733a6928c16e",
+              "file": "day-30-billing.spec.ts",
+              "line": 141,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create, approve and send Moroka's estate fee note (R8,625)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-f14d68c9609098fb886c",
+              "file": "day-30-billing.spec.ts",
+              "line": 175,
+              "column": 7
+            },
+            {
+              "title": "Alice: Record trust FEE_TRANSFER R8,500 for Moroka — awaits approval, her own approval is refused",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-280f4ebc2834b7358bef",
+              "file": "day-30-billing.spec.ts",
+              "line": 195,
+              "column": 7
+            },
+            {
+              "title": "Bob: Approve Moroka's fee transfer — Moroka trust balance R241,500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-9a662b5c0cd6d90c83f6",
+              "file": "day-30-billing.spec.ts",
+              "line": 223,
+              "column": 7
+            },
+            {
+              "title": "Bob logs QuickCollect collections time; Alice creates its fee note with a court-filing line",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-06d7cea25a5225daf66e",
+              "file": "day-30-billing.spec.ts",
+              "line": 256,
+              "column": 7
+            },
+            {
+              "title": "Alice: Fee note lifecycle — Sipho's and Apex's fee notes DRAFT → APPROVED → SENT",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-09a546a8c0bec53822e9",
+              "file": "day-30-billing.spec.ts",
+              "line": 282,
+              "column": 7
+            },
+            {
+              "title": "Alice: Set fee estimate on Apex matter (R150,000)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "01000290df133a1bca86-6380b5fa3aa4606809d6",
+              "file": "day-30-billing.spec.ts",
+              "line": 315,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "day-45-recon-prescription.spec.ts",
+      "file": "day-45-recon-prescription.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 45 — Reconciliation & Prescription",
+          "file": "day-45-recon-prescription.spec.ts",
+          "line": 39,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: Navigate to Trust Reconciliation page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4382d3e1e858b07a5ebc-6970e1494e0891504888",
+              "file": "day-45-recon-prescription.spec.ts",
+              "line": 41,
+              "column": 7
+            },
+            {
+              "title": "Alice: Start a bank reconciliation — select the trust account and period end, reach the statement upload step",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4382d3e1e858b07a5ebc-4f65121d3d87f11b6788",
+              "file": "day-45-recon-prescription.spec.ts",
+              "line": 51,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create prescription tracker for Sipho (Delict, 3 years)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4382d3e1e858b07a5ebc-8fbd7d1a4639dc4c4438",
+              "file": "day-45-recon-prescription.spec.ts",
+              "line": 100,
+              "column": 7
+            },
+            {
+              "title": "Alice: Court date lifecycle — Sipho's motion SCHEDULED → POSTPONED, the new date SCHEDULED",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4382d3e1e858b07a5ebc-52ce3a61079341aeff57",
+              "file": "day-45-recon-prescription.spec.ts",
+              "line": 141,
+              "column": 7
+            },
+            {
+              "title": "Alice: Record payment on Apex fee note (R40,250) → PAID",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4382d3e1e858b07a5ebc-2e3a1dffd9d01bca3953",
+              "file": "day-45-recon-prescription.spec.ts",
+              "line": 169,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "day-60-investments.spec.ts",
+      "file": "day-60-investments.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 60 — Investments",
+          "file": "day-60-investments.spec.ts",
+          "line": 241,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: Navigate to Investment Register",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-779361cf708eb4aa2fc0",
+              "file": "day-60-investments.spec.ts",
+              "line": 243,
+              "column": 7
+            },
+            {
+              "title": "Alice: Place investment — R200,000 Standard Bank Fixed Deposit (s86(3), names no client)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-cbad38a1cc6363e49085",
+              "file": "day-60-investments.spec.ts",
+              "line": 250,
+              "column": 7
+            },
+            {
+              "title": "Bob: Approve the s86(3) placement — R200,000 reaches the investment account; no client's balance moves",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-699417139765462dc93b",
+              "file": "day-60-investments.spec.ts",
+              "line": 286,
+              "column": 7
+            },
+            {
+              "title": "Alice: Place investment — QuickCollect R30,000 Nedbank Call Account (s86(4))",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-b003553af52073319675",
+              "file": "day-60-investments.spec.ts",
+              "line": 306,
+              "column": 7
+            },
+            {
+              "title": "Bob: Approve the s86(4) placement — QuickCollect's total is unchanged, R30,000 now invested",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-b3325043479079c28f63",
+              "file": "day-60-investments.spec.ts",
+              "line": 334,
+              "column": 7
+            },
+            {
+              "title": "Alice: Record section 86(4) interest — net of the Fund's 5% (bank advice, gross R100,00)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-f5566b77423402215f8a",
+              "file": "day-60-investments.spec.ts",
+              "line": 381,
+              "column": 7
+            },
+            {
+              "title": "Alice: the s86(3) row offers no Record interest action — its interest is the Fund's",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-542792bb462a7bd31c04",
+              "file": "day-60-investments.spec.ts",
+              "line": 438,
+              "column": 7
+            },
+            {
+              "title": "Alice: Second billing cycle — log new Sipho time and generate its fee note",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-cc2e7ded0608fcd8eb4f",
+              "file": "day-60-investments.spec.ts",
+              "line": 453,
+              "column": 7
+            },
+            {
+              "title": "Alice: Run the timesheet report for this month",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-f1601614ae33fa8fa482",
+              "file": "day-60-investments.spec.ts",
+              "line": 479,
+              "column": 7
+            },
+            {
+              "title": "Alice: Check profitability report",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6a0299d020e673db1c2b-3736d07c954c7c3a7ae5",
+              "file": "day-60-investments.spec.ts",
+              "line": 500,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "day-75-complex.spec.ts",
+      "file": "day-75-complex.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 75 — Complex Engagement & Adverse Parties",
+          "file": "day-75-complex.spec.ts",
+          "line": 89,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: Create 2nd litigation matter for Sipho from template",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-40c28a48100bc70a184c",
+              "file": "day-75-complex.spec.ts",
+              "line": 91,
+              "column": 7
+            },
+            {
+              "title": "Alice: Add adverse parties Mokoena and Pillay; link RAF, Mokoena and Pillay to Sipho's matters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-b1301539a937d63e29da",
+              "file": "day-75-complex.spec.ts",
+              "line": 115,
+              "column": 7
+            },
+            {
+              "title": "Bob: Conflict stress test — search \"Ndlovu\" flags Sipho's two matters (Potential Conflict)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-b5e9c050f7af6ea36de2",
+              "file": "day-75-complex.spec.ts",
+              "line": 148,
+              "column": 7
+            },
+            {
+              "title": "Bob: Conflict stress test — search \"Road Accident Fund\" finds the adverse party on the RAF matter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-c63c9e379bd3219f9f7e",
+              "file": "day-75-complex.spec.ts",
+              "line": 161,
+              "column": 7
+            },
+            {
+              "title": "Bob: Conflict stress test — search \"Mokoena\" finds the adverse party on the property matter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-15696d5afbe82137ccba",
+              "file": "day-75-complex.spec.ts",
+              "line": 173,
+              "column": 7
+            },
+            {
+              "title": "Alice: Progress Moroka estate — claim and complete two estate tasks",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-dfe75e79b920843f4a22",
+              "file": "day-75-complex.spec.ts",
+              "line": 191,
+              "column": 7
+            },
+            {
+              "title": "Alice: Log 360min on Moroka estate matter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-0f6555cae864f8cfd937",
+              "file": "day-75-complex.spec.ts",
+              "line": 224,
+              "column": 7
+            },
+            {
+              "title": "Alice: Send information request to Moroka (beneficiary details)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-a34273520cf78a501a07",
+              "file": "day-75-complex.spec.ts",
+              "line": 243,
+              "column": 7
+            },
+            {
+              "title": "Alice: Create 2nd Commercial matter for Apex (annual returns)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "94f5fc48754dfc434fd8-6196508a4afcf660f697",
+              "file": "day-75-complex.spec.ts",
+              "line": 270,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "day-90-review.spec.ts",
+      "file": "day-90-review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Day 90 — Quarter Review",
+          "file": "day-90-review.spec.ts",
+          "line": 82,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: Client list shows the four lifecycle clients",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-2f1846eb022b6f8d4651",
+              "file": "day-90-review.spec.ts",
+              "line": 84,
+              "column": 7
+            },
+            {
+              "title": "Alice: Matters list shows the lifecycle's six matters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-419e40336a3593bd0745",
+              "file": "day-90-review.spec.ts",
+              "line": 98,
+              "column": 7
+            },
+            {
+              "title": "Alice: Fee notes list shows the run's five fee notes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-2f39da9fbfc1e21e5acd",
+              "file": "day-90-review.spec.ts",
+              "line": 110,
+              "column": 7
+            },
+            {
+              "title": "Alice: Trust reports page lists the nine reports",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-44bbeed7c6668f111d88",
+              "file": "day-90-review.spec.ts",
+              "line": 133,
+              "column": 7
+            },
+            {
+              "title": "Alice: Generate Section 35 Data Pack report",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-b25aacb43bfdd39d4f3a",
+              "file": "day-90-review.spec.ts",
+              "line": 146,
+              "column": 7
+            },
+            {
+              "title": "Alice: Trust reports — Client Trust Balances",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-44c0df344c36b71857b9",
+              "file": "day-90-review.spec.ts",
+              "line": 200,
+              "column": 7
+            },
+            {
+              "title": "Alice: Trust reports — Investment Register with s86 basis",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-38206b83b88ee76804e9",
+              "file": "day-90-review.spec.ts",
+              "line": 214,
+              "column": 7
+            },
+            {
+              "title": "Alice: Trust reports — Receipts & Payments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-5fab393574dd543c66cb",
+              "file": "day-90-review.spec.ts",
+              "line": 265,
+              "column": 7
+            },
+            {
+              "title": "Alice: Profitability report — revenue, cost and margin columns for this month's matters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-7fb8e35bd84a8e3e789b",
+              "file": "day-90-review.spec.ts",
+              "line": 284,
+              "column": 7
+            },
+            {
+              "title": "Alice: Home shows the owner dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-d73fcf84ce895cf7b28c",
+              "file": "day-90-review.spec.ts",
+              "line": 310,
+              "column": 7
+            },
+            {
+              "title": "Alice: Generate an engagement letter for Sipho's matter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-e914381b940df9bc6004",
+              "file": "day-90-review.spec.ts",
+              "line": 324,
+              "column": 7
+            },
+            {
+              "title": "Alice: Compliance overview page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-3732e4fc6a2fdb735569",
+              "file": "day-90-review.spec.ts",
+              "line": 348,
+              "column": 7
+            },
+            {
+              "title": "Alice: Sipho's diary shows the POSTPONED motion, its rescheduled SCHEDULED date and the prescription tracker",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-e9159df2f38d18dbeae6",
+              "file": "day-90-review.spec.ts",
+              "line": 361,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "Day 90 — Role-Based Access",
+          "file": "day-90-review.spec.ts",
+          "line": 386,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Carol: Blocked from rate card settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-6ce9d26e787ddd733d9c",
+              "file": "day-90-review.spec.ts",
+              "line": 388,
+              "column": 7
+            },
+            {
+              "title": "Carol: Blocked from trust account configuration",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-0d4c54c9c808eeba6fdc",
+              "file": "day-90-review.spec.ts",
+              "line": 405,
+              "column": 7
+            },
+            {
+              "title": "Alice: Record a R500 trust fee transfer for Sipho — awaiting approval",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-d687428d6c1fd7efb682",
+              "file": "day-90-review.spec.ts",
+              "line": 419,
+              "column": 7
+            },
+            {
+              "title": "Carol: Blocked from recording or approving trust transactions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-b7e43e21c05cdcdcaa7c",
+              "file": "day-90-review.spec.ts",
+              "line": 432,
+              "column": 7
+            },
+            {
+              "title": "Bob: Has admin access to rate cards",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-84594864a7ffe30fcd32",
+              "file": "day-90-review.spec.ts",
+              "line": 444,
+              "column": 7
+            },
+            {
+              "title": "Bob: Has admin access to trust accounting",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-8fbec7dfe8423e2eebff",
+              "file": "day-90-review.spec.ts",
+              "line": 455,
+              "column": 7
+            },
+            {
+              "title": "Alice: Has full owner access to all areas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5767afda86362c28f0ed-e6cf9002ff097b979628",
+              "file": "day-90-review.spec.ts",
+              "line": 472,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "matter-team.spec.ts",
+      "file": "matter-team.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Matter team — Team tab (add, transfer, remove)",
+          "file": "matter-team.spec.ts",
+          "line": 55,
+          "column": 15,
+          "specs": [
+            {
+              "title": "Alice: template matter auto-adds her as lead; she adds Carol",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "18b7d2066929826cb870-7a2fcebfdb5a9eda4f15",
+              "file": "matter-team.spec.ts",
+              "line": 56,
+              "column": 7
+            },
+            {
+              "title": "Carol (Member): sees the matter and its team, but no management controls",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "18b7d2066929826cb870-ae5357972f95ecef6b91",
+              "file": "matter-team.spec.ts",
+              "line": 87,
+              "column": 7
+            },
+            {
+              "title": "Bob (Admin, not on the matter): transfers the lead to Carol",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "18b7d2066929826cb870-7b54f6766d95f7a427e0",
+              "file": "matter-team.spec.ts",
+              "line": 98,
+              "column": 7
+            },
+            {
+              "title": "Carol (now lead): adds Bob, then removes him",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "18b7d2066929826cb870-3c30bd9e8359b9162a1b",
+              "file": "matter-team.spec.ts",
+              "line": 126,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTimed out waiting 600s for the test suite to run\u001b[39m"
+    },
+    {
+      "message": "\u001b[31mTimed out waiting 600s for the teardown for test suite to run\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-11-29T09:51:03.387Z",
+    "duration": 951394.025,
+    "expected": 19,
+    "skipped": 86,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

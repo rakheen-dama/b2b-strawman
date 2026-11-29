@@ -1,0 +1,66 @@
+commit 27162d6d9c4a068afd9d2eb6e8d17c7e9a04d1f2 start=2026-11-29T09:04:59Z PLAYWRIGHT_BASE_URL=http://localhost:3001
+
+> frontend@0.1.0 test:e2e:legal-lifecycle /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project chromium
+
+
+Running 105 tests using 1 worker
+
+  ✓    1 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:91:7 › Day 0 — Firm Setup › Alice: Home loads after login (695ms)
+  ✓    2 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:101:7 › Day 0 — Firm Setup › Alice: Legal-za profile active — sidebar shows legal terms (417ms)
+  ✓    3 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:118:7 › Day 0 — Firm Setup › Alice: Settings — currency is ZAR (534ms)
+  ✓    4 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:126:7 › Day 0 — Firm Setup › Alice: Settings — set brand colour #1B3A4B (1.1s)
+  ✓    5 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:142:7 › Day 0 — Firm Setup › Alice: Settings — rate cards page loads (376ms)
+  ✓    6 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:149:7 › Day 0 — Firm Setup › Alice: Settings — create billing rates Alice R2,500, Bob R1,200, Carol R550 (2.7s)
+  ✓    7 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:158:7 › Day 0 — Firm Setup › Alice: Settings — create cost rates for Alice R1000, Bob R500, Carol R200 (2.7s)
+  ✓    8 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:170:7 › Day 0 — Firm Setup › Alice: Settings — tax rates page loads (337ms)
+  ✓    9 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:177:7 › Day 0 — Firm Setup › Alice: Settings — VAT 15% is seeded as the default tax rate (341ms)
+  ✓   10 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:192:7 › Day 0 — Firm Setup › Alice: Team page shows Alice, Bob, Carol (414ms)
+  ✓   11 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:201:7 › Day 0 — Firm Setup › Alice: Custom fields — SA Legal matter fields loaded (case number, court, opposing party) (426ms)
+  ✓   12 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:220:7 › Day 0 — Firm Setup › Alice: 6 legal matter templates listed (407ms)
+  ✓   13 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:241:7 › Day 0 — Firm Setup › Alice: Trust account — Mathebula & Partners Trust Account (GENERAL, Standard Bank) exists (778ms)
+  ✓   14 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:261:7 › Day 0 — Firm Setup › Alice: Legal modules enabled (trust, court, conflict, tariff) (444ms)
+  ✓   15 [chromium] › e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:283:7 › Day 0 — Firm Setup › Alice: Capture dashboard with legal navigation (351ms)
+  ✓   16 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:100:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Conflict check for Sipho Ndlovu — CLEAR (607ms)
+  ✓   17 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:108:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Create client Sipho Ndlovu (Individual) (2.2s)
+  ✓   18 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:130:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Transition Sipho to ONBOARDING (2.1s)
+  ✓   19 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:136:7 › Day 1 — Sipho Ndlovu Onboarding › Bob: Complete FICA checklist for Sipho — auto-transitions to ACTIVE (9.3s)
+  ✓   20 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:197:7 › Day 1 — Sipho Ndlovu Onboarding › Alice: Create Litigation matter for Sipho from template (2.6s)
+  ✓   21 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:222:7 › Day 1 — Sipho Ndlovu Onboarding › Alice: Add Carol to the Sipho matter team (Team tab) (2.1s)
+  ✓   22 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:248:7 › Day 1 — Sipho Ndlovu Onboarding › Day 5 — Alice: Matter header shows case number, court and opposing party (2.2s)
+  ✓   23 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:303:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Conflict check for Apex Holdings — CLEAR (520ms)
+  ✓   24 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:308:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Create client Apex Holdings (Company) and start onboarding (2.7s)
+  ✓   25 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:322:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Alice: Create Commercial matter for Apex from template (2.1s)
+  ✓   26 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:339:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Conflict check for Moroka Family Trust — CLEAR (497ms)
+  ✓   27 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:344:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Bob: Create client Moroka Family Trust (Trust) and start onboarding (2.8s)
+  ✓   28 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:355:7 › Day 2 — Apex Holdings & Moroka Trust Onboarding › Alice: Create Deceased Estate matter for Moroka from template (2.1s)
+  ✓   29 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:377:7 › Day 3 — QuickCollect Services Onboarding › Bob: Conflict check for QuickCollect Services — CLEAR (515ms)
+  ✓   30 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:382:7 › Day 3 — QuickCollect Services Onboarding › Bob: Create client QuickCollect Services (Company) and start onboarding (2.2s)
+  ✓   31 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:394:7 › Day 3 — QuickCollect Services Onboarding › Alice: Create initial Collections matter for QuickCollect from template (2.1s)
+  ✓   32 [chromium] › e2e/tests/legal-lifecycle/day-01-03-onboarding.spec.ts:413:7 › Day 3 — QuickCollect Services Onboarding › Alice: Verify 4 clients on client list (401ms)
+  ✓   33 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:54:7 › Day 7 — First Week of Work › Carol: Navigate to My Work page (495ms)
+  ✓   34 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:62:7 › Day 7 — First Week of Work › Carol: Log 90min time on Sipho matter (2.3s)
+  ✓   35 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:78:7 › Day 7 — First Week of Work › Bob: Log 120min on Sipho — letter of demand (3.2s)
+  ✓   36 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:98:7 › Day 7 — First Week of Work › Bob: Add internal comment on the Sipho letter-of-demand task (2.3s)
+  ✓   37 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:119:7 › Day 7 — First Week of Work › Alice: Create court date for Sipho (Motion, 30 days out) (2.5s)
+  ✓   38 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:153:7 › Day 7 — First Week of Work › Alice: Log 60min on Moroka estate matter (2.3s)
+  ✓   39 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:167:7 › Day 7 — First Week of Work › Alice: My Work lists today's Moroka time entry (404ms)
+  ✓   40 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:186:7 › Day 14 — Trust Deposits & Conflict Detection › Alice: Navigate to Trust Accounting (372ms)
+  ✓   41 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:197:7 › Day 14 — Trust Deposits & Conflict Detection › Alice: Deposit R250,000 into trust for Moroka estate (2.8s)
+  ✓   42 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:211:7 › Day 14 — Trust Deposits & Conflict Detection › Alice: Moroka trust deposit is RECORDED — no approval step (400ms)
+  ✓   43 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:221:7 › Day 14 — Trust Deposits & Conflict Detection › Alice: Verify Moroka trust ledger balance (946ms)
+  ✓   44 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:245:7 › Day 14 — Trust Deposits & Conflict Detection › Alice: Deposit R45,000 into trust for QuickCollect (2.9s)
+  ✓   45 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:258:7 › Day 14 — Trust Deposits & Conflict Detection › Alice: Add adverse party "Road Accident Fund" to registry (1.2s)
+  ✓   46 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:284:7 › Day 14 — Trust Deposits & Conflict Detection › Bob: Conflict check "Road Accident Fund" — adverse party match (Conflict Found) (611ms)
+  ✓   47 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:299:7 › Day 14 — Trust Deposits & Conflict Detection › Carol: Log additional time on the Sipho matter (letter of demand) (2.9s)
+  ✓   48 [chromium] › e2e/tests/legal-lifecycle/day-07-14-work-trust.spec.ts:323:7 › Day 14 — Trust Deposits & Conflict Detection › Alice: Trust dashboard overview (482ms)
+  ✓   49 [chromium] › e2e/tests/legal-lifecycle/day-30-billing.spec.ts:80:7 › Day 30 — First Billing Cycle › Alice: Navigate to fee notes page (328ms)
+  ✓   50 [chromium] › e2e/tests/legal-lifecycle/day-30-billing.spec.ts:90:7 › Day 30 — First Billing Cycle › Alice: Generate Sipho's fee note from unbilled time, add an LSSA tariff item and a sheriff disbursement line (VAT 15%) (4.7s)
+[31mTimed out waiting 600s for the test suite to run[39m
+[31mTimed out waiting 600s for the teardown for test suite to run[39m
+
+  55 did not run
+  50 passed (17.9m)
+  2 errors were not a part of any test, see above for details
+ ELIFECYCLE  Command failed with exit code 1.
+rc=1

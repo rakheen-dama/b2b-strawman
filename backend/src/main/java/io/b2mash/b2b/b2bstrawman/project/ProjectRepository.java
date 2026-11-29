@@ -1,37 +1,49 @@
 package io.b2mash.b2b.b2bstrawman.project;
 
-import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
   /**
-   * The matter row {@code FOR SHARE} (D-135(b)): a write that is refused on a closed matter reads
-   * the status under this lock, so a concurrent close (which takes {@link #findByIdForUpdate})
-   * waits for it or is waited for — never both acting on a stale status. Must be the transaction's
-   * FIRST load of the matter: a query does not refresh an entity already in the persistence
-   * context.
+   * The matter's status, read with the row locked {@code FOR KEY SHARE} until the caller's
+   * transaction ends (D-135(b), founder ruling 2026-11-29). A write that is refused on a closed
+   * matter checks the status under this lock, so a concurrent close or reopen (which locks the row
+   * {@code FOR UPDATE}, {@link #lockForUpdate}) waits for it or is waited for.
+   *
+   * <p>KEY SHARE, not SHARE: it conflicts only with {@code FOR UPDATE}, so an ordinary {@code
+   * UPDATE projects} (non-key columns, {@code FOR NO KEY UPDATE}) from another transaction is not
+   * blocked. That matters because automation actions run in their own REQUIRES_NEW transaction
+   * inside the guarded one, and a rule such as "task done → archive the matter" updates this row.
+   *
+   * <p>A native scalar query: it never returns a stale status from the persistence context, so the
+   * caller need not make it the transaction's first load of the matter. Like every native query it
+   * flushes the persistence context first.
+   *
+   * <p>CLOSED is serialised with closure ({@link #lockForUpdate}); the ARCHIVED check is
+   * best-effort: archive / restore are plain {@code UPDATE}s ({@code FOR NO KEY UPDATE}) and do not
+   * wait for this lock, so a guarded write can commit on a matter archived concurrently (accepted,
+   * PR #1911 — see {@code ProjectLifecycleGuard#requireNotClosed}).
    */
-  @Lock(LockModeType.PESSIMISTIC_READ)
-  @Query("select p from Project p where p.id = :id")
-  Optional<Project> findByIdForShare(@Param("id") UUID id);
+  @Query(value = "SELECT status FROM projects WHERE id = :id FOR KEY SHARE", nativeQuery = true)
+  Optional<String> findStatusForKeyShare(@Param("id") UUID id);
 
   /**
-   * The matter row {@code FOR UPDATE}: matter closure and reopen read the status (and closure
-   * re-runs its gates) and then change it, so they hold the row against a concurrent {@link
-   * #findByIdForShare} reader. Must be the transaction's first load of the matter.
+   * Locks the matter row {@code FOR UPDATE} (the one row lock that conflicts with {@link
+   * #findStatusForKeyShare}). Matter closure and reopen take it before they read the status, re-run
+   * the gates and change it. Native, because Hibernate's PESSIMISTIC_WRITE on PostgreSQL emits
+   * {@code FOR NO KEY UPDATE} (hibernate-core 7.2.7, {@code PostgreSQLDialect.getForUpdateString},
+   * line 1382), which does not conflict with KEY SHARE. The caller loads the entity afterwards, and
+   * must not have loaded it earlier in the transaction.
    */
-  @Lock(LockModeType.PESSIMISTIC_WRITE)
-  @Query("select p from Project p where p.id = :id")
-  Optional<Project> findByIdForUpdate(@Param("id") UUID id);
+  @Query(value = "SELECT id FROM projects WHERE id = :id FOR UPDATE", nativeQuery = true)
+  Optional<UUID> lockForUpdate(@Param("id") UUID id);
 
   @Query(
       """

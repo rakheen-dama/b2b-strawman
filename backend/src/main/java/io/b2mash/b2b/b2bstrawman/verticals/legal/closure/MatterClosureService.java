@@ -170,6 +170,13 @@ public class MatterClosureService {
    *       any failure is swallowed so the close stays committed and the letter can be regenerated
    *       from the UI later.
    * </ol>
+   *
+   * <p>Must not be called inside an outer transaction when it generates the closure letter or the
+   * Statement of Account. {@link #performClose} locks the matter row {@code FOR UPDATE}; inside an
+   * outer transaction that lock is held until the outer commit, and the generation — its own
+   * REQUIRES_NEW transaction on another connection, which writes documents and so takes the
+   * matter's foreign-key {@code FOR KEY SHARE} — would wait on it: a self-wait Postgres cannot
+   * detect. (The closure lock tests call it inside a transaction with both generations off.)
    */
   public CloseMatterResponse close(UUID projectId, ClosureRequest req, UUID actingMemberId) {
     moduleGuard.requireModule(MODULE_ID);
@@ -230,9 +237,9 @@ public class MatterClosureService {
    */
   @Transactional
   public CloseInternalResult performClose(UUID projectId, ClosureRequest req, UUID actingMemberId) {
-    // D-135(b): lock the matter FOR UPDATE before the gates run. A court-date write holds it FOR
+    // D-135(b): lock the matter FOR UPDATE before the gates run. A guarded write holds it FOR KEY
     // SHARE (ProjectLifecycleGuard.requireNotClosed), so either the close waits and its gates see
-    // the committed court date, or the write waits and then sees CLOSED.
+    // the committed write, or the write waits and then sees CLOSED.
     var project = requireProjectForUpdate(projectId);
 
     // 1. Re-evaluate gates inside the transaction.
@@ -538,10 +545,16 @@ public class MatterClosureService {
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
   }
 
-  /** The matter row FOR UPDATE; must be the transaction's first load of the matter. */
+  /**
+   * Locks the matter row FOR UPDATE (native: the lock that conflicts with the work guard's FOR KEY
+   * SHARE) and then loads it; must be the transaction's first load of the matter.
+   */
   private Project requireProjectForUpdate(UUID projectId) {
+    projectRepository
+        .lockForUpdate(projectId)
+        .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
     return projectRepository
-        .findByIdForUpdate(projectId)
+        .findById(projectId)
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
   }
 

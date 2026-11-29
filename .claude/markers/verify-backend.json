@@ -1,7 +1,7 @@
 {
-  "commit": "24f309a0764d589feadeebb9ac61316fb6662e54",
-  "command": "bash backend/scripts/verify.sh -q (worktree agent-afce289edbee3d2e8, fix/trust-closed-matter-lock, under caffeinate -dimsu, /tmp/kazi-heavy.lock held)",
+  "commit": "729f6d33e24c09820272287b65a1c5b3b682e8be",
+  "command": "bash backend/scripts/verify.sh -q (worktree agent-ad9a21318a7acbd4d, fix/closed-matter-guard-key-share fix round, under caffeinate -dimsu, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-11-29T02:37:00Z",
-  "summary": "Trust closed-matter lock @24f309a07 — 947 suites, 8335 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 02:13:31Z-02:37Z; log /tmp/trust-closed-verify-20261129-041331.log, copy in qa_cycle/evidence/trust-closed-matter-lock/raw/verify-backend.txt.gz). Later commits: evidence + markers only."
+  "ts": "2026-11-29T12:39:10Z",
+  "summary": "KEY SHARE guard fix round (archive race documented, hang-test cleanup, doc corrections) @729f6d33e — 948 suites, 8339 <testcase> / 0 failures / 0 errors / 55 skipped (surefire xml written by this run; exit 0). Log /tmp/ks-guard-verify-20261129-141243.log, copy in qa_cycle/evidence/closed-matter-guard-key-share/raw/verify-backend.txt.gz. e2e: legal-lifecycle 105/105 on a fresh stack @729f6d33e (timestamped log); legal-depth-ii 40 + 4 skipped @27162d6d9. Later commit: evidence + this marker only."
 }

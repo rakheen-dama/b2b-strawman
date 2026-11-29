@@ -13,10 +13,10 @@ import java.util.UUID;
  * and the implementation never depends on {@link TrustTransactionService} (no bean cycle).
  *
  * <p>Lock order: the resolution row (locked by the caller) → (an allocation's approval or reversal)
- * the allocated matter, {@code FOR SHARE}, taken by the caller through {@link #allocatedMatterOf} →
- * the item → the client's lock anchor → (the caller) the trust account. On approval the item and
- * the anchor are taken by {@link #onResolutionApproving}, before the caller's first account lock
- * (FU-9 R-1, the global order of {@link TrustPostingService}).
+ * the allocated matter, {@code FOR KEY SHARE}, taken by the caller through {@link
+ * #allocatedMatterOf} → the item → the client's lock anchor → (the caller) the trust account. On
+ * approval the item and the anchor are taken by {@link #onResolutionApproving}, before the caller's
+ * first account lock (FU-9 R-1, the global order of {@link TrustPostingService}).
  */
 public interface UnidentifiedResolutionHooks {
 

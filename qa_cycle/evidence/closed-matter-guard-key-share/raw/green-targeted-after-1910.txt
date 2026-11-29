@@ -1,0 +1,2 @@
+On origin/main 98f5a83a5 (#1910 merged) + this branch: targeted run exit 0
+MatterRowLockModeIntegrationTest 4/0, TrustClosureLockIntegrationTest 2/0 (both orders), TrustClosedMatterLockIntegrationTest 13/0, CourtDateClosureLockIntegrationTest 2/0 (both orders), CourtDateClosedMatterGuardIntegrationTest 7/0, MatterClosureServiceIntegrationTest 25/0, plus MatterClosure*Test and TrustPostingService*Test (surefire xml, tests/failures)

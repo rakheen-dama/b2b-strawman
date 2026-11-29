@@ -1,3 +1,3 @@
-curl -s -X PATCH http://localhost:8081/api/matters/b859d081-03f2-481f-b012-a12136f89945/reopen -H 'Authorization: Bearer <Bob JWT from mock IDP, org:admin>'
-{"detail":"This matter is closed. Reopen it from the matter's closure panel, which records why it was reopened.","instance":"/api/matters/b859d081-03f2-481f-b012-a12136f89945/reopen","status":400,"title":"Use the matter closure reopen"}
+curl -s -X PATCH http://localhost:8081/api/matters/084319c7-e2a4-4ed5-81a8-5310372abbfe/reopen -H 'Authorization: Bearer <Bob JWT from mock IDP, org:admin>'
+{"detail":"This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the Close matter permission and records why it was reopened.","instance":"/api/matters/084319c7-e2a4-4ed5-81a8-5310372abbfe/reopen","status":400,"title":"Use Reopen Matter"}
 HTTP_STATUS:400

@@ -28,9 +28,9 @@ const RUN = Date.now().toString(36);
 const CLOSE_NOTES = `OBS close ${RUN}: work concluded.`;
 const JUSTIFICATION = `OBS ${RUN}: owner override for the back-door reopen check.`;
 const REOPEN_NOTES = `OBS ${RUN}: client produced further documents; matter resumes.`;
-const REFUSAL_TITLE = "Use the matter closure reopen";
+const REFUSAL_TITLE = "Use Reopen Matter";
 const REFUSAL_DETAIL =
-  "This matter is closed. Reopen it from the matter's closure panel, which records why it was reopened.";
+  "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the Close matter permission and records why it was reopened.";
 
 const out = {
   startedAt: new Date().toISOString(),

@@ -1,13 +1,13 @@
 {
-  "startedAt": "2026-11-28T23:22:03.996Z",
-  "gitHead": "0e14019182fb9c050cc043f2f6cbe01cef573400",
-  "run": "mx11bt5o",
+  "startedAt": "2026-11-29T00:06:39.316Z",
+  "gitHead": "4a3e24d097cefd44565163382dc576a971a6b261",
+  "run": "mx12x5g4",
   "steps": [
-    "2026-11-28T23:22:05.485Z Alice signed in via /mock-login",
-    "2026-11-28T23:22:06.826Z gates failing -> owner override toggled with justification",
-    "2026-11-28T23:22:08.002Z closed through the Close Matter dialog",
-    "2026-11-28T23:22:08.086Z Bob PATCH /reopen -> 400",
-    "2026-11-28T23:22:10.838Z reopened through the Reopen Matter dialog"
+    "2026-11-29T00:06:40.967Z Alice signed in via /mock-login",
+    "2026-11-29T00:06:42.235Z gates failing -> owner override toggled with justification",
+    "2026-11-29T00:06:43.633Z closed through the Close Matter dialog",
+    "2026-11-29T00:06:43.726Z Bob PATCH /reopen -> 400",
+    "2026-11-29T00:06:45.789Z reopened through the Reopen Matter dialog"
   ],
   "console": [],
   "checks": [
@@ -34,12 +34,12 @@
     {
       "name": "ProblemDetail title",
       "ok": true,
-      "detail": "Use the matter closure reopen"
+      "detail": "Use Reopen Matter"
     },
     {
       "name": "ProblemDetail detail",
       "ok": true,
-      "detail": "This matter is closed. Reopen it from the matter's closure panel, which records why it was reopened."
+      "detail": "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the Close matter permission and records why it was reopened."
     },
     {
       "name": "ProblemDetail status 400",
@@ -61,7 +61,7 @@
       "ok": true,
       "detail": [
         {
-          "id": "4087f5e4-5369-433a-a844-974cf655ef8e",
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
           "reopenedAt": null
         }
       ]
@@ -79,7 +79,7 @@
     {
       "name": "closure log row stamped reopenedAt",
       "ok": true,
-      "detail": "2026-11-28T23:22:09.919940Z"
+      "detail": "2026-11-29T00:06:45.390073Z"
     },
     {
       "name": "closure log row reopenedByName = Alice Owner",
@@ -89,7 +89,7 @@
     {
       "name": "closure log row reopenNotes = the notes entered",
       "ok": true,
-      "detail": "OBS mx11bt5o: client produced further documents; matter resumes."
+      "detail": "OBS mx12x5g4: client produced further documents; matter resumes."
     },
     {
       "name": "Activity tab shows 'Alice Owner reopened the matter'",
@@ -98,7 +98,7 @@
     }
   ],
   "readings": {
-    "matterId": "b859d081-03f2-481f-b012-a12136f89945",
+    "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
     "statusBefore": "ACTIVE",
     "closeUsedOverride": true,
     "afterClose": {
@@ -106,16 +106,14 @@
       "retentionEndsOn": "2031-11-29",
       "log": [
         {
-          "id": "4087f5e4-5369-433a-a844-974cf655ef8e",
-          "matterId": "b859d081-03f2-481f-b012-a12136f89945",
-          "closedBy": "4bef324e-df60-427b-a55b-41c30513c6ca",
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
+          "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
+          "closedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
           "closedByName": "Alice Owner",
-          "closedAt": "2026-11-28T23:22:07.097238Z",
+          "closedAt": "2026-11-29T00:06:42.514365Z",
           "reason": "CONCLUDED",
-          "notes": "OBS close mx11bt5o: work concluded.",
+          "notes": "OBS close mx12x5g4: work concluded.",
           "gateReport": {
-            "allPassed": false,
-            "evaluatedAt": "2026-11-28T23:22:07.097646840Z",
             "gates": [
               {
                 "code": "TRUST_BALANCE_ZERO",
@@ -182,11 +180,13 @@
                 "passed": true,
                 "message": "No document acceptances pending."
               }
-            ]
+            ],
+            "allPassed": false,
+            "evaluatedAt": "2026-11-29T00:06:42.514831551Z"
           },
           "overrideUsed": true,
-          "overrideJustification": "OBS mx11bt5o: owner override for the back-door reopen check.",
-          "closureLetterDocumentId": "2116f4ae-5364-447f-8717-3e5f9bc7846b",
+          "overrideJustification": "OBS mx12x5g4: owner override for the back-door reopen check.",
+          "closureLetterDocumentId": "d4b76382-94bd-4f6e-b1ec-2f9ccca21116",
           "reopenedAt": null,
           "reopenedBy": null,
           "reopenedByName": null,
@@ -196,6 +196,15 @@
     },
     "bobCapabilities": {
       "capabilities": [
+        "MCP_ACCESS",
+        "PROJECT_MANAGEMENT",
+        "INTEGRATION_MANAGE",
+        "VIEW_TRUST",
+        "MANAGE_DISBURSEMENTS",
+        "APPROVE_DISBURSEMENTS",
+        "TEAM_OVERSIGHT",
+        "GENERATE_STATEMENT_OF_ACCOUNT",
+        "FINANCIAL_VISIBILITY",
         "MANAGE_TRUST",
         "MCP_WRITE",
         "MANAGE_TAKE_ON",
@@ -211,29 +220,20 @@
         "AI_MANAGE",
         "MANAGE_COMPLIANCE",
         "AI_EXECUTE",
-        "MANAGE_LEGAL",
-        "MCP_ACCESS",
-        "PROJECT_MANAGEMENT",
-        "INTEGRATION_MANAGE",
-        "VIEW_TRUST",
-        "MANAGE_DISBURSEMENTS",
-        "APPROVE_DISBURSEMENTS",
-        "TEAM_OVERSIGHT",
-        "GENERATE_STATEMENT_OF_ACCOUNT",
-        "FINANCIAL_VISIBILITY"
+        "MANAGE_LEGAL"
       ],
       "role": "Admin",
       "isAdmin": true,
       "isOwner": false,
-      "memberId": "80147672-e142-4fd1-8172-bfc341f3a49e"
+      "memberId": "5c23ecba-65b8-4f33-99e2-d68bf88279db"
     },
     "backdoor": {
       "httpStatus": "400",
       "body": {
-        "detail": "This matter is closed. Reopen it from the matter's closure panel, which records why it was reopened.",
-        "instance": "/api/matters/b859d081-03f2-481f-b012-a12136f89945/reopen",
+        "detail": "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the Close matter permission and records why it was reopened.",
+        "instance": "/api/matters/084319c7-e2a4-4ed5-81a8-5310372abbfe/reopen",
         "status": 400,
-        "title": "Use the matter closure reopen"
+        "title": "Use Reopen Matter"
       }
     },
     "afterBackdoor": {
@@ -241,16 +241,14 @@
       "retentionEndsOn": "2031-11-29",
       "log": [
         {
-          "id": "4087f5e4-5369-433a-a844-974cf655ef8e",
-          "matterId": "b859d081-03f2-481f-b012-a12136f89945",
-          "closedBy": "4bef324e-df60-427b-a55b-41c30513c6ca",
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
+          "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
+          "closedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
           "closedByName": "Alice Owner",
-          "closedAt": "2026-11-28T23:22:07.097238Z",
+          "closedAt": "2026-11-29T00:06:42.514365Z",
           "reason": "CONCLUDED",
-          "notes": "OBS close mx11bt5o: work concluded.",
+          "notes": "OBS close mx12x5g4: work concluded.",
           "gateReport": {
-            "allPassed": false,
-            "evaluatedAt": "2026-11-28T23:22:07.097646840Z",
             "gates": [
               {
                 "code": "TRUST_BALANCE_ZERO",
@@ -317,11 +315,13 @@
                 "passed": true,
                 "message": "No document acceptances pending."
               }
-            ]
+            ],
+            "allPassed": false,
+            "evaluatedAt": "2026-11-29T00:06:42.514831551Z"
           },
           "overrideUsed": true,
-          "overrideJustification": "OBS mx11bt5o: owner override for the back-door reopen check.",
-          "closureLetterDocumentId": "2116f4ae-5364-447f-8717-3e5f9bc7846b",
+          "overrideJustification": "OBS mx12x5g4: owner override for the back-door reopen check.",
+          "closureLetterDocumentId": "d4b76382-94bd-4f6e-b1ec-2f9ccca21116",
           "reopenedAt": null,
           "reopenedBy": null,
           "reopenedByName": null,
@@ -334,16 +334,14 @@
       "retentionEndsOn": null,
       "log": [
         {
-          "id": "4087f5e4-5369-433a-a844-974cf655ef8e",
-          "matterId": "b859d081-03f2-481f-b012-a12136f89945",
-          "closedBy": "4bef324e-df60-427b-a55b-41c30513c6ca",
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
+          "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
+          "closedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
           "closedByName": "Alice Owner",
-          "closedAt": "2026-11-28T23:22:07.097238Z",
+          "closedAt": "2026-11-29T00:06:42.514365Z",
           "reason": "CONCLUDED",
-          "notes": "OBS close mx11bt5o: work concluded.",
+          "notes": "OBS close mx12x5g4: work concluded.",
           "gateReport": {
-            "allPassed": false,
-            "evaluatedAt": "2026-11-28T23:22:07.097646840Z",
             "gates": [
               {
                 "code": "TRUST_BALANCE_ZERO",
@@ -410,15 +408,17 @@
                 "passed": true,
                 "message": "No document acceptances pending."
               }
-            ]
+            ],
+            "allPassed": false,
+            "evaluatedAt": "2026-11-29T00:06:42.514831551Z"
           },
           "overrideUsed": true,
-          "overrideJustification": "OBS mx11bt5o: owner override for the back-door reopen check.",
-          "closureLetterDocumentId": "2116f4ae-5364-447f-8717-3e5f9bc7846b",
-          "reopenedAt": "2026-11-28T23:22:09.919940Z",
-          "reopenedBy": "4bef324e-df60-427b-a55b-41c30513c6ca",
+          "overrideJustification": "OBS mx12x5g4: owner override for the back-door reopen check.",
+          "closureLetterDocumentId": "d4b76382-94bd-4f6e-b1ec-2f9ccca21116",
+          "reopenedAt": "2026-11-29T00:06:45.390073Z",
+          "reopenedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
           "reopenedByName": "Alice Owner",
-          "reopenNotes": "OBS mx11bt5o: client produced further documents; matter resumes."
+          "reopenNotes": "OBS mx12x5g4: client produced further documents; matter resumes."
         }
       ]
     }
@@ -427,6 +427,6 @@
     "matterStatus": "ACTIVE",
     "note": "fixture back to ACTIVE as seeded; stack wiped after OBS"
   },
-  "finishedAt": "2026-11-28T23:22:12.039Z",
+  "finishedAt": "2026-11-29T00:06:46.903Z",
   "allChecksPass": true
 }

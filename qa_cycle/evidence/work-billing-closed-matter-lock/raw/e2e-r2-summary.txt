@@ -1,0 +1,7 @@
+2026-11-29T15:17:44Z lifecycle e2e-up rc=0
+2026-11-29T15:20:38Z lifecycle rc=0 end=2026-11-29T15:20:38Z
+2026-11-29T15:21:16Z exit-month e2e-up rc=0
+2026-11-29T15:22:36Z exit-month rc=0 end=2026-11-29T15:22:36Z
+2026-11-29T15:23:14Z depth-ii e2e-up rc=0
+2026-11-29T15:25:13Z depth-ii rc=0 end=2026-11-29T15:25:13Z
+2026-11-29T15:25:15Z ALL-DONE lifecycle exit-month depth-ii

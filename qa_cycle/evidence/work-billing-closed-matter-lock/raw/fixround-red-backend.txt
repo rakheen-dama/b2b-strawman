@@ -1,0 +1,48 @@
+# fixround RED (backend): fix-round main-code changes reverted to 76e957f49 (pre-fix-round), new tests kept; base 4dcb40da7; 2026-11-29T14:07:50Z
+# reverted: backend/src/main/java/io/b2mash/b2b/b2bstrawman/billingrun/BillingRunGenerationService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/billingrun/BillingRunItem.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/billingrun/BillingRunSelectionService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/billingrun/dto/BillingRunDtos.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/budget/ProjectBudgetService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/informationrequest/InformationRequestRepository.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/informationrequest/InformationRequestService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/informationrequest/RequestReminderScheduler.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/invoice/BroughtForwardFeeNoteService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/invoice/InvoiceCreationService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/invoice/InvoiceTransitionService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/task/TaskItemService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/task/TaskService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/timeentry/TimeEntryService.java
+backend/src/main/java/io/b2mash/b2b/b2bstrawman/verticals/legal/disbursement/DisbursementService.java
+rc=1
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 12.01 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.billingrun.BillingRunClosedMatterSkipIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.billingrun.BillingRunClosedMatterSkipIntegrationTest.includeThenGenerate_withNothingSelected_skipsTheClient_andMakesNoDraft -- Time elapsed: 0.081 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.billingrun.BillingRunClosedMatterSkipIntegrationTest.generate_skipsClosedAndArchivedMatters_andStillBillsTheOthers -- Time elapsed: 0.251 s <<< FAILURE!
+[ERROR] Tests run: 8, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.811 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.task.TaskClosedMatterGuardIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.task.TaskClosedMatterGuardIntegrationTest.everyTaskWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing(String)[1] -- Time elapsed: 0.228 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.task.TaskClosedMatterGuardIntegrationTest.everyTaskWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing(String)[2] -- Time elapsed: 0.222 s <<< FAILURE!
+[ERROR] Tests run: 23, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 3.314 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.invoice.BillingClosedMatterGuardIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.invoice.BillingClosedMatterGuardIntegrationTest.feeEstimateDelete_onALockedMatter_isRefused_andTheEstimateStays(String)[1] -- Time elapsed: 0.060 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.invoice.BillingClosedMatterGuardIntegrationTest.feeEstimateDelete_onALockedMatter_isRefused_andTheEstimateStays(String)[2] -- Time elapsed: 0.034 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.invoice.BillingClosedMatterGuardIntegrationTest.aDraftThatSurvivesAClose_cannotBeEditedApprovedOrSent(String)[1] -- Time elapsed: 0.085 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.invoice.BillingClosedMatterGuardIntegrationTest.aDraftThatSurvivesAClose_cannotBeEditedApprovedOrSent(String)[2] -- Time elapsed: 0.079 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.invoice.BillingClosedMatterGuardIntegrationTest.everyDisbursementTransition_onALockedMatter_isRefused_andChangesNothing(String)[1] -- Time elapsed: 0.060 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.invoice.BillingClosedMatterGuardIntegrationTest.everyDisbursementTransition_onALockedMatter_isRefused_andChangesNothing(String)[2] -- Time elapsed: 0.056 s <<< FAILURE!
+[ERROR] Tests run: 8, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 1.387 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.LegalClosedMatterGuardIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.LegalClosedMatterGuardIntegrationTest.prescriptionAndRequestWrites_onALockedMatter_areRefused_andChangeNothing(String)[1] -- Time elapsed: 0.148 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.LegalClosedMatterGuardIntegrationTest.prescriptionAndRequestWrites_onALockedMatter_areRefused_andChangeNothing(String)[2] -- Time elapsed: 0.084 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.LegalClosedMatterGuardIntegrationTest.requestReminderJob_skipsClosedAndArchivedMatters_remindsOnAnActiveOne -- Time elapsed: 0.135 s <<< FAILURE!
+[ERROR]   BillingRunClosedMatterSkipIntegrationTest.generate_skipsClosedAndArchivedMatters_andStillBillsTheOthers:141 
+[ERROR]   BillingRunClosedMatterSkipIntegrationTest.includeThenGenerate_withNothingSelected_skipsTheClient_andMakesNoDraft:221 
+[ERROR]   BillingClosedMatterGuardIntegrationTest.aDraftThatSurvivesAClose_cannotBeEditedApprovedOrSent:348->expectNamedRefusal:593 Status expected:<400> but was:<200>
+[ERROR]   BillingClosedMatterGuardIntegrationTest.aDraftThatSurvivesAClose_cannotBeEditedApprovedOrSent:348->expectNamedRefusal:593 Status expected:<400> but was:<200>
+[ERROR]   BillingClosedMatterGuardIntegrationTest.everyDisbursementTransition_onALockedMatter_isRefused_andChangesNothing:310 Status expected:<400> but was:<200>
+[ERROR]   BillingClosedMatterGuardIntegrationTest.everyDisbursementTransition_onALockedMatter_isRefused_andChangesNothing:310 Status expected:<400> but was:<200>
+[ERROR]   BillingClosedMatterGuardIntegrationTest.feeEstimateDelete_onALockedMatter_isRefused_andTheEstimateStays:291 Status expected:<400> but was:<204>
+[ERROR]   BillingClosedMatterGuardIntegrationTest.feeEstimateDelete_onALockedMatter_isRefused_andTheEstimateStays:291 Status expected:<400> but was:<204>
+[ERROR]   TaskClosedMatterGuardIntegrationTest.everyTaskWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing:182 Status expected:<400> but was:<201>
+[ERROR]   TaskClosedMatterGuardIntegrationTest.everyTaskWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing:182 Status expected:<400> but was:<201>
+[ERROR]   LegalClosedMatterGuardIntegrationTest.prescriptionAndRequestWrites_onALockedMatter_areRefused_andChangeNothing:192 Status expected:<400> but was:<200>
+[ERROR]   LegalClosedMatterGuardIntegrationTest.prescriptionAndRequestWrites_onALockedMatter_areRefused_andChangeNothing:192 Status expected:<400> but was:<200>
+[ERROR]   LegalClosedMatterGuardIntegrationTest.requestReminderJob_skipsClosedAndArchivedMatters_remindsOnAnActiveOne:307 
+[ERROR] Tests run: 42, Failures: 13, Errors: 0, Skipped: 0

@@ -1,0 +1,8 @@
+commit 463dcd03102c120b8c0ef7e86615356ecfa90a1c start=2026-11-29T15:14:53Z
+{
+  "allChecksPass": false,
+  "error": "locator.waitFor: Error: strict mode violation: getByText('Review & Cherry-Pick') resolved to 2 elements:\n    1) <span class=\"text-sm font-medium text-slate-950 dark:text-slate-50\">Review & Cherry-Pick</span> aka getByLabel('Wizard steps').getByText('Review & Cherry-Pick')\n    2) <h2 class=\"mb-4 text-lg font-semibold text-slate-950 dark:text-slate-50\">Review & Cherry-Pick</h2> aka getByRole('heading', { name: 'Review & Cherry-Pick' })\n\nCall log:\n\u001b[2m  - waiting for getByText('Review & Cherry-Pick') to be visible\u001b[22m\n\n    at feeRunCherryPick (/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/qa_cycle/evidence/work-billing-closed-matter-lock/scripts/obs-r2.cjs:184:48)\n    at async /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/qa_cycle/evidence/work-billing-closed-matter-lock/scripts/obs-r2.cjs:304:28",
+  "checks": 11,
+  "failed": []
+}
+rc=1 end=2026-11-29T15:15:11Z

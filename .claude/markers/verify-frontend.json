@@ -1,7 +1,7 @@
 {
-  "commit": "ed68189e80af8ede0e3679e03d0666464dec5070",
+  "commit": "463dcd03102c120b8c0ef7e86615356ecfa90a1c",
   "command": "cd frontend && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree agent-ad9a21318a7acbd4d, under caffeinate -dimsu)",
   "exit": 0,
-  "ts": "2026-11-29T11:31:00Z",
-  "summary": "fix/work-billing-closed-matter-lock @ed68189e8 — lint 0 errors (75 pre-existing warnings, none new in changed files), format:check clean, typecheck 0, vitest 565 files / 5790 passed + 2 skipped, build ok. e2e (one fresh stack per run from the worktree, PLAYWRIGHT_BASE_URL=http://localhost:3001): legal-lifecycle 105/105, exit-month 16/16 (portal dev :3002), legal-depth-ii 40 passed + 4 skipped; OBS 16/16 on its own fresh stack. Portal source unchanged."
+  "ts": "2026-11-29T15:10:53Z",
+  "summary": "PR #1912 fix round @463dcd031: lint 0 errors (75 pre-existing warnings), format:check clean, typecheck 0, vitest 565 files / 5794 passed + 2 skipped, build ok. e2e (fresh stack per suite, PLAYWRIGHT_BASE_URL=http://localhost:3001): legal-lifecycle 105/105, exit-month 16/16 (portal dev :3002), legal-depth-ii 40 passed + 4 skipped; OBS 19/19 on its own fresh stack. Portal source unchanged."
 }

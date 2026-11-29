@@ -1,0 +1,29 @@
+Round 2 (fix round) gates. Branch fix/work-billing-closed-matter-lock rebased onto origin/main b735ead61 (#1911 squash).
+Fix-round code commit: f1f71e67ebf788aca181777f8bb3aea71965f945. The next commit 463dcd03102c120b8c0ef7e86615356ecfa90a1c is prettier on two frontend files only (no backend change).
+All heavy runs held /tmp/kazi-heavy.lock (owner "work-closed-r2 ...") and ran under caffeinate -dimsu.
+
+Backend: bash backend/scripts/verify.sh -q
+  run 1 @ 4dcb40da7 (pre-amend): exit 1. TaskServiceTest (Mockito unit test) lacked a ProjectLifecycleGuard mock after the
+    new deleteTask guard: 1 failure + 1 error of 8398. Fixed (@Mock ProjectLifecycleGuard), task package 133 testcases green,
+    commit amended. raw/fixround-verify-run1-failed.txt
+  run 2 @ f1f71e67ebf788aca181777f8bb3aea71965f945: exit 0. 957 suites / 8398 <testcase> / 0 failures / 0 errors / 55 skipped (surefire XML written by this run,
+    none older). Log /tmp/work-closed-r2-verify-20261129T144127Z.log, copy raw/verify-backend-r2.txt.gz
+
+Frontend @ 463dcd03102c120b8c0ef7e86615356ecfa90a1c (node v20.11.1, NODE_OPTIONS="", SHELL=/bin/bash, /opt/homebrew/bin/pnpm):
+  run 1 @ f1f71e67ebf788aca181777f8bb3aea71965f945: lint ok, format:check failed (prettier: task-sub-items.tsx, cherry-pick-step.test.tsx) -> raw/frontend-gates-r2-run1-prettier-fail.txt
+  run 2 @ 463dcd03102c120b8c0ef7e86615356ecfa90a1c: lint rc=0 (0 errors, 75 pre-existing warnings), format:check rc=0, typecheck rc=0,
+    vitest rc=0 565 files / 5794 passed + 2 skipped, build rc=0. Log /tmp/work-closed-r2-frontend-20261129T150806Z.log, copy raw/frontend-gates-r2.txt
+
+e2e @ 463dcd03102c120b8c0ef7e86615356ecfa90a1c (one fresh stack each, built from this worktree; PLAYWRIGHT_BASE_URL=http://localhost:3001):
+  legal-lifecycle: 105 passed rc=0                       raw/e2e-r2-lifecycle.txt
+  exit-month: 16 passed rc=0 (portal dev :3002, NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081, PORTAL_BASE_URL=http://localhost:3002)  raw/e2e-r2-exit-month.txt
+  legal-depth-ii: 40 passed, 4 skipped (opt-in probes) rc=0   raw/e2e-r2-depth-ii.txt
+  timeline raw/e2e-r2-summary.txt; no spec changed.
+
+OBS @ 463dcd03102c120b8c0ef7e86615356ecfa90a1c (own fresh stack, UI via Playwright library; scripts/obs-r2.cjs): 19/19 checks, obs-r2.json, obs-r2-*.png, raw/obs-r2-run.txt
+  attempts 1-2 (raw/obs-r2-attempt1/, attempt2/) were script bugs (an API read raced the UI add of the checklist item; an
+  ambiguous "Review & Cherry-Pick" text selector), each re-run on a fresh stack; the product checks they reached all passed.
+  Fixtures written through the API (disclosed): disbursement D and draft fee note F. Everything observed was driven in the UI;
+  the one direct write is the refused checklist toggle. No SQL. Matter restored to ACTIVE; residue wiped by e2e-down.
+
+Red before the fix: raw/fixround-red-backend.txt (13 failures / 42), raw/fixround-red-frontend.txt (5 failures / 54).

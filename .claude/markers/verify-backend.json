@@ -1,7 +1,7 @@
 {
-  "commit": "ed68189e80af8ede0e3679e03d0666464dec5070",
-  "command": "bash backend/scripts/verify.sh -q (worktree agent-ad9a21318a7acbd4d, fix/work-billing-closed-matter-lock on #1911, under caffeinate -dimsu, /tmp/kazi-heavy.lock held)",
+  "commit": "f1f71e67ebf788aca181777f8bb3aea71965f945",
+  "command": "bash backend/scripts/verify.sh -q (worktree agent-ad9a21318a7acbd4d, fix/work-billing-closed-matter-lock rebased on origin/main b735ead61, under caffeinate -dimsu, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-11-29T11:25:20Z",
-  "summary": "Closed-matter work + billing lock @ed68189e8 — 957 suites, 8387 <testcase> / 0 failures / 0 errors / 55 skipped (surefire xml written by this run; exit 0). Log /tmp/work-closed-verify-20261129-125956.log, copy in qa_cycle/evidence/work-billing-closed-matter-lock/raw/verify-backend.txt.gz. e2e on fresh stacks: legal-lifecycle 105/105, exit-month 16/16, legal-depth-ii 40 passed + 4 skipped; OBS 16/16. Later commit: evidence + markers only."
+  "ts": "2026-11-29T15:06:14Z",
+  "summary": "PR #1912 fix round @f1f71e67e: 957 suites, 8398 <testcase> / 0 failures / 0 errors / 55 skipped (surefire XML from this run; exit 0). Log /tmp/work-closed-r2-verify-20261129T144127Z.log, copy qa_cycle/evidence/work-billing-closed-matter-lock/raw/verify-backend-r2.txt.gz. Run 1 at the pre-amend commit failed TaskServiceTest (missing guard mock), fixed and re-run. Later commit 463dcd031: prettier on two frontend files only."
 }

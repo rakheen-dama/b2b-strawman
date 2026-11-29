@@ -1,0 +1,8 @@
+# full verify (bash backend/scripts/verify.sh -q) @ 4dcb40da788238bf03698d2cff567800ce246a70 start 2026-11-29T14:08:44Z
+[ERROR] Tests run: 8398, Failures: 1, Errors: 1, Skipped: 55
+[ERROR] io.b2mash.b2b.b2bstrawman.task.TaskServiceTest.deleteTask_rejectsWhenTimeEntriesExist -- Time elapsed: 0.385 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.task.TaskServiceTest.deleteTask_deletesWhenNoTimeEntries -- Time elapsed: 0.001 s <<< ERROR!
+[ERROR]   TaskServiceTest.deleteTask_rejectsWhenTimeEntriesExist:72 
+[ERROR]   TaskServiceTest.deleteTask_deletesWhenNoTimeEntries:87 » NullPointer Cannot invoke "io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard.requireNotClosed(java.util.UUID, String)" because "<local4>.projectLifecycleGuard" is null
+# exit=1 end 2026-11-29T14:34:30Z
+# triage: TaskServiceTest (Mockito @InjectMocks) had no ProjectLifecycleGuard mock after the deleteTask guard -> NPE / wrong exception. Fix: @Mock ProjectLifecycleGuard. Task package then 133 testcases green (/tmp/work-closed-r2-taskpkg-20261129T143516Z.log). Full verify re-run on the amended commit.

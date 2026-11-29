@@ -95,7 +95,11 @@ import org.springframework.transaction.annotation.Transactional;
  * then its gates, which only read) either waits for the posting and counts it, or is waited for and
  * refuses it. The only lockers that conflict with it are closure and reopen ({@code FOR UPDATE});
  * an ordinary matter {@code UPDATE} ({@code FOR NO KEY UPDATE}) does not. Closure and reopen take
- * no trust lock, and no trust path updates the matter itself.
+ * no trust lock, and no trust path updates the matter itself. So CLOSED is serialised with closure,
+ * but the ARCHIVED refusal is best-effort: archive / restore are plain {@code UPDATE}s that do not
+ * wait for the posting, and a posting can commit on a matter archived concurrently (accepted, PR
+ * #1911: archive has no gates — a matter with trust money can already be archived — so the race
+ * allows nothing archive does not).
  *
  * <p>Automation: actions run {@code REQUIRES_NEW} on their own connection ({@code
  * AutomationActionExecutor.executeInNewTransaction}). An action that updates a matter this

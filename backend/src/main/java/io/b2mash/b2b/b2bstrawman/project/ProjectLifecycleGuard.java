@@ -43,11 +43,28 @@ public class ProjectLifecycleGuard {
    * {@code change}."
    *
    * <p>Reads the status with the row locked {@code FOR KEY SHARE} ({@link
-   * ProjectRepository#findStatusForKeyShare}) until the caller's transaction ends, so a concurrent
-   * closure or reopen (which locks the row {@code FOR UPDATE} before re-running its gates) either
-   * waits for the caller's write or is waited for. KEY SHARE does not block an ordinary status
-   * {@code UPDATE} of the matter from another transaction (an automation action run inside the
-   * caller), so that cannot hang. Must run inside the caller's transaction, before its writes.
+   * ProjectRepository#findStatusForKeyShare}) until the caller's transaction ends:
+   *
+   * <ul>
+   *   <li><b>CLOSED is serialised.</b> Matter closure and reopen lock the row {@code FOR UPDATE}
+   *       ({@link ProjectRepository#lockForUpdate}) before re-running their gates, so a concurrent
+   *       closure either waits for the caller's write (and its gates see it) or is waited for (and
+   *       the caller sees CLOSED).
+   *   <li><b>ARCHIVED is best-effort.</b> Archive and restore are plain {@code UPDATE}s ({@code FOR
+   *       NO KEY UPDATE}), which do not conflict with KEY SHARE, so a write can commit on a matter
+   *       archived concurrently. Accepted (orchestrator decision, PR #1911): archive has no gates,
+   *       so the race allows nothing archive does not already allow. Do not make {@code
+   *       archiveProject} take {@code FOR UPDATE}: automation's {@code UpdateStatusActionExecutor}
+   *       archives inside a guarded transaction (its own REQUIRES_NEW, other connection) and would
+   *       wait on its own caller again.
+   *   <li>The same non-conflict is why an automation action that updates the matter row from inside
+   *       the caller's transaction cannot hang.
+   * </ul>
+   *
+   * The native query flushes the persistence context first (Hibernate flushes before a native
+   * query), so pending inserts of the caller's own rows are written — and their foreign keys take
+   * their own {@code FOR KEY SHARE} on the matter — at this point. Must run inside the caller's
+   * transaction, before its writes.
    *
    * @param change what the caller is about to do, e.g. {@code "change court dates"}
    */

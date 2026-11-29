@@ -1,0 +1,13 @@
+Hang-test cleanup proof (review B MEDIUM-2). Guard's native status query temporarily switched back to FOR SHARE, reverted after.
+One surefire fork, classes in order: MatterRowLockModeIntegrationTest, then CourtDateClosedMatterGuardIntegrationTest. Started 12:09:49Z.
+[INFO] Running io.b2mash.b2b.b2bstrawman.project.MatterRowLockModeIntegrationTest
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 72.93 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.project.MatterRowLockModeIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.project.MatterRowLockModeIntegrationTest.aStatusUpdatingAutomationInsideAGuardedTransaction_doesNotHang -- Time elapsed: 30.08 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.project.MatterRowLockModeIntegrationTest.whileTheGuardHoldsTheMatter_aPlainStatusUpdateFromAnotherTransaction_isNotBlocked -- Time elapsed: 30.03 s <<< FAILURE!
+[INFO] Running io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.204 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest
+[ERROR] Tests run: 11, Failures: 2, Errors: 0, Skipped: 0
+
+=> The two lock tests fail fast (30 s bound each). The stuck automation backend is terminated in the test's finally,
+   so the next class in the same fork runs normally (7/7 in 2.2 s). Before the cleanup the same red run took 1981 s
+   (red-guard-for-share.txt): the second test waited on a starved pool.

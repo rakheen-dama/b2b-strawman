@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.project;
 import static io.b2mash.b2b.b2bstrawman.testutil.TestCustomerFactory.createActiveCustomer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
@@ -31,6 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeAll;
@@ -237,20 +239,53 @@ class MatterRowLockModeIntegrationTest {
                           null));
                 }));
 
-    assertTimeoutPreemptively(
-        BOUND,
-        () ->
-            async(
-                    () ->
-                        transactionTemplate.execute(
-                            tx -> {
-                              guard.requireNotClosed(matterId, "do guarded work");
-                              return taskService.completeTask(
-                                  taskId[0], new ActorContext(memberId, "owner"));
-                            }))
-                .get(BOUND.toSeconds(), TimeUnit.SECONDS));
+    var guarded =
+        async(
+            () ->
+                transactionTemplate.execute(
+                    tx -> {
+                      guard.requireNotClosed(matterId, "do guarded work");
+                      return taskService.completeTask(
+                          taskId[0], new ActorContext(memberId, "owner"));
+                    }));
+    try {
+      guarded.get(BOUND.toSeconds(), TimeUnit.SECONDS);
+    } catch (TimeoutException e) {
+      fail(
+          "The guarded transaction did not finish within %s: the automation action is waiting on"
+              + " its own caller's matter lock",
+          BOUND);
+    } finally {
+      // A regression leaves two connections stuck on each other (the guarded transaction and the
+      // action's REQUIRES_NEW one), which Postgres does not detect; on a pool of 3 the next test
+      // class in this fork would starve. Terminate the waiting action's backend so both finish.
+      if (!guarded.isDone()) {
+        terminateSessionsWaitingOnAMatterRow();
+        try {
+          guarded.get(30, TimeUnit.SECONDS);
+        } catch (Exception ignored) {
+          // the action failed or the guarded transaction rolled back: the test has already failed
+        }
+      }
+    }
 
     assertThat(statusOf(matterId)).isEqualTo(ProjectStatus.ARCHIVED);
+  }
+
+  /**
+   * Terminates sessions of this database blocked on a row lock while touching {@code projects} (the
+   * test's own stuck automation action — no other test runs in this fork meanwhile).
+   */
+  private void terminateSessionsWaitingOnAMatterRow() throws SQLException {
+    try (Connection c = migrationDataSource.getConnection();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+                    + " WHERE datname = current_database() AND pid <> pg_backend_pid()"
+                    + " AND wait_event_type = 'Lock' AND cardinality(pg_blocking_pids(pid)) > 0"
+                    + " AND query ILIKE '%projects%'")) {
+      ps.executeQuery().close();
+    }
   }
 
   // ── helpers ──

@@ -23,7 +23,13 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
    * inside the guarded one, and a rule such as "task done → archive the matter" updates this row.
    *
    * <p>A native scalar query: it never returns a stale status from the persistence context, so the
-   * caller need not make it the transaction's first load of the matter.
+   * caller need not make it the transaction's first load of the matter. Like every native query it
+   * flushes the persistence context first.
+   *
+   * <p>CLOSED is serialised with closure ({@link #lockForUpdate}); the ARCHIVED check is
+   * best-effort: archive / restore are plain {@code UPDATE}s ({@code FOR NO KEY UPDATE}) and do not
+   * wait for this lock, so a guarded write can commit on a matter archived concurrently (accepted,
+   * PR #1911 — see {@code ProjectLifecycleGuard#requireNotClosed}).
    */
   @Query(value = "SELECT status FROM projects WHERE id = :id FOR KEY SHARE", nativeQuery = true)
   Optional<String> findStatusForKeyShare(@Param("id") UUID id);
@@ -32,8 +38,9 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
    * Locks the matter row {@code FOR UPDATE} (the one row lock that conflicts with {@link
    * #findStatusForKeyShare}). Matter closure and reopen take it before they read the status, re-run
    * the gates and change it. Native, because Hibernate's PESSIMISTIC_WRITE on PostgreSQL emits
-   * {@code FOR NO KEY UPDATE}, which does not conflict with KEY SHARE. The caller loads the entity
-   * afterwards, and must not have loaded it earlier in the transaction.
+   * {@code FOR NO KEY UPDATE} (hibernate-core 7.2.7, {@code PostgreSQLDialect.getForUpdateString},
+   * line 1382), which does not conflict with KEY SHARE. The caller loads the entity afterwards, and
+   * must not have loaded it earlier in the transaction.
    */
   @Query(value = "SELECT id FROM projects WHERE id = :id FOR UPDATE", nativeQuery = true)
   Optional<UUID> lockForUpdate(@Param("id") UUID id);

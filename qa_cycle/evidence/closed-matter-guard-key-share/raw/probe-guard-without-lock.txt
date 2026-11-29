@@ -1,0 +1,17 @@
+Probe: the guard's native status query temporarily without any lock (plain SELECT), reverted after.
+TrustClosureLockIntegrationTest + CourtDateClosureLockIntegrationTest in one fork:
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 28.37 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustClosureLockIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustClosureLockIntegrationTest.depositRecordedWhileTheMatterIsBeingClosed_waits_thenIsRefused -- Time elapsed: 15.47 s <<< FAILURE!
+[the deposit waits for the closure] 
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 30.81 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosureLockIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosureLockIntegrationTest.courtDateCreatedWhileTheMatterIsBeingClosed_waits_thenIsRefused -- Time elapsed: 15.04 s <<< FAILURE!
+[the court-date write waits for the closure] 
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosureLockIntegrationTest.closureStartedWhileACourtDateIsBeingCreated_waits_thenFailsTheOpenCourtDatesGate -- Time elapsed: 15.04 s <<< FAILURE!
+[the closure waits for the court-date write] 
+[ERROR]   CourtDateClosureLockIntegrationTest.closureStartedWhileACourtDateIsBeingCreated_waits_thenFailsTheOpenCourtDatesGate:138 [the closure waits for the court-date write] 
+[ERROR]   CourtDateClosureLockIntegrationTest.courtDateCreatedWhileTheMatterIsBeingClosed_waits_thenIsRefused:178 [the court-date write waits for the closure] 
+
+=> TrustClosureLockIntegrationTest.closureStartedWhileADepositIsBeingRecorded still PASSES without the guard's lock:
+   the deposit row is already written at the latch (a query after its save auto-flushes the persistence context),
+   and its foreign key's FOR KEY SHARE on the matter makes the closure wait. The reverse order (deposit after close)
+   and both court-date orders fail without the lock, i.e. they prove the guard.

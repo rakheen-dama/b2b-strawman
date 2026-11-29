@@ -170,6 +170,13 @@ public class MatterClosureService {
    *       any failure is swallowed so the close stays committed and the letter can be regenerated
    *       from the UI later.
    * </ol>
+   *
+   * <p>Must not be called inside an outer transaction when it generates the closure letter or the
+   * Statement of Account. {@link #performClose} locks the matter row {@code FOR UPDATE}; inside an
+   * outer transaction that lock is held until the outer commit, and the generation — its own
+   * REQUIRES_NEW transaction on another connection, which writes documents and so takes the
+   * matter's foreign-key {@code FOR KEY SHARE} — would wait on it: a self-wait Postgres cannot
+   * detect. (The closure lock tests call it inside a transaction with both generations off.)
    */
   public CloseMatterResponse close(UUID projectId, ClosureRequest req, UUID actingMemberId) {
     moduleGuard.requireModule(MODULE_ID);

@@ -1,7 +1,7 @@
 {
-  "commit": "4a3e24d097cefd44565163382dc576a971a6b261",
-  "command": "bash backend/scripts/verify.sh -q (worktree agent-ab2a07f24a64cc71b, fix/closed-matter-backdoor-reopen)",
+  "commit": "fa278bd5e34c4ba89690b96618051687e8fe4b36",
+  "command": "bash backend/scripts/verify.sh -q (worktree wt-court-closed-guard, fix/court-date-closed-matter-guard fix round 1, under caffeinate -dimsu)",
   "exit": 0,
-  "ts": "2026-11-29T00:04:49Z",
-  "summary": "Closure reopen accepts only CLOSED; generic PATCH reopen refuses CLOSED (#1909 review round) @4a3e24d0 — 942 suites, 8307 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 23:38:52Z-00:04:49Z). The next commit adds only qa_cycle/ evidence and this marker."
+  "ts": "2026-11-29T00:40:30Z",
+  "summary": "D-135b fix round (row locks FOR SHARE / FOR UPDATE, archived wording) @fa278bd5e \u2014 944 suites, 8308 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 00:13:51Z-00:40:30Z; log /tmp/closed-matter-guard-verify-20261129-021351.log, copy in qa_cycle/evidence/court-date-closed-matter-guard/raw/fix-round-1/verify-backend.txt.gz). Later commits: evidence + markers, and a merge of origin/main c9cbef765 (#1909: Project.reopen/reopenMatter; no conflict outside this marker; both PRs' targeted tests re-run on the merge)."
 }

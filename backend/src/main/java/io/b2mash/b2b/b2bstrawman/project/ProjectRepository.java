@@ -1,15 +1,38 @@
 package io.b2mash.b2b.b2bstrawman.project;
 
+import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ProjectRepository extends JpaRepository<Project, UUID> {
+
+  /**
+   * The matter row {@code FOR SHARE} (D-135(b)): a write that is refused on a closed matter reads
+   * the status under this lock, so a concurrent close (which takes {@link #findByIdForUpdate})
+   * waits for it or is waited for — never both acting on a stale status. Must be the transaction's
+   * FIRST load of the matter: a query does not refresh an entity already in the persistence
+   * context.
+   */
+  @Lock(LockModeType.PESSIMISTIC_READ)
+  @Query("select p from Project p where p.id = :id")
+  Optional<Project> findByIdForShare(@Param("id") UUID id);
+
+  /**
+   * The matter row {@code FOR UPDATE}: matter closure and reopen read the status (and closure
+   * re-runs its gates) and then change it, so they hold the row against a concurrent {@link
+   * #findByIdForShare} reader. Must be the transaction's first load of the matter.
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select p from Project p where p.id = :id")
+  Optional<Project> findByIdForUpdate(@Param("id") UUID id);
+
   @Query(
       """
       SELECT new io.b2mash.b2b.b2bstrawman.project.MatterWithRole(

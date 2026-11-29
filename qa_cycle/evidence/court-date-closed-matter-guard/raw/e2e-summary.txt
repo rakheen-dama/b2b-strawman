@@ -1,0 +1,5 @@
+commit f8b694b91 — each run on its own fresh e2e stack built from this worktree (e2e-down then e2e-up)
+legal-lifecycle: 105 passed (rc=0)  raw/e2e-legal-lifecycle.txt
+legal-depth-ii:  40 passed, 4 skipped (opt-in probes, as on main) (rc=0)  raw/e2e-legal-depth-ii.txt
+portal test:e2e:portal: 34 passed (rc=0), production portal build on :3002 (NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081)  raw/e2e-portal.txt
+OBS: 16/16 checks (rc=0) on its own fresh stack  obs.json, raw/obs-run.txt; first attempt (script bug: Diary List view opened on the wrong month) kept in raw/obs-first-attempt/

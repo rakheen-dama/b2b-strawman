@@ -1,0 +1,13 @@
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 13.95 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing(String)[2] -- Time elapsed: 0.107 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.title" expected:<Matter is archived> but was:<Matter is closed>
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.721 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderClosedMatterIntegrationTest
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 30.67 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosureLockIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosureLockIntegrationTest.courtDateCreatedWhileTheMatterIsBeingClosed_waits_thenIsRefused -- Time elapsed: 15.08 s <<< FAILURE!
+Expecting value to be true but was false
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosureLockIntegrationTest.closureStartedWhileACourtDateIsBeingCreated_waits_thenFailsTheOpenCourtDatesGate -- Time elapsed: 15.03 s <<< FAILURE!
+Expecting value to be true but was false
+[ERROR]   CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing:197 JSON path "$.title" expected:<Matter is archived> but was:<Matter is closed>
+Expecting value to be true but was false
+Expecting value to be true but was false
+[ERROR] Tests run: 12, Failures: 3, Errors: 0, Skipped: 0

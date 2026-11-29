@@ -7,11 +7,14 @@ import io.b2mash.b2b.b2bstrawman.multitenancy.TenantScopedRunner;
 import io.b2mash.b2b.b2bstrawman.notification.NotificationRepository;
 import io.b2mash.b2b.b2bstrawman.notification.NotificationService;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
+import io.b2mash.b2b.b2bstrawman.project.ProjectStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +29,8 @@ public class CourtDateReminderJob {
   private static final String MODULE_ID = "court_calendar";
   private static final int COURT_DATE_LOOKAHEAD_DAYS = 30;
   private static final int PRESCRIPTION_LOOKAHEAD_DAYS = 90;
+  private static final Set<ProjectStatus> CLOSED_MATTER_STATUSES =
+      EnumSet.of(ProjectStatus.CLOSED, ProjectStatus.ARCHIVED);
 
   private final TenantScopedRunner tenantScopedRunner;
   private final CourtDateRepository courtDateRepository;
@@ -114,9 +119,13 @@ public class CourtDateReminderJob {
 
   private int processCourtDateReminders() {
     var today = LocalDate.now(clock);
+    // D-135(b): no reminders for hearings on a CLOSED or ARCHIVED matter (filtered in the query).
     var upcomingDates =
-        courtDateRepository.findByStatusInAndScheduledDateBetween(
-            List.of("SCHEDULED", "POSTPONED"), today, today.plusDays(COURT_DATE_LOOKAHEAD_DAYS));
+        courtDateRepository.findForReminders(
+            List.of("SCHEDULED", "POSTPONED"),
+            today,
+            today.plusDays(COURT_DATE_LOOKAHEAD_DAYS),
+            CLOSED_MATTER_STATUSES);
 
     int created = 0;
     for (var courtDate : upcomingDates) {

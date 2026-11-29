@@ -1,0 +1,6 @@
+{
+  "allChecksPass": false,
+  "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('diary-event-a629c574-9957-4f99-be38-c9be270ca37d') to be visible\u001b[22m\n\n    at /Users/rakheendama/Projects/2026/wt-court-closed-guard/qa_cycle/evidence/court-date-closed-matter-guard/scripts/obs.cjs:232:14",
+  "checks": 10,
+  "failed": []
+}

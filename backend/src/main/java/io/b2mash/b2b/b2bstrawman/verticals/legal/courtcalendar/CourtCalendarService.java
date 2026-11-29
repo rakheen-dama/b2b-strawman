@@ -11,6 +11,7 @@ import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import jakarta.validation.constraints.NotBlank;
@@ -55,6 +56,12 @@ public class CourtCalendarService {
   private static final String POSTPONED = "POSTPONED";
   private static final String HEARD = "HEARD";
 
+  /**
+   * D-135(b): what a refused court-date write on a CLOSED / ARCHIVED matter tells the user to do
+   * after reopening / restoring it ("This matter is closed. Reopen it to change court dates.").
+   */
+  static final String CLOSED_MATTER_CHANGE = "change court dates";
+
   private static final Map<String, Set<String>> ALLOWED_TRANSITIONS =
       Map.of(
           "SCHEDULED", Set.of("POSTPONED", "HEARD", "CANCELLED"),
@@ -69,6 +76,7 @@ public class CourtCalendarService {
   private final Clock clock;
   private final ApplicationEventPublisher eventPublisher;
   private final MemberNameResolver memberNameResolver;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public CourtCalendarService(
       CourtDateRepository courtDateRepository,
@@ -79,7 +87,8 @@ public class CourtCalendarService {
       AuditService auditService,
       Clock clock,
       ApplicationEventPublisher eventPublisher,
-      MemberNameResolver memberNameResolver) {
+      MemberNameResolver memberNameResolver,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.courtDateRepository = courtDateRepository;
     this.prescriptionTrackerRepository = prescriptionTrackerRepository;
     this.moduleGuard = moduleGuard;
@@ -89,6 +98,7 @@ public class CourtCalendarService {
     this.clock = clock;
     this.eventPublisher = eventPublisher;
     this.memberNameResolver = memberNameResolver;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   // --- DTO Records ---
@@ -177,6 +187,8 @@ public class CourtCalendarService {
   @Transactional
   public CourtDateResponse createCourtDate(CreateCourtDateRequest request, UUID memberId) {
     moduleGuard.requireModule(MODULE_ID);
+    // First load of the matter in this transaction: the guard reads it FOR SHARE (404 if absent).
+    requireMatterNotClosed(request.matterId());
 
     var project =
         projectRepository
@@ -230,6 +242,7 @@ public class CourtCalendarService {
         courtDateRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+    requireMatterNotClosed(courtDate.getProjectId());
 
     requireMutableState(courtDate);
     validateDateType(request.dateType());
@@ -279,6 +292,7 @@ public class CourtCalendarService {
         courtDateRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+    requireMatterNotClosed(original.getProjectId());
 
     validateTransition(original.getStatus(), "POSTPONED");
 
@@ -337,6 +351,7 @@ public class CourtCalendarService {
         courtDateRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+    requireMatterNotClosed(courtDate.getProjectId());
 
     validateTransition(courtDate.getStatus(), "CANCELLED");
     // A POSTPONED original is no longer a portal deadline (D5) — its cancel publishes nothing, so
@@ -374,6 +389,7 @@ public class CourtCalendarService {
         courtDateRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+    requireMatterNotClosed(courtDate.getProjectId());
 
     validateTransition(courtDate.getStatus(), HEARD);
     // A POSTPONED original is no longer a portal deadline — its outcome publishes nothing (R6.4).
@@ -418,6 +434,7 @@ public class CourtCalendarService {
         courtDateRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+    requireMatterNotClosed(courtDate.getProjectId());
 
     requireRecordedOutcome(courtDate);
     String previous = courtDate.getOutcome();
@@ -464,6 +481,7 @@ public class CourtCalendarService {
         courtDateRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CourtDate", id));
+    requireMatterNotClosed(courtDate.getProjectId());
 
     requireRecordedOutcome(courtDate);
     String reopenTo = courtDate.getStatusBeforeOutcome();
@@ -634,6 +652,16 @@ public class CourtCalendarService {
   // --- Private Helpers ---
 
   private static final Set<String> TERMINAL_STATES = Set.of("HEARD", "CANCELLED");
+
+  /**
+   * D-135(b): no court-date write on a CLOSED or ARCHIVED matter — the user reopens (or restores)
+   * the matter first. Runs before any other check and before anything is written (a postpone's
+   * replacement row included), and holds the matter row FOR SHARE until commit so a concurrent
+   * closure cannot pass its NO_OPEN_COURT_DATES gate on a stale count.
+   */
+  private void requireMatterNotClosed(UUID matterId) {
+    projectLifecycleGuard.requireNotClosed(matterId, CLOSED_MATTER_CHANGE);
+  }
 
   private void requireMutableState(CourtDate courtDate) {
     if (TERMINAL_STATES.contains(courtDate.getStatus())) {

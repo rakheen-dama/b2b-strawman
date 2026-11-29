@@ -353,7 +353,12 @@ export default async function ProjectDetailPage({
           />
         }
         courtDatesPanel={
-          <ProjectCourtDatesTab projectId={id} slug={slug} canManageLegal={canManageLegal} />
+          <ProjectCourtDatesTab
+            projectId={id}
+            slug={slug}
+            canManageLegal={canManageLegal}
+            projectStatus={project.status}
+          />
         }
         adversePartiesPanel={<ProjectAdversePartiesTab projectId={id} slug={slug} />}
         disbursementsPanel={

@@ -1,0 +1,5 @@
+start=2026-11-29T00:43:49Z
+Stopping E2E mock-auth stack...
+
+Stack stopped. All containers and volumes removed.
+Run 'bash compose/scripts/e2e-up.sh' to start fresh.

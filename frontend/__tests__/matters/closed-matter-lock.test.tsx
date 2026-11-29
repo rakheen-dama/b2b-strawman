@@ -90,6 +90,9 @@ vi.mock("@/app/(app)/org/[slug]/matters/[id]/budget-actions", () => ({
 import { ClosedMatterBanner } from "@/components/projects/closed-matter-banner";
 import { isMatterLockedForWork } from "@/lib/matter-lock";
 import { TaskListPanel } from "@/components/tasks/task-list-panel";
+import { TaskListTableRow } from "@/components/tasks/task-list-table-row";
+import { Table, TableBody } from "@/components/ui/table";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectDisbursementsTab } from "@/components/legal/project-disbursements-tab";
 import { ProjectCourtDatesTab } from "@/components/legal/project-court-dates-tab";
 import { BudgetPanel } from "@/components/budget/budget-panel";
@@ -288,6 +291,44 @@ describe("Tasks on a locked matter", () => {
     expect(table.getByRole("button", { name: /Claim/ })).toBeInTheDocument();
     expect(table.getByRole("button", { name: /^Done$/ })).toBeInTheDocument();
     expect(table.getByRole("button", { name: /Release/ })).toBeInTheDocument();
+  });
+});
+
+describe("A done task's row on a locked matter", () => {
+  function renderRow(readOnly: boolean) {
+    render(
+      <TooltipProvider>
+        <Table>
+          <TableBody>
+            <TaskListTableRow
+              task={task("done", { title: "Filed the plea", status: "DONE" })}
+              slug="acme"
+              projectId="p1"
+              currentMemberId="me"
+              canManage
+              readOnly={readOnly}
+              isActioning={false}
+              onOpenTask={vi.fn()}
+              onClaim={vi.fn()}
+              onRelease={vi.fn()}
+              onComplete={vi.fn()}
+              onReopen={vi.fn()}
+            />
+          </TableBody>
+        </Table>
+      </TooltipProvider>
+    );
+  }
+
+  it("read-only: no Reopen", () => {
+    renderRow(true);
+    expect(screen.getByText("Filed the plea")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Reopen/ })).not.toBeInTheDocument();
+  });
+
+  it("open matter: Reopen is offered", () => {
+    renderRow(false);
+    expect(screen.getByRole("button", { name: /Reopen/ })).toBeInTheDocument();
   });
 });
 

@@ -125,7 +125,7 @@ describe("TrustBalanceCard — a closed matter takes no trust money (founder rul
     renderCard("CLOSED");
 
     for (const action of QUICK_ACTIONS) {
-      expect(screen.queryByRole("button", { name: action, exact: true })).toBeNull();
+      expect(screen.queryByRole("button", { name: action })).toBeNull();
     }
     const note = screen.getByTestId("trust-matter-closed-note");
     expect(
@@ -139,7 +139,7 @@ describe("TrustBalanceCard — a closed matter takes no trust money (founder rul
     renderCard("ARCHIVED");
 
     for (const action of QUICK_ACTIONS) {
-      expect(screen.queryByRole("button", { name: action, exact: true })).toBeNull();
+      expect(screen.queryByRole("button", { name: action })).toBeNull();
     }
     expect(
       within(screen.getByTestId("trust-matter-closed-note")).getByText(
@@ -162,7 +162,7 @@ describe("TrustBalanceCard — a closed matter takes no trust money (founder rul
       renderCard(status);
 
       for (const action of QUICK_ACTIONS) {
-        expect(screen.getByRole("button", { name: action, exact: true })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: action })).toBeInTheDocument();
       }
       expect(screen.queryByTestId("trust-matter-closed-note")).toBeNull();
     }

@@ -1,0 +1,13 @@
+What Hibernate 7.2.7.Final emits for LockModeType.PESSIMISTIC_WRITE on PostgreSQL (the old
+ProjectRepository.findByIdForUpdate used by matter closure / reopen):
+
+hibernate-core-7.2.7.Final-sources.jar, org/hibernate/dialect/PostgreSQLDialect.java
+  getWriteLockString(Timeout)  -> withTimeout(getForUpdateString(), timeout)
+  getForUpdateString()         -> " for no key update"        (line 1382)
+  getReadLockString(Timeout)   -> " for share"                (PESSIMISTIC_READ, the old guard)
+
+FOR NO KEY UPDATE does not conflict with FOR KEY SHARE, so closure now locks with a native
+"SELECT id FROM projects WHERE id = :id FOR UPDATE" (ProjectRepository.lockForUpdate) and then
+loads the entity. Observed, not inferred: MatterRowLockModeIntegrationTest
+whileClosureHoldsTheMatterForUpdate_theGuardsKeyShareRead_conflicts (a FOR KEY SHARE NOWAIT read
+gets SQLSTATE 55P03 while lockForUpdate is held) and the reverse order.

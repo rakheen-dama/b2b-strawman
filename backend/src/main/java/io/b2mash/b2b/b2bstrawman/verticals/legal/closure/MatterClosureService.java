@@ -230,9 +230,9 @@ public class MatterClosureService {
    */
   @Transactional
   public CloseInternalResult performClose(UUID projectId, ClosureRequest req, UUID actingMemberId) {
-    // D-135(b): lock the matter FOR UPDATE before the gates run. A court-date write holds it FOR
+    // D-135(b): lock the matter FOR UPDATE before the gates run. A guarded write holds it FOR KEY
     // SHARE (ProjectLifecycleGuard.requireNotClosed), so either the close waits and its gates see
-    // the committed court date, or the write waits and then sees CLOSED.
+    // the committed write, or the write waits and then sees CLOSED.
     var project = requireProjectForUpdate(projectId);
 
     // 1. Re-evaluate gates inside the transaction.
@@ -538,10 +538,16 @@ public class MatterClosureService {
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
   }
 
-  /** The matter row FOR UPDATE; must be the transaction's first load of the matter. */
+  /**
+   * Locks the matter row FOR UPDATE (native: the lock that conflicts with the work guard's FOR KEY
+   * SHARE) and then loads it; must be the transaction's first load of the matter.
+   */
   private Project requireProjectForUpdate(UUID projectId) {
+    projectRepository
+        .lockForUpdate(projectId)
+        .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
     return projectRepository
-        .findByIdForUpdate(projectId)
+        .findById(projectId)
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
   }
 

@@ -187,7 +187,7 @@ public class CourtCalendarService {
   @Transactional
   public CourtDateResponse createCourtDate(CreateCourtDateRequest request, UUID memberId) {
     moduleGuard.requireModule(MODULE_ID);
-    // First load of the matter in this transaction: the guard reads it FOR SHARE (404 if absent).
+    // The guard reads the matter status FOR KEY SHARE (404 if absent) before anything else.
     requireMatterNotClosed(request.matterId());
 
     var project =
@@ -656,7 +656,7 @@ public class CourtCalendarService {
   /**
    * D-135(b): no court-date write on a CLOSED or ARCHIVED matter — the user reopens (or restores)
    * the matter first. Runs before any other check and before anything is written (a postpone's
-   * replacement row included), and holds the matter row FOR SHARE until commit so a concurrent
+   * replacement row included), and holds the matter row FOR KEY SHARE until commit so a concurrent
    * closure cannot pass its NO_OPEN_COURT_DATES gate on a stale count.
    */
   private void requireMatterNotClosed(UUID matterId) {

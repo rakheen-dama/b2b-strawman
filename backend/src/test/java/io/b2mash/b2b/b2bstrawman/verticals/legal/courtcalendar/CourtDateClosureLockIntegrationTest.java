@@ -51,7 +51,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * future hearing is still SCHEDULED (the {@code NO_OPEN_COURT_DATES} gate counted before the
  * hearing committed), or a court date lands on a matter that has just closed.
  *
- * <p>The court-date guard reads the matter {@code FOR SHARE}; the closure reads it {@code FOR
+ * <p>The court-date guard reads the matter {@code FOR KEY SHARE}; the closure locks it {@code FOR
  * UPDATE} before it re-runs the gates. Whichever transaction is second waits for the first to
  * commit and then sees its outcome. Each test holds the first transaction open (latch), waits until
  * the second is observed blocked on a lock in {@code pg_stat_activity}, then lets the first commit.

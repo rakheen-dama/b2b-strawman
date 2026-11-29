@@ -42,20 +42,23 @@ public class ProjectLifecycleGuard {
    * Reopen it to {@code change}." or "Matter is archived" / "This matter is archived. Restore it to
    * {@code change}."
    *
-   * <p>Reads the matter {@code FOR SHARE} ({@link ProjectRepository#findByIdForShare}) and holds it
-   * until the caller's transaction ends, so a concurrent closure (which locks the row {@code FOR
-   * UPDATE} before re-running its gates) either waits for the caller's write or is waited for. Must
-   * run inside the caller's transaction, before it loads the matter any other way.
+   * <p>Reads the status with the row locked {@code FOR KEY SHARE} ({@link
+   * ProjectRepository#findStatusForKeyShare}) until the caller's transaction ends, so a concurrent
+   * closure or reopen (which locks the row {@code FOR UPDATE} before re-running its gates) either
+   * waits for the caller's write or is waited for. KEY SHARE does not block an ordinary status
+   * {@code UPDATE} of the matter from another transaction (an automation action run inside the
+   * caller), so that cannot hang. Must run inside the caller's transaction, before its writes.
    *
    * @param change what the caller is about to do, e.g. {@code "change court dates"}
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public void requireNotClosed(UUID projectId, String change) {
-    var project =
+    var status =
         projectRepository
-            .findByIdForShare(projectId)
+            .findStatusForKeyShare(projectId)
+            .map(ProjectStatus::valueOf)
             .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
-    switch (project.getStatus()) {
+    switch (status) {
       case CLOSED ->
           throw new InvalidStateException(
               "Matter is closed", "This matter is closed. Reopen it to " + change + ".");

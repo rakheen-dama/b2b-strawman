@@ -1,0 +1,1 @@
+OBS attempt 1 on the same fresh stack failed before any write (script read matter.customerId; the field is clientId; only GETs ran) — fixed and re-run; attempt 2 = the evidence (obs.json, 12/12 checks).

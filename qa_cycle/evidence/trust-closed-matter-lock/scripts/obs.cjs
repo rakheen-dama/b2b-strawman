@@ -8,8 +8,8 @@
 //      shows the quick actions.
 //   2. Record Payment R1 000 on the matter; Bob approves it → the matter's trust balance is R0,00.
 //   3. Close the matter through the UI (Close matter → gate report: TRUST_BALANCE_ZERO passes;
-//      FINAL_BILL_ISSUED fails because the matter has no fee note → override with justification;
-//      closure letter and statement unticked so nothing is generated or sent).
+//      another gate fails on the seed data (observed: ALL_INFO_REQUESTS_CLOSED) → override with
+//      justification; closure letter and statement unticked so nothing is generated or sent).
 //   4. The matter's Trust tab (CLOSED): the balance, the lock note, no Deposit / Payment / Fee
 //      Transfer quick actions.
 //   5. Trust → Transactions → Record Deposit R250 on the closed matter: the dialog shows the
@@ -191,8 +191,8 @@ async function reopenMatterInUi(firm, matterId) {
     const mb = await apiGet("/api/matters");
     matter = (Array.isArray(mb) ? mb : mb.content || []).find((m) => m.name === MATTER);
     const detail = await apiGet(`/api/matters/${matter.id}`);
-    out.matter = { id: matter.id, name: matter.name, statusAtStart: detail.status, customerId: detail.customerId, balanceAtStart: await matterBalance(matter.id) };
-    client = await apiGet(`/api/clients/${detail.customerId}`);
+    out.matter = { id: matter.id, name: matter.name, statusAtStart: detail.status, customerId: detail.clientId, balanceAtStart: await matterBalance(matter.id) };
+    client = await apiGet(`/api/clients/${detail.clientId}`);
     out.client = { id: client.id, name: client.name };
     check("start: the matter is ACTIVE with R0,00 trust", detail.status === "ACTIVE" && Number(out.matter.balanceAtStart) === 0, out.matter);
     alice = await session(browser, "alice");

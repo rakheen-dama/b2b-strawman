@@ -1,7 +1,7 @@
 {
-  "commit": "fa278bd5e34c4ba89690b96618051687e8fe4b36",
-  "command": "bash backend/scripts/verify.sh -q (worktree wt-court-closed-guard, fix/court-date-closed-matter-guard fix round 1, under caffeinate -dimsu)",
+  "commit": "24f309a0764d589feadeebb9ac61316fb6662e54",
+  "command": "bash backend/scripts/verify.sh -q (worktree agent-afce289edbee3d2e8, fix/trust-closed-matter-lock, under caffeinate -dimsu, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-11-29T00:40:30Z",
-  "summary": "D-135b fix round (row locks FOR SHARE / FOR UPDATE, archived wording) @fa278bd5e \u2014 944 suites, 8308 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 00:13:51Z-00:40:30Z; log /tmp/closed-matter-guard-verify-20261129-021351.log, copy in qa_cycle/evidence/court-date-closed-matter-guard/raw/fix-round-1/verify-backend.txt.gz). Later commits: evidence + markers, and a merge of origin/main c9cbef765 (#1909: Project.reopen/reopenMatter; no conflict outside this marker; both PRs' targeted tests re-run on the merge)."
+  "ts": "2026-11-29T02:37:00Z",
+  "summary": "Trust closed-matter lock @24f309a07 — 947 suites, 8335 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 02:13:31Z-02:37Z; log /tmp/trust-closed-verify-20261129-041331.log, copy in qa_cycle/evidence/trust-closed-matter-lock/raw/verify-backend.txt.gz). Later commits: evidence + markers only."
 }

@@ -139,7 +139,9 @@ async function portalRows(portal, filterLabel, tag) {
 async function openCourtTab(firm, matterId) {
   await firm.goto(`${APP}/org/${ORG}/matters/${matterId}?tab=court-dates`, { waitUntil: "load" });
   await firm.getByTestId("project-court-dates-tab").waitFor({ timeout: 30000 });
-  await firm.getByTestId("court-date-list").waitFor({ timeout: 30000 });
+  // The list renders only once the matter has a court date (else the empty state).
+  await firm.getByTestId("prescription-tracker-list").waitFor({ timeout: 30000 });
+  await firm.waitForTimeout(1000);
 }
 async function createHearing(firm, date, courtName) {
   await firm.getByTestId("create-court-date-trigger").click();
@@ -210,7 +212,7 @@ async function uiTracker(firm, id) {
 }
 async function diaryCourtRows(firm, from, names) {
   await firm.goto(`${APP}/org/${ORG}/diary?view=list&from=${from}&feeEarner=all`, { waitUntil: "load" });
-  await firm.getByTestId("diary-range").waitFor({ timeout: 30000 });
+  await firm.getByTestId("diary-range").first().waitFor({ timeout: 30000 });
   await firm.waitForTimeout(1500);
   const rows = await firm.locator('[data-testid^="diary-list-row-"]').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, " ").trim()));
   return names.map((n) => ({ name: n, rows: rows.filter((t) => t.includes(n)).length }));

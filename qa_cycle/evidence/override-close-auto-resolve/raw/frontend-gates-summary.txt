@@ -1,0 +1,16 @@
+# frontend gates sha=627eedbbc (rebased on 71536071c) node=v20.11.1 2026-11-29T16:27:04Z
+log: /tmp/override-close-frontend-gates-20261129-182704.log
+=== lint exit=0
+=== typecheck exit=0
+=== format:check exit=0
+=== test exit=1
+=== build exit=0
+ FAIL  __tests__/components/projects/time-summary-panel.test.tsx > TimeSummaryPanel > date filter > re-fetches the filtered view when the server data changes underneath it
+ Test Files  1 failed | 564 passed (565)
+      Tests  1 failed | 5798 passed | 2 skipped (5801)
+
+TRIAGE: the one failure is time-summary-panel.test.tsx 're-fetches the filtered view…' (from #1848, untouched by this PR): it timed out at 1059ms on a default 1000ms findByText/waitFor under full-suite parallel load. Isolated: 10/10 passed three times. Full re-run below: green.
+# full vitest re-run sha=627eedbbc 2026-11-29T16:30:28Z
+ Test Files  565 passed (565)
+      Tests  5799 passed | 2 skipped (5801)
+exit=0

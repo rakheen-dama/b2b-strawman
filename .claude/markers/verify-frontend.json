@@ -1,7 +1,7 @@
 {
-  "commit": "463dcd03102c120b8c0ef7e86615356ecfa90a1c",
-  "command": "cd frontend && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree agent-ad9a21318a7acbd4d, under caffeinate -dimsu)",
+  "commit": "627eedbbc1f8a04e9db24273e9b1bc0655815836",
+  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree wt-override-close)",
   "exit": 0,
-  "ts": "2026-11-29T15:10:53Z",
-  "summary": "PR #1912 fix round @463dcd031: lint 0 errors (75 pre-existing warnings), format:check clean, typecheck 0, vitest 565 files / 5794 passed + 2 skipped, build ok. e2e (fresh stack per suite, PLAYWRIGHT_BASE_URL=http://localhost:3001): legal-lifecycle 105/105, exit-month 16/16 (portal dev :3002), legal-depth-ii 40 passed + 4 skipped; OBS 19/19 on its own fresh stack. Portal source unchanged."
+  "ts": "2026-11-29T16:47:41Z",
+  "summary": "fix/override-close-auto-resolve @627eedbbc (rebased on 71536071c) \u2014 lint 0, typecheck 0, format:check clean, build ok; vitest first run 1 failed / 5798 passed / 2 skipped: time-summary-panel.test.tsx 're-fetches the filtered view\u2026' (#1848, not touched here) timed out at 1059ms on a default 1000ms waitFor under full-suite load \u2014 10/10 isolated x3; full re-run 565 files / 5799 passed + 2 skipped, exit 0 (/tmp/override-close-vitest-rerun-20261129-183028.log). e2e: legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped, portal 34/34 on fresh stacks; OBS 23/23. Portal source unchanged."
 }

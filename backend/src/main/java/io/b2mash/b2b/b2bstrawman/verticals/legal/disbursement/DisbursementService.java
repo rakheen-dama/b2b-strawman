@@ -125,7 +125,8 @@ public class DisbursementService {
   public DisbursementResponse create(CreateDisbursementRequest req, UUID createdBy) {
     moduleGuard.requireModule(MODULE_ID);
 
-    // 404 for an unknown matter; 400 for a CLOSED or ARCHIVED one (held FOR SHARE until commit).
+    // 404 for an unknown matter; 400 for a CLOSED or ARCHIVED one (held FOR KEY SHARE until
+    // commit).
     projectLifecycleGuard.requireNotClosed(req.matterId(), CLOSED_MATTER_CHANGE);
     customerRepository
         .findById(req.clientId())

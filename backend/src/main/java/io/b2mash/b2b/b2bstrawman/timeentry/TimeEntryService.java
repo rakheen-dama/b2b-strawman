@@ -460,7 +460,7 @@ public class TimeEntryService {
     }
     var entries = timeEntryRepository.findByFilters(projectId, memberId, fromDate, toDate);
 
-    // Each entry's matter, then lock every matter FOR SHARE in id order before any rate is read
+    // Each entry's matter, then lock every matter FOR KEY SHARE in id order before any rate is read
     // or written, so a locked matter is skipped and an open one cannot close mid-run.
     var tasksById =
         taskRepository

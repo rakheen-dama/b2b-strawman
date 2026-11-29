@@ -244,7 +244,7 @@ public class InformationRequestService {
       UUID memberId,
       boolean createdByScheduler) {
     if (projectId != null) {
-      // First load of the matter: 404 if unknown, 400 if CLOSED / ARCHIVED (held FOR SHARE).
+      // 404 if the matter is unknown, 400 if CLOSED / ARCHIVED (held FOR KEY SHARE).
       projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
     }
     customerRepository
@@ -316,7 +316,7 @@ public class InformationRequestService {
       java.time.LocalDate dueDate,
       List<AdHocItemRequest> items) {
     if (projectId != null) {
-      // First load of the matter: 404 if unknown, 400 if CLOSED / ARCHIVED (held FOR SHARE).
+      // 404 if the matter is unknown, 400 if CLOSED / ARCHIVED (held FOR KEY SHARE).
       projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
     }
     customerRepository

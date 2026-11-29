@@ -90,50 +90,49 @@ public class ProjectLifecycleGuard {
 
   /**
    * {@link #requireNotClosed} for a write that spans several matters (a fee note drawing on more
-   * than one matter, a batch of time recordings): locks each matter {@code FOR SHARE} in id order
-   * and refuses on the first CLOSED or ARCHIVED one, naming it — "Matter "X" is closed. Reopen it
-   * to {@code change}." Ids with no matter are skipped (the caller reports those itself). The same
-   * first-load rule as {@link #requireNotClosed} applies to every matter in the set.
+   * than one matter, a batch of time recordings): reads each matter's status {@code FOR KEY SHARE}
+   * in id order and refuses on the first CLOSED or ARCHIVED one, naming it — "Matter "X" is closed.
+   * Reopen it to {@code change}." Ids with no matter are skipped (the caller reports those itself).
+   * Key-share locks never block each other, so the order only keeps the closure waits predictable.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public void requireNoneClosed(Collection<UUID> projectIds, String change) {
     for (UUID projectId : new TreeSet<>(projectIds)) {
-      projectRepository
-          .findByIdForShare(projectId)
-          .ifPresent(
-              project -> {
-                switch (project.getStatus()) {
-                  case CLOSED ->
-                      throw new InvalidStateException(
-                          "Matter is closed",
-                          "Matter \"%s\" is closed. Reopen it to %s."
-                              .formatted(project.getName(), change));
-                  case ARCHIVED ->
-                      throw new InvalidStateException(
-                          "Matter is archived",
-                          "Matter \"%s\" is archived. Restore it to %s."
-                              .formatted(project.getName(), change));
-                  default -> {}
-                }
-              });
+      var status = projectRepository.findStatusForKeyShare(projectId).map(ProjectStatus::valueOf);
+      if (status.isEmpty() || !locksWork(status.get())) {
+        continue;
+      }
+      String name = projectRepository.findById(projectId).map(Project::getName).orElse("");
+      if (status.get() == ProjectStatus.CLOSED) {
+        throw new InvalidStateException(
+            "Matter is closed",
+            "Matter \"%s\" is closed. Reopen it to %s.".formatted(name, change));
+      }
+      throw new InvalidStateException(
+          "Matter is archived",
+          "Matter \"%s\" is archived. Restore it to %s.".formatted(name, change));
     }
   }
 
   /**
    * The non-throwing form for operations that skip locked matters instead of refusing (billing-run
-   * generation, the firm-wide rate re-snapshot): {@code true} when the matter is CLOSED or
-   * ARCHIVED, {@code false} when it is open or does not exist. Reads it {@code FOR SHARE} like
-   * {@link #requireNotClosed}, so an open matter cannot close under the caller before it commits.
+   * generation and preview, the firm-wide rate re-snapshot): {@code true} when the matter is CLOSED
+   * or ARCHIVED, {@code false} when it is open or does not exist. Reads the status {@code FOR KEY
+   * SHARE} like {@link #requireNotClosed}, so an open matter cannot close under the caller before
+   * it commits.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public boolean isClosed(UUID projectId) {
     return projectRepository
-        .findByIdForShare(projectId)
-        .map(
-            project ->
-                project.getStatus() == ProjectStatus.CLOSED
-                    || project.getStatus() == ProjectStatus.ARCHIVED)
+        .findStatusForKeyShare(projectId)
+        .map(ProjectStatus::valueOf)
+        .map(ProjectLifecycleGuard::locksWork)
         .orElse(false);
+  }
+
+  /** CLOSED and ARCHIVED lock new work and billing (founder ruling 2026-11-29). */
+  private static boolean locksWork(ProjectStatus status) {
+    return status == ProjectStatus.CLOSED || status == ProjectStatus.ARCHIVED;
   }
 
   /**

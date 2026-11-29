@@ -119,7 +119,7 @@ public class PrescriptionTrackerService {
   public PrescriptionTrackerResponse create(
       CreatePrescriptionTrackerRequest request, UUID memberId) {
     moduleGuard.requireModule(MODULE_ID);
-    // First load of the matter: 404 if unknown, 400 if CLOSED / ARCHIVED (held FOR SHARE).
+    // 404 if the matter is unknown, 400 if CLOSED / ARCHIVED (held FOR KEY SHARE).
     projectLifecycleGuard.requireNotClosed(request.matterId(), CLOSED_MATTER_CHANGE);
 
     var project =

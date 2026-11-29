@@ -278,7 +278,7 @@ public class TaskService {
     // Any project member can create tasks; view access is sufficient
     projectAccessService.requireViewAccess(projectId, actor);
 
-    // No new work on a CLOSED or ARCHIVED matter (locks the matter row FOR SHARE until commit).
+    // No new work on a CLOSED or ARCHIVED matter (locks the matter row FOR KEY SHARE until commit).
     projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
 
     // Validate recurrence rule format if provided

@@ -56,6 +56,8 @@ class BillingRunClosedMatterSkipIntegrationTest {
   @Autowired private OrgSettingsRepository orgSettingsRepository;
   @Autowired private CustomerRepository customerRepository;
 
+  private static final String MARCH = "2026-03-10";
+
   private String schema;
   private UUID ownerId;
 
@@ -107,16 +109,34 @@ class BillingRunClosedMatterSkipIntegrationTest {
     UUID onlyMatter =
         TestMatterLockHelper.createMatter(mockMvc, owner(), "Closed only", closedOnlyClient);
 
-    String openEntry = logTime(openMatter);
-    String closedEntry = logTime(closedMatter);
-    String archivedEntry = logTime(archivedMatter);
-    String onlyEntry = logTime(onlyMatter);
+    String openEntry = logTime(openMatter, MARCH);
+    String closedEntry = logTime(closedMatter, MARCH);
+    String archivedEntry = logTime(archivedMatter, MARCH);
+    String onlyEntry = logTime(onlyMatter, MARCH);
 
     TestMatterLockHelper.lock(mockMvc, owner(), closedMatter, "CLOSED");
     TestMatterLockHelper.lock(mockMvc, owner(), archivedMatter, "ARCHIVED");
     TestMatterLockHelper.lock(mockMvc, owner(), onlyMatter, "CLOSED");
 
-    String runId = createRunWithPreview();
+    String runId = createRun("March run", "2026-03-01", "2026-03-31");
+    List<Map<String, Object>> preview = previewItems(runId);
+
+    // The preview already leaves the locked matters out, with the reason generation uses.
+    var mixedPreview = itemFor(preview, mixedClient);
+    var closedOnlyPreview = itemFor(preview, closedOnlyClient);
+    assertThat(mixedPreview.get("status")).isEqualTo("PENDING");
+    assertThat(((Number) mixedPreview.get("unbilledTimeCount")).intValue()).isEqualTo(1);
+    assertThat((String) mixedPreview.get("failureReason"))
+        .isEqualTo(
+            "Left out: work on closed or archived matters is not billed (Archived one, Closed one).");
+    assertThat(closedOnlyPreview.get("status")).isEqualTo("EXCLUDED");
+    assertThat(((Number) closedOnlyPreview.get("unbilledTimeCount")).intValue()).isZero();
+    assertThat((String) closedOnlyPreview.get("failureReason"))
+        .isEqualTo(
+            "Skipped: every selected entry is on a closed or archived matter (Closed only).");
+    assertThat(selectedTimeEntries(runId, (String) mixedPreview.get("id")))
+        .containsExactly(openEntry);
+
     mockMvc
         .perform(post("/api/billing-runs/" + runId + "/generate").with(owner()))
         .andExpect(status().isOk())
@@ -137,6 +157,9 @@ class BillingRunClosedMatterSkipIntegrationTest {
     var closedOnlyItem = itemFor(items, closedOnlyClient);
 
     assertThat(mixedItem.get("status")).isEqualTo("GENERATED");
+    assertThat((String) mixedItem.get("failureReason"))
+        .isEqualTo(
+            "Left out: work on closed or archived matters is not billed (Archived one, Closed one).");
     assertThat(closedOnlyItem.get("status")).isEqualTo("EXCLUDED");
     assertThat((String) closedOnlyItem.get("failureReason"))
         .isEqualTo(
@@ -161,7 +184,100 @@ class BillingRunClosedMatterSkipIntegrationTest {
     assertThat(invoiceIdOf(onlyMatter, onlyEntry)).isNull();
   }
 
+  /**
+   * A matter closed between preview and generation: generation itself leaves it out (the backstop),
+   * notes the item billed without it, and skips a client with nothing else.
+   */
+  @Test
+  void generate_leavesOutAMatterClosedAfterThePreview() throws Exception {
+    String april = "2026-04-10";
+    String partlyClient = createClient("Partly Closed Client", "partly_closed@test.com");
+    String wholeClient = createClient("Wholly Closed Client", "wholly_closed@test.com");
+    UUID stillOpen =
+        TestMatterLockHelper.createMatter(mockMvc, owner(), "Still open", partlyClient);
+    UUID closesLater =
+        TestMatterLockHelper.createMatter(mockMvc, owner(), "Closes later", partlyClient);
+    UUID onlyOne = TestMatterLockHelper.createMatter(mockMvc, owner(), "Only one", wholeClient);
+    String openEntry = logTime(stillOpen, april);
+    String laterEntry = logTime(closesLater, april);
+    String onlyEntry = logTime(onlyOne, april);
+
+    String runId = createRun("April run", "2026-04-01", "2026-04-30");
+    List<Map<String, Object>> preview = previewItems(runId);
+    assertThat(itemFor(preview, partlyClient).get("failureReason")).isNull();
+    assertThat(itemFor(preview, wholeClient).get("status")).isEqualTo("PENDING");
+
+    TestMatterLockHelper.lock(mockMvc, owner(), closesLater, "CLOSED");
+    TestMatterLockHelper.lock(mockMvc, owner(), onlyOne, "CLOSED");
+
+    mockMvc
+        .perform(post("/api/billing-runs/" + runId + "/generate").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("COMPLETED"))
+        .andExpect(jsonPath("$.totalInvoices").value(1))
+        .andExpect(jsonPath("$.totalFailed").value(0));
+
+    List<Map<String, Object>> items =
+        JsonPath.read(
+            mockMvc
+                .perform(get("/api/billing-runs/" + runId + "/items").with(owner()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            "$");
+    var partly = itemFor(items, partlyClient);
+    var whole = itemFor(items, wholeClient);
+    assertThat(partly.get("status")).isEqualTo("GENERATED");
+    assertThat((String) partly.get("failureReason"))
+        .isEqualTo("Left out: work on closed or archived matters is not billed (Closes later).");
+    assertThat(whole.get("status")).isEqualTo("EXCLUDED");
+    assertThat((String) whole.get("failureReason"))
+        .isEqualTo("Skipped: every selected entry is on a closed or archived matter (Only one).");
+
+    List<String> billed =
+        JsonPath.read(
+            mockMvc
+                .perform(get("/api/invoices/" + partly.get("invoiceId")).with(owner()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            "$.lines[*].timeEntryId");
+    assertThat(billed).containsExactly(openEntry);
+    assertThat(invoiceIdOf(closesLater, laterEntry)).isNull();
+    assertThat(invoiceIdOf(onlyOne, onlyEntry)).isNull();
+  }
+
   // ── helpers ──
+
+  private List<Map<String, Object>> previewItems(String runId) throws Exception {
+    return JsonPath.read(
+        mockMvc
+            .perform(
+                post("/api/billing-runs/" + runId + "/preview")
+                    .with(owner())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString(),
+        "$.items");
+  }
+
+  private List<String> selectedTimeEntries(String runId, String itemId) throws Exception {
+    return JsonPath.read(
+        mockMvc
+            .perform(
+                get("/api/billing-runs/" + runId + "/items/" + itemId + "/unbilled-time")
+                    .with(owner()))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString(),
+        "$[*].id");
+  }
 
   private static Map<String, Object> itemFor(List<Map<String, Object>> items, String clientId) {
     return items.stream()
@@ -191,14 +307,16 @@ class BillingRunClosedMatterSkipIntegrationTest {
     return TestEntityHelper.createTask(mockMvc, owner(), matterId.toString(), "Work");
   }
 
-  private String logTime(UUID matterId) throws Exception {
+  private String logTime(UUID matterId, String date) throws Exception {
     var result =
         mockMvc
             .perform(
                 post("/api/tasks/" + taskOf(matterId) + "/time-entries")
                     .with(owner())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"date\":\"2026-03-10\",\"durationMinutes\":60,\"billable\":true}"))
+                    .content(
+                        "{\"date\":\"%s\",\"durationMinutes\":60,\"billable\":true}"
+                            .formatted(date)))
             .andExpect(status().isCreated())
             .andReturn();
     return JsonPath.read(result.getResponse().getContentAsString(), "$.id");
@@ -231,7 +349,7 @@ class BillingRunClosedMatterSkipIntegrationTest {
         .get("invoiceId");
   }
 
-  private String createRunWithPreview() throws Exception {
+  private String createRun(String name, String from, String to) throws Exception {
     var result =
         mockMvc
             .perform(
@@ -240,20 +358,13 @@ class BillingRunClosedMatterSkipIntegrationTest {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                        {"name":"March run","periodFrom":"2026-03-01","periodTo":"2026-03-31",
+                        {"name":"%s","periodFrom":"%s","periodTo":"%s",
                          "currency":"ZAR","includeExpenses":false}
-                        """))
+                        """
+                            .formatted(name, from, to)))
             .andExpect(status().isCreated())
             .andReturn();
-    String runId = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
-    mockMvc
-        .perform(
-            post("/api/billing-runs/" + runId + "/preview")
-                .with(owner())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"))
-        .andExpect(status().isOk());
-    return runId;
+    return JsonPath.read(result.getResponse().getContentAsString(), "$.id");
   }
 
   private JwtRequestPostProcessor owner() {

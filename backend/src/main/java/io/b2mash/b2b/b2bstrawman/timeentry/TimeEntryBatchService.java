@@ -198,7 +198,7 @@ public class TimeEntryBatchService {
   /**
    * The batch pre-check: the matters of the batch's tasks that the caller can see (a task the
    * caller cannot see is left to its own entry's 404, so a refusal never names a hidden matter),
-   * locked FOR SHARE in id order and refused on the first CLOSED or ARCHIVED one.
+   * locked FOR KEY SHARE in id order and refused on the first CLOSED or ARCHIVED one.
    */
   private void requireNoLockedMatter(
       TimeEntryController.BatchTimeEntryRequest request, ActorContext actor) {

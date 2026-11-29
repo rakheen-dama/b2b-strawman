@@ -406,6 +406,25 @@ public class BillingRunSelectionService {
                     (a, b) -> a));
   }
 
+  /**
+   * The note on a billing-run item none of whose work can be billed because every matter it is on
+   * is CLOSED or ARCHIVED (founder ruling 2026-11-29); used by the preview and by generation.
+   */
+  static String lockedMattersSkipReason(String matterNames) {
+    return truncate(
+        "Skipped: every selected entry is on a closed or archived matter (" + matterNames + ").");
+  }
+
+  /** The note on an item billed without its CLOSED / ARCHIVED matters' work. */
+  static String lockedMattersPartialNote(String matterNames) {
+    return truncate(
+        "Left out: work on closed or archived matters is not billed (" + matterNames + ").");
+  }
+
+  private static String truncate(String text) {
+    return text.length() <= 1000 ? text : text.substring(0, 1000);
+  }
+
   // --- Private helpers ---
 
   private void validateItemBelongsToRun(UUID billingRunId, UUID billingRunItemId) {
@@ -511,6 +530,10 @@ public class BillingRunSelectionService {
 
     boolean hasIssues = !prereqCheck.passed();
     String issueReason = null;
+    boolean onlyLockedWork =
+        row.lockedMatterNames() != null
+            && row.unbilledTimeCount() == 0
+            && row.unbilledExpenseCount() == 0;
     if (hasIssues) {
       item.markExcluded();
       issueReason =
@@ -518,6 +541,15 @@ public class BillingRunSelectionService {
               .map(PrerequisiteViolation::message)
               .collect(Collectors.joining("; "));
       item.setFailureReason(issueReason);
+    } else if (onlyLockedWork) {
+      // Founder ruling 2026-11-29: the client's only unbilled work is on CLOSED / ARCHIVED
+      // matters — skipped, with the same reason generation gives.
+      hasIssues = true;
+      issueReason = lockedMattersSkipReason(row.lockedMatterNames());
+      item.excludeForLockedMatters(issueReason);
+    } else if (row.lockedMatterNames() != null) {
+      // Part of the client's work is on CLOSED / ARCHIVED matters: billed without it, noted.
+      item.setFailureReason(lockedMattersPartialNote(row.lockedMatterNames()));
     }
 
     item = billingRunItemRepository.save(item);
@@ -562,7 +594,8 @@ public class BillingRunSelectionService {
       int unbilledTimeCount,
       BigDecimal unbilledTimeAmount,
       int unbilledExpenseCount,
-      BigDecimal unbilledExpenseAmount) {}
+      BigDecimal unbilledExpenseAmount,
+      String lockedMatterNames) {}
 
   @SuppressWarnings("unchecked")
   private List<ClientDiscoveryRow> discoverCustomers(
@@ -602,6 +635,7 @@ public class BillingRunSelectionService {
                    COUNT(DISTINCT te.id) AS time_count,
                    COALESCE(SUM((te.duration_minutes / 60.0) * COALESCE(te.billing_rate_snapshot, 0)), 0) AS time_amount
             FROM customer_projects cp
+            JOIN projects p ON p.id = cp.project_id AND p.status NOT IN ('CLOSED', 'ARCHIVED')
             JOIN tasks t ON t.project_id = cp.project_id
             JOIN time_entries te ON te.task_id = t.id
             WHERE te.billable = true
@@ -616,6 +650,7 @@ public class BillingRunSelectionService {
                    COUNT(DISTINCT e.id) AS expense_count,
                    COALESCE(SUM(e.amount * (1 + COALESCE(e.markup_percent, 0) / 100.0)), 0) AS expense_amount
             FROM customer_projects cp
+            JOIN projects p ON p.id = cp.project_id AND p.status NOT IN ('CLOSED', 'ARCHIVED')
             JOIN expenses e ON e.project_id = cp.project_id
             WHERE e.billable = true
               AND e.invoice_id IS NULL
@@ -629,12 +664,51 @@ public class BillingRunSelectionService {
                    COUNT(DISTINCT ld.id) AS disbursement_count,
                    COALESCE(SUM(ld.amount + COALESCE(ld.vat_amount, 0)), 0) AS disbursement_amount
             FROM customer_projects cp
+            JOIN projects p ON p.id = cp.project_id AND p.status NOT IN ('CLOSED', 'ARCHIVED')
             JOIN legal_disbursements ld ON ld.project_id = cp.project_id
             WHERE ld.billing_status = 'UNBILLED'
               AND ld.approval_status = 'APPROVED'
               AND ld.incurred_date >= :periodFrom
               AND ld.incurred_date <= :periodTo
             GROUP BY cp.customer_id
+        ),
+        locked_agg AS (
+            -- Founder ruling 2026-11-29: CLOSED / ARCHIVED matters are not billed. The names of a
+            -- client's locked matters that have otherwise-eligible unbilled work, for the item note.
+            SELECT lm.customer_id,
+                   STRING_AGG(DISTINCT lm.matter_name, ', ' ORDER BY lm.matter_name) AS locked_matter_names
+            FROM (
+                SELECT cp.customer_id, p.name AS matter_name
+                FROM customer_projects cp
+                JOIN projects p ON p.id = cp.project_id AND p.status IN ('CLOSED', 'ARCHIVED')
+                JOIN tasks t ON t.project_id = cp.project_id
+                JOIN time_entries te ON te.task_id = t.id
+                WHERE te.billable = true
+                  AND te.invoice_id IS NULL
+                  AND (te.billing_rate_currency = :currency OR te.billing_rate_currency IS NULL)
+                  AND te.date >= :periodFrom
+                  AND te.date <= :periodTo
+                UNION
+                SELECT cp.customer_id, p.name
+                FROM customer_projects cp
+                JOIN projects p ON p.id = cp.project_id AND p.status IN ('CLOSED', 'ARCHIVED')
+                JOIN expenses e ON e.project_id = cp.project_id
+                WHERE e.billable = true
+                  AND e.invoice_id IS NULL
+                  AND e.currency = :currency
+                  AND e.date >= :periodFrom
+                  AND e.date <= :periodTo
+                UNION
+                SELECT cp.customer_id, p.name
+                FROM customer_projects cp
+                JOIN projects p ON p.id = cp.project_id AND p.status IN ('CLOSED', 'ARCHIVED')
+                JOIN legal_disbursements ld ON ld.project_id = cp.project_id
+                WHERE ld.billing_status = 'UNBILLED'
+                  AND ld.approval_status = 'APPROVED'
+                  AND ld.incurred_date >= :periodFrom
+                  AND ld.incurred_date <= :periodTo
+            ) lm
+            GROUP BY lm.customer_id
         )
         SELECT
             cf.customer_id AS customer_id,
@@ -642,14 +716,17 @@ public class BillingRunSelectionService {
             COALESCE(ta.time_count, 0) AS unbilled_time_count,
             COALESCE(ta.time_amount, 0) AS unbilled_time_amount,
             (COALESCE(ea.expense_count, 0) + COALESCE(da.disbursement_count, 0)) AS unbilled_expense_count,
-            (COALESCE(ea.expense_amount, 0) + COALESCE(da.disbursement_amount, 0)) AS unbilled_expense_amount
+            (COALESCE(ea.expense_amount, 0) + COALESCE(da.disbursement_amount, 0)) AS unbilled_expense_amount,
+            la.locked_matter_names AS locked_matter_names
         FROM customer_filter cf
         LEFT JOIN time_agg ta ON ta.customer_id = cf.customer_id
         LEFT JOIN expense_agg ea ON ea.customer_id = cf.customer_id
         LEFT JOIN disbursement_agg da ON da.customer_id = cf.customer_id
+        LEFT JOIN locked_agg la ON la.customer_id = cf.customer_id
         WHERE COALESCE(ta.time_count, 0) > 0
            OR COALESCE(ea.expense_count, 0) > 0
            OR COALESCE(da.disbursement_count, 0) > 0
+           OR la.locked_matter_names IS NOT NULL
         ORDER BY cf.customer_name
         """
             .formatted(customerFilterClause);
@@ -676,7 +753,8 @@ public class BillingRunSelectionService {
         ((Number) row.get("unbilled_time_count")).intValue(),
         row.get("unbilled_time_amount", BigDecimal.class),
         ((Number) row.get("unbilled_expense_count")).intValue(),
-        row.get("unbilled_expense_amount", BigDecimal.class));
+        row.get("unbilled_expense_amount", BigDecimal.class),
+        row.get("locked_matter_names", String.class));
   }
 
   @SuppressWarnings("unchecked")
@@ -697,6 +775,7 @@ public class BillingRunSelectionService {
         JOIN projects p ON t.project_id = p.id
         JOIN customer_projects cp ON cp.project_id = p.id
         WHERE cp.customer_id = :customerId
+          AND p.status NOT IN ('CLOSED', 'ARCHIVED')
           AND te.billable = true
           AND te.invoice_id IS NULL
           AND (te.billing_rate_currency = :currency OR te.billing_rate_currency IS NULL)
@@ -728,6 +807,7 @@ public class BillingRunSelectionService {
           JOIN projects p ON e.project_id = p.id
           JOIN customer_projects cp ON cp.project_id = p.id
           WHERE cp.customer_id = :customerId
+            AND p.status NOT IN ('CLOSED', 'ARCHIVED')
             AND e.billable = true
             AND e.invoice_id IS NULL
             AND e.currency = :currency
@@ -765,7 +845,9 @@ public class BillingRunSelectionService {
           SELECT ld.id
           FROM legal_disbursements ld
           JOIN customer_projects cp ON cp.project_id = ld.project_id
+          JOIN projects p ON p.id = ld.project_id
           WHERE cp.customer_id = :customerId
+            AND p.status NOT IN ('CLOSED', 'ARCHIVED')
             AND ld.billing_status = 'UNBILLED'
             AND ld.approval_status = 'APPROVED'
             AND ld.incurred_date >= :periodFrom

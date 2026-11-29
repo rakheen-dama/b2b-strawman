@@ -43,9 +43,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Founder ruling 2026-11-29: closing a matter locks billing until it is reopened. On a CLOSED or
  * ARCHIVED matter, a new disbursement, a disbursement edit, a new fee note drawing on the matter's
- * time and a fee-estimate upsert are each refused with a 400 ProblemDetail and change nothing.
- * Payments on a fee note already issued stay open. ACTIVE and COMPLETED matters are unaffected;
- * reopening unlocks.
+ * time, a line or disbursement added to a draft for (or already billing) the matter, and a
+ * fee-estimate upsert are each refused with a 400 ProblemDetail and change nothing. Payments on a
+ * fee note already issued stay open. ACTIVE and COMPLETED matters are unaffected; reopening
+ * unlocks.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -186,6 +187,56 @@ class BillingClosedMatterGuardIntegrationTest {
     mockMvc
         .perform(get("/api/matters/" + matterId + "/budget").with(owner()))
         .andExpect(status().isNotFound());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"CLOSED", "ARCHIVED"})
+  void addingLinesToADraft_forOrOnALockedMatter_isRefused_andAddsNothing(String lock)
+      throws Exception {
+    var open = fixtureOnActiveMatter("Draft open " + lock);
+    var locked = fixtureOnActiveMatter("Draft locked " + lock);
+    String approvedOnLocked = approve(createDisbursement(locked.matterId(), "Counsel opinion"));
+    // A draft on the open matter, and one that already bills the matter about to lock.
+    String draftOnOpen = createFeeNote(open.timeEntryId());
+    String draftOnLocked = createFeeNote(locked.timeEntryId());
+    TestMatterLockHelper.lock(mockMvc, owner(), locked.matterId(), lock);
+    String verb = "CLOSED".equals(lock) ? "is closed. Reopen" : "is archived. Restore";
+    String detail = "Matter \"%s\" %s it to bill it.".formatted(locked.matterName(), verb);
+    int openLines = lineCount(draftOnOpen);
+    int lockedLines = lineCount(draftOnLocked);
+
+    // A manual line for the locked matter on the open matter's draft.
+    expectNamedRefusal(
+        mockMvc.perform(manualLineRequest(draftOnOpen, locked.matterId()).with(owner())),
+        lock,
+        detail);
+    // The locked matter's approved disbursement appended to the open matter's draft.
+    expectNamedRefusal(
+        mockMvc.perform(appendDisbursementRequest(draftOnOpen, approvedOnLocked).with(owner())),
+        lock,
+        detail);
+    // Any line on a draft that already bills the locked matter.
+    expectNamedRefusal(
+        mockMvc.perform(manualLineRequest(draftOnLocked, open.matterId()).with(owner())),
+        lock,
+        detail);
+
+    assertThat(lineCount(draftOnOpen)).isEqualTo(openLines);
+    assertThat(lineCount(draftOnLocked)).isEqualTo(lockedLines);
+  }
+
+  @Test
+  void addingLinesToADraft_onAnOpenMatter_works() throws Exception {
+    var f = fixtureOnActiveMatter("Draft lines open");
+    String approved = approve(createDisbursement(f.matterId(), "Counsel opinion"));
+    String draft = createFeeNote(f.timeEntryId());
+    mockMvc
+        .perform(manualLineRequest(draft, f.matterId()).with(owner()))
+        .andExpect(status().isCreated());
+    mockMvc
+        .perform(appendDisbursementRequest(draft, approved).with(owner()))
+        .andExpect(status().isOk());
+    assertThat(lineCount(draft)).isEqualTo(3);
   }
 
   // ── Kept open: a payment on a fee note already issued ──
@@ -344,6 +395,56 @@ class BillingClosedMatterGuardIntegrationTest {
             .andReturn();
     List<?> ids = JsonPath.read(result.getResponse().getContentAsString(), "$[*].id");
     return ids.size();
+  }
+
+  private String approve(String disbursementId) throws Exception {
+    mockMvc
+        .perform(post("/api/legal/disbursements/" + disbursementId + "/submit").with(owner()))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/legal/disbursements/" + disbursementId + "/approve")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"notes\":\"Approved\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.approvalStatus").value("APPROVED"));
+    return disbursementId;
+  }
+
+  private MockHttpServletRequestBuilder manualLineRequest(String feeNoteId, UUID matterId) {
+    return post("/api/invoices/" + feeNoteId + "/lines")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(
+            "{\"matterId\":\"%s\",\"description\":\"Consultation\",\"quantity\":1,\"unitPrice\":500}"
+                .formatted(matterId));
+  }
+
+  private MockHttpServletRequestBuilder appendDisbursementRequest(
+      String feeNoteId, String disbursementId) {
+    return post("/api/invoices/" + feeNoteId + "/disbursement-lines")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"disbursementIds\":[\"%s\"]}".formatted(disbursementId));
+  }
+
+  private int lineCount(String feeNoteId) throws Exception {
+    var result =
+        mockMvc
+            .perform(get("/api/invoices/" + feeNoteId).with(owner()))
+            .andExpect(status().isOk())
+            .andReturn();
+    List<?> lines = JsonPath.read(result.getResponse().getContentAsString(), "$.lines[*].id");
+    return lines.size();
+  }
+
+  private static void expectNamedRefusal(
+      org.springframework.test.web.servlet.ResultActions result, String lock, String detail)
+      throws Exception {
+    result
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value(refusalTitle(lock)))
+        .andExpect(jsonPath("$.detail").value(detail));
   }
 
   private MockHttpServletRequestBuilder budgetRequest(UUID matterId) {

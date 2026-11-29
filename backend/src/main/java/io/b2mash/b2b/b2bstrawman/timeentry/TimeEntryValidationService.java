@@ -15,7 +15,8 @@ import org.springframework.stereotype.Service;
  *
  * <p>Founder ruling 2026-11-29: closing a matter locks new work until it is reopened, so every time
  * recording write on a CLOSED or ARCHIVED matter is refused here ({@link
- * ProjectLifecycleGuard#requireNotClosed}, which also holds the matter row FOR SHARE until commit).
+ * ProjectLifecycleGuard#requireNotClosed}, which also holds the matter row FOR KEY SHARE until
+ * commit).
  */
 @Service
 class TimeEntryValidationService {
@@ -46,7 +47,7 @@ class TimeEntryValidationService {
 
   /**
    * Validates that the matter is neither CLOSED nor ARCHIVED and that any linked customer permits
-   * time entry creation. Must be the transaction's first load of the matter.
+   * time entry creation.
    */
   void validateProjectAndCustomer(UUID projectId) {
     projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_LOG);
@@ -74,7 +75,9 @@ class TimeEntryValidationService {
     projectLifecycleGuard.requireNoneClosed(projectIds, CLOSED_MATTER_LOG);
   }
 
-  /** {@code true} when the matter is CLOSED or ARCHIVED (read FOR SHARE); for skip semantics. */
+  /**
+   * {@code true} when the matter is CLOSED or ARCHIVED (read FOR KEY SHARE); for skip semantics.
+   */
   boolean isMatterClosed(UUID projectId) {
     return projectLifecycleGuard.isClosed(projectId);
   }

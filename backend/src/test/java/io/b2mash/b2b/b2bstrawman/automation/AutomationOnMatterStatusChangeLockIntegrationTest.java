@@ -33,12 +33,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Review finding (closed-matter lock, 2026-11-29): an automation rule "matter status changed →
+ * Review finding (closed-matter lock, 2026-11-29): an automation rule "matter status changed ->
  * create task" runs synchronously inside the transaction that changed the matter's status, with the
- * action in its own REQUIRES_NEW transaction. The task guard reads the matter FOR SHARE, so if the
- * status change were already flushed (the row write-locked) the action would wait on its own caller
- * — a hang Postgres cannot detect across two connections. These transitions must still complete,
- * and the archive must not end up with a task created on the now-archived matter.
+ * action in its own REQUIRES_NEW transaction, and the action's task guard reads the matter FOR KEY
+ * SHARE. That does not conflict with the caller's status UPDATE, so complete / archive / restore
+ * with such a rule must still complete (no wait on its own caller).
  */
 @SpringBootTest
 @AutoConfigureMockMvc

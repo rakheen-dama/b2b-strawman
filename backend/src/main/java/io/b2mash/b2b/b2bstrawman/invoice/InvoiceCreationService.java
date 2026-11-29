@@ -166,7 +166,7 @@ public class InvoiceCreationService {
   @Transactional
   public InvoiceResponse createDraft(CreateInvoiceRequest request, UUID createdBy) {
     // No new fee note on a CLOSED or ARCHIVED matter: every matter the requested time, expenses and
-    // disbursements belong to is locked FOR SHARE (first load of each) and checked before anything
+    // disbursements belong to is read FOR KEY SHARE and checked before anything
     // is written. A fee note on several matters names the locked one.
     projectLifecycleGuard.requireNoneClosed(matterIdsOf(request), CLOSED_MATTER_CHANGE);
     var customer = validateInvoicePrerequisites(request.clientId());
@@ -337,6 +337,17 @@ public class InvoiceCreationService {
               + invoice.getStatus()
               + ")");
     }
+
+    // Adding a closed matter's disbursements to a draft, or adding to a draft that already bills a
+    // closed matter, is billing that matter (founder ruling 2026-11-29): refused, naming it.
+    var matterIds = new HashSet<>(lineRepository.findDistinctProjectIdsByInvoiceId(invoiceId));
+    if (disbursementIds != null && !disbursementIds.isEmpty()) {
+      disbursementRepository
+          .findAllById(disbursementIds)
+          .forEach(disbursement -> matterIds.add(disbursement.getProjectId()));
+    }
+    matterIds.remove(null);
+    projectLifecycleGuard.requireNoneClosed(matterIds, CLOSED_MATTER_CHANGE);
 
     int nextSortOrder = lineRepository.findMaxSortOrderByInvoiceId(invoiceId).orElse(-1) + 1;
 
@@ -514,6 +525,15 @@ public class InvoiceCreationService {
       throw new ResourceConflictException(
           "Fee note not editable", "Line items can only be added to draft fee notes");
     }
+
+    // A line for a closed matter, or a line on a draft that already bills a closed matter, is
+    // billing that matter (founder ruling 2026-11-29): refused, naming it.
+    var matterIds = new HashSet<>(lineRepository.findDistinctProjectIdsByInvoiceId(invoiceId));
+    if (request.matterId() != null) {
+      matterIds.add(request.matterId());
+    }
+    matterIds.remove(null);
+    projectLifecycleGuard.requireNoneClosed(matterIds, CLOSED_MATTER_CHANGE);
 
     // G88-M10: a line added without an explicit sortOrder goes after the existing lines (the
     // max + 1 rule of appendDisbursementLinesToInvoice); defaulting to 0 tied it with line one.

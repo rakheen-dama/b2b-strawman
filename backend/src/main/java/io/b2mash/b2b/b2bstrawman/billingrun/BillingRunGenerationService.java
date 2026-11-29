@@ -143,7 +143,8 @@ public class BillingRunGenerationService {
                   // Founder ruling 2026-11-29: a CLOSED or ARCHIVED matter is not billed. Its
                   // entries are left out of this client's fee note (they stay unbilled); when
                   // nothing else is selected the item is skipped (EXCLUDED, with the reason)
-                  // instead of failing the run. Each matter is read FOR SHARE before anything is
+                  // instead of failing the run. Each matter is read FOR KEY SHARE before anything
+                  // is
                   // written, so an open one cannot close before this fee note commits.
                   var entryMatters = selectionService.resolveSelectedEntryMatters(freshItem);
                   Set<UUID> lockedMatters = lockedMattersOf(entryMatters.values());
@@ -164,7 +165,9 @@ public class BillingRunGenerationService {
                         && timeEntryIds.isEmpty()
                         && expenseIds.isEmpty()
                         && disbursementIds.isEmpty()) {
-                      freshItem.excludeForLockedMatters(skipReason(lockedMatters));
+                      freshItem.excludeForLockedMatters(
+                          BillingRunSelectionService.lockedMattersSkipReason(
+                              matterNames(lockedMatters)));
                       billingRunItemRepository.save(freshItem);
                       return ItemOutcome.SKIPPED;
                     }
@@ -195,6 +198,13 @@ public class BillingRunGenerationService {
                   invoiceRepository.save(invoice);
 
                   freshItem.markGenerated(invoiceResponse.id());
+                  if (!lockedMatters.isEmpty()) {
+                    // Part of the client's work was left out: say so on the item, not a bare
+                    // GENERATED.
+                    freshItem.setFailureReason(
+                        BillingRunSelectionService.lockedMattersPartialNote(
+                            matterNames(lockedMatters)));
+                  }
                   billingRunItemRepository.save(freshItem);
 
                   return new ItemOutcome(invoiceResponse.total(), false);
@@ -451,7 +461,7 @@ public class BillingRunGenerationService {
     static final ItemOutcome SKIPPED = new ItemOutcome(null, true);
   }
 
-  /** The CLOSED or ARCHIVED matters among these, each read FOR SHARE, in id order. */
+  /** The CLOSED or ARCHIVED matters among these, each read FOR KEY SHARE, in id order. */
   private Set<UUID> lockedMattersOf(Collection<UUID> matterIds) {
     var locked = new LinkedHashSet<UUID>();
     for (UUID matterId : new TreeSet<>(matterIds)) {
@@ -467,14 +477,11 @@ public class BillingRunGenerationService {
     return entryIds.stream().filter(id -> !lockedMatters.contains(entryMatters.get(id))).toList();
   }
 
-  private String skipReason(Set<UUID> lockedMatters) {
-    String names =
-        projectRepository.findAllById(lockedMatters).stream()
-            .map(Project::getName)
-            .sorted()
-            .collect(Collectors.joining(", "));
-    return truncate(
-        "Skipped: every selected entry is on a closed or archived matter (" + names + ").", 1000);
+  private String matterNames(Set<UUID> lockedMatters) {
+    return projectRepository.findAllById(lockedMatters).stream()
+        .map(Project::getName)
+        .sorted()
+        .collect(Collectors.joining(", "));
   }
 
   private String truncate(String text, int maxLength) {

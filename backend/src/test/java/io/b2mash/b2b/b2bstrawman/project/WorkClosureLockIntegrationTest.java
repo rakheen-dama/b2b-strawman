@@ -50,14 +50,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Founder ruling 2026-11-29 race: new work and a matter closure on the same matter must not both
- * succeed on stale reads. The work guard reads the matter {@code FOR SHARE}; closure reads it
+ * succeed on stale reads. The work guard reads the matter {@code FOR KEY SHARE}; closure reads it
  * {@code FOR UPDATE} before re-running its gates. Whichever is second waits for the first to commit
  * and sees its outcome.
  *
- * <p>These run as an org owner on purpose: the owner's access check used to load the matter ({@code
- * findById}) before the guard, so the guard's locked read returned the stale, cached ACTIVE status
- * and the time entry landed on the just-closed matter. The access check now only asks whether the
- * matter exists, so the guard is the transaction's first load of it.
+ * <p>These run as an org owner on purpose: the owner's access check loads the matter entity before
+ * the guard. The guard reads the status as a locked scalar, not the cached entity, so the time
+ * entry is still refused once the closure commits.
  */
 @SpringBootTest
 @AutoConfigureMockMvc

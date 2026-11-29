@@ -20,6 +20,7 @@ import io.b2mash.b2b.b2bstrawman.member.ProjectAccess;
 import io.b2mash.b2b.b2bstrawman.member.ProjectAccessService;
 import io.b2mash.b2b.b2bstrawman.member.ProjectMemberRepository;
 import io.b2mash.b2b.b2bstrawman.multitenancy.ActorContext;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.testutil.TestIds;
 import io.b2mash.b2b.b2bstrawman.timeentry.TimeEntryRepository;
@@ -56,6 +57,8 @@ class TaskServiceTest {
   @Mock private ProjectRepository projectRepository;
   @Mock private TimeEntryRepository timeEntryRepository;
   @Mock private PortalTaskEventPublisher portalTaskEventPublisher;
+  // deleteTask now refuses a CLOSED / ARCHIVED matter (TaskClosedMatterGuardIntegrationTest).
+  @Mock private ProjectLifecycleGuard projectLifecycleGuard;
   @Spy private Clock clock = Clock.system(KaziTime.ZONE);
   @InjectMocks private TaskService service;
 

@@ -33,6 +33,8 @@ interface CustomerDetailData {
 interface CherryPickCustomerDetailProps {
   itemId: string;
   isExcluded: boolean;
+  /** Excluded because all its work is on closed / archived matters: shown, never re-included. */
+  lockedReason?: string | null;
   data: CustomerDetailData | undefined;
   currency: string;
   subtotal: number;
@@ -46,6 +48,7 @@ interface CherryPickCustomerDetailProps {
 export function CherryPickCustomerDetail({
   itemId,
   isExcluded,
+  lockedReason = null,
   data,
   currency,
   subtotal,
@@ -59,7 +62,14 @@ export function CherryPickCustomerDetail({
     <div className="border-t border-slate-200 p-4 dark:border-slate-700">
       {/* Exclude/Include Button */}
       <div className="mb-4 flex justify-end">
-        {isExcluded ? (
+        {isExcluded && lockedReason ? (
+          <p
+            className="text-sm text-slate-600 dark:text-slate-400"
+            data-testid={`cherry-pick-locked-${itemId}`}
+          >
+            {lockedReason} Reopen the matter to bill it.
+          </p>
+        ) : isExcluded ? (
           <Button variant="outline" size="sm" onClick={() => onInclude(itemId)}>
             Include Client
           </Button>

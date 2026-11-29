@@ -2,9 +2,8 @@ package io.b2mash.b2b.b2bstrawman.automation;
 
 import static io.b2mash.b2b.b2bstrawman.testutil.TestCustomerFactory.createActiveCustomer;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.assertj.core.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
@@ -18,12 +17,20 @@ import io.b2mash.b2b.b2bstrawman.task.TaskRepository;
 import io.b2mash.b2b.b2bstrawman.task.TaskStatus;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
@@ -56,9 +63,19 @@ class AutomationInsideGuardedWriteLockIntegrationTest {
   @Autowired private AutomationActionRepository actionRepository;
   @Autowired private TransactionTemplate transactionTemplate;
 
-  /** The classic rule: when a task is DONE, set the matter COMPLETED. */
+  @Autowired
+  @Qualifier("migrationDataSource")
+  private DataSource migrationDataSource;
+
+  /**
+   * The classic rule: when a task is DONE, set the matter COMPLETED. It does not hang, but the
+   * action fails: its own transaction cannot see the caller's uncommitted DONE task, so {@code
+   * completeProject} still counts it open and the matter stays ACTIVE. Pre-existing, not a lock
+   * effect; follow-up: run automation after the caller commits (PR #1912 follow-ups).
+   */
   @Test
-  void taskCompleted_ruleSetsMatterCompleted_completesWithinBound() throws Exception {
+  void taskCompleted_ruleSetsMatterCompleted_doesNotHang_butTheActionCannotSeeTheUncommittedTask()
+      throws Exception {
     completeTaskUnderRule("org_auto_guard_lock_completed", "COMPLETED");
   }
 
@@ -112,14 +129,41 @@ class AutomationInsideGuardedWriteLockIntegrationTest {
                               null));
                     }));
 
-    assertTimeoutPreemptively(
-        BOUND,
-        () ->
-            mockMvc
-                .perform(
-                    patch("/api/tasks/" + taskId[0] + "/complete")
-                        .with(TestJwtFactory.ownerJwt(orgId, owner)))
-                .andExpect(status().isOk()));
+    var completion =
+        CompletableFuture.supplyAsync(
+            () -> {
+              try {
+                return mockMvc
+                    .perform(
+                        patch("/api/tasks/" + taskId[0] + "/complete")
+                            .with(TestJwtFactory.ownerJwt(orgId, owner)))
+                    .andReturn()
+                    .getResponse()
+                    .getStatus();
+              } catch (Exception e) {
+                throw new IllegalStateException(e);
+              }
+            },
+            runnable -> Thread.ofPlatform().start(runnable));
+    try {
+      assertThat(completion.get(BOUND.toSeconds(), TimeUnit.SECONDS)).isEqualTo(200);
+    } catch (TimeoutException e) {
+      fail(
+          "Completing the task did not finish within %s: the automation action waits on its caller",
+          BOUND);
+    } finally {
+      // A regression leaves the guarded transaction and the action's REQUIRES_NEW one stuck on each
+      // other (Postgres does not see it); terminate the waiting action's backend so the pool
+      // recovers for the next test class (the pattern of MatterRowLockModeIntegrationTest).
+      if (!completion.isDone()) {
+        terminateSessionsWaitingOnAMatterRow();
+        try {
+          completion.get(30, TimeUnit.SECONDS);
+        } catch (Exception ignored) {
+          // the test has already failed
+        }
+      }
+    }
 
     ScopedValue.where(RequestScopes.TENANT_ID, schema)
         .run(
@@ -139,5 +183,18 @@ class AutomationInsideGuardedWriteLockIntegrationTest {
                                   ? ProjectStatus.ARCHIVED
                                   : ProjectStatus.ACTIVE);
                     }));
+  }
+
+  /** Terminates this database's sessions blocked on a row lock while touching {@code projects}. */
+  private void terminateSessionsWaitingOnAMatterRow() throws SQLException {
+    try (Connection c = migrationDataSource.getConnection();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+                    + " WHERE datname = current_database() AND pid <> pg_backend_pid()"
+                    + " AND wait_event_type = 'Lock' AND cardinality(pg_blocking_pids(pid)) > 0"
+                    + " AND query ILIKE '%projects%'")) {
+      ps.executeQuery().close();
+    }
   }
 }

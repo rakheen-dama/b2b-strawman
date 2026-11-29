@@ -254,6 +254,7 @@ public class DisbursementService {
   public DisbursementResponse submitForApproval(UUID id) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.submitForApproval();
     } catch (IllegalStateException e) {
@@ -276,6 +277,7 @@ public class DisbursementService {
   public DisbursementResponse approve(UUID id, UUID approverId, String notes) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.approve(approverId, notes);
     } catch (IllegalStateException e) {
@@ -307,6 +309,7 @@ public class DisbursementService {
   public DisbursementResponse reject(UUID id, UUID approverId, String notes) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.reject(approverId, notes);
     } catch (IllegalStateException e) {
@@ -342,6 +345,7 @@ public class DisbursementService {
           "Write-off reason required", "reason must not be null or blank");
     }
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.writeOff(reason);
     } catch (IllegalStateException e) {
@@ -369,6 +373,7 @@ public class DisbursementService {
   public DisbursementResponse restore(UUID id) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.restore();
     } catch (IllegalStateException e) {
@@ -475,6 +480,7 @@ public class DisbursementService {
       throw new InvalidStateException("Receipt required", "Uploaded file must not be empty");
     }
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     var actorId = RequestScopes.requireMemberId();
 
     byte[] bytes;

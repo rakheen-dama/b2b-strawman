@@ -128,21 +128,19 @@ export function BudgetPanel({
           </h3>
           <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
         </div>
-        {canManage && (
+        {canManage && !readOnly && (
           <div className="flex gap-2">
-            {!readOnly && (
-              <BudgetConfigDialog
-                slug={slug}
-                projectId={projectId}
-                existing={budget}
-                defaultCurrency={defaultCurrency}
-              >
-                <Button variant="outline" size="sm">
-                  <Pencil className="mr-1.5 size-4" />
-                  Edit
-                </Button>
-              </BudgetConfigDialog>
-            )}
+            <BudgetConfigDialog
+              slug={slug}
+              projectId={projectId}
+              existing={budget}
+              defaultCurrency={defaultCurrency}
+            >
+              <Button variant="outline" size="sm">
+                <Pencil className="mr-1.5 size-4" />
+                Edit
+              </Button>
+            </BudgetConfigDialog>
             <DeleteBudgetDialog slug={slug} projectId={projectId}>
               <Button
                 variant="ghost"

@@ -555,6 +555,9 @@ public class TimeEntryService {
    * <p>The billed guard in {@link #updateTimeEntry} correctly prevents changes to financial fields
    * (hours, rate, date) after invoicing — but description polish on drafts is safe and intentional.
    *
+   * <p>Deliberately not refused on a CLOSED or ARCHIVED matter (PR #1912): it changes only the
+   * narrative of time already on a fee note, not the work or the amount.
+   *
    * @param timeEntryId the time entry to update
    * @param description the new polished description
    * @param actor the actor performing the update (must have edit permission)

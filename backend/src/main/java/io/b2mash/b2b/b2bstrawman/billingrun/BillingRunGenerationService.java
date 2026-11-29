@@ -173,6 +173,17 @@ public class BillingRunGenerationService {
                     }
                   }
 
+                  if (timeEntryIds.isEmpty() && expenseIds.isEmpty() && disbursementIds.isEmpty()) {
+                    // Never an empty draft: an item with nothing selected is skipped.
+                    freshItem.excludeForLockedMatters(
+                        freshItem.getFailureReason() != null
+                                && freshItem.getFailureReason().startsWith("Skipped:")
+                            ? freshItem.getFailureReason()
+                            : BillingRunSelectionService.NOTHING_SELECTED_REASON);
+                    billingRunItemRepository.save(freshItem);
+                    return ItemOutcome.SKIPPED;
+                  }
+
                   freshItem.markGenerating();
                   billingRunItemRepository.save(freshItem);
 

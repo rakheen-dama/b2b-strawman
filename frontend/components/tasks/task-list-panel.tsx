@@ -329,6 +329,7 @@ export function TaskListPanel({
       fieldDefinitions={fieldDefinitions}
       fieldGroups={fieldGroups}
       groupMembers={groupMembers}
+      readOnly={readOnly}
     />
   );
 

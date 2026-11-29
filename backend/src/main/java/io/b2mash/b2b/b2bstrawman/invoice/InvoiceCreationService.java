@@ -258,6 +258,24 @@ public class InvoiceCreationService {
   }
 
   /**
+   * Founder ruling 2026-11-29: a draft fee note that bills a CLOSED or ARCHIVED matter cannot be
+   * edited (header, lines) or added to — that is billing the matter. Refuses, naming the matter, if
+   * any matter the draft already bills, or any of {@code addedMatters}, is locked. Approved and
+   * sent fee notes are not drafts and keep their transitions (payments, voids, reminders, send).
+   *
+   * <p>Take-on brought-forward fee notes (Phase 93) do not go through here: they record historic
+   * balances and are allowed on a closed matter (orchestrator decision, PR #1912).
+   */
+  private void requireDraftMattersOpen(UUID invoiceId, Set<UUID> addedMatters) {
+    var matterIds = new HashSet<UUID>(lineRepository.findDistinctProjectIdsByInvoiceId(invoiceId));
+    if (addedMatters != null) {
+      matterIds.addAll(addedMatters);
+    }
+    matterIds.remove(null);
+    projectLifecycleGuard.requireNoneClosed(matterIds, CLOSED_MATTER_CHANGE);
+  }
+
+  /**
    * The matters a draft request draws on: its time entries' tasks, its expenses and its
    * disbursements. Unknown ids are left out (the line builders below report them).
    */
@@ -340,14 +358,13 @@ public class InvoiceCreationService {
 
     // Adding a closed matter's disbursements to a draft, or adding to a draft that already bills a
     // closed matter, is billing that matter (founder ruling 2026-11-29): refused, naming it.
-    var matterIds = new HashSet<>(lineRepository.findDistinctProjectIdsByInvoiceId(invoiceId));
+    var addedMatters = new HashSet<UUID>();
     if (disbursementIds != null && !disbursementIds.isEmpty()) {
       disbursementRepository
           .findAllById(disbursementIds)
-          .forEach(disbursement -> matterIds.add(disbursement.getProjectId()));
+          .forEach(disbursement -> addedMatters.add(disbursement.getProjectId()));
     }
-    matterIds.remove(null);
-    projectLifecycleGuard.requireNoneClosed(matterIds, CLOSED_MATTER_CHANGE);
+    requireDraftMattersOpen(invoiceId, addedMatters);
 
     int nextSortOrder = lineRepository.findMaxSortOrderByInvoiceId(invoiceId).orElse(-1) + 1;
 
@@ -387,6 +404,7 @@ public class InvoiceCreationService {
         invoiceRepository
             .findById(invoiceId)
             .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.FEE_NOTE, invoiceId));
+    requireDraftMattersOpen(invoiceId, null);
 
     if (request.taxAmount() != null
         && lineRepository.existsByInvoiceIdAndTaxRateIdIsNotNull(invoiceId)) {
@@ -528,12 +546,8 @@ public class InvoiceCreationService {
 
     // A line for a closed matter, or a line on a draft that already bills a closed matter, is
     // billing that matter (founder ruling 2026-11-29): refused, naming it.
-    var matterIds = new HashSet<>(lineRepository.findDistinctProjectIdsByInvoiceId(invoiceId));
-    if (request.matterId() != null) {
-      matterIds.add(request.matterId());
-    }
-    matterIds.remove(null);
-    projectLifecycleGuard.requireNoneClosed(matterIds, CLOSED_MATTER_CHANGE);
+    requireDraftMattersOpen(
+        invoiceId, request.matterId() == null ? null : Set.of(request.matterId()));
 
     // G88-M10: a line added without an explicit sortOrder goes after the existing lines (the
     // max + 1 rule of appendDisbursementLinesToInvoice); defaulting to 0 tied it with line one.
@@ -636,6 +650,7 @@ public class InvoiceCreationService {
         invoiceRepository
             .findById(invoiceId)
             .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.FEE_NOTE, invoiceId));
+    requireDraftMattersOpen(invoiceId, null);
 
     if (invoice.getStatus() != InvoiceStatus.DRAFT) {
       throw new ResourceConflictException(
@@ -694,6 +709,7 @@ public class InvoiceCreationService {
         invoiceRepository
             .findById(invoiceId)
             .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.FEE_NOTE, invoiceId));
+    requireDraftMattersOpen(invoiceId, null);
 
     if (invoice.getStatus() != InvoiceStatus.DRAFT) {
       throw new ResourceConflictException(

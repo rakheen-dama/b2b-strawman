@@ -3,7 +3,9 @@ package io.b2mash.b2b.b2bstrawman.invoice;
 import static io.b2mash.b2b.b2bstrawman.testutil.TestMatterLockHelper.expectRefused;
 import static io.b2mash.b2b.b2bstrawman.testutil.TestMatterLockHelper.refusalTitle;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -34,9 +36,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -275,6 +279,151 @@ class BillingClosedMatterGuardIntegrationTest {
         .andExpect(jsonPath("$.status").value("PAID"));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"CLOSED", "ARCHIVED"})
+  void feeEstimateDelete_onALockedMatter_isRefused_andTheEstimateStays(String lock)
+      throws Exception {
+    UUID matterId =
+        TestMatterLockHelper.createMatter(mockMvc, owner(), "Budget delete " + lock, clientId);
+    mockMvc.perform(budgetRequest(matterId).with(owner())).andExpect(status().isOk());
+    TestMatterLockHelper.lock(mockMvc, owner(), matterId, lock);
+
+    expectRefused(
+        mockMvc.perform(delete("/api/matters/" + matterId + "/budget").with(owner())),
+        lock,
+        BUDGET_CHANGE);
+
+    mockMvc
+        .perform(get("/api/matters/" + matterId + "/budget").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.budgetHours").value(10));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"CLOSED", "ARCHIVED"})
+  void everyDisbursementTransition_onALockedMatter_isRefused_andChangesNothing(String lock)
+      throws Exception {
+    var d = disbursementsInEveryState("Disb transitions " + lock);
+    TestMatterLockHelper.lock(mockMvc, owner(), d.matterId(), lock);
+
+    for (var write : disbursementTransitions(d)) {
+      expectRefused(mockMvc.perform(write.with(owner())), lock, DISBURSEMENT_CHANGE);
+    }
+    expectRefused(
+        mockMvc.perform(
+            post("/api/legal/disbursements/" + d.pending() + "/reject")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"notes\":\"No\"}")),
+        lock,
+        DISBURSEMENT_CHANGE);
+
+    expectDisbursement(d.draft(), "DRAFT", "UNBILLED");
+    expectDisbursement(d.pending(), "PENDING_APPROVAL", "UNBILLED");
+    expectDisbursement(d.toWriteOff(), "DRAFT", "UNBILLED");
+    expectDisbursement(d.writtenOff(), "DRAFT", "WRITTEN_OFF");
+    mockMvc
+        .perform(get("/api/legal/disbursements/" + d.draft()).with(owner()))
+        .andExpect(jsonPath("$.receiptDocumentId").doesNotExist());
+  }
+
+  @Test
+  void everyDisbursementTransition_onAnOpenMatter_works() throws Exception {
+    var d = disbursementsInEveryState("Disb transitions open");
+    for (var write : disbursementTransitions(d)) {
+      mockMvc.perform(write.with(owner())).andExpect(status().isOk());
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"CLOSED", "ARCHIVED"})
+  void aDraftThatSurvivesAClose_cannotBeEditedApprovedOrSent(String lock) throws Exception {
+    var f = fixtureOnActiveMatter("Surviving draft " + lock);
+    String draft = createFeeNote(f.timeEntryId());
+    String lineId = firstLineId(draft);
+    TestMatterLockHelper.lock(mockMvc, owner(), f.matterId(), lock);
+    String verb = "CLOSED".equals(lock) ? "is closed. Reopen" : "is archived. Restore";
+    String detail = "Matter \"%s\" %s it to bill it.".formatted(f.matterName(), verb);
+
+    expectNamedRefusal(
+        mockMvc.perform(post("/api/invoices/" + draft + "/approve").with(owner())), lock, detail);
+    expectNamedRefusal(
+        mockMvc.perform(
+            put("/api/invoices/" + draft)
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"notes\":\"Changed after close\"}")),
+        lock,
+        detail);
+    expectNamedRefusal(
+        mockMvc.perform(
+            put("/api/invoices/" + draft + "/lines/" + lineId)
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"description\":\"Changed\",\"quantity\":2,\"unitPrice\":100}")),
+        lock,
+        detail);
+    expectNamedRefusal(
+        mockMvc.perform(delete("/api/invoices/" + draft + "/lines/" + lineId).with(owner())),
+        lock,
+        detail);
+    // A draft can only be sent once approved, and it cannot be approved.
+    mockMvc
+        .perform(post("/api/invoices/" + draft + "/send").with(owner()))
+        .andExpect(status().isConflict());
+
+    mockMvc
+        .perform(get("/api/invoices/" + draft).with(owner()))
+        .andExpect(jsonPath("$.status").value("DRAFT"))
+        .andExpect(jsonPath("$.notes").doesNotExist())
+        .andExpect(jsonPath("$.lines.length()").value(1));
+
+    TestMatterLockHelper.unlock(mockMvc, owner(), f.matterId(), lock);
+    mockMvc
+        .perform(post("/api/invoices/" + draft + "/approve").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("APPROVED"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"CLOSED", "ARCHIVED"})
+  void aSentFeeNote_onALockedMatter_stillTakesPayment(String lock) throws Exception {
+    var f = fixtureOnActiveMatter("Sent before close " + lock);
+    String feeNote = createFeeNote(f.timeEntryId());
+    mockMvc
+        .perform(post("/api/invoices/" + feeNote + "/approve").with(owner()))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/api/invoices/" + feeNote + "/send")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"overrideWarnings\": true}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("SENT"));
+    TestMatterLockHelper.lock(mockMvc, owner(), f.matterId(), lock);
+
+    // Founder ruling 2026-11-29: only DRAFT fee notes are locked; collecting on a sent one is not
+    // billing the matter.
+    var read =
+        mockMvc
+            .perform(get("/api/invoices/" + feeNote).with(owner()))
+            .andExpect(status().isOk())
+            .andReturn();
+    Number balance = JsonPath.read(read.getResponse().getContentAsString(), "$.balanceDue");
+    mockMvc
+        .perform(
+            post("/api/invoices/" + feeNote + "/payment")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"amount\": %s, \"paymentMethod\": \"EFT\", \"paymentReference\": \"EFT-%s\"}"
+                        .formatted(
+                            new java.math.BigDecimal(balance.toString()).toPlainString(), lock)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("PAID"));
+  }
+
   // ── ACTIVE / COMPLETED / reopened: unaffected ──
 
   @Test
@@ -445,6 +594,74 @@ class BillingClosedMatterGuardIntegrationTest {
         .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value(refusalTitle(lock)))
         .andExpect(jsonPath("$.detail").value(detail));
+  }
+
+  private record Disbursements(
+      UUID matterId, String draft, String pending, String toWriteOff, String writtenOff) {}
+
+  private Disbursements disbursementsInEveryState(String name) throws Exception {
+    UUID matterId = TestMatterLockHelper.createMatter(mockMvc, owner(), name, clientId);
+    String pending = createDisbursement(matterId, "Pending");
+    mockMvc
+        .perform(post("/api/legal/disbursements/" + pending + "/submit").with(owner()))
+        .andExpect(status().isOk());
+    String writtenOff = createDisbursement(matterId, "Written off");
+    mockMvc
+        .perform(
+            post("/api/legal/disbursements/" + writtenOff + "/write-off")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"reason\":\"Not recoverable\"}"))
+        .andExpect(status().isOk());
+    return new Disbursements(
+        matterId,
+        createDisbursement(matterId, "Draft"),
+        pending,
+        createDisbursement(matterId, "To write off"),
+        writtenOff);
+  }
+
+  /**
+   * Submit, approve, reject, write-off, restore and receipt upload, one per disbursement in the
+   * state it needs. approve and reject act on the same pending disbursement, so on an open matter
+   * only approve is sent (reject would find it approved).
+   */
+  private List<AbstractMockHttpServletRequestBuilder<?>> disbursementTransitions(Disbursements d) {
+    String base = "/api/legal/disbursements/";
+    var transitions = new java.util.ArrayList<AbstractMockHttpServletRequestBuilder<?>>();
+    transitions.add(post(base + d.draft() + "/submit"));
+    transitions.add(
+        post(base + d.pending() + "/approve")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"notes\":\"OK\"}"));
+    transitions.add(
+        post(base + d.toWriteOff() + "/write-off")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"reason\":\"Not recoverable\"}"));
+    transitions.add(post(base + d.writtenOff() + "/restore"));
+    transitions.add(
+        multipart(base + d.draft() + "/receipt")
+            .file(
+                new MockMultipartFile(
+                    "file", "receipt.pdf", "application/pdf", "%PDF-1.4 receipt".getBytes())));
+    return transitions;
+  }
+
+  private void expectDisbursement(String id, String approval, String billing) throws Exception {
+    mockMvc
+        .perform(get("/api/legal/disbursements/" + id).with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.approvalStatus").value(approval))
+        .andExpect(jsonPath("$.billingStatus").value(billing));
+  }
+
+  private String firstLineId(String feeNoteId) throws Exception {
+    var result =
+        mockMvc
+            .perform(get("/api/invoices/" + feeNoteId).with(owner()))
+            .andExpect(status().isOk())
+            .andReturn();
+    return JsonPath.read(result.getResponse().getContentAsString(), "$.lines[0].id");
   }
 
   private MockHttpServletRequestBuilder budgetRequest(UUID matterId) {

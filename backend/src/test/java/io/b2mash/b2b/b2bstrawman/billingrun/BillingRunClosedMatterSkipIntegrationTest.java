@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.billingrun;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -136,6 +137,23 @@ class BillingRunClosedMatterSkipIntegrationTest {
             "Skipped: every selected entry is on a closed or archived matter (Closed only).");
     assertThat(selectedTimeEntries(runId, (String) mixedPreview.get("id")))
         .containsExactly(openEntry);
+    // The frontend offers no Include for the locked-only client (and still does for the others).
+    assertThat(closedOnlyPreview.get("lockedMattersOnly")).isEqualTo(true);
+    assertThat(mixedPreview.get("lockedMattersOnly")).isEqualTo(false);
+
+    // The client with only locked work cannot be re-included (it would bill nothing).
+    mockMvc
+        .perform(
+            put("/api/billing-runs/" + runId + "/items/" + closedOnlyPreview.get("id") + "/include")
+                .with(owner()))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value("Nothing to bill"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "Skipped: every selected entry is on a closed or archived matter (Closed only)."
+                        + " Reopen the matter to bill it."));
 
     mockMvc
         .perform(post("/api/billing-runs/" + runId + "/generate").with(owner()))
@@ -161,6 +179,7 @@ class BillingRunClosedMatterSkipIntegrationTest {
         .isEqualTo(
             "Left out: work on closed or archived matters is not billed (Archived one, Closed one).");
     assertThat(closedOnlyItem.get("status")).isEqualTo("EXCLUDED");
+    assertThat(closedOnlyItem.get("invoiceId")).isNull();
     assertThat((String) closedOnlyItem.get("failureReason"))
         .isEqualTo(
             "Skipped: every selected entry is on a closed or archived matter (Closed only).");
@@ -182,6 +201,64 @@ class BillingRunClosedMatterSkipIntegrationTest {
     assertThat(invoiceIdOf(closedMatter, closedEntry)).isNull();
     assertThat(invoiceIdOf(archivedMatter, archivedEntry)).isNull();
     assertThat(invoiceIdOf(onlyMatter, onlyEntry)).isNull();
+  }
+
+  /**
+   * Never an empty draft: a client included again whose entries are all deselected is skipped at
+   * generation (EXCLUDED, with the reason) instead of getting a fee note with no lines.
+   */
+  @Test
+  void includeThenGenerate_withNothingSelected_skipsTheClient_andMakesNoDraft() throws Exception {
+    String may = "2026-05-12";
+    String client = createClient("Nothing Selected Client", "nothing_selected@test.com");
+    UUID matter = TestMatterLockHelper.createMatter(mockMvc, owner(), "Deselected", client);
+    String entry = logTime(matter, may);
+
+    String runId = createRun("May run", "2026-05-01", "2026-05-31");
+    var item = itemFor(previewItems(runId), client);
+    String itemId = (String) item.get("id");
+    assertThat(item.get("status")).isEqualTo("PENDING");
+    assertThat(item.get("lockedMattersOnly")).isEqualTo(false);
+
+    mockMvc
+        .perform(put("/api/billing-runs/" + runId + "/items/" + itemId + "/exclude").with(owner()))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(put("/api/billing-runs/" + runId + "/items/" + itemId + "/include").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("PENDING"));
+    mockMvc
+        .perform(
+            put("/api/billing-runs/" + runId + "/items/" + itemId + "/selections")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"selections\":[{\"entryType\":\"TIME_ENTRY\",\"entryId\":\"%s\",\"included\":false}]}"
+                        .formatted(entry)))
+        .andExpect(status().isOk());
+
+    mockMvc
+        .perform(post("/api/billing-runs/" + runId + "/generate").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalInvoices").value(0))
+        .andExpect(jsonPath("$.totalFailed").value(0));
+
+    var generated =
+        itemFor(
+            JsonPath.read(
+                mockMvc
+                    .perform(get("/api/billing-runs/" + runId + "/items").with(owner()))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString(),
+                "$"),
+            client);
+    assertThat(generated.get("status")).isEqualTo("EXCLUDED");
+    assertThat(generated.get("invoiceId")).isNull();
+    assertThat((String) generated.get("failureReason"))
+        .isEqualTo("Skipped: no entries are selected to bill.");
+    assertThat(invoiceIdOf(matter, entry)).isNull();
   }
 
   /**

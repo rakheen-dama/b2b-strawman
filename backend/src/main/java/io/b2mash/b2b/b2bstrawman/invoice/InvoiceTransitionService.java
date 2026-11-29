@@ -26,6 +26,7 @@ import io.b2mash.b2b.b2bstrawman.invoice.dto.InvoiceResponse;
 import io.b2mash.b2b.b2bstrawman.invoice.dto.SendInvoiceRequest;
 import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.settings.BillingSettings;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import io.b2mash.b2b.b2bstrawman.tax.TaxCalculationService;
@@ -36,6 +37,7 @@ import java.text.DecimalFormatSymbols;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -72,6 +74,7 @@ public class InvoiceTransitionService {
   private final InvoiceRenderingService invoiceRenderingService;
   private final PaymentReceiptService paymentReceiptService;
   private final Clock clock;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public InvoiceTransitionService(
       InvoiceRepository invoiceRepository,
@@ -90,7 +93,8 @@ public class InvoiceTransitionService {
       TaxCalculationService taxCalculationService,
       InvoiceRenderingService invoiceRenderingService,
       PaymentReceiptService paymentReceiptService,
-      Clock clock) {
+      Clock clock,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.invoiceRepository = invoiceRepository;
     this.lineRepository = lineRepository;
     this.timeEntryRepository = timeEntryRepository;
@@ -108,6 +112,7 @@ public class InvoiceTransitionService {
     this.invoiceRenderingService = invoiceRenderingService;
     this.paymentReceiptService = paymentReceiptService;
     this.clock = clock;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   @Transactional
@@ -116,6 +121,13 @@ public class InvoiceTransitionService {
         invoiceRepository
             .findById(invoiceId)
             .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.FEE_NOTE, invoiceId));
+
+    // Founder ruling 2026-11-29: a draft that bills a CLOSED or ARCHIVED matter cannot be
+    // approved (so it cannot be sent either: send takes APPROVED fee notes only). Refused, naming
+    // the matter. Fee notes already approved or sent keep their transitions.
+    projectLifecycleGuard.requireNoneClosed(
+        new HashSet<UUID>(lineRepository.findDistinctProjectIdsByInvoiceId(invoiceId)),
+        InvoiceCreationService.CLOSED_MATTER_CHANGE);
 
     var lines = lineRepository.findByInvoiceIdOrderBySortOrder(invoiceId);
     if (lines.isEmpty()) {

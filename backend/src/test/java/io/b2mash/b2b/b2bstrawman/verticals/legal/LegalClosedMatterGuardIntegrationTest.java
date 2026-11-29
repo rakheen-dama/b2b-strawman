@@ -46,9 +46,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Founder ruling 2026-11-29: closing a matter locks new work until it is reopened. On a CLOSED or
  * ARCHIVED matter, prescription trackers cannot be created, updated or interrupted, and information
- * requests cannot be created (ad hoc or from a template) or sent — each refused with a 400
- * ProblemDetail, nothing written. The daily prescription-warning job skips locked matters. ACTIVE
- * and COMPLETED matters are unaffected; reopening unlocks.
+ * requests cannot be created (ad hoc or from a template), sent or re-notified — each refused with a
+ * 400 ProblemDetail, nothing written. The daily prescription-warning job and the
+ * information-request reminder job skip locked matters. ACTIVE and COMPLETED matters are
+ * unaffected; reopening unlocks.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -71,6 +72,10 @@ class LegalClosedMatterGuardIntegrationTest {
   @Autowired private NotificationRepository notificationRepository;
   @Autowired private JdbcTemplate jdbcTemplate;
   @Autowired private CourtDateReminderJob reminderJob;
+
+  @Autowired
+  private io.b2mash.b2b.b2bstrawman.informationrequest.RequestReminderScheduler
+      requestReminderScheduler;
 
   private String schema;
   private UUID memberId;
@@ -139,13 +144,21 @@ class LegalClosedMatterGuardIntegrationTest {
     requestTemplateId = JsonPath.read(template.getResponse().getContentAsString(), "$.id");
   }
 
-  private record Fixture(UUID matterId, String tracker, String draftRequest) {}
+  private record Fixture(UUID matterId, String tracker, String draftRequest, String sentRequest) {}
 
   private Fixture fixtureOn(UUID matterId) throws Exception {
     return new Fixture(
         matterId,
         createTracker(matterId, LocalDate.now().minusYears(1)),
-        createDraftRequest(matterId));
+        createDraftRequest(matterId),
+        sendRequest(createDraftRequest(matterId)));
+  }
+
+  private String sendRequest(String requestId) throws Exception {
+    mockMvc
+        .perform(post("/api/information-requests/" + requestId + "/send").with(owner()))
+        .andExpect(status().isOk());
+    return requestId;
   }
 
   // ── CLOSED and ARCHIVED: refused, nothing changed ──
@@ -176,6 +189,12 @@ class LegalClosedMatterGuardIntegrationTest {
             post("/api/information-requests/" + f.draftRequest() + "/send").with(owner())),
         lock,
         REQUEST_CHANGE);
+    expectRefused(
+        mockMvc.perform(
+            post("/api/information-requests/" + f.sentRequest() + "/resend-notification")
+                .with(owner())),
+        lock,
+        REQUEST_CHANGE);
 
     mockMvc
         .perform(get("/api/prescription-trackers/" + f.tracker()).with(owner()))
@@ -183,7 +202,7 @@ class LegalClosedMatterGuardIntegrationTest {
         .andExpect(jsonPath("$.prescriptionType").value("GENERAL_3Y"))
         .andExpect(jsonPath("$.interruptionDate").doesNotExist());
     assertThat(trackerCount(f.matterId())).isEqualTo(1);
-    assertThat(requestStatuses(f.matterId())).containsExactly("DRAFT");
+    assertThat(requestStatuses(f.matterId())).containsExactlyInAnyOrder("DRAFT", "SENT");
   }
 
   @Test
@@ -258,6 +277,44 @@ class LegalClosedMatterGuardIntegrationTest {
         .perform(post("/api/information-requests/" + f.draftRequest() + "/send").with(owner()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("SENT"));
+    mockMvc
+        .perform(
+            post("/api/information-requests/" + f.sentRequest() + "/resend-notification")
+                .with(owner()))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  void requestReminderJob_skipsClosedAndArchivedMatters_remindsOnAnActiveOne() throws Exception {
+    UUID closed = createMatter("Closed reminder");
+    UUID archived = createMatter("Archived reminder");
+    UUID active = createMatter("Active reminder");
+    String onClosed = sendRequest(createDraftRequest(closed));
+    String onArchived = sendRequest(createDraftRequest(archived));
+    String onActive = sendRequest(createDraftRequest(active));
+    TestMatterLockHelper.lock(mockMvc, owner(), closed, "CLOSED");
+    TestMatterLockHelper.lock(mockMvc, owner(), archived, "ARCHIVED");
+    for (String id : List.of(onClosed, onArchived, onActive)) {
+      jdbcTemplate.update(
+          "UPDATE \"%s\".information_requests SET sent_at = ? WHERE id = ?::uuid".formatted(schema),
+          java.sql.Timestamp.from(
+              java.time.Instant.now().minus(30, java.time.temporal.ChronoUnit.DAYS)),
+          id);
+    }
+
+    requestReminderScheduler.checkRequestReminders();
+
+    assertThat(lastReminderOf(onClosed)).isNull();
+    assertThat(lastReminderOf(onArchived)).isNull();
+    assertThat(lastReminderOf(onActive)).isNotNull();
+  }
+
+  private Object lastReminderOf(String requestId) {
+    return jdbcTemplate.queryForObject(
+        "SELECT last_reminder_sent_at FROM \"%s\".information_requests WHERE id = ?::uuid"
+            .formatted(schema),
+        Object.class,
+        requestId);
   }
 
   // ── helpers ──

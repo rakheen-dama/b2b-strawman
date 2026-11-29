@@ -670,6 +670,7 @@ public class TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Only lead/admin/owner can delete tasks
     if (!access.canEdit()) {

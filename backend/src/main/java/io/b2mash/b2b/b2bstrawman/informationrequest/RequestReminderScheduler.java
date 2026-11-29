@@ -6,9 +6,11 @@ import io.b2mash.b2b.b2bstrawman.infrastructure.jobqueue.JobEnqueuer;
 import io.b2mash.b2b.b2bstrawman.infrastructure.jobqueue.JobQueueProperties;
 import io.b2mash.b2b.b2bstrawman.multitenancy.TenantScopedRunner;
 import io.b2mash.b2b.b2bstrawman.portal.PortalContactRepository;
+import io.b2mash.b2b.b2bstrawman.project.ProjectStatus;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -90,8 +92,11 @@ public class RequestReminderScheduler {
     var requests =
         transactionTemplate.execute(
             tx ->
-                informationRequestRepository.findByStatusIn(
-                    List.of(RequestStatus.SENT, RequestStatus.IN_PROGRESS)));
+                // Founder ruling 2026-11-29: no reminders for requests on a CLOSED or ARCHIVED
+                // matter (filtered in the query); client-level requests are still reminded.
+                informationRequestRepository.findForReminders(
+                    List.of(RequestStatus.SENT, RequestStatus.IN_PROGRESS),
+                    EnumSet.of(ProjectStatus.CLOSED, ProjectStatus.ARCHIVED)));
 
     if (requests == null || requests.isEmpty()) {
       return 0;

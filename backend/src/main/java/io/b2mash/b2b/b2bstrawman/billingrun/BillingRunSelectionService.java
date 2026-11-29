@@ -328,6 +328,17 @@ public class BillingRunSelectionService {
       throw new ResourceNotFoundException("BillingRunItem", billingRunItemId);
     }
 
+    // An item with no entry selections has nothing this run can bill: its client's unbilled work
+    // is all on CLOSED / ARCHIVED matters (left out at preview, founder ruling 2026-11-29).
+    // Re-including it would only produce an empty draft.
+    if (billingRunEntrySelectionRepository.findByBillingRunItemId(item.getId()).isEmpty()) {
+      throw new InvalidStateException(
+          "Nothing to bill",
+          item.getFailureReason() != null
+              ? item.getFailureReason() + " Reopen the matter to bill it."
+              : "This client has no entries this billing run can bill.");
+    }
+
     item.reInclude();
     item = billingRunItemRepository.save(item);
 
@@ -411,9 +422,21 @@ public class BillingRunSelectionService {
    * is CLOSED or ARCHIVED (founder ruling 2026-11-29); used by the preview and by generation.
    */
   static String lockedMattersSkipReason(String matterNames) {
-    return truncate(
-        "Skipped: every selected entry is on a closed or archived matter (" + matterNames + ").");
+    return truncate(LOCKED_MATTERS_SKIP_PREFIX + " (" + matterNames + ").");
   }
+
+  private static final String LOCKED_MATTERS_SKIP_PREFIX =
+      "Skipped: every selected entry is on a closed or archived matter";
+
+  /** True for an item skipped because all the work it could bill is on locked matters. */
+  static boolean isLockedMattersOnly(BillingRunItem item) {
+    return item.getStatus() == BillingRunItemStatus.EXCLUDED
+        && item.getFailureReason() != null
+        && item.getFailureReason().startsWith(LOCKED_MATTERS_SKIP_PREFIX);
+  }
+
+  /** The note on an item generation skips because none of its entries is selected. */
+  static final String NOTHING_SELECTED_REASON = "Skipped: no entries are selected to bill.";
 
   /** The note on an item billed without its CLOSED / ARCHIVED matters' work. */
   static String lockedMattersPartialNote(String matterNames) {
@@ -583,7 +606,8 @@ public class BillingRunSelectionService {
             hasIssues,
             issueReason,
             null,
-            item.getFailureReason());
+            item.getFailureReason(),
+            isLockedMattersOnly(item));
 
     return new PreviewItemResult(response, hasIssues, itemTotal);
   }
@@ -900,6 +924,7 @@ public class BillingRunSelectionService {
         hasIssues,
         item.getFailureReason(),
         item.getInvoiceId(),
-        item.getFailureReason());
+        item.getFailureReason(),
+        isLockedMattersOnly(item));
   }
 }

@@ -2,6 +2,7 @@ package io.b2mash.b2b.b2bstrawman.task;
 
 import static io.b2mash.b2b.b2bstrawman.testutil.TestMatterLockHelper.expectRefused;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -40,8 +41,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Founder ruling 2026-11-29: closing a matter locks new work until it is reopened. Every task write
- * (create, update, claim, release, complete, cancel, reopen, field groups) on a CLOSED or ARCHIVED
- * matter is refused with a 400 ProblemDetail and changes nothing; an ACTIVE or COMPLETED matter is
+ * (create, update, claim, release, complete, cancel, reopen, field groups, delete, and the
+ * checklist items' add / update / toggle / reorder / delete) on a CLOSED or ARCHIVED matter is
+ * refused with a 400 ProblemDetail and changes nothing; an ACTIVE or COMPLETED matter is
  * unaffected, and reopening (or restoring) the matter makes the writes work again.
  */
 @SpringBootTest
@@ -86,7 +88,11 @@ class TaskClosedMatterGuardIntegrationTest {
       String toComplete,
       String toCancel,
       String toReopen,
-      String toSetFieldGroups) {}
+      String toSetFieldGroups,
+      String toDelete,
+      String checklistTask,
+      String itemA,
+      String itemB) {}
 
   private Fixture fixtureOnActiveMatter(String name) throws Exception {
     return fixtureOn(createMatter(name));
@@ -102,6 +108,7 @@ class TaskClosedMatterGuardIntegrationTest {
     mockMvc
         .perform(patch("/api/tasks/" + toReopen + "/complete").with(owner()))
         .andExpect(status().isOk());
+    String checklistTask = createTask(matterId, "Checklist");
     return new Fixture(
         matterId,
         createTask(matterId, "Update me"),
@@ -110,7 +117,11 @@ class TaskClosedMatterGuardIntegrationTest {
         toComplete,
         createTask(matterId, "Cancel me"),
         toReopen,
-        createTask(matterId, "Field groups"));
+        createTask(matterId, "Field groups"),
+        createTask(matterId, "Delete me"),
+        checklistTask,
+        addItem(checklistTask, "Item A", 0),
+        addItem(checklistTask, "Item B", 1));
   }
 
   private Map<String, MockHttpServletRequestBuilder> writes(Fixture f) {
@@ -135,6 +146,25 @@ class TaskClosedMatterGuardIntegrationTest {
         put("/api/tasks/" + f.toSetFieldGroups() + "/field-groups")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"appliedFieldGroups\":[]}"));
+    String items = "/api/tasks/" + f.checklistTask() + "/items";
+    writes.put(
+        "itemAdd",
+        post(items)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"title\":\"Item C\",\"sortOrder\":2}"));
+    writes.put(
+        "itemUpdate",
+        put(items + "/" + f.itemA())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"title\":\"Item A (renamed)\",\"sortOrder\":0}"));
+    writes.put("itemToggle", put(items + "/" + f.itemA() + "/toggle"));
+    writes.put(
+        "itemReorder",
+        put(items + "/reorder")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"orderedIds\":[\"%s\",\"%s\"]}".formatted(f.itemB(), f.itemA())));
+    writes.put("itemDelete", delete(items + "/" + f.itemB()));
+    writes.put("deleteTask", delete("/api/tasks/" + f.toDelete()));
     return writes;
   }
 
@@ -159,6 +189,10 @@ class TaskClosedMatterGuardIntegrationTest {
     expectTask(f.toComplete(), "IN_PROGRESS", "Complete me", true);
     expectTask(f.toCancel(), "OPEN", "Cancel me", false);
     expectTask(f.toReopen(), "DONE", "Reopen me", true);
+    expectTask(f.toDelete(), "OPEN", "Delete me", false);
+    List<Map<String, Object>> items = itemsOf(f.checklistTask());
+    assertThat(items).extracting(i -> i.get("title")).containsExactly("Item A", "Item B");
+    assertThat(items).extracting(i -> i.get("completed")).containsExactly(false, false);
   }
 
   @ParameterizedTest
@@ -225,7 +259,45 @@ class TaskClosedMatterGuardIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("OPEN"));
     mockMvc.perform(writes.get("fieldGroups").with(owner())).andExpect(status().isOk());
-    assertThat(countTasks(f.matterId())).isEqualTo(before + 1);
+    mockMvc.perform(writes.get("itemReorder").with(owner())).andExpect(status().isOk());
+    mockMvc.perform(writes.get("itemAdd").with(owner())).andExpect(status().isCreated());
+    mockMvc
+        .perform(writes.get("itemUpdate").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.title").value("Item A (renamed)"));
+    mockMvc
+        .perform(writes.get("itemToggle").with(owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.completed").value(true));
+    mockMvc.perform(writes.get("itemDelete").with(owner())).andExpect(status().isNoContent());
+    mockMvc.perform(writes.get("deleteTask").with(owner())).andExpect(status().isNoContent());
+    // One task created, one deleted.
+    assertThat(countTasks(f.matterId())).isEqualTo(before);
+    assertThat(itemsOf(f.checklistTask()))
+        .extracting(i -> i.get("title"))
+        .containsExactlyInAnyOrder("Item A (renamed)", "Item C");
+  }
+
+  private String addItem(String taskId, String title, int sortOrder) throws Exception {
+    var result =
+        mockMvc
+            .perform(
+                post("/api/tasks/" + taskId + "/items")
+                    .with(owner())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"title\":\"%s\",\"sortOrder\":%d}".formatted(title, sortOrder)))
+            .andExpect(status().isCreated())
+            .andReturn();
+    return JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+  }
+
+  private List<Map<String, Object>> itemsOf(String taskId) throws Exception {
+    var result =
+        mockMvc
+            .perform(get("/api/tasks/" + taskId + "/items").with(owner()))
+            .andExpect(status().isOk())
+            .andReturn();
+    return JsonPath.read(result.getResponse().getContentAsString(), "$");
   }
 
   // ── helpers ──

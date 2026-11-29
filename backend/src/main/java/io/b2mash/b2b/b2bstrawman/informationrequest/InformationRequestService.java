@@ -698,6 +698,9 @@ public class InformationRequestService {
         requestRepository
             .findById(requestId)
             .orElseThrow(() -> new ResourceNotFoundException("InformationRequest", requestId));
+    if (request.getProjectId() != null) {
+      projectLifecycleGuard.requireNotClosed(request.getProjectId(), CLOSED_MATTER_CHANGE);
+    }
     if (request.getStatus() != RequestStatus.SENT
         && request.getStatus() != RequestStatus.IN_PROGRESS) {
       throw new InvalidStateException(

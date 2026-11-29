@@ -89,7 +89,10 @@ public final class BillingRunDtos {
       boolean hasPrerequisiteIssues,
       String prerequisiteIssueReason,
       UUID invoiceId,
-      String failureReason) {}
+      String failureReason,
+      // EXCLUDED because every entry this run could bill is on a CLOSED or ARCHIVED matter
+      // (founder ruling 2026-11-29): it cannot be included again until the matter is reopened.
+      boolean lockedMattersOnly) {}
 
   public record TimeEntryResponse(
       UUID id,

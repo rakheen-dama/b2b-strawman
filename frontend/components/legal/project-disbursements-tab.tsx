@@ -92,9 +92,10 @@ export function ProjectDisbursementsTab({
           <DisbursementListView
             disbursements={disbursements}
             rowHref={(d) => `/org/${slug}/legal/disbursements/${d.id}`}
+            // Locked matter: list only, no write actions (the backend refuses them too).
             onEdit={readOnly ? undefined : setEditTarget}
-            onWriteOff={writeOff.onWriteOff}
-            onRestore={writeOff.onRestore}
+            onWriteOff={readOnly ? undefined : writeOff.onWriteOff}
+            onRestore={readOnly ? undefined : writeOff.onRestore}
           />
         )}
 

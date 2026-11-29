@@ -177,4 +177,22 @@ describe("TaskSubItems", () => {
     expect(titleEl.className).toContain("line-through");
     expect(titleEl.className).toContain("text-slate-400");
   });
+
+  // Founder ruling 2026-11-29: a CLOSED / ARCHIVED matter's checklist is shown, not editable.
+  it("read-only (locked matter): no tick, no add, no delete", async () => {
+    mockFetchTaskItems.mockResolvedValue([item1]);
+
+    render(<TaskSubItems {...defaultProps} canManage={true} readOnly />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Collect IRP5s")).toBeInTheDocument();
+    });
+
+    const checkbox = screen.getByLabelText("Toggle Collect IRP5s");
+    expect(checkbox).toBeDisabled();
+    await userEvent.click(checkbox);
+    expect(mockToggleTaskItem).not.toHaveBeenCalled();
+    expect(screen.queryByPlaceholderText("Add a sub-item...")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Delete Collect IRP5s")).not.toBeInTheDocument();
+  });
 });

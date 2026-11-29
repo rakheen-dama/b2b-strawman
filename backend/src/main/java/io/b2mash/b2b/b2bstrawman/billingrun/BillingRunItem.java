@@ -124,8 +124,9 @@ public class BillingRunItem {
   }
 
   /**
-   * Generation skipped this PENDING item because every entry selected on it is on a CLOSED or
-   * ARCHIVED matter (founder ruling 2026-11-29). EXCLUDED, with the reason kept for the user.
+   * Preview or generation skipped this PENDING item: every entry it could bill is on a CLOSED or
+   * ARCHIVED matter (founder ruling 2026-11-29), or nothing is selected on it. EXCLUDED, with the
+   * reason kept for the user.
    */
   public void excludeForLockedMatters(String reason) {
     markExcluded();

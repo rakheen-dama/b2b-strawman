@@ -280,6 +280,45 @@ describe("CherryPickStep", () => {
     });
   });
 
+  // Founder ruling 2026-11-29: a client excluded because all its work is on closed / archived
+  // matters cannot be included again (it would only make an empty fee note).
+  it("locked-matters-only client: shows the reason and offers no Include", async () => {
+    const user = userEvent.setup();
+    mockGetUnbilledTime.mockResolvedValue({ success: true, entries: [] });
+    mockGetUnbilledExpenses.mockResolvedValue({ success: true, entries: [] });
+    const reason = "Skipped: every selected entry is on a closed or archived matter (Smith v Jones).";
+    const locked: BillingRunItem = {
+      ...mockItems[0],
+      status: "EXCLUDED",
+      failureReason: reason,
+      lockedMattersOnly: true,
+    };
+    const excluded: BillingRunItem = { ...mockItems[1], status: "EXCLUDED" };
+
+    render(
+      <CherryPickStep
+        billingRunId="run-1"
+        currency="ZAR"
+        items={[locked, excluded]}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByText("Acme Corp"));
+    await waitFor(() => {
+      expect(screen.getByTestId("cherry-pick-locked-item-1")).toHaveTextContent(reason);
+    });
+    expect(screen.queryByRole("button", { name: "Include Client" })).not.toBeInTheDocument();
+
+    // A client excluded for another reason can still be included.
+    await user.click(screen.getByText("Beta LLC"));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Include Client" })).toBeInTheDocument();
+    });
+    expect(mockIncludeCustomer).not.toHaveBeenCalled();
+  });
+
   // OBS-2104c — Disbursements section was missing from step 3 entirely; this test pins
   // both the rendering and the toggle/subtotal recalculation paths.
   it("renders disbursements section and recalculates subtotal on toggle", async () => {

@@ -337,12 +337,15 @@ describe("Disbursements on a locked matter", () => {
     renderDisbursements(true);
     await waitFor(() => expect(screen.getByText("Sheriff fee")).toBeInTheDocument());
     expect(screen.queryByTestId("create-disbursement-trigger")).not.toBeInTheDocument();
+    // No row actions either: no Edit, no Write off (an UNBILLED disbursement).
+    expect(screen.queryByTestId("disbursement-actions-d1")).not.toBeInTheDocument();
   });
 
   it("open matter: New Disbursement is offered", async () => {
     renderDisbursements(false);
     await waitFor(() => expect(screen.getByText("Sheriff fee")).toBeInTheDocument());
     expect(screen.getByTestId("create-disbursement-trigger")).toBeInTheDocument();
+    expect(screen.getByTestId("disbursement-actions-d1")).toBeInTheDocument();
   });
 });
 
@@ -384,6 +387,7 @@ describe("Fee estimate on a locked matter", () => {
     );
     expect(screen.getByText("Fee estimate status")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Delete/ })).not.toBeInTheDocument();
     cleanup();
 
     render(
@@ -405,5 +409,6 @@ describe("Fee estimate on a locked matter", () => {
       <BudgetPanel slug="acme" projectId="p1" budget={BUDGET} canManage defaultCurrency="ZAR" />
     );
     expect(screen.getByRole("button", { name: /Edit/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Delete/ })).toBeInTheDocument();
   });
 });

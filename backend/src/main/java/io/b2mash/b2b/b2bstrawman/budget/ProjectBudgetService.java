@@ -155,6 +155,7 @@ public class ProjectBudgetService {
   @Transactional
   public void deleteBudget(UUID projectId, ActorContext actor) {
     projectAccessService.requireEditAccess(projectId, actor);
+    projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
 
     var budget =
         projectBudgetRepository

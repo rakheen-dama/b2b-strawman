@@ -625,4 +625,38 @@ describe("TaskDetailSheet", () => {
     expect(screen.getByText(/Completed by Alice on/)).toBeInTheDocument();
     expect(screen.getByText(/15 Feb 2026/)).toBeInTheDocument();
   });
+
+  // Founder ruling 2026-11-29: on a CLOSED / ARCHIVED matter the sheet shows the task without
+  // edit controls (the backend refuses those writes).
+  it("read-only (locked matter): no status select, lifecycle actions, recurrence or assignee edit", async () => {
+    mockFetchTask.mockResolvedValue(makeTask({ status: "IN_PROGRESS" }));
+
+    render(<TaskDetailSheet {...defaultProps} taskId="t1" isAdmin readOnly />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Fix login bug" })).toBeInTheDocument();
+    });
+
+    expect(screen.getByText("In Progress")).toBeInTheDocument();
+    const comboboxes = screen.queryAllByRole("combobox");
+    expect(comboboxes.find((el) => el.textContent?.includes("In Progress"))).toBeUndefined();
+    const assignee = comboboxes.find((el) => el.textContent?.includes("Unassigned"));
+    expect(assignee).toBeDefined();
+    expect(assignee).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Mark Done/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("Edit Recurrence")).not.toBeInTheDocument();
+  });
+
+  it("open matter: Mark Done and Edit Recurrence are offered", async () => {
+    mockFetchTask.mockResolvedValue(makeTask({ status: "IN_PROGRESS" }));
+
+    render(<TaskDetailSheet {...defaultProps} taskId="t1" isAdmin />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Fix login bug" })).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole("button", { name: /Mark Done/ })).toBeInTheDocument();
+    expect(screen.getByText("Edit Recurrence")).toBeInTheDocument();
+  });
 });

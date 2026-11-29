@@ -363,3 +363,7 @@ Deck lessons (636C, `$EV/deck/README.md`):
 - **Related rules:**
   - A hook-blocked command runs nothing, including file appends in the same command. Re-check every side effect before retrying.
   - The merge-gate hook matches the merge command's text anywhere in a command, even inside a heredoc.
+
+## 2026-11-29: verify "like X already does" before telling the founder
+- **What happened:** I recommended "block court-date changes on a closed matter, the same way tasks, time and documents are already blocked". The builder reproduced the behaviour before coding and found tasks, time and documents are not blocked; `requireNotReadOnly` blocks only ARCHIVED. The founder's decision was made on a false premise and had to be re-asked. Earlier the same day I said "closed accounts can't hold balances", but the close check only sums the ledgers.
+- **Rule:** any claim about current behaviour in a founder question ("X already does Y", "this can't happen") needs a file:line or a test run first. If it isn't checked, say "I believe … (unchecked)".

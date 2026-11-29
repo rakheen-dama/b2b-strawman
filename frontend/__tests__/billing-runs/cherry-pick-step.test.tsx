@@ -286,7 +286,8 @@ describe("CherryPickStep", () => {
     const user = userEvent.setup();
     mockGetUnbilledTime.mockResolvedValue({ success: true, entries: [] });
     mockGetUnbilledExpenses.mockResolvedValue({ success: true, entries: [] });
-    const reason = "Skipped: every selected entry is on a closed or archived matter (Smith v Jones).";
+    const reason =
+      "Skipped: every selected entry is on a closed or archived matter (Smith v Jones).";
     const locked: BillingRunItem = {
       ...mockItems[0],
       status: "EXCLUDED",

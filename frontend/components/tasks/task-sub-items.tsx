@@ -194,30 +194,30 @@ export function TaskSubItems({
 
       {/* Add form */}
       {!readOnly && (
-      <div className="mt-3 flex items-center gap-2">
-        <Input
-          ref={inputRef}
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              handleAdd();
-            }
-          }}
-          placeholder="Add a sub-item..."
-          className="h-8 text-sm"
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={handleAdd}
-          disabled={!newTitle.trim()}
-        >
-          Add
-        </Button>
-      </div>
+        <div className="mt-3 flex items-center gap-2">
+          <Input
+            ref={inputRef}
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAdd();
+              }
+            }}
+            placeholder="Add a sub-item..."
+            className="h-8 text-sm"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleAdd}
+            disabled={!newTitle.trim()}
+          >
+            Add
+          </Button>
+        </div>
       )}
     </div>
   );

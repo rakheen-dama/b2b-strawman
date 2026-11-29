@@ -230,6 +230,9 @@ class TrustClosedMatterLockIntegrationTest {
     UUID feeTransfer = requestFeeTransfer(a, sentFeeNote(a, "200.00"), "200.00");
     UUID placement = placementRowOf(place(a, "400.00"));
     UUID allocation = allocationRowOf(allocate(unidentifiedItem(trustAccountId, "250.00"), a));
+    // a deposit's reversal awaits approval (a credit contra: postReversalOnApproval)
+    UUID contra =
+        idOf(reverse(deposit(trustAccountId, a, "50.00")).andExpect(status().isCreated()));
     // dual mode: the FIRST approval is refused as well
     deposit(dualAccountId, a, "1000.00");
     UUID dualPayment = requestOn(dualAccountId, "payment", a, "100.00");
@@ -237,7 +240,8 @@ class TrustClosedMatterLockIntegrationTest {
     closeMatter(a.matter(), true);
     long rowsBefore = rowsOn(a.matter());
 
-    for (UUID pending : List.of(payment, refund, feeTransfer, placement, allocation, dualPayment)) {
+    for (UUID pending :
+        List.of(payment, refund, feeTransfer, placement, allocation, contra, dualPayment)) {
       expectRefused(
           mockMvc.perform(post("/api/trust-transactions/" + pending + "/approve").with(approver())),
           "CLOSED",
@@ -246,7 +250,7 @@ class TrustClosedMatterLockIntegrationTest {
       assertThat(firstApproverOf(pending)).isNull();
     }
     assertThat(rowsOn(a.matter())).isEqualTo(rowsBefore);
-    assertThat(clientBalance(a)).isEqualByComparingTo("5000.00");
+    assertThat(clientBalance(a)).isEqualByComparingTo("5050.00");
 
     // Rejection is not a posting: the pending payment can still be cleared off the closed matter
     mockMvc

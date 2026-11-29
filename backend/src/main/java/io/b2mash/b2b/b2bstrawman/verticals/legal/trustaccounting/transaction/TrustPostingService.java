@@ -59,7 +59,11 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>the matter rows the path posts money to, {@code FOR SHARE} ({@link #requireMatterOpen},
  *       {@link #requireMattersOpen}: two matters in ascending UUID order) — as soon as the path
  *       knows the matter (from its request, or from the row it has just locked: an approval, a
- *       reversal, a withdrawal), and always before any client anchor or account row;
+ *       reversal, a withdrawal), and always before any client anchor or account row. The one
+ *       relaxation of "never an earlier step after a later one": a path may lock further own rows
+ *       (step 1) after its matter — a contra's original, an unidentified item, an investment or
+ *       interest row — because share locks on a matter never block each other and the closure that
+ *       takes it {@code FOR UPDATE} takes no trust lock;
  *   <li>client lock anchors ({@link #lockClient}; two clients in ascending UUID order);
  *   <li>trust account rows: the posting lock ({@code FOR SHARE}, {@link #postedNow}) or an
  *       account-level lock ({@code FOR UPDATE}: the Rule 54.15 list, an account's update or
@@ -83,15 +87,20 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Closed matters (founder ruling 2026-11-29): a CLOSED or ARCHIVED matter takes no trust money
  * until it is reopened — closing needs a zero matter balance ({@code TrustBalanceZeroGate}), and a
  * posting after it would put the closed file out of balance. Every path calls {@link
- * #requireMatterOpen} for each matter it posts to before its first check that could refuse for
- * another reason, and every posting method here repeats the check on the row's matter (the
- * backstop: re-taking a share lock the path already holds), so no path can post to a closed matter
- * by forgetting it. The matter's {@code FOR SHARE} is held to commit, so a concurrent closure
- * ({@code MatterClosureService}: the matter {@code FOR UPDATE}, then its gates) either waits for
- * the posting and counts it, or is waited for and refuses it. Where the matter lock sits in the
- * order above cannot deadlock: the only lockers that conflict with it (closure and reopen {@code
- * FOR UPDATE}, a matter edit's {@code UPDATE}) take no trust lock. Rejections, bank-line links and
- * reads are not postings and are never refused.
+ * #requireMatterOpen} for each matter it posts to before any balance or cover check and before any
+ * write, and every posting method here repeats the check on the row's matter (the backstop:
+ * re-taking a share lock the path already holds), so no path can post to a closed matter by
+ * forgetting it. The matter's {@code FOR SHARE} is held to commit, so a concurrent closure ({@code
+ * MatterClosureService}: the matter {@code FOR UPDATE}, then its gates, which only read) either
+ * waits for the posting and counts it, or is waited for and refuses it. The lockers that conflict
+ * with it are closure and reopen ({@code FOR UPDATE}) and a matter {@code UPDATE}; closure and
+ * reopen take no trust lock, and no trust path updates the matter itself. One known residue: a
+ * tenant automation rule that changes a matter's status on {@code INVOICE_STATUS_CHANGED} runs
+ * inside the fee transfer approval that paid the fee note ({@code AutomationEventListener} joins
+ * the transaction), so its {@code UPDATE} on the matter can wait for another trust posting's share
+ * lock while that posting waits for the approval's client anchor — Postgres then aborts one of the
+ * two (deadlock detected), nothing is half-written, and a retry succeeds. Rejections, bank-line
+ * links and reads are not postings and are never refused.
  *
  * <p>Phase 93 (657A, ADR-386): a take-on's opening entries post only through {@link
  * #recordOpening}, under an {@code OpeningAuthority} (the batch, its cutover date and the trust

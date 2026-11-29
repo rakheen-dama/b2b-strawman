@@ -144,6 +144,11 @@ class TrustClosureLockIntegrationTest {
    * A deposit is being recorded (its transaction still open) when a closure without override starts
    * on its matter: the closure waits, then reads the committed deposit and fails
    * TRUST_BALANCE_ZERO. The matter stays ACTIVE.
+   *
+   * <p>The deposit's row is still unflushed at the latch (UUID ids defer the INSERT to commit), so
+   * the only lock it holds on the matter is the guard's {@code FOR SHARE}: without the guard the
+   * closure does not wait (observed red before the fix). Flushing the row here would add the
+   * foreign key's {@code FOR KEY SHARE} and make the wait prove nothing.
    */
   @Test
   void closureStartedWhileADepositIsBeingRecorded_waits_thenFailsTheTrustBalanceGate()

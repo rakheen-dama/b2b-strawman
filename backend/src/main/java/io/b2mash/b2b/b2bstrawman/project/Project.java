@@ -282,11 +282,19 @@ public class Project {
     this.updatedAt = Instant.now();
   }
 
-  /** Reopens a COMPLETED or ARCHIVED project back to ACTIVE. Clears lifecycle timestamps. */
+  /**
+   * Reopens a COMPLETED or ARCHIVED project back to ACTIVE. Clears lifecycle timestamps.
+   *
+   * <p>Refuses a CLOSED matter: that reopen belongs to {@code MatterClosureService} (via {@link
+   * #reopenMatter()}), which checks the module, the retention end date and the reopen notes, and
+   * records the reopen on the closure log. Letting this generic path through would skip all of it.
+   */
   public void reopen() {
     if (this.status == ProjectStatus.CLOSED) {
-      reopenMatter();
-      return;
+      throw new InvalidStateException(
+          "Use Reopen Matter",
+          "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the"
+              + " Close matter permission and records why it was reopened.");
     }
     requireTransition(ProjectStatus.ACTIVE, "reopen");
     this.status = ProjectStatus.ACTIVE;
@@ -323,10 +331,18 @@ public class Project {
   /**
    * Reopens a CLOSED matter back to ACTIVE (Phase 67, ADR-248). Clears {@code closedAt} and {@code
    * retentionEndsOn} — an open matter has no scheduled retention end — but keeps {@code
-   * retentionClockStartedAt} for audit; the next close overwrites it (ADR-354).
+   * retentionClockStartedAt} for audit; the next close overwrites it (ADR-354). Called only by
+   * {@code MatterClosureService.reopen}; the generic {@link #reopen()} refuses a CLOSED matter.
+   *
+   * <p>Accepts only a CLOSED matter. The generic transition table also allows COMPLETED/ARCHIVED →
+   * ACTIVE, but those are the generic reopen's job; letting them through here would stamp an
+   * earlier closure-log row for a matter that is not closed.
    */
   public void reopenMatter() {
-    requireTransition(ProjectStatus.ACTIVE, "reopen");
+    if (this.status != ProjectStatus.CLOSED) {
+      throw new InvalidStateException(
+          "Matter is not closed", "Only a closed matter can be reopened this way.");
+    }
     this.status = ProjectStatus.ACTIVE;
     this.closedAt = null;
     this.retentionEndsOn = null;

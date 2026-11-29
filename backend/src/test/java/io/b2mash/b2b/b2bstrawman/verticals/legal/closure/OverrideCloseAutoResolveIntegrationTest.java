@@ -19,6 +19,8 @@ import io.b2mash.b2b.b2bstrawman.customer.CustomerProject;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerProjectRepository;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
 import io.b2mash.b2b.b2bstrawman.customerbackend.repository.PortalDeadlineViewRepository;
+import io.b2mash.b2b.b2bstrawman.event.CourtDateCancelledEvent;
+import io.b2mash.b2b.b2bstrawman.event.PrescriptionDeadlineClearedEvent;
 import io.b2mash.b2b.b2bstrawman.invoice.Invoice;
 import io.b2mash.b2b.b2bstrawman.invoice.InvoiceLine;
 import io.b2mash.b2b.b2bstrawman.invoice.InvoiceLineRepository;
@@ -48,6 +50,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -65,6 +69,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@RecordApplicationEvents
 class OverrideCloseAutoResolveIntegrationTest {
   private static final String ORG_ID = "org_override_close_auto_resolve";
   private static final String OWNER = "user_override_close_owner";
@@ -85,6 +90,7 @@ class OverrideCloseAutoResolveIntegrationTest {
   @Autowired private PortalDeadlineViewRepository deadlineRepo;
   @Autowired private AuditService auditService;
   @Autowired private TransactionTemplate transactionTemplate;
+  @Autowired private ApplicationEvents events;
 
   private String tenantSchema;
   private UUID memberId;
@@ -201,6 +207,11 @@ class OverrideCloseAutoResolveIntegrationTest {
     // Portal: the cancelled hearings stay as Cancelled; the stopped trackers' rows are gone.
     assertThat(portalCourtRow(f.futureScheduled())).isEqualTo("CANCELLED");
     assertThat(portalCourtRow(f.postponedReplacement())).isEqualTo("CANCELLED");
+    // A postponed original left the portal at the postpone and does not come back as Cancelled.
+    assertThat(
+            deadlineRepo.findByCustomerIdAndSourceEntityAndId(
+                customerId, "COURT_DATE", UUID.fromString(f.postponedOriginal())))
+        .isEmpty();
     assertThat(portalTrackerRowExists(f.runningTracker())).isFalse();
     assertThat(portalTrackerRowExists(f.warnedTracker())).isFalse();
 
@@ -284,6 +295,13 @@ class OverrideCloseAutoResolveIntegrationTest {
     mockMvc
         .perform(closeRequest(f.matterId(), true).with(owner()))
         .andExpect(status().isBadRequest());
+
+    // The auto-resolve did run inside the failed close (its events were published in the
+    // transaction), and none of it survived the rollback.
+    assertThat(events.stream(CourtDateCancelledEvent.class))
+        .anyMatch(e -> e.entityId().toString().equals(f.futureScheduled()));
+    assertThat(events.stream(PrescriptionDeadlineClearedEvent.class))
+        .anyMatch(e -> e.entityId().toString().equals(f.runningTracker()));
 
     mockMvc
         .perform(get("/api/matters/" + f.matterId()).with(owner()))

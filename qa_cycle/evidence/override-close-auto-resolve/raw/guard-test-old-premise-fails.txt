@@ -1,0 +1,12 @@
+# Old CourtDateClosedMatterGuardIntegrationTest (pre-ruling premise) against the fix — fails 3/7, why the fixture moved to past dates
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 12.72 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest.reads_onAClosedOrArchivedMatter_stillWork(String)[1] -- Time elapsed: 0.541 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.status" expected:<SCHEDULED> but was:<CANCELLED>
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing(String)[1] -- Time elapsed: 0.243 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.status" expected:<SCHEDULED> but was:<CANCELLED>
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_worksAgain_afterTheClosedMatterIsReopened -- Time elapsed: 0.166 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<400>
+[ERROR]   CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_onAClosedOrArchivedMatter_isRefused_andChangesNothing:203->expectCourtDate:382 JSON path "$.status" expected:<SCHEDULED> but was:<CANCELLED>
+[ERROR]   CourtDateClosedMatterGuardIntegrationTest.everyCourtDateWrite_worksAgain_afterTheClosedMatterIsReopened:271->expectEveryWriteSucceeds:292 Status expected:<200> but was:<400>
+[ERROR]   CourtDateClosedMatterGuardIntegrationTest.reads_onAClosedOrArchivedMatter_stillWork:230 JSON path "$.status" expected:<SCHEDULED> but was:<CANCELLED>
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0

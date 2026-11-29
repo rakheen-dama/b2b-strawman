@@ -1,0 +1,7 @@
+# RED: new vitest cases against the unchanged dialog (b735ead61)
+       × says what an override close will cancel and stop 1058ms
+       × names only what is open — one court date, no trackers 1050ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/legal/matter-closure-dialog.test.tsx > MatterClosureDialog > override auto-resolve line (founder ruling 2026-11-29) > says what an override close will cancel and stop
+ FAIL  __tests__/legal/matter-closure-dialog.test.tsx > MatterClosureDialog > override auto-resolve line (founder ruling 2026-11-29) > names only what is open — one court date, no trackers
+      Tests  2 failed | 24 passed (26)

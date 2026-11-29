@@ -247,6 +247,17 @@ class OverrideCloseAutoResolveIntegrationTest {
   void reopen_doesNotRestore_andAStoppedTrackerCannotBeEditedOrInterrupted() throws Exception {
     var f = fixture("Reopen v. Auto Resolve");
     close(f.matterId(), true);
+    // While the matter is closed the closed-matter guard (#1912) refuses the write first.
+    mockMvc
+        .perform(
+            post("/api/prescription-trackers/" + f.runningTracker() + "/interrupt")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"interruptionDate\":\"%s\",\"interruptionReason\":\"Summons served\"}"
+                        .formatted(today())))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.title").value("Matter is closed"));
     post200(
         "/api/matters/" + f.matterId() + "/closure/reopen",
         "{\"notes\":\"Client instructed us again on the matter.\"}");

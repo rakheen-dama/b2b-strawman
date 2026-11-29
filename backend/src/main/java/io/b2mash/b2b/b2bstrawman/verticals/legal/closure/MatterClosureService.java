@@ -264,8 +264,8 @@ public class MatterClosureService {
     //     prescription gates counted — open court dates are CANCELLED ("Matter closed"), running
     //     trackers STOPPED — in this transaction, so they commit or roll back with the close. The
     //     matter is held FOR UPDATE, so these internal writes skip the closed-matter guard, and a
-    //     guarded court-date write cannot change the set meanwhile (tracker writes are not guarded
-    //     on main yet — #1912 adds that). A reopen does not restore them.
+    //     guarded court-date or tracker write (ProjectLifecycleGuard, FOR KEY SHARE) cannot change
+    //     the set meanwhile. A reopen does not restore them.
     AutoResolved autoResolved =
         req.override()
             ? new AutoResolved(

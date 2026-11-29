@@ -30,6 +30,7 @@ import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.portal.PortalContact;
 import io.b2mash.b2b.b2bstrawman.portal.PortalContactRepository;
 import io.b2mash.b2b.b2bstrawman.project.Project;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -57,6 +58,12 @@ public class InformationRequestService {
   private static final Logger log = LoggerFactory.getLogger(InformationRequestService.class);
   private static final int DEFAULT_REMINDER_INTERVAL_DAYS = 5;
 
+  /**
+   * What creating or sending an information request on a CLOSED or ARCHIVED matter is refused for
+   * ("This matter is closed. Reopen it to request information on it."). Founder ruling 2026-11-29.
+   */
+  static final String CLOSED_MATTER_CHANGE = "request information on it";
+
   private final InformationRequestRepository requestRepository;
   private final RequestItemRepository itemRepository;
   private final RequestNumberService requestNumberService;
@@ -72,6 +79,7 @@ public class InformationRequestService {
   private final ChecklistInstanceRepository checklistInstanceRepository;
   private final ClientFicaAttestationService ficaAttestationService;
   private final Clock clock;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public InformationRequestService(
       InformationRequestRepository requestRepository,
@@ -88,7 +96,8 @@ public class InformationRequestService {
       MemberRepository memberRepository,
       ChecklistInstanceRepository checklistInstanceRepository,
       ClientFicaAttestationService ficaAttestationService,
-      Clock clock) {
+      Clock clock,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.requestRepository = requestRepository;
     this.itemRepository = itemRepository;
     this.requestNumberService = requestNumberService;
@@ -104,6 +113,7 @@ public class InformationRequestService {
     this.checklistInstanceRepository = checklistInstanceRepository;
     this.ficaAttestationService = ficaAttestationService;
     this.clock = clock;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   private String resolveActorName() {
@@ -233,15 +243,14 @@ public class InformationRequestService {
       java.time.LocalDate dueDate,
       UUID memberId,
       boolean createdByScheduler) {
+    if (projectId != null) {
+      // 404 if the matter is unknown, 400 if CLOSED / ARCHIVED (held FOR KEY SHARE).
+      projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
+    }
     customerRepository
         .findById(customerId)
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.CLIENT, customerId));
     validatePortalContact(portalContactId, customerId);
-    if (projectId != null) {
-      projectRepository
-          .findById(projectId)
-          .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
-    }
     var template =
         templateRepository
             .findById(templateId)
@@ -306,15 +315,14 @@ public class InformationRequestService {
       Integer reminderIntervalDays,
       java.time.LocalDate dueDate,
       List<AdHocItemRequest> items) {
+    if (projectId != null) {
+      // 404 if the matter is unknown, 400 if CLOSED / ARCHIVED (held FOR KEY SHARE).
+      projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
+    }
     customerRepository
         .findById(customerId)
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.CLIENT, customerId));
     validatePortalContact(portalContactId, customerId);
-    if (projectId != null) {
-      projectRepository
-          .findById(projectId)
-          .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, projectId));
-    }
 
     UUID memberId = RequestScopes.requireMemberId();
     String requestNumber = requestNumberService.allocateNumber();
@@ -369,6 +377,9 @@ public class InformationRequestService {
         requestRepository
             .findById(requestId)
             .orElseThrow(() -> new ResourceNotFoundException("InformationRequest", requestId));
+    if (request.getProjectId() != null) {
+      projectLifecycleGuard.requireNotClosed(request.getProjectId(), CLOSED_MATTER_CHANGE);
+    }
     var items = itemRepository.findByRequestId(requestId);
     if (items.isEmpty()) {
       throw new InvalidStateException(
@@ -687,6 +698,9 @@ public class InformationRequestService {
         requestRepository
             .findById(requestId)
             .orElseThrow(() -> new ResourceNotFoundException("InformationRequest", requestId));
+    if (request.getProjectId() != null) {
+      projectLifecycleGuard.requireNotClosed(request.getProjectId(), CLOSED_MATTER_CHANGE);
+    }
     if (request.getStatus() != RequestStatus.SENT
         && request.getStatus() != RequestStatus.IN_PROGRESS) {
       throw new InvalidStateException(

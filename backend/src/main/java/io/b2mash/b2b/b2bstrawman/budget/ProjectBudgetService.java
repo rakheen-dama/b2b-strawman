@@ -7,6 +7,7 @@ import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.member.ProjectAccessService;
 import io.b2mash.b2b.b2bstrawman.multitenancy.ActorContext;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.timeentry.TimeEntryRepository;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -22,20 +23,26 @@ public class ProjectBudgetService {
 
   private static final Logger log = LoggerFactory.getLogger(ProjectBudgetService.class);
 
+  /** What a fee-estimate upsert on a CLOSED or ARCHIVED matter is refused for. */
+  static final String CLOSED_MATTER_CHANGE = "change its fee estimate";
+
   private final ProjectBudgetRepository projectBudgetRepository;
   private final TimeEntryRepository timeEntryRepository;
   private final ProjectAccessService projectAccessService;
   private final AuditService auditService;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public ProjectBudgetService(
       ProjectBudgetRepository projectBudgetRepository,
       TimeEntryRepository timeEntryRepository,
       ProjectAccessService projectAccessService,
-      AuditService auditService) {
+      AuditService auditService,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.projectBudgetRepository = projectBudgetRepository;
     this.timeEntryRepository = timeEntryRepository;
     this.projectAccessService = projectAccessService;
     this.auditService = auditService;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   /**
@@ -82,6 +89,8 @@ public class ProjectBudgetService {
       String notes,
       ActorContext actor) {
     projectAccessService.requireEditAccess(projectId, actor);
+    // No fee-estimate change on a CLOSED or ARCHIVED matter (founder ruling 2026-11-29).
+    projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
 
     // Validation
     if (budgetHours == null && budgetAmount == null) {
@@ -146,6 +155,7 @@ public class ProjectBudgetService {
   @Transactional
   public void deleteBudget(UUID projectId, ActorContext actor) {
     projectAccessService.requireEditAccess(projectId, actor);
+    projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
 
     var budget =
         projectBudgetRepository

@@ -10,6 +10,7 @@ import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import jakarta.validation.constraints.NotBlank;
@@ -34,6 +35,12 @@ public class PrescriptionTrackerService {
 
   private static final String MODULE_ID = "court_calendar";
 
+  /**
+   * What a prescription-tracker write on a CLOSED or ARCHIVED matter is refused for ("This matter
+   * is closed. Reopen it to add or change prescription trackers."). Founder ruling 2026-11-29.
+   */
+  static final String CLOSED_MATTER_CHANGE = "add or change prescription trackers";
+
   private static final Set<String> VALID_TYPES =
       Set.of("GENERAL_3Y", "DEBT_6Y", "MORTGAGE_30Y", "DELICT_3Y", "CONTRACT_3Y", "CUSTOM");
 
@@ -45,6 +52,7 @@ public class PrescriptionTrackerService {
   private final Clock clock;
   private final ApplicationEventPublisher eventPublisher;
   private final MemberNameResolver memberNameResolver;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public PrescriptionTrackerService(
       PrescriptionTrackerRepository prescriptionTrackerRepository,
@@ -54,7 +62,8 @@ public class PrescriptionTrackerService {
       AuditService auditService,
       Clock clock,
       ApplicationEventPublisher eventPublisher,
-      MemberNameResolver memberNameResolver) {
+      MemberNameResolver memberNameResolver,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.prescriptionTrackerRepository = prescriptionTrackerRepository;
     this.moduleGuard = moduleGuard;
     this.projectRepository = projectRepository;
@@ -63,6 +72,7 @@ public class PrescriptionTrackerService {
     this.clock = clock;
     this.eventPublisher = eventPublisher;
     this.memberNameResolver = memberNameResolver;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   // --- DTO Records ---
@@ -109,6 +119,8 @@ public class PrescriptionTrackerService {
   public PrescriptionTrackerResponse create(
       CreatePrescriptionTrackerRequest request, UUID memberId) {
     moduleGuard.requireModule(MODULE_ID);
+    // 404 if the matter is unknown, 400 if CLOSED / ARCHIVED (held FOR KEY SHARE).
+    projectLifecycleGuard.requireNotClosed(request.matterId(), CLOSED_MATTER_CHANGE);
 
     var project =
         projectRepository
@@ -161,6 +173,7 @@ public class PrescriptionTrackerService {
         prescriptionTrackerRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("PrescriptionTracker", id));
+    projectLifecycleGuard.requireNotClosed(tracker.getProjectId(), CLOSED_MATTER_CHANGE);
 
     requireNotIn(tracker, TERMINAL_STATES);
     validatePrescriptionType(request.prescriptionType());
@@ -203,6 +216,7 @@ public class PrescriptionTrackerService {
         prescriptionTrackerRepository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("PrescriptionTracker", id));
+    projectLifecycleGuard.requireNotClosed(tracker.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Interrupt records a past event (service of process, s15(1)), so it stays available once the
     // tracker is EXPIRED and is judged by the date entered, not by today (founder ruling

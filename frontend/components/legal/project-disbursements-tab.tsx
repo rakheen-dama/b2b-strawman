@@ -18,6 +18,11 @@ interface ProjectDisbursementsTabProps {
   projectId: string;
   slug: string;
   canManage?: boolean;
+  /**
+   * The matter is CLOSED or ARCHIVED: new disbursements and edits are locked until it is reopened
+   * (founder ruling 2026-11-29). The list, write-off and restore stay.
+   */
+  readOnly?: boolean;
 }
 
 const PAGE_SIZE = 100;
@@ -26,6 +31,7 @@ export function ProjectDisbursementsTab({
   projectId,
   slug,
   canManage: _canManage,
+  readOnly = false,
 }: ProjectDisbursementsTabProps) {
   const [editTarget, setEditTarget] = useState<DisbursementResponse | null>(null);
 
@@ -53,7 +59,13 @@ export function ProjectDisbursementsTab({
       <div data-testid="project-disbursements-tab" className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-medium text-slate-700 dark:text-slate-300">Disbursements</h3>
-          <CreateDisbursementDialog slug={slug} defaultProjectId={projectId} onSuccess={refresh} />
+          {!readOnly && (
+            <CreateDisbursementDialog
+              slug={slug}
+              defaultProjectId={projectId}
+              onSuccess={refresh}
+            />
+          )}
         </div>
 
         <UnbilledDisbursementsSummary matterId={projectId} />
@@ -80,9 +92,10 @@ export function ProjectDisbursementsTab({
           <DisbursementListView
             disbursements={disbursements}
             rowHref={(d) => `/org/${slug}/legal/disbursements/${d.id}`}
-            onEdit={setEditTarget}
-            onWriteOff={writeOff.onWriteOff}
-            onRestore={writeOff.onRestore}
+            // Locked matter: list only, no write actions (the backend refuses them too).
+            onEdit={readOnly ? undefined : setEditTarget}
+            onWriteOff={readOnly ? undefined : writeOff.onWriteOff}
+            onRestore={readOnly ? undefined : writeOff.onRestore}
           />
         )}
 

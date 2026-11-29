@@ -1,0 +1,12 @@
+     × read-only: no New Task, and no Log Time / Claim / Done / Release on the rows 48ms
+     × read-only: no New Disbursement, and the list is still shown 33ms
+     × CLOSED: no New prescription tracker 10ms
+     × ARCHIVED: no New prescription tracker 6ms
+     × read-only: no Edit on an existing estimate, and no Set on an empty one 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/matters/closed-matter-lock.test.tsx > Tasks on a locked matter > read-only: no New Task, and no Log Time / Claim / Done / Release on the rows
+ FAIL  __tests__/matters/closed-matter-lock.test.tsx > Disbursements on a locked matter > read-only: no New Disbursement, and the list is still shown
+ FAIL  __tests__/matters/closed-matter-lock.test.tsx > Prescription trackers on a locked matter > CLOSED: no New prescription tracker
+ FAIL  __tests__/matters/closed-matter-lock.test.tsx > Prescription trackers on a locked matter > ARCHIVED: no New prescription tracker
+ FAIL  __tests__/matters/closed-matter-lock.test.tsx > Fee estimate on a locked matter > read-only: no Edit on an existing estimate, and no Set on an empty one
+      Tests  5 failed | 10 passed (15)

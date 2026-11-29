@@ -59,6 +59,11 @@ interface TaskListPanelProps {
   groupMembers?: Record<string, FieldGroupMemberResponse[]>;
   savedViews?: SavedViewResponse[];
   onSave?: (req: CreateSavedViewRequest) => Promise<{ success: boolean; error?: string }>;
+  /**
+   * The matter is CLOSED or ARCHIVED: new work is locked until it is reopened (founder ruling
+   * 2026-11-29), so no New Task and no row write actions (Log Time, Claim, Release, Done, Reopen).
+   */
+  readOnly?: boolean;
 }
 
 export function TaskListPanel({
@@ -75,6 +80,7 @@ export function TaskListPanel({
   groupMembers = {},
   savedViews = [],
   onSave,
+  readOnly = false,
 }: TaskListPanelProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -257,7 +263,7 @@ export function TaskListPanel({
         <h2 className="font-semibold text-slate-900 dark:text-slate-100">Tasks</h2>
         {tasks.length > 0 && <Badge variant="neutral">{tasks.length}</Badge>}
       </div>
-      {canManage && (
+      {canManage && !readOnly && (
         <CreateTaskDialog slug={slug} projectId={projectId} members={members} canManage={canManage}>
           <Button size="sm" variant="outline">
             <Plus className="mr-1.5 size-4" />
@@ -323,6 +329,7 @@ export function TaskListPanel({
       fieldDefinitions={fieldDefinitions}
       fieldGroups={fieldGroups}
       groupMembers={groupMembers}
+      readOnly={readOnly}
     />
   );
 
@@ -394,6 +401,7 @@ export function TaskListPanel({
                     projectId={projectId}
                     currentMemberId={currentMemberId}
                     canManage={canManage}
+                    readOnly={readOnly}
                     isActioning={actionTaskId === task.id && isPending}
                     onOpenTask={openTask}
                     onClaim={(id) => handleTaskAction(id, claimTask, "claim")}

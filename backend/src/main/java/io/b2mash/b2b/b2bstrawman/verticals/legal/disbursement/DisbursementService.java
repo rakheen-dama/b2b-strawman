@@ -11,6 +11,7 @@ import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.integration.storage.StorageService;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.disbursement.dto.CreateDisbursementRequest;
@@ -61,6 +62,12 @@ public class DisbursementService {
   static final String MODULE_ID = "disbursements";
 
   /**
+   * What a disbursement create / edit on a CLOSED or ARCHIVED matter is refused for ("This matter
+   * is closed. Reopen it to add or change disbursements."). Founder ruling 2026-11-29.
+   */
+  static final String CLOSED_MATTER_CHANGE = "add or change disbursements";
+
+  /**
    * Required {@code transactionType} value for a linked {@code TrustTransaction}. The architecture
    * spec references {@code DISBURSEMENT_PAYMENT}; the currently-deployed {@code chk_trust_txn_type}
    * CHECK does not yet include that value (future Phase 67 migration). For today's schema the
@@ -83,6 +90,7 @@ public class DisbursementService {
   private final VerticalModuleGuard moduleGuard;
   private final AuditService auditService;
   private final ApplicationEventPublisher eventPublisher;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public DisbursementService(
       DisbursementRepository disbursementRepository,
@@ -94,7 +102,8 @@ public class DisbursementService {
       StorageService storageService,
       VerticalModuleGuard moduleGuard,
       AuditService auditService,
-      ApplicationEventPublisher eventPublisher) {
+      ApplicationEventPublisher eventPublisher,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.disbursementRepository = disbursementRepository;
     this.disbursementQueryRepository = disbursementQueryRepository;
     this.projectRepository = projectRepository;
@@ -105,6 +114,7 @@ public class DisbursementService {
     this.moduleGuard = moduleGuard;
     this.auditService = auditService;
     this.eventPublisher = eventPublisher;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   // ---------------------------------------------------------------------------
@@ -115,9 +125,9 @@ public class DisbursementService {
   public DisbursementResponse create(CreateDisbursementRequest req, UUID createdBy) {
     moduleGuard.requireModule(MODULE_ID);
 
-    projectRepository
-        .findById(req.matterId())
-        .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.MATTER, req.matterId()));
+    // 404 for an unknown matter; 400 for a CLOSED or ARCHIVED one (held FOR KEY SHARE until
+    // commit).
+    projectLifecycleGuard.requireNotClosed(req.matterId(), CLOSED_MATTER_CHANGE);
     customerRepository
         .findById(req.clientId())
         .orElseThrow(() -> new ResourceNotFoundException(EntityNoun.CLIENT, req.clientId()));
@@ -182,6 +192,7 @@ public class DisbursementService {
   public DisbursementResponse update(UUID id, UpdateDisbursementRequest req) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
 
     if (!DisbursementApprovalStatus.DRAFT.name().equals(entity.getApprovalStatus())
         && !DisbursementApprovalStatus.PENDING_APPROVAL.name().equals(entity.getApprovalStatus())) {
@@ -243,6 +254,7 @@ public class DisbursementService {
   public DisbursementResponse submitForApproval(UUID id) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.submitForApproval();
     } catch (IllegalStateException e) {
@@ -265,6 +277,7 @@ public class DisbursementService {
   public DisbursementResponse approve(UUID id, UUID approverId, String notes) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.approve(approverId, notes);
     } catch (IllegalStateException e) {
@@ -296,6 +309,7 @@ public class DisbursementService {
   public DisbursementResponse reject(UUID id, UUID approverId, String notes) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.reject(approverId, notes);
     } catch (IllegalStateException e) {
@@ -331,6 +345,7 @@ public class DisbursementService {
           "Write-off reason required", "reason must not be null or blank");
     }
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.writeOff(reason);
     } catch (IllegalStateException e) {
@@ -358,6 +373,7 @@ public class DisbursementService {
   public DisbursementResponse restore(UUID id) {
     moduleGuard.requireModule(MODULE_ID);
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     try {
       entity.restore();
     } catch (IllegalStateException e) {
@@ -464,6 +480,7 @@ public class DisbursementService {
       throw new InvalidStateException("Receipt required", "Uploaded file must not be empty");
     }
     var entity = requireDisbursement(id);
+    projectLifecycleGuard.requireNotClosed(entity.getProjectId(), CLOSED_MATTER_CHANGE);
     var actorId = RequestScopes.requireMemberId();
 
     byte[] bytes;

@@ -1,0 +1,276 @@
+{
+  "startedAt": "2026-11-29T15:14:53.450Z",
+  "gitHead": "463dcd03102c120b8c0ef7e86615356ecfa90a1c",
+  "run": "mx1zd5e1",
+  "steps": [
+    "2026-11-29T15:15:01.853Z UI setup: task ded23f8c-5817-4bca-9330-d8a2528cc044, 2 x 1h, checklist item, 10h fee estimate",
+    "2026-11-29T15:15:05.397Z firm UI: closed the matter with override",
+    "2026-11-29T15:15:11.765Z restore: reopened the matter"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "fixtures: disbursement D (DRAFT/UNBILLED) and draft fee note F from E1 created via API",
+      "ok": true,
+      "detail": {
+        "timeEntries": [
+          {
+            "id": "48472c3b-bb7e-4246-9e81-5f71a98a7405",
+            "date": "2026-11-29",
+            "durationMinutes": 60,
+            "description": "OBS r2 mx1zd5e1 E2"
+          },
+          {
+            "id": "21d9b704-8073-4a5f-9f5d-77b0da41d656",
+            "date": "2026-11-29",
+            "durationMinutes": 60,
+            "description": "OBS r2 mx1zd5e1 E1"
+          }
+        ],
+        "checklistItem": {
+          "id": "215aac4a-eb86-41ab-ad1f-3bd00cdd860b",
+          "taskId": "ded23f8c-5817-4bca-9330-d8a2528cc044",
+          "title": "OBS r2 checklist mx1zd5e1",
+          "completed": false,
+          "sortOrder": 0,
+          "createdAt": "2026-11-29T15:15:00.161859Z",
+          "updatedAt": "2026-11-29T15:15:00.161860Z"
+        },
+        "disbursement": {
+          "status": 201,
+          "id": "5a39945f-cf48-477c-8a40-ae607f5685cb",
+          "approvalStatus": "DRAFT",
+          "billingStatus": "UNBILLED"
+        },
+        "feeNote": {
+          "status": 201,
+          "id": "586d8173-9662-4eb4-b096-17f1e943cd31",
+          "feeNoteStatus": "DRAFT"
+        }
+      }
+    },
+    {
+      "name": "ACTIVE: sheet has Mark Done, Edit Recurrence, add-item input and an enabled tick",
+      "ok": true,
+      "detail": {
+        "markDone": 1,
+        "editRecurrence": 1,
+        "addItemInput": 1,
+        "tickPresent": 1,
+        "tickDisabled": false
+      }
+    },
+    {
+      "name": "ACTIVE: fee estimate offers Edit and Delete",
+      "ok": true,
+      "detail": {
+        "edit": 1,
+        "delete": 1
+      }
+    },
+    {
+      "name": "ACTIVE: D has a row actions menu with Write off",
+      "ok": true,
+      "detail": {
+        "actionsMenu": 1,
+        "writeOffItem": 1
+      }
+    },
+    {
+      "name": "closed through the UI: matter status CLOSED (read-only GET)",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "CLOSED: task sheet read-only (no Mark Done, no Edit Recurrence, no add-item input, tick disabled)",
+      "ok": true,
+      "detail": {
+        "markDone": 0,
+        "editRecurrence": 0,
+        "addItemInput": 0,
+        "tickPresent": 1,
+        "tickDisabled": true
+      }
+    },
+    {
+      "name": "CLOSED: a checklist tick is refused (400 \"This matter is closed. Reopen it to add or change tasks.\") and the item stays unticked",
+      "ok": true,
+      "detail": {
+        "toggle": {
+          "request": "PUT /api/tasks/ded23f8c-5817-4bca-9330-d8a2528cc044/items/215aac4a-eb86-41ab-ad1f-3bd00cdd860b/toggle",
+          "status": 400,
+          "response": {
+            "detail": "This matter is closed. Reopen it to add or change tasks.",
+            "instance": "/api/tasks/ded23f8c-5817-4bca-9330-d8a2528cc044/items/215aac4a-eb86-41ab-ad1f-3bd00cdd860b/toggle",
+            "status": 400,
+            "title": "Matter is closed"
+          }
+        },
+        "completed": false
+      }
+    },
+    {
+      "name": "CLOSED: no fee-estimate Edit and no Delete",
+      "ok": true,
+      "detail": {
+        "edit": 0,
+        "delete": 0
+      }
+    },
+    {
+      "name": "CLOSED: no row actions on D (no Write off)",
+      "ok": true,
+      "detail": {
+        "actionsMenu": 0,
+        "writeOffItem": 0
+      }
+    },
+    {
+      "name": "CLOSED: Approve on the surviving draft is refused with \"Matter \"Website Redesign\" is closed. Reopen it to bill it.\" and it stays DRAFT",
+      "ok": true,
+      "detail": {
+        "alert": "Matter \"Website Redesign\" is closed. Reopen it to bill it.",
+        "status": "DRAFT"
+      }
+    }
+  ],
+  "fixtures": {
+    "timeEntries": [
+      {
+        "id": "48472c3b-bb7e-4246-9e81-5f71a98a7405",
+        "date": "2026-11-29",
+        "durationMinutes": 60,
+        "description": "OBS r2 mx1zd5e1 E2"
+      },
+      {
+        "id": "21d9b704-8073-4a5f-9f5d-77b0da41d656",
+        "date": "2026-11-29",
+        "durationMinutes": 60,
+        "description": "OBS r2 mx1zd5e1 E1"
+      }
+    ],
+    "checklistItem": {
+      "id": "215aac4a-eb86-41ab-ad1f-3bd00cdd860b",
+      "taskId": "ded23f8c-5817-4bca-9330-d8a2528cc044",
+      "title": "OBS r2 checklist mx1zd5e1",
+      "completed": false,
+      "sortOrder": 0,
+      "createdAt": "2026-11-29T15:15:00.161859Z",
+      "updatedAt": "2026-11-29T15:15:00.161860Z"
+    },
+    "disbursement": {
+      "status": 201,
+      "id": "5a39945f-cf48-477c-8a40-ae607f5685cb",
+      "approvalStatus": "DRAFT",
+      "billingStatus": "UNBILLED"
+    },
+    "feeNote": {
+      "status": 201,
+      "id": "586d8173-9662-4eb4-b096-17f1e943cd31",
+      "feeNoteStatus": "DRAFT"
+    }
+  },
+  "api": {
+    "toggleOnClosed": {
+      "request": "PUT /api/tasks/ded23f8c-5817-4bca-9330-d8a2528cc044/items/215aac4a-eb86-41ab-ad1f-3bd00cdd860b/toggle",
+      "status": 400,
+      "response": {
+        "detail": "This matter is closed. Reopen it to add or change tasks.",
+        "instance": "/api/tasks/ded23f8c-5817-4bca-9330-d8a2528cc044/items/215aac4a-eb86-41ab-ad1f-3bd00cdd860b/toggle",
+        "status": 400,
+        "title": "Matter is closed"
+      }
+    }
+  },
+  "ui": {
+    "active": {
+      "sheet": {
+        "markDone": 1,
+        "editRecurrence": 1,
+        "addItemInput": 1,
+        "tickPresent": 1,
+        "tickDisabled": false
+      },
+      "budget": {
+        "edit": 1,
+        "delete": 1
+      },
+      "disbursement": {
+        "actionsMenu": 1,
+        "writeOffItem": 1
+      }
+    },
+    "closed": {
+      "sheet": {
+        "markDone": 0,
+        "editRecurrence": 0,
+        "addItemInput": 0,
+        "tickPresent": 1,
+        "tickDisabled": true
+      },
+      "budget": {
+        "edit": 0,
+        "delete": 0
+      },
+      "disbursement": {
+        "actionsMenu": 0,
+        "writeOffItem": 0
+      },
+      "feeNote": {
+        "alert": "Matter \"Website Redesign\" is closed. Reopen it to bill it.",
+        "status": "DRAFT"
+      }
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE",
+    "residue": "T, E1/E2, the checklist item, the fee estimate, D, F (approved), the fee runs, the closure + reopen log rows: wiped with e2e-down after OBS"
+  },
+  "matter": {
+    "id": "46627a7d-4f1a-4266-930e-8563f5e8ab52",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "clientId": "3386024d-c0d1-472a-93e0-4ff2e9518f0e",
+    "clientName": "Acme Corp",
+    "afterClose": "CLOSED"
+  },
+  "task": {
+    "id": "ded23f8c-5817-4bca-9330-d8a2528cc044",
+    "matterId": "46627a7d-4f1a-4266-930e-8563f5e8ab52",
+    "title": "OBS r2 lock mx1zd5e1",
+    "description": null,
+    "status": "IN_PROGRESS",
+    "priority": "MEDIUM",
+    "type": null,
+    "assigneeId": "6f78dcc9-30fa-4608-afbe-3d3a3a092157",
+    "assigneeName": "Alice Owner",
+    "createdBy": "6f78dcc9-30fa-4608-afbe-3d3a3a092157",
+    "createdByName": "Alice Owner",
+    "dueDate": null,
+    "version": 1,
+    "createdAt": "2026-11-29T15:14:55.621332Z",
+    "updatedAt": "2026-11-29T15:14:55.999495Z",
+    "completedAt": null,
+    "completedBy": null,
+    "completedByName": null,
+    "cancelledAt": null,
+    "customFields": {},
+    "appliedFieldGroups": [
+      "254b43a6-30b5-4da6-8b7d-e56ee581e7db"
+    ],
+    "tags": [],
+    "recurrenceRule": null,
+    "recurrenceEndDate": null,
+    "parentTaskId": null,
+    "isRecurring": false,
+    "estimatedHours": null
+  },
+  "error": "locator.waitFor: Error: strict mode violation: getByText('Review & Cherry-Pick') resolved to 2 elements:\n    1) <span class=\"text-sm font-medium text-slate-950 dark:text-slate-50\">Review & Cherry-Pick</span> aka getByLabel('Wizard steps').getByText('Review & Cherry-Pick')\n    2) <h2 class=\"mb-4 text-lg font-semibold text-slate-950 dark:text-slate-50\">Review & Cherry-Pick</h2> aka getByRole('heading', { name: 'Review & Cherry-Pick' })\n\nCall log:\n\u001b[2m  - waiting for getByText('Review & Cherry-Pick') to be visible\u001b[22m\n\n    at feeRunCherryPick (/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/qa_cycle/evidence/work-billing-closed-matter-lock/scripts/obs-r2.cjs:184:48)\n    at async /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/qa_cycle/evidence/work-billing-closed-matter-lock/scripts/obs-r2.cjs:304:28",
+  "finishedAt": "2026-11-29T15:15:11.778Z",
+  "allChecksPass": false
+}

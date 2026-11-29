@@ -1,0 +1,22 @@
+Code commit verified: ed68189e80af8ede0e3679e03d0666464dec5070 (fix/work-billing-closed-matter-lock, on fix/closed-matter-guard-key-share @cbb3531fd = #1911, on origin/main 98f5a83a5).
+All heavy runs held /tmp/kazi-heavy.lock and ran under caffeinate -dimsu.
+
+Backend: bash backend/scripts/verify.sh -q -> VERIFY_EXIT 0
+  957 suites / 8387 <testcase> / 0 failures / 0 errors / 55 skipped (surefire XML written by this run; no stale report files)
+  log /tmp/work-closed-verify-20261129-125956.log, copy raw/verify-backend.txt.gz
+
+Frontend (node v20.11.1, NODE_OPTIONS="", SHELL=/bin/bash, pnpm 10):
+  lint rc=0 (0 errors, 75 pre-existing warnings; none new in changed files)
+  format:check rc=0, typecheck rc=0
+  test rc=0: 565 files, 5790 passed + 2 skipped
+  build rc=0
+  logs /tmp/wc-fe-20261129-1326-{lint,format-check,typecheck,test,build}.log
+
+e2e (one fresh stack each, built from this worktree; PLAYWRIGHT_BASE_URL=http://localhost:3001):
+  legal-lifecycle: 105 passed (2.9m) rc=0           raw/e2e-lifecycle.txt (+ .json)
+  exit-month: 16 passed (1.3m) rc=0                 raw/e2e-exit-month.txt (portal dev :3002 against :8081, PORTAL_BASE_URL=http://localhost:3002)
+     run 1 (raw/exit-month-run1-no-portal/): portal not started, PORTAL_BASE_URL unset -> 13 passed, step 19 "PORTAL_BASE_URL is not set", 2 did not run. Environment miss; discarded.
+  legal-depth-ii: 40 passed, 4 skipped (opt-in probes, as on main) rc=0   raw/e2e-depth-ii.txt (+ .json)
+  No existing e2e spec writes to a closed matter: no spec was changed.
+
+OBS: 16/16 checks, own fresh stack, raw/obs-run.txt, obs.json, obs-*.png

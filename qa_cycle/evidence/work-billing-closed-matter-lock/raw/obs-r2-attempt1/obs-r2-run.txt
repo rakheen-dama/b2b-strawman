@@ -1,0 +1,8 @@
+commit 463dcd03102c120b8c0ef7e86615356ecfa90a1c start=2026-11-29T15:13:34Z
+{
+  "allChecksPass": false,
+  "error": "TypeError: Cannot read properties of undefined (reading 'id')\n    at /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/qa_cycle/evidence/work-billing-closed-matter-lock/scripts/obs-r2.cjs:288:47",
+  "checks": 7,
+  "failed": []
+}
+rc=1 end=2026-11-29T15:13:49Z

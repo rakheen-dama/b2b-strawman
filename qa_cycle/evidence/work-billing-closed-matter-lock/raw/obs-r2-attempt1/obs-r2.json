@@ -1,0 +1,194 @@
+{
+  "startedAt": "2026-11-29T15:13:35.173Z",
+  "gitHead": "463dcd03102c120b8c0ef7e86615356ecfa90a1c",
+  "run": "mx1zbgzo",
+  "steps": [
+    "2026-11-29T15:13:43.562Z UI setup: task b1113d16-48b0-4d38-bb1b-889319f6e8ae, 2 x 1h, checklist item, 10h fee estimate",
+    "2026-11-29T15:13:47.063Z firm UI: closed the matter with override",
+    "2026-11-29T15:13:49.126Z restore: reopened the matter"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "fixtures: disbursement D (DRAFT/UNBILLED) and draft fee note F from E1 created via API",
+      "ok": true,
+      "detail": {
+        "timeEntries": [
+          {
+            "id": "2b36ca8d-dc6f-46e1-b7fa-31a10ace6da0",
+            "date": "2026-11-29",
+            "durationMinutes": 60,
+            "description": "OBS r2 mx1zbgzo E2"
+          },
+          {
+            "id": "f66fbc10-4cd2-45d5-bf43-7ddff64580f3",
+            "date": "2026-11-29",
+            "durationMinutes": 60,
+            "description": "OBS r2 mx1zbgzo E1"
+          }
+        ],
+        "disbursement": {
+          "status": 201,
+          "id": "21b72e06-6419-4fe2-8ce9-a85ad0a0e878",
+          "approvalStatus": "DRAFT",
+          "billingStatus": "UNBILLED"
+        },
+        "feeNote": {
+          "status": 201,
+          "id": "f0f35569-61c8-45b9-9501-74c4ddef79c8",
+          "feeNoteStatus": "DRAFT"
+        }
+      }
+    },
+    {
+      "name": "ACTIVE: sheet has Mark Done, Edit Recurrence, add-item input and an enabled tick",
+      "ok": true,
+      "detail": {
+        "markDone": 1,
+        "editRecurrence": 1,
+        "addItemInput": 1,
+        "tickPresent": 1,
+        "tickDisabled": false
+      }
+    },
+    {
+      "name": "ACTIVE: fee estimate offers Edit and Delete",
+      "ok": true,
+      "detail": {
+        "edit": 1,
+        "delete": 1
+      }
+    },
+    {
+      "name": "ACTIVE: D has a row actions menu with Write off",
+      "ok": true,
+      "detail": {
+        "actionsMenu": 1,
+        "writeOffItem": 1
+      }
+    },
+    {
+      "name": "closed through the UI: matter status CLOSED (read-only GET)",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "CLOSED: task sheet read-only (no Mark Done, no Edit Recurrence, no add-item input, tick disabled)",
+      "ok": true,
+      "detail": {
+        "markDone": 0,
+        "editRecurrence": 0,
+        "addItemInput": 0,
+        "tickPresent": 1,
+        "tickDisabled": true
+      }
+    }
+  ],
+  "fixtures": {
+    "timeEntries": [
+      {
+        "id": "2b36ca8d-dc6f-46e1-b7fa-31a10ace6da0",
+        "date": "2026-11-29",
+        "durationMinutes": 60,
+        "description": "OBS r2 mx1zbgzo E2"
+      },
+      {
+        "id": "f66fbc10-4cd2-45d5-bf43-7ddff64580f3",
+        "date": "2026-11-29",
+        "durationMinutes": 60,
+        "description": "OBS r2 mx1zbgzo E1"
+      }
+    ],
+    "disbursement": {
+      "status": 201,
+      "id": "21b72e06-6419-4fe2-8ce9-a85ad0a0e878",
+      "approvalStatus": "DRAFT",
+      "billingStatus": "UNBILLED"
+    },
+    "feeNote": {
+      "status": 201,
+      "id": "f0f35569-61c8-45b9-9501-74c4ddef79c8",
+      "feeNoteStatus": "DRAFT"
+    }
+  },
+  "api": {},
+  "ui": {
+    "active": {
+      "sheet": {
+        "markDone": 1,
+        "editRecurrence": 1,
+        "addItemInput": 1,
+        "tickPresent": 1,
+        "tickDisabled": false
+      },
+      "budget": {
+        "edit": 1,
+        "delete": 1
+      },
+      "disbursement": {
+        "actionsMenu": 1,
+        "writeOffItem": 1
+      }
+    },
+    "closed": {
+      "sheet": {
+        "markDone": 0,
+        "editRecurrence": 0,
+        "addItemInput": 0,
+        "tickPresent": 1,
+        "tickDisabled": true
+      }
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE",
+    "residue": "T, E1/E2, the checklist item, the fee estimate, D, F (approved), the fee runs, the closure + reopen log rows: wiped with e2e-down after OBS"
+  },
+  "matter": {
+    "id": "a38876ad-6d02-427b-aa2b-eb6ac6124a3a",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "clientId": "b92d85b0-05b8-4810-8f5e-e053cafa474b",
+    "clientName": "Acme Corp",
+    "afterClose": "CLOSED"
+  },
+  "task": {
+    "id": "b1113d16-48b0-4d38-bb1b-889319f6e8ae",
+    "matterId": "a38876ad-6d02-427b-aa2b-eb6ac6124a3a",
+    "title": "OBS r2 lock mx1zbgzo",
+    "description": null,
+    "status": "IN_PROGRESS",
+    "priority": "MEDIUM",
+    "type": null,
+    "assigneeId": "c29d6f1a-b5f3-4cfc-823a-3db35654afff",
+    "assigneeName": "Alice Owner",
+    "createdBy": "c29d6f1a-b5f3-4cfc-823a-3db35654afff",
+    "createdByName": "Alice Owner",
+    "dueDate": null,
+    "version": 1,
+    "createdAt": "2026-11-29T15:13:37.824155Z",
+    "updatedAt": "2026-11-29T15:13:38.204733Z",
+    "completedAt": null,
+    "completedBy": null,
+    "completedByName": null,
+    "cancelledAt": null,
+    "customFields": {},
+    "appliedFieldGroups": [
+      "8df11360-3b88-49b0-9cad-3b8387b03ff5"
+    ],
+    "tags": [],
+    "recurrenceRule": null,
+    "recurrenceEndDate": null,
+    "parentTaskId": null,
+    "isRecurring": false,
+    "estimatedHours": null
+  },
+  "error": "TypeError: Cannot read properties of undefined (reading 'id')\n    at /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/qa_cycle/evidence/work-billing-closed-matter-lock/scripts/obs-r2.cjs:288:47",
+  "finishedAt": "2026-11-29T15:13:49.140Z",
+  "allChecksPass": false
+}

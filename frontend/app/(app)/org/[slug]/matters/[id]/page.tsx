@@ -26,6 +26,8 @@ import { CommentSectionClient } from "@/components/comments/comment-section-clie
 import { RequestList } from "@/components/information-requests/request-list";
 import { CreateRequestDialog } from "@/components/information-requests/create-request-dialog";
 import { ArchivedProjectBanner } from "@/components/projects/archived-project-banner";
+import { ClosedMatterBanner } from "@/components/projects/closed-matter-banner";
+import { isMatterLockedForWork } from "@/lib/matter-lock";
 import { OverflowActionsMenu } from "@/components/projects/overflow-actions-menu";
 import { ProjectCourtDatesTab } from "@/components/legal/project-court-dates-tab";
 import { ProjectAdversePartiesTab } from "@/components/legal/project-adverse-parties-tab";
@@ -71,6 +73,9 @@ export default async function ProjectDetailPage({
   const canEdit = isAdmin || project.matterRole === "lead";
   const isCurrentLead = project.matterRole === "lead";
   const canManage = isAdmin || isCurrentLead;
+  // Founder ruling 2026-11-29: a CLOSED or ARCHIVED matter is locked for new work and billing (the
+  // backend refuses those writes), so its create actions are hidden below.
+  const lockedForWork = isMatterLockedForWork(project.status);
 
   // Loaders (641B, §15.3.5): the tab-panel reads (./matter-page-data, incl. the budget the Budget
   // and Overview tabs share) and the hero reads (./hero-tiles — trust, outstanding, unbilled WIP,
@@ -132,6 +137,7 @@ export default async function ProjectDetailPage({
       {project.status === "ARCHIVED" && (
         <ArchivedProjectBanner slug={slug} projectId={id} canRestore={isAdmin} />
       )}
+      {project.status === "CLOSED" && <ClosedMatterBanner />}
 
       {/* Back link + overflow actions row */}
       <div className="flex items-center justify-between">
@@ -281,6 +287,7 @@ export default async function ProjectDetailPage({
             groupMembers={taskGroupMembers}
             savedViews={savedTaskViews}
             onSave={handleCreateTaskView}
+            readOnly={lockedForWork}
           />
         }
         timePanel={
@@ -298,6 +305,7 @@ export default async function ProjectDetailPage({
             budget={budgetStatus}
             canManage={canManage}
             defaultCurrency={defaultCurrency}
+            readOnly={lockedForWork}
           />
         }
         financialsPanel={
@@ -327,15 +335,17 @@ export default async function ProjectDetailPage({
         requestsPanel={
           customers.length > 0 ? (
             <div className="space-y-6">
-              <div className="flex items-center justify-end">
-                <CreateRequestDialog
-                  slug={slug}
-                  customerId={customers[0].id}
-                  customerName={customers[0].name}
-                  projectId={id}
-                  projectName={project.name}
-                />
-              </div>
+              {!lockedForWork && (
+                <div className="flex items-center justify-end">
+                  <CreateRequestDialog
+                    slug={slug}
+                    customerId={customers[0].id}
+                    customerName={customers[0].name}
+                    projectId={id}
+                    projectName={project.name}
+                  />
+                </div>
+              )}
               <RequestList requests={projectRequests} slug={slug} showCustomer={false} />
             </div>
           ) : undefined
@@ -362,7 +372,12 @@ export default async function ProjectDetailPage({
         }
         adversePartiesPanel={<ProjectAdversePartiesTab projectId={id} slug={slug} />}
         disbursementsPanel={
-          <ProjectDisbursementsTab projectId={id} slug={slug} canManage={canManage} />
+          <ProjectDisbursementsTab
+            projectId={id}
+            slug={slug}
+            canManage={canManage}
+            readOnly={lockedForWork}
+          />
         }
         statementsPanel={
           <ProjectStatementsTab projectId={id} slug={slug} projectName={project.name} />

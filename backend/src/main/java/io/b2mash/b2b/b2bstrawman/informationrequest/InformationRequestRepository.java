@@ -1,5 +1,6 @@
 package io.b2mash.b2b.b2bstrawman.informationrequest;
 
+import io.b2mash.b2b.b2bstrawman.project.ProjectStatus;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -32,6 +33,25 @@ public interface InformationRequestRepository extends JpaRepository<InformationR
   List<InformationRequest> findByProjectId(UUID projectId);
 
   List<InformationRequest> findByStatusIn(List<RequestStatus> statuses);
+
+  /**
+   * The reminder job's requests: status in {@code statuses}, either not on a matter (client-level)
+   * or on a matter whose status is not in {@code excludedMatterStatuses} (CLOSED and ARCHIVED — a
+   * closed matter's work is locked, founder ruling 2026-11-29; mirrors the prescription-warning
+   * query).
+   */
+  @Query(
+      """
+      SELECT r FROM InformationRequest r
+      WHERE r.status IN :statuses
+        AND (r.projectId IS NULL
+             OR EXISTS (
+               SELECT 1 FROM Project m
+               WHERE m.id = r.projectId AND m.status NOT IN :excludedMatterStatuses))
+      """)
+  List<InformationRequest> findForReminders(
+      @Param("statuses") List<RequestStatus> statuses,
+      @Param("excludedMatterStatuses") Collection<ProjectStatus> excludedMatterStatuses);
 
   List<InformationRequest> findByStatus(RequestStatus status);
 

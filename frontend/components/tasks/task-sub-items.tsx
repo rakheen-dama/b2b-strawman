@@ -18,9 +18,17 @@ interface TaskSubItemsProps {
   slug: string;
   projectId: string;
   canManage: boolean;
+  /** CLOSED / ARCHIVED matter: the checklist is shown, but cannot be ticked, added to or pruned. */
+  readOnly?: boolean;
 }
 
-export function TaskSubItems({ taskId, slug, projectId, canManage }: TaskSubItemsProps) {
+export function TaskSubItems({
+  taskId,
+  slug,
+  projectId,
+  canManage,
+  readOnly = false,
+}: TaskSubItemsProps) {
   const [items, setItems] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [newTitle, setNewTitle] = useState("");
@@ -155,6 +163,7 @@ export function TaskSubItems({ taskId, slug, projectId, canManage }: TaskSubItem
               <Checkbox
                 checked={item.completed}
                 onCheckedChange={() => handleToggle(item)}
+                disabled={readOnly}
                 className="size-4"
                 aria-label={`Toggle ${item.title}`}
               />
@@ -168,7 +177,7 @@ export function TaskSubItems({ taskId, slug, projectId, canManage }: TaskSubItem
               >
                 {item.title}
               </span>
-              {canManage && (
+              {canManage && !readOnly && (
                 <button
                   type="button"
                   onClick={() => handleDelete(item)}
@@ -184,30 +193,32 @@ export function TaskSubItems({ taskId, slug, projectId, canManage }: TaskSubItem
       )}
 
       {/* Add form */}
-      <div className="mt-3 flex items-center gap-2">
-        <Input
-          ref={inputRef}
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              handleAdd();
-            }
-          }}
-          placeholder="Add a sub-item..."
-          className="h-8 text-sm"
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={handleAdd}
-          disabled={!newTitle.trim()}
-        >
-          Add
-        </Button>
-      </div>
+      {!readOnly && (
+        <div className="mt-3 flex items-center gap-2">
+          <Input
+            ref={inputRef}
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAdd();
+              }
+            }}
+            placeholder="Add a sub-item..."
+            className="h-8 text-sm"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleAdd}
+            disabled={!newTitle.trim()}
+          >
+            Add
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

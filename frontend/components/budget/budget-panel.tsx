@@ -18,6 +18,11 @@ interface BudgetPanelProps {
   budget: BudgetStatusResponse | null;
   canManage: boolean;
   defaultCurrency: string;
+  /**
+   * The matter is CLOSED or ARCHIVED: the fee estimate cannot be set or edited until it is reopened
+   * (founder ruling 2026-11-29).
+   */
+  readOnly?: boolean;
 }
 
 const STATUS_BADGE: Record<
@@ -81,6 +86,7 @@ export function BudgetPanel({
   budget,
   canManage,
   defaultCurrency,
+  readOnly = false,
 }: BudgetPanelProps) {
   const { t } = createMessages("empty-states");
 
@@ -92,7 +98,7 @@ export function BudgetPanel({
         title={t("budget.tab.heading")}
         description={t("budget.tab.description")}
         action={
-          canManage ? (
+          canManage && !readOnly ? (
             <BudgetConfigDialog
               slug={slug}
               projectId={projectId}
@@ -122,7 +128,7 @@ export function BudgetPanel({
           </h3>
           <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
         </div>
-        {canManage && (
+        {canManage && !readOnly && (
           <div className="flex gap-2">
             <BudgetConfigDialog
               slug={slug}

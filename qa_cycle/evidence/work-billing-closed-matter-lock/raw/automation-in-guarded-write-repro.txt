@@ -1,0 +1,31 @@
+== FOR SHARE guard (HEAD c9c6624bb), both tests in one JVM ==
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 1069 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.automation.AutomationInsideGuardedWriteLockIntegrationTest
+org.opentest4j.AssertionFailedError: execution timed out after 30000 ms
+Caused by: org.junit.jupiter.api.util.PreemptiveTimeoutUtils$ExecutionTimeoutException: Execution timed out in thread junit-timeout-thread-1
+org.opentest4j.AssertionFailedError: execution timed out after 30000 ms
+Caused by: org.junit.jupiter.api.util.PreemptiveTimeoutUtils$ExecutionTimeoutException: Execution timed out in thread junit-timeout-thread-2
+[ERROR]   AutomationInsideGuardedWriteLockIntegrationTest.taskCompleted_ruleArchivesMatter_completesWithinBound:65->completeTaskUnderRule:112 execution timed out after 30000 ms
+[ERROR]   AutomationInsideGuardedWriteLockIntegrationTest.taskCompleted_ruleSetsMatterCompleted_completesWithinBound:59->completeTaskUnderRule:112 execution timed out after 30000 ms
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+
+-- blocked thread (archive rule), b2mash frames --
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationInsideGuardedWriteLockIntegrationTest.completeTaskUnderRule(AutomationInsideGuardedWriteLockIntegrationTest.java:112)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationInsideGuardedWriteLockIntegrationTest.taskCompleted_ruleArchivesMatter_completesWithinBound(AutomationInsideGuardedWriteLockIntegrationTest.java:65)
+Caused by: org.junit.jupiter.api.util.PreemptiveTimeoutUtils$ExecutionTimeoutException: Execution timed out in thread junit-timeout-thread-1
+	at org.postgresql.jdbc.PgStatement.executeBatch(PgStatement.java:916)
+	at org.postgresql.jdbc.PgPreparedStatement.executeBatch(PgPreparedStatement.java:1778)
+	at com.zaxxer.hikari.pool.ProxyStatement.executeBatch(ProxyStatement.java:128)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeBatch(HikariProxyPreparedStatement.java)
+	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.executeBatch(JdbcCoordinatorImpl.java:194)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutor.executeInNewTransaction(AutomationActionExecutor.java:190)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutor.executeWithRecord(AutomationActionExecutor.java:138)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutor.executeImmediate(AutomationActionExecutor.java:99)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutor.execute(AutomationActionExecutor.java:85)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationEventListener.executeActions(AutomationEventListener.java:190)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationEventListener.evaluateRule(AutomationEventListener.java:154)
+
+== FOR SHARE guard, COMPLETED rule alone ==
+LOCK-REPRO COMPLETED: task=DONE matter=ACTIVE actionExecutions=[FAILED:Action failed in isolated transaction: Transaction silently rolled back because it has been marked as rollback-only]
+
+== guard temporarily switched to plain findById (reverted afterwards), ARCHIVED rule alone ==
+LOCK-REPRO ARCHIVED: task=DONE matter=ARCHIVED actionExecutions=[COMPLETED:null]

@@ -1,0 +1,307 @@
+{
+  "startedAt": "2026-11-29T11:42:03.756Z",
+  "gitHead": "ed68189e80af8ede0e3679e03d0666464dec5070",
+  "run": "mx1rrg8c",
+  "steps": [
+    "2026-11-29T11:42:06.513Z firm UI: created and claimed task \"OBS work lock mx1rrg8c\" (0832c7e2-824c-4bc0-945e-b68b5466a4ae)",
+    "2026-11-29T11:42:11.812Z firm UI: closed the matter with override",
+    "2026-11-29T11:42:17.779Z timesheet: 1h on the closed matter's task refused",
+    "2026-11-29T11:42:20.431Z comment posted and document uploaded on the closed matter",
+    "2026-11-29T11:42:27.096Z firm UI: reopened and logged 1h on T"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "ACTIVE: no closed banner; New Task, Log Time, New Disbursement, New prescription tracker, New Request, fee estimate Set/Edit all offered",
+      "ok": true,
+      "detail": {
+        "banner": null,
+        "newTask": 1,
+        "logTimeOnT": 1,
+        "rowButtonsOnT": [
+          "OBS work lock mx1rrg8c",
+          "Log Time",
+          "Release",
+          "Done"
+        ],
+        "newDisbursement": 1,
+        "newPrescription": 1,
+        "newRequest": 1,
+        "budgetSetOrEdit": 1
+      }
+    },
+    {
+      "name": "closed through the UI: matter status CLOSED (read-only GET)",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "CLOSED: the banner reads the ruling's text",
+      "ok": true,
+      "detail": "This matter is closed. Reopen it to add work or bill it."
+    },
+    {
+      "name": "CLOSED: no New Task, no Log Time and no row write actions on T",
+      "ok": true,
+      "detail": {
+        "banner": "This matter is closed. Reopen it to add work or bill it.",
+        "newTask": 0,
+        "logTimeOnT": 0,
+        "rowButtonsOnT": [
+          "OBS work lock mx1rrg8c"
+        ],
+        "newDisbursement": 0,
+        "newPrescription": 0,
+        "newRequest": 0,
+        "budgetSetOrEdit": 0
+      }
+    },
+    {
+      "name": "CLOSED: no New Disbursement, no New prescription tracker, no New Request, no fee estimate Set/Edit",
+      "ok": true,
+      "detail": {
+        "banner": "This matter is closed. Reopen it to add work or bill it.",
+        "newTask": 0,
+        "logTimeOnT": 0,
+        "rowButtonsOnT": [
+          "OBS work lock mx1rrg8c"
+        ],
+        "newDisbursement": 0,
+        "newPrescription": 0,
+        "newRequest": 0,
+        "budgetSetOrEdit": 0
+      }
+    },
+    {
+      "name": "Timesheet: Save refused, the grid shows the backend's message naming the matter",
+      "ok": true,
+      "detail": "Not saved Mon 23 · OBS work lock mx1rrg8c: Matter \"Website Redesign\" is closed. Reopen it to log time on it."
+    },
+    {
+      "name": "Timesheet: no time entry written on T (read-only GET)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "API: direct time entry on the closed matter → 400 \"Matter is closed\" / \"This matter is closed. Reopen it to log time on it.\"",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/tasks/0832c7e2-824c-4bc0-945e-b68b5466a4ae/time-entries",
+        "body": {
+          "date": "2026-11-29",
+          "durationMinutes": 30,
+          "billable": true
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is closed. Reopen it to log time on it.",
+          "instance": "/api/tasks/0832c7e2-824c-4bc0-945e-b68b5466a4ae/time-entries",
+          "status": 400,
+          "title": "Matter is closed"
+        }
+      }
+    },
+    {
+      "name": "API: still no time entry on T",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Kept open: a comment is posted on the CLOSED matter (UI, read-only GET)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Kept open: a document is uploaded on the CLOSED matter (UI, read-only GET)",
+      "ok": true,
+      "detail": {
+        "id": "4efe201d-f48b-41bf-bb9c-953419d5ad59",
+        "status": "UPLOADED"
+      }
+    },
+    {
+      "name": "reopened through the UI: matter status ACTIVE (read-only GET)",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "REOPENED: no banner; New Task and Log Time back",
+      "ok": true,
+      "detail": {
+        "banner": null,
+        "newTask": 1,
+        "logTimeOnT": 1,
+        "rowButtonsOnT": [
+          "OBS work lock mx1rrg8c",
+          "Log Time",
+          "Release",
+          "Done"
+        ],
+        "newDisbursement": 1,
+        "newPrescription": 1,
+        "newRequest": 1,
+        "budgetSetOrEdit": 1
+      }
+    },
+    {
+      "name": "REOPENED: Log Time saved a 60-minute entry on T (read-only GET)",
+      "ok": true,
+      "detail": [
+        {
+          "id": "e7154e20-fa96-4f3e-b791-47a98d1ff613",
+          "durationMinutes": 60,
+          "description": "OBS mx1rrg8c after reopen"
+        }
+      ]
+    },
+    {
+      "name": "no console errors on the firm app",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "api": {
+    "entriesAfterTimesheet": 0,
+    "direct": {
+      "request": "POST /api/tasks/0832c7e2-824c-4bc0-945e-b68b5466a4ae/time-entries",
+      "body": {
+        "date": "2026-11-29",
+        "durationMinutes": 30,
+        "billable": true
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is closed. Reopen it to log time on it.",
+        "instance": "/api/tasks/0832c7e2-824c-4bc0-945e-b68b5466a4ae/time-entries",
+        "status": 400,
+        "title": "Matter is closed"
+      }
+    },
+    "document": {
+      "id": "4efe201d-f48b-41bf-bb9c-953419d5ad59",
+      "status": "UPLOADED"
+    },
+    "entriesAfterReopen": [
+      {
+        "id": "e7154e20-fa96-4f3e-b791-47a98d1ff613",
+        "durationMinutes": 60,
+        "description": "OBS mx1rrg8c after reopen"
+      }
+    ]
+  },
+  "ui": {
+    "active": {
+      "banner": null,
+      "newTask": 1,
+      "logTimeOnT": 1,
+      "rowButtonsOnT": [
+        "OBS work lock mx1rrg8c",
+        "Log Time",
+        "Release",
+        "Done"
+      ],
+      "newDisbursement": 1,
+      "newPrescription": 1,
+      "newRequest": 1,
+      "budgetSetOrEdit": 1
+    },
+    "closureGateFails": [
+      "matter-closure-gate-fail-ALL_TASKS_RESOLVED",
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "closed": {
+      "banner": "This matter is closed. Reopen it to add work or bill it.",
+      "newTask": 0,
+      "logTimeOnT": 0,
+      "rowButtonsOnT": [
+        "OBS work lock mx1rrg8c"
+      ],
+      "newDisbursement": 0,
+      "newPrescription": 0,
+      "newRequest": 0,
+      "budgetSetOrEdit": 0
+    },
+    "timesheetProblems": "Not saved Mon 23 · OBS work lock mx1rrg8c: Matter \"Website Redesign\" is closed. Reopen it to log time on it.",
+    "reopened": {
+      "banner": null,
+      "newTask": 1,
+      "logTimeOnT": 1,
+      "rowButtonsOnT": [
+        "OBS work lock mx1rrg8c",
+        "Log Time",
+        "Release",
+        "Done"
+      ],
+      "newDisbursement": 1,
+      "newPrescription": 1,
+      "newRequest": 1,
+      "budgetSetOrEdit": 1
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE",
+    "residue": [
+      {
+        "what": "task T + its 1h entry",
+        "why": "wiped with e2e-down after OBS"
+      },
+      {
+        "what": "the comment",
+        "why": "wiped with e2e-down after OBS"
+      },
+      {
+        "what": "the uploaded document",
+        "why": "wiped with e2e-down after OBS"
+      },
+      {
+        "what": "the closure + reopen log rows",
+        "why": "wiped with e2e-down after OBS"
+      }
+    ]
+  },
+  "matter": {
+    "id": "0daff83c-b668-48e3-a302-1b388779ec9d",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "afterClose": "CLOSED",
+    "afterReopen": "ACTIVE"
+  },
+  "task": {
+    "id": "0832c7e2-824c-4bc0-945e-b68b5466a4ae",
+    "matterId": "0daff83c-b668-48e3-a302-1b388779ec9d",
+    "title": "OBS work lock mx1rrg8c",
+    "description": null,
+    "status": "IN_PROGRESS",
+    "priority": "MEDIUM",
+    "type": null,
+    "assigneeId": "dc0199e4-8cfd-423a-a4ed-edc31e04fbcb",
+    "assigneeName": "Alice Owner",
+    "createdBy": "dc0199e4-8cfd-423a-a4ed-edc31e04fbcb",
+    "createdByName": "Alice Owner",
+    "dueDate": null,
+    "version": 1,
+    "createdAt": "2026-11-29T11:42:05.942912Z",
+    "updatedAt": "2026-11-29T11:42:06.327251Z",
+    "completedAt": null,
+    "completedBy": null,
+    "completedByName": null,
+    "cancelledAt": null,
+    "customFields": {},
+    "appliedFieldGroups": [
+      "176b9eae-d2e6-4752-98ff-6edc6aa751b8"
+    ],
+    "tags": [],
+    "recurrenceRule": null,
+    "recurrenceEndDate": null,
+    "parentTaskId": null,
+    "isRecurring": false,
+    "estimatedHours": null
+  },
+  "finishedAt": "2026-11-29T11:42:27.125Z",
+  "allChecksPass": true
+}

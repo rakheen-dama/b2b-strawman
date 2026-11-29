@@ -7,6 +7,7 @@ import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.member.ProjectAccessService;
 import io.b2mash.b2b.b2bstrawman.multitenancy.ActorContext;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,16 +26,19 @@ public class TaskItemService {
   private final TaskRepository taskRepository;
   private final ProjectAccessService projectAccessService;
   private final AuditService auditService;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public TaskItemService(
       TaskItemRepository taskItemRepository,
       TaskRepository taskRepository,
       ProjectAccessService projectAccessService,
-      AuditService auditService) {
+      AuditService auditService,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.taskItemRepository = taskItemRepository;
     this.taskRepository = taskRepository;
     this.projectAccessService = projectAccessService;
     this.auditService = auditService;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   @Transactional(readOnly = true)
@@ -54,6 +58,7 @@ public class TaskItemService {
             .findById(taskId)
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
     projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), TaskService.CLOSED_MATTER_CHANGE);
 
     var item = new TaskItem(taskId, title, sortOrder);
     item = taskItemRepository.save(item);
@@ -84,6 +89,7 @@ public class TaskItemService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", parentTaskId));
 
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), TaskService.CLOSED_MATTER_CHANGE);
     if (!access.canEdit()) {
       throw new ForbiddenException(
           "Cannot update task item", "You do not have permission to update task item " + itemId);
@@ -130,6 +136,7 @@ public class TaskItemService {
 
     // Any project member can toggle
     projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), TaskService.CLOSED_MATTER_CHANGE);
 
     boolean wasBefore = foundItem.isCompleted();
     foundItem.toggle();
@@ -163,6 +170,7 @@ public class TaskItemService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", item.getTaskId()));
 
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), TaskService.CLOSED_MATTER_CHANGE);
     if (!access.canEdit()) {
       throw new ForbiddenException(
           "Cannot delete task item", "You do not have permission to delete task item " + itemId);
@@ -191,6 +199,7 @@ public class TaskItemService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), TaskService.CLOSED_MATTER_CHANGE);
     if (!access.canEdit()) {
       throw new ForbiddenException(
           "Cannot reorder task items",

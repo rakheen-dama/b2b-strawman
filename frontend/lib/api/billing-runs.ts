@@ -51,6 +51,12 @@ export interface BillingRunItem {
   prerequisiteIssueReason: string | null;
   invoiceId: string | null;
   failureReason: string | null;
+  /**
+   * EXCLUDED because every entry the run could bill is on a CLOSED or ARCHIVED matter (founder
+   * ruling 2026-11-29): it cannot be included again until the matter is reopened. Always sent by
+   * the backend; optional so older fixtures stay valid.
+   */
+  lockedMattersOnly?: boolean;
 }
 
 export interface BillingRunPreview {

@@ -41,6 +41,8 @@ interface TimeEntryListProps {
   isAdmin?: boolean;
   /** Whether the current user can manage the project (lead, admin, or owner) */
   canManage?: boolean;
+  /** CLOSED / ARCHIVED matter: entries are listed without Edit / Delete. */
+  readOnly?: boolean;
 }
 
 export function TimeEntryList({
@@ -50,6 +52,7 @@ export function TimeEntryList({
   currentMemberId,
   isAdmin = false,
   canManage = false,
+  readOnly = false,
 }: TimeEntryListProps) {
   const [billingFilter, setBillingFilter] = useState<BillingStatusFilter>("all");
 
@@ -69,7 +72,7 @@ export function TimeEntryList({
   const isElevated = canManage || isAdmin;
 
   // Whether any actions are possible (need slug + projectId to wire up actions)
-  const actionsEnabled = !!slug && !!projectId;
+  const actionsEnabled = !readOnly && !!slug && !!projectId;
 
   function canEditEntry(entry: TimeEntry): boolean {
     if (!actionsEnabled) return false;

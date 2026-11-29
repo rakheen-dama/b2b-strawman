@@ -1,0 +1,26 @@
+
+> portal@0.1.0 dev /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ad9a21318a7acbd4d/portal
+> next dev --port 3002
+
+▲ Next.js 16.3.8 (Turbopack)
+- Local:         http://localhost:3002
+- Network:       http://192.168.0.113:3002
+✓ Ready in 339ms
+✓ Running next.config.ts took 63ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+- Experiments (use with caution):
+  ⨯ useTypeScriptCli
+
+ GET /login 200 in 1372ms (next.js: 1230ms, application-code: 142ms)
+ GET /login 200 in 64ms (next.js: 40ms, application-code: 24ms)
+ GET /trust/4de69894-2316-49b6-a836-98dbf96178b1 200 in 923ms (next.js: 841ms, application-code: 81ms)
+ GET /trust/4de69894-2316-49b6-a836-98dbf96178b1 200 in 28ms (next.js: 3ms, application-code: 24ms)
+ GET /login 200 in 24ms (next.js: 2ms, application-code: 22ms)
+ GET /trust/6eda33a8-d7ca-4893-88fb-70bada7fc2f1 200 in 26ms (next.js: 3ms, application-code: 23ms)
+ GET /trust/6eda33a8-d7ca-4893-88fb-70bada7fc2f1 200 in 28ms (next.js: 2ms, application-code: 25ms)
+[?25h

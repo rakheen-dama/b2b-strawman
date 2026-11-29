@@ -167,9 +167,13 @@ public class CourtDateReminderJob {
     var today = LocalDate.now(clock);
     // No lower bound on date — catches trackers that expired while the job was down (e.g.,
     // downtime, weekends). The status filter (RUNNING/WARNED) excludes already-EXPIRED trackers.
+    // Founder ruling 2026-11-29: no warnings (and no EXPIRED sweep) for trackers on a CLOSED or
+    // ARCHIVED matter — its work is locked until it is reopened (filtered in the query).
     var trackers =
-        prescriptionTrackerRepository.findByStatusInAndPrescriptionDateLessThanEqual(
-            List.of("RUNNING", "WARNED"), today.plusDays(PRESCRIPTION_LOOKAHEAD_DAYS));
+        prescriptionTrackerRepository.findForWarnings(
+            List.of("RUNNING", "WARNED"),
+            today.plusDays(PRESCRIPTION_LOOKAHEAD_DAYS),
+            CLOSED_MATTER_STATUSES);
 
     int created = 0;
     for (var tracker : trackers) {

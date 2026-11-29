@@ -43,6 +43,11 @@ import org.springframework.transaction.annotation.Transactional;
  * VAT-inclusive balance, FD-26). It publishes only {@code InvoiceSyncEvent} "SENT" with no payment
  * URL (portal visibility, FD-9). Logs ids only.
  *
+ * <p>Closed matters: deliberately NOT refused on a CLOSED or ARCHIVED matter (orchestrator
+ * decision, PR #1912). A brought-forward fee note records a historic balance the client already
+ * owes; it is not new billing, so the closed-matter lock (founder ruling 2026-11-29) does not
+ * apply.
+ *
  * <p>The two audit rows are written here, not in {@link InvoiceCreationService} ({@code
  * MatterScopedPublisherGuardTest}); their details come only from {@link SafeAuditDetails} — no
  * amount, number or name.

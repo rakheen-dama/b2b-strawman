@@ -324,6 +324,12 @@ export function CherryPickStep({
                       <CherryPickCustomerDetail
                         itemId={item.id}
                         isExcluded={isExcluded}
+                        lockedReason={
+                          item.lockedMattersOnly
+                            ? (item.failureReason ??
+                              "All this client's work is on closed or archived matters.")
+                            : null
+                        }
                         data={customerData[item.id]}
                         currency={currency}
                         subtotal={subtotal}

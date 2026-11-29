@@ -69,6 +69,13 @@ public class TaskService {
   private final ProjectRepository projectRepository;
   private final TimeEntryRepository timeEntryRepository;
   private final ProjectLifecycleGuard projectLifecycleGuard;
+
+  /**
+   * What a task write on a CLOSED or ARCHIVED matter is refused for ("This matter is closed. Reopen
+   * it to add or change tasks."). Founder ruling 2026-11-29: closing a matter locks new work.
+   */
+  static final String CLOSED_MATTER_CHANGE = "add or change tasks";
+
   private final PortalTaskEventPublisher portalTaskEventPublisher;
   private final Clock clock;
 
@@ -271,8 +278,8 @@ public class TaskService {
     // Any project member can create tasks; view access is sufficient
     projectAccessService.requireViewAccess(projectId, actor);
 
-    // Check project is not archived
-    projectLifecycleGuard.requireNotReadOnly(projectId);
+    // No new work on a CLOSED or ARCHIVED matter (locks the matter row FOR KEY SHARE until commit).
+    projectLifecycleGuard.requireNotClosed(projectId, CLOSED_MATTER_CHANGE);
 
     // Validate recurrence rule format if provided
     if (recurrenceRule != null && !recurrenceRule.isBlank()) {
@@ -468,6 +475,7 @@ public class TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Lead/admin/owner can update any task; contributors can only update their own assigned tasks
     if (!access.canEdit() && !actor.memberId().equals(task.getAssigneeId())) {
@@ -639,6 +647,7 @@ public class TaskService {
             .findById(taskId)
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     if (!access.canEdit() && !actor.memberId().equals(task.getAssigneeId())) {
       throw new ForbiddenException(
@@ -661,6 +670,7 @@ public class TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Only lead/admin/owner can delete tasks
     if (!access.canEdit()) {
@@ -705,6 +715,7 @@ public class TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Verify claimant is a project member
     if (!projectMemberRepository.existsByProjectIdAndMemberId(
@@ -769,6 +780,7 @@ public class TaskService {
     }
 
     var access = projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Current assignee or lead/admin/owner can release
     boolean isAssignee = actor.memberId().equals(task.getAssigneeId());
@@ -813,6 +825,7 @@ public class TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Only assignee or admin/owner can complete
     boolean isAssignee = actor.memberId().equals(task.getAssigneeId());
@@ -973,6 +986,7 @@ public class TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Only admin/owner can cancel
     boolean isAdminOrOwner = "admin".equals(actor.orgRole()) || "owner".equals(actor.orgRole());
@@ -1031,6 +1045,7 @@ public class TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task", taskId));
 
     projectAccessService.requireViewAccess(task.getProjectId(), actor);
+    projectLifecycleGuard.requireNotClosed(task.getProjectId(), CLOSED_MATTER_CHANGE);
 
     // Admin/owner or original assignee can reopen
     boolean isAdminOrOwner = "admin".equals(actor.orgRole()) || "owner".equals(actor.orgRole());

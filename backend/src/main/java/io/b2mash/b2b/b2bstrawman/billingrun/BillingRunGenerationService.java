@@ -19,11 +19,20 @@ import io.b2mash.b2b.b2bstrawman.invoice.InvoiceStatus;
 import io.b2mash.b2b.b2bstrawman.invoice.dto.CreateInvoiceRequest;
 import io.b2mash.b2b.b2bstrawman.invoice.dto.SendInvoiceRequest;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.project.Project;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
+import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -48,6 +57,8 @@ public class BillingRunGenerationService {
   private final ApplicationEventPublisher eventPublisher;
   private final OrgSettingsRepository orgSettingsRepository;
   private final BillingRunSelectionService selectionService;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
+  private final ProjectRepository projectRepository;
 
   public BillingRunGenerationService(
       BillingRunRepository billingRunRepository,
@@ -58,7 +69,9 @@ public class BillingRunGenerationService {
       TransactionTemplate transactionTemplate,
       ApplicationEventPublisher eventPublisher,
       OrgSettingsRepository orgSettingsRepository,
-      BillingRunSelectionService selectionService) {
+      BillingRunSelectionService selectionService,
+      ProjectLifecycleGuard projectLifecycleGuard,
+      ProjectRepository projectRepository) {
     this.billingRunRepository = billingRunRepository;
     this.billingRunItemRepository = billingRunItemRepository;
     this.auditService = auditService;
@@ -68,12 +81,15 @@ public class BillingRunGenerationService {
     this.eventPublisher = eventPublisher;
     this.orgSettingsRepository = orgSettingsRepository;
     this.selectionService = selectionService;
+    this.projectLifecycleGuard = projectLifecycleGuard;
+    this.projectRepository = projectRepository;
   }
 
   /**
    * Generates invoices for all PENDING items in the billing run. NOT @Transactional — each
    * customer's invoice creation runs in its own transaction via TransactionTemplate for failure
-   * isolation.
+   * isolation. CLOSED and ARCHIVED matters are left out (an item with nothing else is EXCLUDED and
+   * not counted), never failed.
    */
   public BillingRunResponse generate(UUID billingRunId, UUID actorMemberId) {
     var run =
@@ -110,12 +126,10 @@ public class BillingRunGenerationService {
 
     for (var item : pendingItems) {
       try {
-        var invoiceTotal =
-            transactionTemplate.<BigDecimal>execute(
+        var outcome =
+            transactionTemplate.<ItemOutcome>execute(
                 status -> {
                   var freshItem = billingRunItemRepository.findById(item.getId()).orElseThrow();
-                  freshItem.markGenerating();
-                  billingRunItemRepository.save(freshItem);
 
                   List<UUID> timeEntryIds = selectionService.resolveSelectedTimeEntryIds(freshItem);
                   List<UUID> expenseIds = selectionService.resolveSelectedExpenseIds(freshItem);
@@ -125,6 +139,53 @@ public class BillingRunGenerationService {
                   // via CreateInvoiceRequest.disbursementIds (slice 487A).
                   List<UUID> disbursementIds =
                       selectionService.resolveSelectedDisbursementIds(freshItem);
+
+                  // Founder ruling 2026-11-29: a CLOSED or ARCHIVED matter is not billed. Its
+                  // entries are left out of this client's fee note (they stay unbilled); when
+                  // nothing else is selected the item is skipped (EXCLUDED, with the reason)
+                  // instead of failing the run. Each matter is read FOR KEY SHARE before anything
+                  // is
+                  // written, so an open one cannot close before this fee note commits.
+                  var entryMatters = selectionService.resolveSelectedEntryMatters(freshItem);
+                  Set<UUID> lockedMatters = lockedMattersOf(entryMatters.values());
+                  if (!lockedMatters.isEmpty()) {
+                    boolean hadEntries =
+                        !timeEntryIds.isEmpty()
+                            || !expenseIds.isEmpty()
+                            || !disbursementIds.isEmpty();
+                    timeEntryIds = withoutLocked(timeEntryIds, entryMatters, lockedMatters);
+                    expenseIds = withoutLocked(expenseIds, entryMatters, lockedMatters);
+                    disbursementIds = withoutLocked(disbursementIds, entryMatters, lockedMatters);
+                    log.info(
+                        "Billing run {} item {}: left out closed/archived matters {}",
+                        billingRunId,
+                        freshItem.getId(),
+                        lockedMatters);
+                    if (hadEntries
+                        && timeEntryIds.isEmpty()
+                        && expenseIds.isEmpty()
+                        && disbursementIds.isEmpty()) {
+                      freshItem.excludeForLockedMatters(
+                          BillingRunSelectionService.lockedMattersSkipReason(
+                              matterNames(lockedMatters)));
+                      billingRunItemRepository.save(freshItem);
+                      return ItemOutcome.SKIPPED;
+                    }
+                  }
+
+                  if (timeEntryIds.isEmpty() && expenseIds.isEmpty() && disbursementIds.isEmpty()) {
+                    // Never an empty draft: an item with nothing selected is skipped.
+                    freshItem.excludeForLockedMatters(
+                        freshItem.getFailureReason() != null
+                                && freshItem.getFailureReason().startsWith("Skipped:")
+                            ? freshItem.getFailureReason()
+                            : BillingRunSelectionService.NOTHING_SELECTED_REASON);
+                    billingRunItemRepository.save(freshItem);
+                    return ItemOutcome.SKIPPED;
+                  }
+
+                  freshItem.markGenerating();
+                  billingRunItemRepository.save(freshItem);
 
                   var invoiceRequest =
                       new CreateInvoiceRequest(
@@ -148,14 +209,24 @@ public class BillingRunGenerationService {
                   invoiceRepository.save(invoice);
 
                   freshItem.markGenerated(invoiceResponse.id());
+                  if (!lockedMatters.isEmpty()) {
+                    // Part of the client's work was left out: say so on the item, not a bare
+                    // GENERATED.
+                    freshItem.setFailureReason(
+                        BillingRunSelectionService.lockedMattersPartialNote(
+                            matterNames(lockedMatters)));
+                  }
                   billingRunItemRepository.save(freshItem);
 
-                  return invoiceResponse.total();
+                  return new ItemOutcome(invoiceResponse.total(), false);
                 });
 
+        if (outcome != null && outcome.skipped()) {
+          continue;
+        }
         successCount++;
-        if (invoiceTotal != null) {
-          totalAmount = totalAmount.add(invoiceTotal);
+        if (outcome != null && outcome.total() != null) {
+          totalAmount = totalAmount.add(outcome.total());
         }
       } catch (Exception e) {
         failureCount++;
@@ -395,6 +466,34 @@ public class BillingRunGenerationService {
   }
 
   // --- Private helpers ---
+
+  /** One item's generation result: its fee note total, or skipped (every matter locked). */
+  private record ItemOutcome(BigDecimal total, boolean skipped) {
+    static final ItemOutcome SKIPPED = new ItemOutcome(null, true);
+  }
+
+  /** The CLOSED or ARCHIVED matters among these, each read FOR KEY SHARE, in id order. */
+  private Set<UUID> lockedMattersOf(Collection<UUID> matterIds) {
+    var locked = new LinkedHashSet<UUID>();
+    for (UUID matterId : new TreeSet<>(matterIds)) {
+      if (projectLifecycleGuard.isClosed(matterId)) {
+        locked.add(matterId);
+      }
+    }
+    return locked;
+  }
+
+  private static List<UUID> withoutLocked(
+      List<UUID> entryIds, Map<UUID, UUID> entryMatters, Set<UUID> lockedMatters) {
+    return entryIds.stream().filter(id -> !lockedMatters.contains(entryMatters.get(id))).toList();
+  }
+
+  private String matterNames(Set<UUID> lockedMatters) {
+    return projectRepository.findAllById(lockedMatters).stream()
+        .map(Project::getName)
+        .sorted()
+        .collect(Collectors.joining(", "));
+  }
 
   private String truncate(String text, int maxLength) {
     if (text == null) return null;

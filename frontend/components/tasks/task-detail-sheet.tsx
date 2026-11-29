@@ -86,6 +86,12 @@ interface TaskDetailSheetProps {
   fieldDefinitions?: FieldDefinitionResponse[];
   fieldGroups?: FieldGroupResponse[];
   groupMembers?: Record<string, FieldGroupMemberResponse[]>;
+  /**
+   * The matter is CLOSED or ARCHIVED (founder ruling 2026-11-29): no status change, lifecycle
+   * action, assignee change, recurrence edit, custom-field edit (saved through the guarded task
+   * update), checklist edit or time-entry edit. Tags and comments stay open.
+   */
+  readOnly?: boolean;
 }
 
 // --- Component ---
@@ -104,6 +110,7 @@ export function TaskDetailSheet({
   fieldDefinitions = [],
   fieldGroups = [],
   groupMembers = {},
+  readOnly = false,
 }: TaskDetailSheetProps) {
   const [state, dispatch] = useReducer(sheetReducer, initialState);
   const { task, timeEntries, loadingTask, loadingEntries, error } = state;
@@ -203,7 +210,7 @@ export function TaskDetailSheet({
   }
 
   const isOwnTask = task?.assigneeId === currentMemberId;
-  const canChangeStatus = canManage || isOwnTask;
+  const canChangeStatus = !readOnly && (canManage || isOwnTask);
   const isTerminal = task?.status === "DONE" || task?.status === "CANCELLED";
   const isOpen = taskId !== null;
 
@@ -264,7 +271,7 @@ export function TaskDetailSheet({
             <TaskDetailMetadata
               task={task}
               members={members}
-              canManage={canManage}
+              canManage={canManage && !readOnly}
               isTerminal={isTerminal}
               onAssigneeChange={handleAssigneeChange}
             />
@@ -323,7 +330,7 @@ export function TaskDetailSheet({
                   entityId={task.id}
                   customFields={task.customFields ?? {}}
                   appliedFieldGroups={taskAppliedFieldGroups}
-                  editable={canManage}
+                  editable={canManage && !readOnly}
                   slug={slug}
                   fieldDefinitions={fieldDefinitions}
                   fieldGroups={fieldGroups}
@@ -338,6 +345,7 @@ export function TaskDetailSheet({
               slug={slug}
               projectId={effectiveProjectId}
               canManage={canManage}
+              readOnly={readOnly}
             />
 
             {/* Tabbed content */}
@@ -365,6 +373,7 @@ export function TaskDetailSheet({
                       currentMemberId={currentMemberId}
                       isAdmin={isAdmin}
                       canManage={canManage}
+                      readOnly={readOnly}
                     />
                   )}
                 </TabsContent>

@@ -3,6 +3,8 @@ package io.b2mash.b2b.b2bstrawman.project;
 import io.b2mash.b2b.b2bstrawman.exception.EntityNoun;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
+import java.util.Collection;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -84,6 +86,53 @@ public class ProjectLifecycleGuard {
               "Matter is archived", "This matter is archived. Restore it to " + change + ".");
       default -> {}
     }
+  }
+
+  /**
+   * {@link #requireNotClosed} for a write that spans several matters (a fee note drawing on more
+   * than one matter, a batch of time recordings): reads each matter's status {@code FOR KEY SHARE}
+   * in id order and refuses on the first CLOSED or ARCHIVED one, naming it — "Matter "X" is closed.
+   * Reopen it to {@code change}." Ids with no matter are skipped (the caller reports those itself).
+   * Key-share locks never block each other, so the order only keeps the closure waits predictable.
+   */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void requireNoneClosed(Collection<UUID> projectIds, String change) {
+    for (UUID projectId : new TreeSet<>(projectIds)) {
+      var status = projectRepository.findStatusForKeyShare(projectId).map(ProjectStatus::valueOf);
+      if (status.isEmpty() || !locksWork(status.get())) {
+        continue;
+      }
+      String name = projectRepository.findById(projectId).map(Project::getName).orElse("");
+      if (status.get() == ProjectStatus.CLOSED) {
+        throw new InvalidStateException(
+            "Matter is closed",
+            "Matter \"%s\" is closed. Reopen it to %s.".formatted(name, change));
+      }
+      throw new InvalidStateException(
+          "Matter is archived",
+          "Matter \"%s\" is archived. Restore it to %s.".formatted(name, change));
+    }
+  }
+
+  /**
+   * The non-throwing form for operations that skip locked matters instead of refusing (billing-run
+   * generation and preview, the firm-wide rate re-snapshot): {@code true} when the matter is CLOSED
+   * or ARCHIVED, {@code false} when it is open or does not exist. Reads the status {@code FOR KEY
+   * SHARE} like {@link #requireNotClosed}, so an open matter cannot close under the caller before
+   * it commits.
+   */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public boolean isClosed(UUID projectId) {
+    return projectRepository
+        .findStatusForKeyShare(projectId)
+        .map(ProjectStatus::valueOf)
+        .map(ProjectLifecycleGuard::locksWork)
+        .orElse(false);
+  }
+
+  /** CLOSED and ARCHIVED lock new work and billing (founder ruling 2026-11-29). */
+  private static boolean locksWork(ProjectStatus status) {
+    return status == ProjectStatus.CLOSED || status == ProjectStatus.ARCHIVED;
   }
 
   /**

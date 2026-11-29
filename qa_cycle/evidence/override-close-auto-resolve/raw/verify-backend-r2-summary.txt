@@ -1,0 +1,4 @@
+# full backend verify r2 sha=4199fe7e5b064b4230d8127ef2b259659c08cf0f branch=fix/override-close-auto-resolve started 2026-11-29T17:44:13Z cmd: caffeinate -dimsu bash backend/scripts/verify.sh -q
+log: /tmp/override-close-r2-verify-20261129-174413.log
+suites=959 testcases=8407 failures=0 errors=0 skipped=55 (counted from target/surefire-reports TEST-*.xml; all 959 written during this run)
+EXIT=0 2026-11-29T18:09:54Z

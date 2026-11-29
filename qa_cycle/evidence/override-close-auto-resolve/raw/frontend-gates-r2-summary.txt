@@ -1,0 +1,9 @@
+log: /tmp/override-close-r2-fe-20261129-201027.log
+# override-close-r2 frontend gates sha=4199fe7e5b064b4230d8127ef2b259659c08cf0f node=v20.11.1 2026-11-29T18:10:27Z
+=== lint exit=0 2026-11-29T18:10:58Z
+=== typecheck exit=0 2026-11-29T18:11:02Z
+=== format:check exit=0 2026-11-29T18:11:17Z
+ Test Files  565 passed (565)
+      Tests  5805 passed | 2 skipped (5807)
+=== test exit=0 2026-11-29T18:12:37Z
+=== build exit=0 2026-11-29T18:13:02Z

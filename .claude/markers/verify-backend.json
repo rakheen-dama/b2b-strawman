@@ -1,7 +1,7 @@
 {
-  "commit": "627eedbbc1f8a04e9db24273e9b1bc0655815836",
-  "command": "caffeinate -dimsu bash backend/scripts/verify.sh -q (worktree /Users/rakheendama/Projects/2026/wt-override-close, branch fix/override-close-auto-resolve rebased on 71536071c #1912, /tmp/kazi-heavy.lock held)",
+  "commit": "4199fe7e5b064b4230d8127ef2b259659c08cf0f",
+  "command": "caffeinate -dimsu bash backend/scripts/verify.sh -q (worktree /Users/rakheendama/Projects/2026/wt-override-close, branch fix/override-close-auto-resolve, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-11-29T16:47:41Z",
-  "summary": "Override close auto-resolve @627eedbbc \u2014 958 suites, 8403 <testcase> / 0 failures / 0 errors / 55 skipped (surefire xml cleared before the run; exit 0). Log /tmp/override-close-verify-20261129-180025.log, copy qa_cycle/evidence/override-close-auto-resolve/raw/verify-backend.txt.gz. e2e on fresh stacks @627eedbbc: legal-lifecycle 105/105, legal-depth-ii 40 passed + 4 skipped, portal test:e2e:portal 34/34. OBS 23/23 on a fresh stack. Later commit: evidence + markers only."
+  "ts": "2026-11-29T18:23:06Z",
+  "summary": "Override close fix round 2 @4199fe7e5 \u2014 959 suites, 8407 <testcase> / 0 failures / 0 errors / 55 skipped, exit 0. Log /tmp/override-close-r2-verify-20261129-174413.log, copy qa_cycle/evidence/override-close-auto-resolve/raw/verify-backend-r2.txt.gz. e2e on fresh stacks: legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped, portal 34/34. OBS-R2 16/16 on a fresh stack. Later commit: evidence + markers only."
 }

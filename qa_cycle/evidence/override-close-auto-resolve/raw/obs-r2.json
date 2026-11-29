@@ -1,0 +1,310 @@
+{
+  "startedAt": "2026-11-29T18:22:17.996Z",
+  "gitHead": "4199fe7e5b064b4230d8127ef2b259659c08cf0f",
+  "run": "mx2625qk",
+  "steps": [
+    "2026-11-29T18:22:23.590Z created hearing A, an in-date tracker and a prescribed one (firm UI)"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "before: hearing SCHEDULED; one in-date tracker (Running/Warned), one past its last day (computed EXPIRED)",
+      "ok": true,
+      "detail": {
+        "hearing": {
+          "id": "33a4bf84-72d3-4c19-8ed5-5e88caed5a35",
+          "status": "SCHEDULED"
+        },
+        "newTrackers": [
+          {
+            "id": "472cdfad-80f7-4774-9d80-bd13f650e051",
+            "status": "EXPIRED",
+            "prescriptionDate": "2026-11-18"
+          },
+          {
+            "id": "f6a185ef-72ac-4788-8521-5d0582c697ad",
+            "status": "RUNNING",
+            "prescriptionDate": "2028-11-28"
+          }
+        ]
+      }
+    },
+    {
+      "name": "before: tracker Running with a numeric Days left",
+      "ok": true,
+      "detail": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Running 730 Interrupt",
+        "interrupt": 1,
+        "daysLeft": {
+          "text": "730",
+          "countdownColour": false,
+          "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+        }
+      }
+    },
+    {
+      "name": "evaluate: prescription gate counts both (stored RUNNING): count 2, expiredCount 1",
+      "ok": true,
+      "detail": {
+        "order": 6,
+        "code": "NO_OPEN_PRESCRIPTIONS",
+        "passed": false,
+        "message": "2 prescription timers still running.",
+        "detail": {
+          "expiredCount": 1,
+          "count": 2
+        }
+      }
+    },
+    {
+      "name": "dialog: no line before override is ticked",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "dialog: cancel 1 court date, stop 1 tracker, mark 1 as expired",
+      "ok": true,
+      "detail": "Closing will cancel 1 open court date, stop 1 prescription tracker and mark 1 as expired (its last day has passed). Reopening the matter will not restore them."
+    },
+    {
+      "name": "closed with override: CLOSED",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "after close: hearing Cancelled, reason \"Matter closed\"",
+      "ok": true,
+      "detail": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-04 — Hearing OBS2-A Court mx2625qk Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      }
+    },
+    {
+      "name": "after close: tracker 'Stopped – matter closed', no Interrupt",
+      "ok": true,
+      "detail": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed —",
+        "interrupt": 0
+      }
+    },
+    {
+      "name": "after close: Days left \"—\", no countdown colour",
+      "ok": true,
+      "detail": {
+        "text": "—",
+        "countdownColour": false,
+        "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+      }
+    },
+    {
+      "name": "after close (API): tracker STOPPED",
+      "ok": true,
+      "detail": "STOPPED"
+    },
+    {
+      "name": "audit: in-date tracker has one prescription_tracker.stopped row, no expired row",
+      "ok": true,
+      "detail": {
+        "stopped": [
+          {
+            "reason": "Matter closed",
+            "actor_name": "Alice Owner",
+            "project_id": "48b7a948-7af9-4a9c-8ab1-cc6fa6e8c9cd",
+            "closure_log_id": "94cd2af8-80c5-4f6b-bf34-4fa401c4a4a1"
+          }
+        ],
+        "expired": []
+      }
+    },
+    {
+      "name": "after close: prescribed tracker reads Expired, Days left \"—\"",
+      "ok": true,
+      "detail": {
+        "text": "General (3yr) 2023-11-19 2026-11-18 Expired —",
+        "interrupt": 0,
+        "daysLeft": {
+          "text": "—",
+          "countdownColour": false,
+          "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+        }
+      }
+    },
+    {
+      "name": "audit: prescribed tracker has one prescription_tracker.expired row (\"Prescribed before matter closed\"), no stopped row",
+      "ok": true,
+      "detail": {
+        "expired": [
+          {
+            "reason": "Prescribed before matter closed",
+            "actor_name": "Alice Owner",
+            "project_id": "48b7a948-7af9-4a9c-8ab1-cc6fa6e8c9cd",
+            "closure_log_id": "94cd2af8-80c5-4f6b-bf34-4fa401c4a4a1"
+          }
+        ],
+        "stopped": []
+      }
+    },
+    {
+      "name": "reopened through the UI: ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "after reopen: hearing Cancelled, tracker Stopped, Days left \"—\", no Interrupt",
+      "ok": true,
+      "detail": {
+        "A": {
+          "outcome": "Cancellation reason: Matter closed",
+          "row": "2026-12-04 — Hearing OBS2-A Court mx2625qk Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+        },
+        "T": {
+          "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed —",
+          "interrupt": 0
+        },
+        "daysLeft": {
+          "text": "—",
+          "countdownColour": false,
+          "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+        }
+      }
+    },
+    {
+      "name": "after reopen: the Expired tracker still offers Interrupt",
+      "ok": true,
+      "detail": {
+        "text": "General (3yr) 2023-11-19 2026-11-18 Expired — Interrupt",
+        "interrupt": 1
+      }
+    }
+  ],
+  "api": {
+    "before": {
+      "hearing": {
+        "id": "33a4bf84-72d3-4c19-8ed5-5e88caed5a35",
+        "status": "SCHEDULED"
+      },
+      "newTrackers": [
+        {
+          "id": "472cdfad-80f7-4774-9d80-bd13f650e051",
+          "status": "EXPIRED",
+          "prescriptionDate": "2026-11-18"
+        },
+        {
+          "id": "f6a185ef-72ac-4788-8521-5d0582c697ad",
+          "status": "RUNNING",
+          "prescriptionDate": "2028-11-28"
+        }
+      ]
+    },
+    "prescriptionGate": {
+      "order": 6,
+      "code": "NO_OPEN_PRESCRIPTIONS",
+      "passed": false,
+      "message": "2 prescription timers still running.",
+      "detail": {
+        "expiredCount": 1,
+        "count": 2
+      }
+    },
+    "trackerAfterClose": "STOPPED",
+    "auditStopped": [
+      {
+        "reason": "Matter closed",
+        "actor_name": "Alice Owner",
+        "project_id": "48b7a948-7af9-4a9c-8ab1-cc6fa6e8c9cd",
+        "closure_log_id": "94cd2af8-80c5-4f6b-bf34-4fa401c4a4a1"
+      }
+    ],
+    "auditExpired": [],
+    "auditX": {
+      "expired": [
+        {
+          "reason": "Prescribed before matter closed",
+          "actor_name": "Alice Owner",
+          "project_id": "48b7a948-7af9-4a9c-8ab1-cc6fa6e8c9cd",
+          "closure_log_id": "94cd2af8-80c5-4f6b-bf34-4fa401c4a4a1"
+        }
+      ],
+      "stopped": []
+    }
+  },
+  "ui": {
+    "trackerBefore": {
+      "text": "General (3yr) 2025-11-29 2028-11-28 Running 730 Interrupt",
+      "interrupt": 1,
+      "daysLeft": {
+        "text": "730",
+        "countdownColour": false,
+        "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+      }
+    },
+    "closureGateFails": [
+      "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+      "matter-closure-gate-fail-NO_OPEN_PRESCRIPTIONS",
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "lineBeforeOverride": 0,
+    "dialogLine": "Closing will cancel 1 open court date, stop 1 prescription tracker and mark 1 as expired (its last day has passed). Reopening the matter will not restore them.",
+    "afterClose": {
+      "A": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-04 — Hearing OBS2-A Court mx2625qk Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      },
+      "T": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed —",
+        "interrupt": 0
+      },
+      "daysLeft": {
+        "text": "—",
+        "countdownColour": false,
+        "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+      }
+    },
+    "expiredAfterClose": {
+      "text": "General (3yr) 2023-11-19 2026-11-18 Expired —",
+      "interrupt": 0,
+      "daysLeft": {
+        "text": "—",
+        "countdownColour": false,
+        "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+      }
+    },
+    "afterReopen": {
+      "A": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-04 — Hearing OBS2-A Court mx2625qk Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      },
+      "T": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed —",
+        "interrupt": 0
+      },
+      "daysLeft": {
+        "text": "—",
+        "countdownColour": false,
+        "cls": "text-sm font-medium text-slate-600 dark:text-slate-400"
+      }
+    },
+    "expiredAfterReopen": {
+      "text": "General (3yr) 2023-11-19 2026-11-18 Expired — Interrupt",
+      "interrupt": 1
+    }
+  },
+  "portal": {},
+  "restore": {
+    "matterStatus": "ACTIVE"
+  },
+  "matter": {
+    "id": "48b7a948-7af9-4a9c-8ab1-cc6fa6e8c9cd",
+    "name": "Website Redesign",
+    "before": "ACTIVE",
+    "afterClose": "CLOSED",
+    "afterReopen": "ACTIVE"
+  },
+  "dates": {
+    "today": "2026-11-29",
+    "dA": "2026-12-04"
+  },
+  "finishedAt": "2026-11-29T18:22:32.246Z",
+  "passed": 16,
+  "total": 16
+}

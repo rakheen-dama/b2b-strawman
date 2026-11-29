@@ -1,7 +1,7 @@
 {
-  "commit": "627eedbbc1f8a04e9db24273e9b1bc0655815836",
-  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree wt-override-close)",
+  "commit": "4199fe7e5b064b4230d8127ef2b259659c08cf0f",
+  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree /Users/rakheendama/Projects/2026/wt-override-close, branch fix/override-close-auto-resolve)",
   "exit": 0,
-  "ts": "2026-11-29T16:47:41Z",
-  "summary": "fix/override-close-auto-resolve @627eedbbc (rebased on 71536071c) \u2014 lint 0, typecheck 0, format:check clean, build ok; vitest first run 1 failed / 5798 passed / 2 skipped: time-summary-panel.test.tsx 're-fetches the filtered view\u2026' (#1848, not touched here) timed out at 1059ms on a default 1000ms waitFor under full-suite load \u2014 10/10 isolated x3; full re-run 565 files / 5799 passed + 2 skipped, exit 0 (/tmp/override-close-vitest-rerun-20261129-183028.log). e2e: legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped, portal 34/34 on fresh stacks; OBS 23/23. Portal source unchanged."
+  "ts": "2026-11-29T18:23:06Z",
+  "summary": "fix round 2 @4199fe7e5 \u2014 lint 0, typecheck 0, format:check clean, vitest 565 files / 5805 passed + 2 skipped (first run green), build ok. Log /tmp/override-close-r2-fe-20261129-201027.log. e2e: legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped, portal 34/34 on fresh stacks; OBS-R2 16/16."
 }

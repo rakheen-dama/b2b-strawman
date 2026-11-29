@@ -88,19 +88,23 @@ import org.springframework.transaction.annotation.Transactional;
  * until it is reopened — closing needs a zero matter balance ({@code TrustBalanceZeroGate}), and a
  * posting after it would put the closed file out of balance. Every path calls {@link
  * #requireMatterOpen} for each matter it posts to before any balance or cover check and before any
- * write, and every posting method here repeats the check on the row's matter (the backstop:
- * re-taking a share lock the path already holds), so no path can post to a closed matter by
- * forgetting it. The matter's {@code FOR SHARE} is held to commit, so a concurrent closure ({@code
+ * write. Every posting method here repeats the check on the row's matter (the backstop: re-taking a
+ * share lock the path already holds); it refuses a matter that is already CLOSED, but it does not
+ * close the race for a caller that loaded the matter before its first guard (the status it reads is
+ * then the persistence context's) — only the early call, as the transaction's first load of the
+ * matter, does. The matter's {@code FOR SHARE} is held to commit, so a concurrent closure ({@code
  * MatterClosureService}: the matter {@code FOR UPDATE}, then its gates, which only read) either
  * waits for the posting and counts it, or is waited for and refuses it. The lockers that conflict
  * with it are closure and reopen ({@code FOR UPDATE}) and a matter {@code UPDATE}; closure and
- * reopen take no trust lock, and no trust path updates the matter itself. One known residue: a
- * tenant automation rule that changes a matter's status on {@code INVOICE_STATUS_CHANGED} runs
- * inside the fee transfer approval that paid the fee note ({@code AutomationEventListener} joins
- * the transaction), so its {@code UPDATE} on the matter can wait for another trust posting's share
- * lock while that posting waits for the approval's client anchor — Postgres then aborts one of the
- * two (deadlock detected), nothing is half-written, and a retry succeeds. Rejections, bank-line
- * links and reads are not postings and are never refused.
+ * reopen take no trust lock, and no trust path updates the matter itself.
+ *
+ * <p>Automation: actions run {@code REQUIRES_NEW} on their own connection ({@code
+ * AutomationActionExecutor.executeInNewTransaction}). One that updated a matter this transaction
+ * holds {@code FOR SHARE} would wait on its own outer transaction — a hang (no {@code
+ * lock_timeout}), not a detected deadlock. It is unreachable from trust today: the {@code
+ * INVOICE_STATUS_CHANGED} context a fee transfer's payment raises carries no {@code project}, so
+ * {@code UPDATE_STATUS} on a matter stops at "no project.id in context" before any SQL. Rejections,
+ * bank-line links and reads are not postings and are never refused.
  *
  * <p>Phase 93 (657A, ADR-386): a take-on's opening entries post only through {@link
  * #recordOpening}, under an {@code OpeningAuthority} (the batch, its cutover date and the trust

@@ -4,19 +4,19 @@ import io.b2mash.b2b.b2bstrawman.project.Project;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosureGate;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.GateResult;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionTrackerRepository;
-import java.util.List;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionTrackerService;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
  * Gate 6 — no prescription trackers on the matter may remain in RUNNING or WARNED status (Phase 67
- * §67.3.4 gate 6).
+ * §67.3.4 gate 6). An override close stops exactly this set ({@link
+ * PrescriptionTrackerService#stopOpenTrackersOnOverrideClose}, founder ruling 2026-11-29).
  */
 @Component
 public class NoOpenPrescriptionsGate implements ClosureGate {
 
   static final String CODE = "NO_OPEN_PRESCRIPTIONS";
-  private static final List<String> OPEN_STATUSES = List.of("RUNNING", "WARNED");
 
   private final PrescriptionTrackerRepository prescriptionTrackerRepository;
 
@@ -37,7 +37,8 @@ public class NoOpenPrescriptionsGate implements ClosureGate {
   @Override
   public GateResult evaluate(Project project) {
     long count =
-        prescriptionTrackerRepository.countByProjectIdAndStatusIn(project.getId(), OPEN_STATUSES);
+        prescriptionTrackerRepository.countByProjectIdAndStatusIn(
+            project.getId(), PrescriptionTrackerService.OPEN_STATUSES);
     if (count == 0) {
       return new GateResult(true, CODE, "No prescription timers still running.", Map.of());
     }

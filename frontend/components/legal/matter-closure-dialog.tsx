@@ -40,7 +40,7 @@ import {
   closeMatterAction,
   evaluateClosureAction,
 } from "@/app/(app)/org/[slug]/matters/[id]/matter-closure-actions";
-import type { ClosureReport } from "@/lib/api/matter-closure";
+import type { ClosureReport, GateResult } from "@/lib/api/matter-closure";
 import { CLIENT_EMAIL_CAVEAT } from "@/lib/client-notification-copy";
 
 interface MatterClosureDialogProps {
@@ -81,6 +81,32 @@ function closureIntentSummary(
   return both
     ? `Save ${docs} as internal drafts — the client will not see them.`
     : `Save ${docs} as an internal draft — the client will not see it.`;
+}
+
+function failingCount(gates: GateResult[], code: string): number {
+  const gate = gates.find((g) => g.code === code && !g.passed);
+  const count = gate?.detail?.count;
+  return typeof count === "number" && count > 0 ? count : 0;
+}
+
+function plural(count: number, singular: string, pluralForm: string): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+/**
+ * Founder ruling 2026-11-29: an override close cancels the matter's open court dates and stops its
+ * running prescription trackers — the ones the two gates counted. Null when there are none.
+ */
+function overrideAutoResolveSummary(gates: GateResult[]): string | null {
+  const courtDates = failingCount(gates, "NO_OPEN_COURT_DATES");
+  const trackers = failingCount(gates, "NO_OPEN_PRESCRIPTIONS");
+  const actions = [
+    courtDates > 0 && `cancel ${plural(courtDates, "open court date", "open court dates")}`,
+    trackers > 0 &&
+      `stop ${plural(trackers, "running prescription tracker", "running prescription trackers")}`,
+  ].filter(Boolean);
+  if (actions.length === 0) return null;
+  return `Closing will ${actions.join(" and ")}. Reopening the matter will not restore them.`;
 }
 
 export function MatterClosureDialog(props: MatterClosureDialogProps) {
@@ -176,6 +202,7 @@ function MatterClosureDialogInner({
   }
 
   const anyFailing = report?.gates.some((g) => !g.passed) ?? false;
+  const autoResolveSummary = report ? overrideAutoResolveSummary(report.gates) : null;
 
   async function onSubmit(values: CloseMatterFormData) {
     setSubmitError(null);
@@ -471,6 +498,14 @@ function MatterClosureDialogInner({
                       </FormItem>
                     )}
                   />
+                  {overrideValue && autoResolveSummary && (
+                    <p
+                      className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                      data-testid="matter-closure-override-auto-resolve"
+                    >
+                      {autoResolveSummary}
+                    </p>
+                  )}
                   {overrideValue && (
                     <FormField
                       control={form.control}

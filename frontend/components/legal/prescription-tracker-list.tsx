@@ -42,6 +42,8 @@ function statusBadge(status: PrescriptionStatus) {
       return <Badge variant="neutral">Interrupted</Badge>;
     case "EXPIRED":
       return <Badge variant="destructive">Expired</Badge>;
+    case "STOPPED":
+      return <Badge variant="neutral">Stopped – matter closed</Badge>;
     default:
       return <Badge variant="neutral">{status}</Badge>;
   }
@@ -80,11 +82,11 @@ function daysRemaining(prescriptionDate: string): number {
  * The Days left cell. The stored prescription date is the last day to serve (the anniversary minus
  * one day, SA's civilian computation), so on day 0 the backend still reports it live and the cell
  * reads "Today"; it is EXPIRED from the day after. Day 0 stays status-driven: a historic tracker
- * that still stores the anniversary, or an INTERRUPTED one, reads "—".
+ * that still stores the anniversary, or an INTERRUPTED or STOPPED one, reads "—".
  */
 function daysLeftLabel(remaining: number, status: PrescriptionStatus): string | number {
   if (remaining > 0) return remaining;
-  const live = status !== "EXPIRED" && status !== "INTERRUPTED";
+  const live = status !== "EXPIRED" && status !== "INTERRUPTED" && status !== "STOPPED";
   return remaining === 0 && live ? "Today" : "—";
 }
 
@@ -141,8 +143,10 @@ export function PrescriptionTrackerList({
               {trackers.map((tracker) => {
                 const remaining = daysRemaining(tracker.prescriptionDate);
                 // Interrupt records a past service date, so it stays available once EXPIRED; the
-                // dialog (and backend) check that date against the last day to serve.
-                const canInterrupt = tracker.status !== "INTERRUPTED";
+                // dialog (and backend) check that date against the last day to serve. A tracker the
+                // matter's close STOPPED is never interrupted (the backend refuses it too).
+                const canInterrupt =
+                  tracker.status !== "INTERRUPTED" && tracker.status !== "STOPPED";
 
                 return (
                   <tr

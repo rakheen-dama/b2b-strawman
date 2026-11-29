@@ -287,7 +287,9 @@ public class DeadlinePortalSyncService {
         });
   }
 
-  /** Prescription tracker interrupted — the portal row is DELETED (B4). */
+  /**
+   * Prescription tracker interrupted or stopped (override close) — the portal row is DELETED (B4).
+   */
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void onPrescriptionDeadlineCleared(PrescriptionDeadlineClearedEvent event) {
     RequestScopes.runForTenantOnShard(

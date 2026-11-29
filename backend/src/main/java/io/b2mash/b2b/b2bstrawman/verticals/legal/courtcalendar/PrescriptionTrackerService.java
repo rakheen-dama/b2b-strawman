@@ -19,6 +19,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +29,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -40,6 +42,19 @@ public class PrescriptionTrackerService {
    * is closed. Reopen it to add or change prescription trackers."). Founder ruling 2026-11-29.
    */
   static final String CLOSED_MATTER_CHANGE = "add or change prescription trackers";
+
+  /**
+   * Running statuses — what the {@code NO_OPEN_PRESCRIPTIONS} closure gate counts and what an
+   * override close stops. One list so the two cannot drift.
+   */
+  public static final List<String> OPEN_STATUSES = List.of("RUNNING", "WARNED");
+
+  /**
+   * Founder ruling 2026-11-29: an override close stops the matter's running trackers. Not
+   * INTERRUPTED (service of process, s15) nor EXPIRED (the claim prescribed) — those have legal
+   * meanings. Terminal: a reopen does not restart it; the fee earner adds a new tracker.
+   */
+  static final String STOPPED = "STOPPED";
 
   private static final Set<String> VALID_TYPES =
       Set.of("GENERAL_3Y", "DEBT_6Y", "MORTGAGE_30Y", "DELICT_3Y", "CONTRACT_3Y", "CUSTOM");
@@ -242,9 +257,30 @@ public class PrescriptionTrackerService {
                     "interruption_reason", saved.getInterruptionReason()))
             .build());
 
-    publishCleared(saved, RequestScopes.requireMemberId());
+    publishCleared(saved, RequestScopes.requireMemberId(), "INTERRUPTED");
 
     return toResponse(saved);
+  }
+
+  /**
+   * Founder ruling 2026-11-29: an override close stops the matter's running trackers — exactly the
+   * set {@code NO_OPEN_PRESCRIPTIONS} counts ({@link #OPEN_STATUSES}) — as {@code STOPPED}, and
+   * clears their portal deadline (as an interrupt does). Returns the stopped ids; the caller writes
+   * the per-tracker audit rows, which carry the closure log id.
+   *
+   * <p>Called only from {@code MatterClosureService.performClose}, inside its transaction ({@code
+   * MANDATORY}) while it holds the matter {@code FOR UPDATE}, so it needs no closed-matter guard.
+   */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public List<UUID> stopOpenTrackersOnOverrideClose(UUID matterId, UUID actorId) {
+    var open = prescriptionTrackerRepository.findByProjectIdAndStatusIn(matterId, OPEN_STATUSES);
+    for (var tracker : open) {
+      tracker.setStatus(STOPPED);
+      tracker.setUpdatedAt(Instant.now());
+      prescriptionTrackerRepository.save(tracker);
+      publishCleared(tracker, actorId, STOPPED);
+    }
+    return open.stream().map(PrescriptionTracker::getId).toList();
   }
 
   @Transactional(readOnly = true)
@@ -303,17 +339,20 @@ public class PrescriptionTrackerService {
    */
   private static final int PRESCRIPTION_WARNING_DAYS = 90;
 
-  private static final Set<String> TERMINAL_STATES = Set.of("INTERRUPTED", "EXPIRED");
+  private static final Set<String> TERMINAL_STATES = Set.of("INTERRUPTED", "EXPIRED", STOPPED);
 
-  /** Interrupt is still allowed once EXPIRED; only an earlier interruption blocks it. */
-  private static final Set<String> INTERRUPT_BLOCKING_STATES = Set.of("INTERRUPTED");
+  /**
+   * Interrupt is still allowed once EXPIRED; an earlier interruption blocks it, and so does a stop
+   * (a stopped tracker is never interrupted, edited or restarted — founder ruling 2026-11-29).
+   */
+  private static final Set<String> INTERRUPT_BLOCKING_STATES = Set.of("INTERRUPTED", STOPPED);
 
   /**
    * Computes the effective prescription status dynamically at query time. Terminal states
-   * (INTERRUPTED, EXPIRED) are returned as-is. For RUNNING/WARNED trackers, the prescription date
-   * is compared against today to determine if the tracker has expired or entered the warning
-   * window. The prescription date is the last day to serve, so it is still live on that day and
-   * EXPIRED only from the day after.
+   * (INTERRUPTED, EXPIRED, STOPPED) are returned as-is. For RUNNING/WARNED trackers, the
+   * prescription date is compared against today to determine if the tracker has expired or entered
+   * the warning window. The prescription date is the last day to serve, so it is still live on that
+   * day and EXPIRED only from the day after.
    */
   private String computeEffectiveStatus(PrescriptionTracker entity) {
     if (TERMINAL_STATES.contains(entity.getStatus())) {
@@ -331,6 +370,11 @@ public class PrescriptionTrackerService {
   }
 
   private void requireNotIn(PrescriptionTracker tracker, Set<String> blockingStates) {
+    if (STOPPED.equals(tracker.getStatus()) && blockingStates.contains(STOPPED)) {
+      throw new InvalidStateException(
+          "Prescription tracker is stopped",
+          "This tracker was stopped when the matter closed. Add a new tracker if one is needed.");
+    }
     if (blockingStates.contains(tracker.getStatus())) {
       throw new InvalidStateException(
           "Prescription tracker is in a terminal state",
@@ -447,10 +491,10 @@ public class PrescriptionTrackerService {
   }
 
   /**
-   * Publishes {@link PrescriptionDeadlineClearedEvent}; the reason is the {@code INTERRUPTED}
-   * literal, never the firm's interruption reason (D1).
+   * Publishes {@link PrescriptionDeadlineClearedEvent}; the reason is a status literal ({@code
+   * INTERRUPTED} or {@code STOPPED}), never the firm's interruption reason (D1).
    */
-  private void publishCleared(PrescriptionTracker t, UUID actorId) {
+  private void publishCleared(PrescriptionTracker t, UUID actorId, String reasonLiteral) {
     eventPublisher.publishEvent(
         new PrescriptionDeadlineClearedEvent(
             "prescription.deadline_cleared",
@@ -462,9 +506,9 @@ public class PrescriptionTrackerService {
             RequestScopes.requireTenantId(),
             RequestScopes.requireOrgId(),
             Instant.now(),
-            Map.of("reason", "INTERRUPTED", "project_id", t.getProjectId().toString()),
+            Map.of("reason", reasonLiteral, "project_id", t.getProjectId().toString()),
             t.getCustomerId(),
-            "INTERRUPTED"));
+            reasonLiteral));
   }
 
   private String resolveActorName(UUID actorId) {

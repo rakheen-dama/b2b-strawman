@@ -2,6 +2,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar;
 
 import static io.b2mash.b2b.b2bstrawman.testutil.TestCustomerFactory.createActiveCustomer;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -19,6 +20,7 @@ import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsService;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -38,8 +40,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * D-135(b): a hearing on a closed (or archived) matter is not a live diary entry, so the daily
  * court-date reminder job does not remind anyone about it. The same hearing on an active matter is
- * still reminded. A matter can only close with a future hearing still SCHEDULED by overriding the
- * {@code NO_OPEN_COURT_DATES} closure gate, which is what these tests do.
+ * still reminded. Since the founder ruling of 2026-11-29 an override close cancels the matter's
+ * future hearings (OverrideCloseAutoResolveIntegrationTest), so a closed matter with a future
+ * hearing still SCHEDULED is legacy data — a matter override-closed before that change. The closed
+ * case builds that state through the entity's close, the same transition the closure service runs.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -102,19 +106,10 @@ class CourtDateReminderClosedMatterIntegrationTest {
     UUID activeMatter = createMatter("Active v. Reminder");
     String onClosed = createCourtDateInThreeDays(closedMatter);
     String onActive = createCourtDateInThreeDays(activeMatter);
+    closeLeavingTheHearingScheduled(closedMatter);
     mockMvc
-        .perform(
-            post("/api/matters/" + closedMatter + "/closure/close")
-                .with(owner())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                    {"reason":"CONCLUDED","notes":"Work done.","generateClosureLetter":false,
-                     "override":true,
-                     "overrideJustification":"Partner approved closing with the hearing still set."}
-                    """))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.status").value("CLOSED"));
+        .perform(get("/api/court-dates/" + onClosed).with(owner()))
+        .andExpect(jsonPath("$.status").value("SCHEDULED"));
 
     reminderJob.execute();
 
@@ -156,6 +151,18 @@ class CourtDateReminderClosedMatterIntegrationTest {
   }
 
   // ── helpers ──
+
+  /** A matter override-closed before 2026-11-29: CLOSED, its future hearing still SCHEDULED. */
+  private void closeLeavingTheHearingScheduled(UUID matterId) {
+    inTenant(
+        () ->
+            transactionTemplate.executeWithoutResult(
+                tx -> {
+                  var project = projectRepository.findById(matterId).orElseThrow();
+                  project.closeMatter(Instant.now(), 5);
+                  projectRepository.saveAndFlush(project);
+                }));
+  }
 
   private UUID createMatter(String name) {
     UUID[] id = new UUID[1];

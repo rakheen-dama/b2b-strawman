@@ -68,6 +68,14 @@ public interface CourtDateRepository extends JpaRepository<CourtDate, UUID> {
   long countByProjectIdAndStatusInAndScheduledDateGreaterThanEqual(
       UUID projectId, java.util.Collection<String> statuses, LocalDate cutoff);
 
+  /**
+   * The court dates {@link #countByProjectIdAndStatusInAndScheduledDateGreaterThanEqual} counts,
+   * loaded — an override close cancels exactly the set the {@code NO_OPEN_COURT_DATES} gate counted
+   * (founder ruling 2026-11-29).
+   */
+  List<CourtDate> findByProjectIdAndStatusInAndScheduledDateGreaterThanEqual(
+      UUID projectId, java.util.Collection<String> statuses, LocalDate cutoff);
+
   /** Portal deadline backfill (Phase 89 633B, R6.4): court dates in a status from a date on. */
   List<CourtDate> findByStatusAndScheduledDateGreaterThanEqual(String status, LocalDate from);
 }

@@ -23,6 +23,8 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.dto.ReopenMatterRespons
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.dto.ReopenRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.event.MatterClosedEvent;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.event.MatterReopenedEvent;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionTrackerService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.dto.GenerateStatementRequest;
 import java.time.Clock;
@@ -95,6 +97,8 @@ public class MatterClosureService {
   private final ApplicationEventPublisher eventPublisher;
   private final StatementService statementService;
   private final MemberNameResolver memberNameResolver;
+  private final CourtCalendarService courtCalendarService;
+  private final PrescriptionTrackerService prescriptionTrackerService;
 
   /**
    * Self-reference used to invoke {@link #performClose}, {@link #generateClosureLetterSafely}, and
@@ -119,6 +123,8 @@ public class MatterClosureService {
       ApplicationEventPublisher eventPublisher,
       StatementService statementService,
       MemberNameResolver memberNameResolver,
+      CourtCalendarService courtCalendarService,
+      PrescriptionTrackerService prescriptionTrackerService,
       @Lazy MatterClosureService self,
       Clock clock) {
     this.orderedGates = gates.stream().sorted(Comparator.comparingInt(ClosureGate::order)).toList();
@@ -133,6 +139,8 @@ public class MatterClosureService {
     this.eventPublisher = eventPublisher;
     this.statementService = statementService;
     this.memberNameResolver = memberNameResolver;
+    this.courtCalendarService = courtCalendarService;
+    this.prescriptionTrackerService = prescriptionTrackerService;
     this.self = self;
     this.clock = clock;
   }
@@ -252,6 +260,19 @@ public class MatterClosureService {
           new MatterClosureReport(projectId, Instant.now(), false, gateItems));
     }
 
+    // 2b. Founder ruling 2026-11-29: an override close resolves the leftovers the court-date and
+    //     prescription gates counted — open court dates are CANCELLED ("Matter closed"), running
+    //     trackers STOPPED — in this transaction, so they commit or roll back with the close. The
+    //     matter is held FOR UPDATE, so these internal writes skip the closed-matter guard and no
+    //     concurrent write can add to the set. A reopen does not restore them.
+    AutoResolved autoResolved =
+        req.override()
+            ? new AutoResolved(
+                courtCalendarService.cancelOpenCourtDatesOnOverrideClose(projectId, actingMemberId),
+                prescriptionTrackerService.stopOpenTrackersOnOverrideClose(
+                    projectId, actingMemberId))
+            : null;
+
     // 3. Transition the project. The entity enforces ACTIVE/COMPLETED → CLOSED via
     //    requireTransition(); it throws InvalidStateException if the source status is wrong.
     //    Years come from the firm setting (seeded 5; the effective getter covers a legacy NULL
@@ -265,8 +286,12 @@ public class MatterClosureService {
     project.closeMatter(Instant.now(), retentionYears);
     var savedProject = projectRepository.save(project);
 
-    // 4. Persist the closure log with the serialised gate report + override details.
+    // 4. Persist the closure log with the serialised gate report + override details, plus what the
+    //    override close auto-resolved.
     Map<String, Object> gateReportJson = serialiseGateReport(gateItems);
+    if (autoResolved != null) {
+      gateReportJson.put("autoResolved", autoResolved.toGateReportJson());
+    }
     var closureLog =
         new MatterClosureLog(
             projectId,
@@ -324,6 +349,11 @@ public class MatterClosureService {
                       "justification", Objects.requireNonNullElse(req.overrideJustification(), ""),
                       "reason", req.reason().name()))
               .build());
+    }
+
+    // 5c. One audit row per auto-resolved entry, linked to the closure log.
+    if (autoResolved != null) {
+      auditAutoResolved(autoResolved, projectId, savedLog.getId());
     }
 
     // 6. Publish domain event. Listeners run AFTER_COMMIT (see
@@ -571,6 +601,44 @@ public class MatterClosureService {
               result.detail() != null ? result.detail() : Map.of()));
     }
     return items;
+  }
+
+  /** The ids an override close cancelled (court dates) and stopped (prescription trackers). */
+  private record AutoResolved(List<UUID> courtDatesCancelled, List<UUID> trackersStopped) {
+    Map<String, Object> toGateReportJson() {
+      Map<String, Object> json = new LinkedHashMap<>();
+      json.put("reason", CourtCalendarService.MATTER_CLOSED_REASON);
+      json.put("courtDatesCancelled", courtDatesCancelled.stream().map(UUID::toString).toList());
+      json.put(
+          "prescriptionTrackersStopped", trackersStopped.stream().map(UUID::toString).toList());
+      return json;
+    }
+  }
+
+  private void auditAutoResolved(AutoResolved autoResolved, UUID projectId, UUID closureLogId) {
+    Map<String, Object> details =
+        Map.of(
+            "reason", CourtCalendarService.MATTER_CLOSED_REASON,
+            "closure_log_id", closureLogId.toString(),
+            "project_id", projectId.toString());
+    for (UUID courtDateId : autoResolved.courtDatesCancelled()) {
+      auditService.log(
+          AuditEventBuilder.builder()
+              .eventType("court_date.cancelled")
+              .entityType("court_date")
+              .entityId(courtDateId)
+              .details(details)
+              .build());
+    }
+    for (UUID trackerId : autoResolved.trackersStopped()) {
+      auditService.log(
+          AuditEventBuilder.builder()
+              .eventType("prescription_tracker.stopped")
+              .entityType("prescription_tracker")
+              .entityId(trackerId)
+              .details(details)
+              .build());
+    }
   }
 
   private Map<String, Object> serialiseGateReport(List<GateReportItem> items) {

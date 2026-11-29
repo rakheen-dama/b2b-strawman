@@ -1506,6 +1506,11 @@ class ActivityMessageFormatterTest {
             "prescription_tracker",
             d("interruption_date", "2026-10-01"),
             "Alice recorded an interruption of prescription"),
+        Arguments.of(
+            "prescription_tracker.stopped",
+            "prescription_tracker",
+            d("reason", "Matter closed"),
+            "Alice stopped a prescription tracker when the matter closed"),
         // --- adverse parties ---
         Arguments.of(
             "adverse_party.linked",
@@ -2003,6 +2008,7 @@ class ActivityMessageFormatterTest {
           new String[] {"prescription_tracker.created", "prescription_tracker"},
           new String[] {"prescription_tracker.updated", "prescription_tracker"},
           new String[] {"prescription_tracker.interrupted", "prescription_tracker"},
+          new String[] {"prescription_tracker.stopped", "prescription_tracker"},
           new String[] {"adverse_party.linked", "adverse_party_link"},
           new String[] {"adverse_party.unlinked", "adverse_party_link"},
           new String[] {"adverse_party.created", "adverse_party"},

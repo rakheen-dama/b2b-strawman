@@ -349,6 +349,7 @@ describe("PrescriptionTrackerList days left on the South African calendar", () =
     ["RUNNING", "Today"],
     ["EXPIRED", "—"],
     ["INTERRUPTED", "—"],
+    ["STOPPED", "—"],
   ] as const)("a day-0 %s tracker reads %s", (status, label) => {
     inZone("UTC");
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -401,12 +402,13 @@ describe("PrescriptionTrackerList last day to serve and Interrupt", () => {
     expect(screen.getByRole("button", { name: "Help: Last day to serve" })).toBeInTheDocument();
   });
 
-  it("offers Interrupt on RUNNING, WARNED and EXPIRED trackers, not on INTERRUPTED ones", () => {
+  it("offers Interrupt on RUNNING, WARNED and EXPIRED trackers, not on INTERRUPTED or STOPPED ones", () => {
     renderList([
       makeTracker({ id: "pt-r", status: "RUNNING" }),
       makeTracker({ id: "pt-w", status: "WARNED" }),
       makeTracker({ id: "pt-e", status: "EXPIRED", prescriptionDate: "2026-11-01" }),
       makeTracker({ id: "pt-i", status: "INTERRUPTED" }),
+      makeTracker({ id: "pt-s", status: "STOPPED" }),
     ]);
 
     const interruptIn = (id: string) =>
@@ -417,6 +419,12 @@ describe("PrescriptionTrackerList last day to serve and Interrupt", () => {
     expect(interruptIn("pt-w")).toBeInTheDocument();
     expect(interruptIn("pt-e")).toBeInTheDocument();
     expect(interruptIn("pt-i")).not.toBeInTheDocument();
+    expect(interruptIn("pt-s")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("prescription-tracker-row-pt-s")).getByText(
+        "Stopped – matter closed"
+      )
+    ).toBeInTheDocument();
   });
 
   describe("Interrupt dialog date validation (today in SA: Fri 27 Nov 2026)", () => {

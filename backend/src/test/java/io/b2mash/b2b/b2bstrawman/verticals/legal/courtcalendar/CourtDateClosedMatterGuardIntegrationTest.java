@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
+import io.b2mash.b2b.b2bstrawman.config.KaziTime;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.project.Project;
@@ -20,6 +21,7 @@ import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsService;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -123,18 +125,24 @@ class CourtDateClosedMatterGuardIntegrationTest {
       String heardToEdit,
       String heardToReopen) {}
 
+  /**
+   * The four open court dates are PAST-dated: an override close cancels the open ones dated today
+   * or later (founder ruling 2026-11-29, OverrideCloseAutoResolveIntegrationTest), so only past-
+   * dated ones — which NO_OPEN_COURT_DATES does not count — stay open on a closed matter.
+   */
   private Fixture fixtureOnActiveMatter(String name) throws Exception {
     UUID matterId = createMatter(name);
+    LocalDate past = LocalDate.now(KaziTime.ZONE).minusDays(20);
     String heardToEdit = createCourtDate(matterId, "2027-02-05");
     recordOutcome(heardToEdit, "Judgment for the plaintiff");
     String heardToReopen = createCourtDate(matterId, "2027-02-06");
     recordOutcome(heardToReopen, "Matter settled at the door");
     return new Fixture(
         matterId,
-        createCourtDate(matterId, "2027-02-01"),
-        createCourtDate(matterId, "2027-02-02"),
-        createCourtDate(matterId, "2027-02-03"),
-        createCourtDate(matterId, "2027-02-04"),
+        createCourtDate(matterId, past.toString()),
+        createCourtDate(matterId, past.plusDays(1).toString()),
+        createCourtDate(matterId, past.plusDays(2).toString()),
+        createCourtDate(matterId, past.plusDays(3).toString()),
         heardToEdit,
         heardToReopen);
   }

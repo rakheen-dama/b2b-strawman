@@ -350,6 +350,91 @@ describe("MatterClosureDialog", () => {
     });
   });
 
+  describe("override auto-resolve line (founder ruling 2026-11-29)", () => {
+    async function openOverrideStep(gates: GateResult[], tickOverride = true) {
+      const user = userEvent.setup();
+      mockEvaluate.mockResolvedValue({
+        success: true,
+        report: makeReport({ allPassed: false, gates }),
+      });
+      render(
+        withProviders(
+          <MatterClosureDialog
+            slug="acme"
+            projectId="p1"
+            projectName="Smith v Jones"
+            open={true}
+            onOpenChange={vi.fn()}
+          />,
+          { capabilities: ["CLOSE_MATTER", "OVERRIDE_MATTER_CLOSURE"] }
+        )
+      );
+      await waitFor(() => expect(screen.getByTestId("matter-closure-step-1")).toBeInTheDocument());
+      await user.click(screen.getByTestId("matter-closure-next-btn"));
+      await waitFor(() => expect(screen.getByTestId("matter-closure-step-2")).toBeInTheDocument());
+      if (tickOverride) {
+        await user.click(screen.getByTestId("matter-closure-override-toggle"));
+      }
+    }
+
+    const courtGate = (count: number) =>
+      makeGate({
+        order: 5,
+        code: "NO_OPEN_COURT_DATES",
+        passed: false,
+        message: `${count} court dates scheduled for today or later.`,
+        detail: { count },
+      });
+    const prescriptionGate = (count: number) =>
+      makeGate({
+        order: 6,
+        code: "NO_OPEN_PRESCRIPTIONS",
+        passed: false,
+        message: `${count} prescription timers still running.`,
+        detail: { count },
+      });
+
+    it("says what an override close will cancel and stop", async () => {
+      await openOverrideStep([courtGate(2), prescriptionGate(1)]);
+
+      expect(await screen.findByTestId("matter-closure-override-auto-resolve")).toHaveTextContent(
+        "Closing will cancel 2 open court dates and stop 1 running prescription tracker. Reopening the matter will not restore them."
+      );
+    });
+
+    it("names only what is open — one court date, no trackers", async () => {
+      await openOverrideStep([
+        courtGate(1),
+        makeGate({ order: 4, code: "FINAL_BILL_ISSUED", passed: false, message: "No final bill" }),
+      ]);
+
+      expect(await screen.findByTestId("matter-closure-override-auto-resolve")).toHaveTextContent(
+        "Closing will cancel 1 open court date. Reopening the matter will not restore them."
+      );
+    });
+
+    it("is not shown until override is ticked", async () => {
+      await openOverrideStep([courtGate(2), prescriptionGate(3)], false);
+
+      expect(screen.getByTestId("matter-closure-override-toggle")).toBeInTheDocument();
+      expect(screen.queryByTestId("matter-closure-override-auto-resolve")).not.toBeInTheDocument();
+    });
+
+    it("is not shown when no court date or tracker is open", async () => {
+      await openOverrideStep([
+        makeGate({ code: "TRUST_BALANCE_ZERO", passed: false, message: "trust" }),
+        makeGate({ order: 5, code: "NO_OPEN_COURT_DATES", passed: true, message: "None" }),
+      ]);
+
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("matter-closure-override-justification-input")
+        ).toBeInTheDocument()
+      );
+      expect(screen.queryByTestId("matter-closure-override-auto-resolve")).not.toBeInTheDocument();
+    });
+  });
+
   it("handles 409 gates_failed by re-rendering step 1 with fresh report", async () => {
     const user = userEvent.setup();
     const initiallyPassing = makeReport({ allPassed: true, gates: [makeGate()] });

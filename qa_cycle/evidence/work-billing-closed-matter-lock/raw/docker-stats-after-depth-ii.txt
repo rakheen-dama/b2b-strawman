@@ -1,0 +1,7 @@
+CONTAINER ID   NAME             CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O    PIDS
+3b1fd6d632f0   e2e-frontend     0.00%     173.5MiB / 7.654GiB   2.21%     14.8MB / 54.8MB   0B / 721kB   11
+845b7b2835fd   e2e-backend      0.27%     1004MiB / 7.654GiB    12.81%    33.6MB / 21.6MB   0B / 152kB   58
+1369fc14a62f   e2e-mailpit      0.00%     15.04MiB / 7.654GiB   0.19%     53.8kB / 12.5kB   0B / 836kB   12
+a20de9839650   e2e-localstack   0.11%     423.7MiB / 7.654GiB   5.41%     105kB / 38.7kB    0B / 885kB   7
+a39e6ceebbf1   e2e-postgres     3.04%     118.1MiB / 7.654GiB   1.51%     17.6MB / 29.6MB   0B / 92MB    27
+1c3364f37d43   e2e-mock-idp     1.13%     28.64MiB / 7.654GiB   0.37%     87.1kB / 112kB    0B / 0B      7

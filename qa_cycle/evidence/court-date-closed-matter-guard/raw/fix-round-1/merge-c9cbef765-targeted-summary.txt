@@ -1,0 +1,36 @@
+merge commit 9405d97b0dd71d1545a246f50d6dd96ed694d636 (origin/main c9cbef765, #1909) — targeted tests of both PRs
+-Dtest=courtcalendar.*Test, closure.**.*Test, ProjectLifecycle*Test, ClosedMatter*Test, AutomationActionExecutorExtendedTest, TerminologyRemnantScanTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleClosureTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.30 s -- in io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.081 s -- in io.b2mash.b2b.b2bstrawman.architecture.TerminologyRemnantScanTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.941 s -- in io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutorExtendedTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.274 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.AllTasksResolvedGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.AllInfoRequestsClosedGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.NoOpenCourtDatesGateTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.AllAcceptanceRequestsFinalGateTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.346 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.FinalBillIssuedGateTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.212 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.TrustBalanceZeroGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.NoOpenPrescriptionsGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.AllDisbursementsApprovedGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.gates.AllDisbursementsSettledGateTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.885 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureEmailIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.575 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureLogRepositoryTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.050 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.ClosedMatterGenericReopenIntegrationTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.110 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureServiceIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.243 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureContextBuilderTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.380 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.MatterClosureControllerIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.851 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.event.MatterClosureNotificationHandlerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.481 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosedMatterGuardIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.484 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarUpcomingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.674 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderClosedMatterIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.592 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.V38CourtDateStatusBeforeOutcomeTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.634 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionTrackerServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.712 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionRuleRegistryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.625 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateClosureLockIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.759 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateReminderJobTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.129 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtDateOutcomeCorrectionIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.554 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.V39CourtDateOutcomeBeforeOutcomeTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.014 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarServiceTest
+[INFO] Tests run: 245, Failures: 0, Errors: 0, Skipped: 0

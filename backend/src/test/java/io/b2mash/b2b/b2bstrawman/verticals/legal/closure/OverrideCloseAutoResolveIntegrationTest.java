@@ -60,9 +60,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Founder ruling 2026-11-29: a close WITH OVERRIDE cancels the matter's open court dates (exactly
  * the set {@code NO_OPEN_COURT_DATES} counts: SCHEDULED or POSTPONED, dated today or later) with
  * the reason "Matter closed", and stops its running prescription trackers (exactly the set {@code
- * NO_OPEN_PRESCRIPTIONS} counts: RUNNING or WARNED) as STOPPED. All of it commits or rolls back
- * with the close. Past-dated and finished entries are untouched; a normal close is unaffected; a
- * reopen restores nothing, and a STOPPED tracker cannot be edited or interrupted.
+ * NO_OPEN_PRESCRIPTIONS} counts: RUNNING or WARNED) as STOPPED — or EXPIRED when the last day to
+ * serve has already passed, as the daily job would. All of it commits or rolls back with the close.
+ * Past-dated and finished entries are untouched; a normal close is unaffected; a reopen restores
+ * nothing, and a STOPPED tracker cannot be edited or interrupted.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -239,6 +240,102 @@ class OverrideCloseAutoResolveIntegrationTest {
             f.futureScheduled(), f.postponedOriginal(), f.postponedReplacement());
     assertThat((List<Object>) autoResolved.get("prescriptionTrackersStopped"))
         .containsExactlyInAnyOrder(f.runningTracker(), f.warnedTracker());
+  }
+
+  // ── a tracker past its last day to serve is EXPIRED, not STOPPED (founder ruling 2026-11-29) ──
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void overrideClose_expiresAPrescribedTracker_stopsAnInDateOne() throws Exception {
+    UUID matterId = createMatter("Prescribed v. Auto Resolve");
+    String prescribed = createTracker(matterId);
+    String inDate = createTracker(matterId);
+    // Stored RUNNING with yesterday as its last day to serve: it has prescribed, but the daily job
+    // has not swept it to EXPIRED yet.
+    inTenant(
+        () ->
+            transactionTemplate.executeWithoutResult(
+                tx -> {
+                  var t = prescriptionTrackerRepository.findById(UUID.fromString(prescribed)).get();
+                  t.setPrescriptionDate(today().minusDays(1));
+                  prescriptionTrackerRepository.save(t);
+                }));
+
+    // The gate still counts both (stored status, unchanged); its detail says how many prescribed,
+    // so the dialog can say so.
+    String report =
+        mockMvc
+            .perform(get("/api/matters/" + matterId + "/closure/evaluate").with(owner()))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    String gate = "$.gates[?(@.code=='NO_OPEN_PRESCRIPTIONS')]";
+    assertThat((List<Object>) JsonPath.read(report, gate + ".passed")).containsExactly(false);
+    assertThat((List<Object>) JsonPath.read(report, gate + ".detail.count")).containsExactly(2);
+    assertThat((List<Object>) JsonPath.read(report, gate + ".detail.expiredCount"))
+        .containsExactly(1);
+
+    String closureLogId = close(matterId, true);
+
+    // The prescribed one is EXPIRED, as the daily job would set it; the in-date one STOPPED.
+    expectTracker(prescribed, "EXPIRED");
+    expectTracker(inDate, "STOPPED");
+    assertThat(
+            inTenantReturning(
+                () ->
+                    prescriptionTrackerRepository
+                        .findById(UUID.fromString(prescribed))
+                        .orElseThrow()
+                        .getStatus()))
+        .isEqualTo("EXPIRED");
+
+    // Audit: one row each, in its own group.
+    assertThat(auditDetails("prescription_tracker", prescribed, "prescription_tracker.expired"))
+        .containsEntry("reason", "Prescribed before matter closed")
+        .containsEntry("closure_log_id", closureLogId)
+        .containsEntry("project_id", matterId.toString());
+    assertThat(auditCount("prescription_tracker", prescribed, "prescription_tracker.stopped"))
+        .isZero();
+    assertThat(auditDetails("prescription_tracker", inDate, "prescription_tracker.stopped"))
+        .containsEntry("reason", "Matter closed")
+        .containsEntry("closure_log_id", closureLogId);
+    assertThat(auditCount("prescription_tracker", inDate, "prescription_tracker.expired")).isZero();
+
+    // Gate report: the two groups separately.
+    Map<String, Object> autoResolved = autoResolved(closureLogId);
+    assertThat((List<Object>) autoResolved.get("prescriptionTrackersStopped"))
+        .containsExactly(inDate);
+    assertThat((List<Object>) autoResolved.get("prescriptionTrackersExpired"))
+        .containsExactly(prescribed);
+
+    // Portal: the expiry publishes nothing, exactly as the daily job's (its row stays, derived
+    // OVERDUE at read time); the stop clears the in-date one's row.
+    assertThat(portalTrackerRowExists(prescribed)).isTrue();
+    assertThat(portalTrackerRowExists(inDate)).isFalse();
+
+    post200(
+        "/api/matters/" + matterId + "/closure/reopen",
+        "{\"notes\":\"Client instructed us again on the matter.\"}");
+
+    // After the reopen the EXPIRED tracker can still record service on or before its last day…
+    post200(
+        "/api/prescription-trackers/" + prescribed + "/interrupt",
+        "{\"interruptionDate\":\"%s\",\"interruptionReason\":\"Summons served\"}"
+            .formatted(today().minusDays(1)));
+    expectTracker(prescribed, "INTERRUPTED");
+    // …while the STOPPED one is refused.
+    mockMvc
+        .perform(
+            post("/api/prescription-trackers/" + inDate + "/interrupt")
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"interruptionDate\":\"%s\",\"interruptionReason\":\"Summons served\"}"
+                        .formatted(today())))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.title").value("Prescription tracker is stopped"));
+    expectTracker(inDate, "STOPPED");
   }
 
   // ── reopen restores nothing; a STOPPED tracker is dead for good ──

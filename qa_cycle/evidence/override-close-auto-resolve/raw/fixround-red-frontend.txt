@@ -1,0 +1,35 @@
+# FE RED 2026-11-29T17:15:22Z @ edb080446 + new tests only (no fix), node v20.11.1
+       × at 01:00 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 24ms
+       × at 11:40 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 17ms
+       × at 23:30 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 17ms
+       × at 01:00 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 16ms
+       × at 11:40 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 19ms
+       × at 23:30 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 19ms
+       × at 01:00 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 22ms
+       × at 11:40 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 18ms
+       × at 23:30 SAST, yesterday (EXPIRED) reads —, today (the last day to serve) reads Today, tomorrow is 1, +2 is 2 20ms
+     × a day-0 EXPIRED tracker reads — (red: false) 8ms
+     × a day-0 INTERRUPTED tracker reads — (red: false) 7ms
+     × a day-0 STOPPED tracker reads — (red: false) 7ms
+     × a STOPPED tracker reads — with no countdown colour, in date or not 19ms
+     × a EXPIRED tracker reads — with no countdown colour, in date or not 19ms
+     × a INTERRUPTED tracker reads — with no countdown colour, in date or not 18ms
+       × says what an override close will cancel and stop 55ms
+       × splits the trackers into stopped and expired by the gate's expiredCount 48ms
+       × names only the expired trackers when every one is past its last day 43ms
+       × leaves out zero parts — trackers only, none expired 36ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  19 failed | 48 passed (67)
+AssertionError: expected [ [ '2026-11-26', '—', true ], …(3) ] to deeply equal [ [ '2026-11-26', '—', false ], …(3) ]
+- Expected
++ Received
+AssertionError: expected [ '—', true ] to deeply equal [ '—', false ]
+- Expected
++ Received
+AssertionError: expected [ [ '1095', false ], …(3) ] to deeply equal [ Array(4) ]
+- Expected
++ Received
+Expected element to have text content:
+Received:
+Expected element to have text content:

@@ -83,9 +83,9 @@ function closureIntentSummary(
     : `Save ${docs} as an internal draft — the client will not see it.`;
 }
 
-function failingCount(gates: GateResult[], code: string): number {
+function failingCount(gates: GateResult[], code: string, key = "count"): number {
   const gate = gates.find((g) => g.code === code && !g.passed);
-  const count = gate?.detail?.count;
+  const count = gate?.detail?.[key];
   return typeof count === "number" && count > 0 ? count : 0;
 }
 
@@ -93,20 +93,40 @@ function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
+function joinActions(actions: string[]): string {
+  if (actions.length <= 1) return actions.join("");
+  return `${actions.slice(0, -1).join(", ")} and ${actions[actions.length - 1]}`;
+}
+
 /**
- * Founder ruling 2026-11-29: an override close cancels the matter's open court dates and stops its
- * running prescription trackers — the ones the two gates counted. Null when there are none.
+ * Founder ruling 2026-11-29: an override close cancels the matter's open court dates and resolves
+ * its running prescription trackers — the ones the two gates counted. A tracker past its last day
+ * to serve is marked EXPIRED, the rest are stopped; the split is the gate's `expiredCount`, computed
+ * by the backend with the same clock and rule as the close, so the dialog and the close agree on
+ * "today". Zero parts are left out; null when there is nothing to say.
  */
 function overrideAutoResolveSummary(gates: GateResult[]): string | null {
   const courtDates = failingCount(gates, "NO_OPEN_COURT_DATES");
   const trackers = failingCount(gates, "NO_OPEN_PRESCRIPTIONS");
-  const actions = [
-    courtDates > 0 && `cancel ${plural(courtDates, "open court date", "open court dates")}`,
-    trackers > 0 &&
-      `stop ${plural(trackers, "running prescription tracker", "running prescription trackers")}`,
-  ].filter(Boolean);
+  const expired = Math.min(failingCount(gates, "NO_OPEN_PRESCRIPTIONS", "expiredCount"), trackers);
+  const stopped = trackers - expired;
+  const lastDay = `(${expired === 1 ? "its" : "their"} last day has passed)`;
+  const actions: string[] = [];
+  if (courtDates > 0) {
+    actions.push(`cancel ${plural(courtDates, "open court date", "open court dates")}`);
+  }
+  if (stopped > 0) {
+    actions.push(`stop ${plural(stopped, "prescription tracker", "prescription trackers")}`);
+  }
+  if (expired > 0) {
+    actions.push(
+      stopped > 0
+        ? `mark ${expired} as expired ${lastDay}`
+        : `mark ${plural(expired, "prescription tracker", "prescription trackers")} as expired ${lastDay}`
+    );
+  }
   if (actions.length === 0) return null;
-  return `Closing will ${actions.join(" and ")}. Reopening the matter will not restore them.`;
+  return `Closing will ${joinActions(actions)}. Reopening the matter will not restore them.`;
 }
 
 export function MatterClosureDialog(props: MatterClosureDialogProps) {

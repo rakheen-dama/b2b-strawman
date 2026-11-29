@@ -35,7 +35,7 @@ public record DiaryEventResponse(
 
   /** Terminal statuses across the four sources (§12.2.6 + prescription terminals). */
   private static final Set<String> TERMINAL =
-      Set.of("DONE", "CANCELLED", "HEARD", "INTERRUPTED", "EXPIRED");
+      Set.of("DONE", "CANCELLED", "HEARD", "INTERRUPTED", "EXPIRED", "STOPPED");
 
   /** The matter an event belongs to, with its client resolved. */
   public record MatterRef(

@@ -19,6 +19,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,16 +46,20 @@ public class PrescriptionTrackerService {
 
   /**
    * Running statuses — what the {@code NO_OPEN_PRESCRIPTIONS} closure gate counts and what an
-   * override close stops. One list so the two cannot drift.
+   * override close stops or expires. One list so the two cannot drift.
    */
   public static final List<String> OPEN_STATUSES = List.of("RUNNING", "WARNED");
 
   /**
-   * Founder ruling 2026-11-29: an override close stops the matter's running trackers. Not
-   * INTERRUPTED (service of process, s15) nor EXPIRED (the claim prescribed) — those have legal
-   * meanings. Terminal: a reopen does not restart it; the fee earner adds a new tracker.
+   * Founder ruling 2026-11-29: an override close stops the matter's running trackers that are still
+   * in date. Not INTERRUPTED (service of process, s15) — that has a legal meaning; one whose last
+   * day has passed becomes EXPIRED instead. Terminal: a reopen does not restart it; the fee earner
+   * adds a new tracker.
    */
   static final String STOPPED = "STOPPED";
+
+  /** The claim prescribed: the last day to serve has passed (set by the daily job, or a close). */
+  static final String EXPIRED = "EXPIRED";
 
   private static final Set<String> VALID_TYPES =
       Set.of("GENERAL_3Y", "DEBT_6Y", "MORTGAGE_30Y", "DELICT_3Y", "CONTRACT_3Y", "CUSTOM");
@@ -262,25 +267,53 @@ public class PrescriptionTrackerService {
     return toResponse(saved);
   }
 
+  /** What an override close did to the matter's running trackers, by group. */
+  public record OverrideCloseTrackers(List<UUID> stopped, List<UUID> expired) {}
+
   /**
-   * Founder ruling 2026-11-29: an override close stops the matter's running trackers — exactly the
-   * set {@code NO_OPEN_PRESCRIPTIONS} counts ({@link #OPEN_STATUSES}) — as {@code STOPPED}, and
-   * clears their portal deadline (as an interrupt does). Returns the stopped ids; the caller writes
-   * the per-tracker audit rows, which carry the closure log id.
+   * Founder ruling 2026-11-29: an override close resolves the matter's running trackers — exactly
+   * the set {@code NO_OPEN_PRESCRIPTIONS} counts ({@link #OPEN_STATUSES}). One whose last day to
+   * serve has already passed ({@link #hasPrescribed}, the rule {@link #computeEffectiveStatus}
+   * uses) has prescribed: it becomes {@code EXPIRED}, exactly as the daily job would set it ({@code
+   * CourtDateReminderJob}: status only, no event, no portal change), so it can still record a
+   * service on or before its last day. Every other one is {@code STOPPED} and its portal deadline
+   * cleared (as an interrupt does). Returns the ids by group; the caller writes the audit rows,
+   * which carry the closure log id.
    *
-   * <p>Called only from {@code MatterClosureService.performClose}, inside its transaction ({@code
-   * MANDATORY}) while it holds the matter {@code FOR UPDATE}, so it needs no closed-matter guard.
+   * <p>Called only from {@code MatterClosureService.performClose} (enforced by {@code
+   * OverrideCloseCallersArchTest}), inside its transaction ({@code MANDATORY}) while it holds the
+   * matter {@code FOR UPDATE}, so it needs no closed-matter guard.
    */
   @Transactional(propagation = Propagation.MANDATORY)
-  public List<UUID> stopOpenTrackersOnOverrideClose(UUID matterId, UUID actorId) {
+  public OverrideCloseTrackers resolveOpenTrackersOnOverrideClose(UUID matterId, UUID actorId) {
+    LocalDate today = LocalDate.now(clock);
     var open = prescriptionTrackerRepository.findByProjectIdAndStatusIn(matterId, OPEN_STATUSES);
+    List<UUID> stopped = new ArrayList<>();
+    List<UUID> expired = new ArrayList<>();
     for (var tracker : open) {
-      tracker.setStatus(STOPPED);
-      tracker.setUpdatedAt(Instant.now());
-      prescriptionTrackerRepository.save(tracker);
-      publishCleared(tracker, actorId, STOPPED);
+      if (hasPrescribed(tracker.getPrescriptionDate(), today)) {
+        tracker.setStatus(EXPIRED);
+        prescriptionTrackerRepository.save(tracker);
+        expired.add(tracker.getId());
+      } else {
+        tracker.setStatus(STOPPED);
+        tracker.setUpdatedAt(Instant.now());
+        prescriptionTrackerRepository.save(tracker);
+        publishCleared(tracker, actorId, STOPPED);
+        stopped.add(tracker.getId());
+      }
     }
-    return open.stream().map(PrescriptionTracker::getId).toList();
+    return new OverrideCloseTrackers(List.copyOf(stopped), List.copyOf(expired));
+  }
+
+  /**
+   * The prescription date is the last day to serve, so a tracker is still live on it and has
+   * prescribed (EXPIRED) only from the day after. One rule for the effective status, the override
+   * close and the {@code NO_OPEN_PRESCRIPTIONS} gate's {@code expiredCount} (its query uses the
+   * same strict "before today").
+   */
+  public static boolean hasPrescribed(LocalDate prescriptionDate, LocalDate today) {
+    return prescriptionDate.isBefore(today);
   }
 
   @Transactional(readOnly = true)
@@ -339,7 +372,7 @@ public class PrescriptionTrackerService {
    */
   private static final int PRESCRIPTION_WARNING_DAYS = 90;
 
-  private static final Set<String> TERMINAL_STATES = Set.of("INTERRUPTED", "EXPIRED", STOPPED);
+  private static final Set<String> TERMINAL_STATES = Set.of("INTERRUPTED", EXPIRED, STOPPED);
 
   /**
    * Interrupt is still allowed once EXPIRED; an earlier interruption blocks it, and so does a stop
@@ -359,8 +392,8 @@ public class PrescriptionTrackerService {
       return entity.getStatus();
     }
     LocalDate today = LocalDate.now(clock);
-    if (entity.getPrescriptionDate().isBefore(today)) {
-      return "EXPIRED";
+    if (hasPrescribed(entity.getPrescriptionDate(), today)) {
+      return EXPIRED;
     }
     long daysRemaining = ChronoUnit.DAYS.between(today, entity.getPrescriptionDate());
     if (daysRemaining <= PRESCRIPTION_WARNING_DAYS) {

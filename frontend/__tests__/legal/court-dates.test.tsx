@@ -294,8 +294,9 @@ describe("PrescriptionTrackerList days left on the South African calendar", () =
           const span = cells[4].querySelector("span")!;
           return [prescriptionDate, span.textContent, span.classList.contains("text-red-600")];
         });
+        // A finished (EXPIRED) tracker reads "—" without the red countdown colour.
         expect(daysLeft).toEqual([
-          ["2026-11-26", "—", true],
+          ["2026-11-26", "—", false],
           ["2026-11-27", "Today", true],
           ["2026-11-28", "1", true],
           ["2026-11-29", "2", true],
@@ -342,15 +343,15 @@ describe("PrescriptionTrackerList days left on the South African calendar", () =
     ]);
   });
   // "Today" follows the backend status: a day-0 tracker is live (its last day to serve), so it says
-  // Today; one the backend reports EXPIRED (a historic tracker storing the anniversary) or
-  // INTERRUPTED reads "—".
+  // Today in red; one the backend reports finished — EXPIRED (a historic tracker storing the
+  // anniversary), INTERRUPTED or STOPPED — reads "—", not red.
   it.each([
-    ["WARNED", "Today"],
-    ["RUNNING", "Today"],
-    ["EXPIRED", "—"],
-    ["INTERRUPTED", "—"],
-    ["STOPPED", "—"],
-  ] as const)("a day-0 %s tracker reads %s", (status, label) => {
+    ["WARNED", "Today", true],
+    ["RUNNING", "Today", true],
+    ["EXPIRED", "—", false],
+    ["INTERRUPTED", "—", false],
+    ["STOPPED", "—", false],
+  ] as const)("a day-0 %s tracker reads %s (red: %s)", (status, label, red) => {
     inZone("UTC");
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-26T23:00:00Z")); // 01:00 SAST, Fri 27 Nov
@@ -365,8 +366,45 @@ describe("PrescriptionTrackerList days left on the South African calendar", () =
     const span = within(screen.getByTestId("prescription-tracker-row-pt-0"))
       .getAllByRole("cell")[4]
       .querySelector("span")!;
-    expect([span.textContent, span.classList.contains("text-red-600")]).toEqual([label, true]);
+    expect([span.textContent, span.classList.contains("text-red-600")]).toEqual([label, red]);
   });
+
+  // A finished tracker has no countdown: STOPPED (override close), EXPIRED or INTERRUPTED read "—"
+  // whatever their last day to serve, never a red or amber number (founder ruling 2026-11-29).
+  it.each(["STOPPED", "EXPIRED", "INTERRUPTED"] as const)(
+    "a %s tracker reads — with no countdown colour, in date or not",
+    (status) => {
+      inZone("UTC");
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-11-26T23:00:00Z")); // 01:00 SAST, Fri 27 Nov
+      const dates = [
+        ["pt-far", "2029-11-26"], // 730+ days out
+        ["pt-soon", "2026-12-07"], // 10 days: would be red
+        ["pt-mid", "2027-01-26"], // 60 days: would be amber
+        ["pt-past", "2026-11-20"],
+      ] as const;
+      render(
+        <PrescriptionTrackerList
+          trackers={dates.map(([id, prescriptionDate]) =>
+            makeTracker({ id, prescriptionDate, status })
+          )}
+          slug="acme"
+          matterId="m-1"
+          onRefresh={vi.fn()}
+        />
+      );
+      const shown = dates.map(([id]) => {
+        const span = within(screen.getByTestId(`prescription-tracker-row-${id}`))
+          .getAllByRole("cell")[4]
+          .querySelector("span")!;
+        return [
+          span.textContent,
+          span.classList.contains("text-red-600") || span.classList.contains("text-amber-600"),
+        ];
+      });
+      expect(shown).toEqual(dates.map(() => ["—", false]));
+    }
+  );
 });
 
 // Founder ruling 2026-11-28 (tasks/legal/prescription-computation-2026-11-28.md): the stored date

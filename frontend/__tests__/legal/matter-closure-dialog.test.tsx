@@ -385,20 +385,46 @@ describe("MatterClosureDialog", () => {
         message: `${count} court dates scheduled for today or later.`,
         detail: { count },
       });
-    const prescriptionGate = (count: number) =>
+    // expiredCount: how many of the counted trackers are past their last day to serve (backend
+    // NoOpenPrescriptionsGate, same clock as the close) — the close marks those EXPIRED.
+    const prescriptionGate = (count: number, expiredCount = 0) =>
       makeGate({
         order: 6,
         code: "NO_OPEN_PRESCRIPTIONS",
         passed: false,
         message: `${count} prescription timers still running.`,
-        detail: { count },
+        detail: { count, expiredCount },
       });
 
     it("says what an override close will cancel and stop", async () => {
       await openOverrideStep([courtGate(2), prescriptionGate(1)]);
 
       expect(await screen.findByTestId("matter-closure-override-auto-resolve")).toHaveTextContent(
-        "Closing will cancel 2 open court dates and stop 1 running prescription tracker. Reopening the matter will not restore them."
+        "Closing will cancel 2 open court dates and stop 1 prescription tracker. Reopening the matter will not restore them."
+      );
+    });
+
+    it("splits the trackers into stopped and expired by the gate's expiredCount", async () => {
+      await openOverrideStep([courtGate(2), prescriptionGate(3, 1)]);
+
+      expect(await screen.findByTestId("matter-closure-override-auto-resolve")).toHaveTextContent(
+        "Closing will cancel 2 open court dates, stop 2 prescription trackers and mark 1 as expired (its last day has passed). Reopening the matter will not restore them."
+      );
+    });
+
+    it("names only the expired trackers when every one is past its last day", async () => {
+      await openOverrideStep([prescriptionGate(2, 2)]);
+
+      expect(await screen.findByTestId("matter-closure-override-auto-resolve")).toHaveTextContent(
+        "Closing will mark 2 prescription trackers as expired (their last day has passed). Reopening the matter will not restore them."
+      );
+    });
+
+    it("leaves out zero parts — trackers only, none expired", async () => {
+      await openOverrideStep([prescriptionGate(2, 0)]);
+
+      expect(await screen.findByTestId("matter-closure-override-auto-resolve")).toHaveTextContent(
+        "Closing will stop 2 prescription trackers. Reopening the matter will not restore them."
       );
     });
 

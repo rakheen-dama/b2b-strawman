@@ -82,6 +82,13 @@ public class MatterClosureService {
   static final String MODULE_ID = "matter_closure";
   static final String OVERRIDE_CAPABILITY = "OVERRIDE_MATTER_CLOSURE";
   static final String CLOSURE_LETTER_SLUG = "matter-closure-letter";
+
+  /**
+   * Audit reason for a tracker an override close marked EXPIRED: its last day to serve had passed
+   * before the close (founder ruling 2026-11-29). The daily job's own expiry writes no audit row.
+   */
+  static final String PRESCRIBED_BEFORE_CLOSE_REASON = "Prescribed before matter closed";
+
   static final int MIN_OVERRIDE_JUSTIFICATION_LENGTH = 20;
   static final int MIN_REOPEN_NOTES_LENGTH = 10;
 
@@ -262,7 +269,8 @@ public class MatterClosureService {
 
     // 2b. Founder ruling 2026-11-29: an override close resolves the leftovers the court-date and
     //     prescription gates counted — open court dates are CANCELLED ("Matter closed"), running
-    //     trackers STOPPED — in this transaction, so they commit or roll back with the close. The
+    //     trackers STOPPED, or EXPIRED if their last day to serve has already passed — in this
+    //     transaction, so they commit or roll back with the close. The
     //     matter is held FOR UPDATE, so these internal writes skip the closed-matter guard, and a
     //     guarded court-date or tracker write (ProjectLifecycleGuard, FOR KEY SHARE) cannot change
     //     the set meanwhile. A reopen does not restore them.
@@ -270,7 +278,7 @@ public class MatterClosureService {
         req.override()
             ? new AutoResolved(
                 courtCalendarService.cancelOpenCourtDatesOnOverrideClose(projectId, actingMemberId),
-                prescriptionTrackerService.stopOpenTrackersOnOverrideClose(
+                prescriptionTrackerService.resolveOpenTrackersOnOverrideClose(
                     projectId, actingMemberId))
             : null;
 
@@ -604,15 +612,22 @@ public class MatterClosureService {
     return items;
   }
 
-  /** The ids an override close cancelled (court dates) and stopped (prescription trackers). */
-  private record AutoResolved(List<UUID> courtDatesCancelled, List<UUID> trackersStopped) {
+  /**
+   * The ids an override close cancelled (court dates), stopped and expired (prescription trackers).
+   */
+  private record AutoResolved(
+      List<UUID> courtDatesCancelled, PrescriptionTrackerService.OverrideCloseTrackers trackers) {
     Map<String, Object> toGateReportJson() {
       Map<String, Object> json = new LinkedHashMap<>();
       json.put("reason", CourtCalendarService.MATTER_CLOSED_REASON);
-      json.put("courtDatesCancelled", courtDatesCancelled.stream().map(UUID::toString).toList());
-      json.put(
-          "prescriptionTrackersStopped", trackersStopped.stream().map(UUID::toString).toList());
+      json.put("courtDatesCancelled", ids(courtDatesCancelled));
+      json.put("prescriptionTrackersStopped", ids(trackers.stopped()));
+      json.put("prescriptionTrackersExpired", ids(trackers.expired()));
       return json;
+    }
+
+    private static List<String> ids(List<UUID> ids) {
+      return ids.stream().map(UUID::toString).toList();
     }
   }
 
@@ -631,13 +646,27 @@ public class MatterClosureService {
               .details(details)
               .build());
     }
-    for (UUID trackerId : autoResolved.trackersStopped()) {
+    for (UUID trackerId : autoResolved.trackers().stopped()) {
       auditService.log(
           AuditEventBuilder.builder()
               .eventType("prescription_tracker.stopped")
               .entityType("prescription_tracker")
               .entityId(trackerId)
               .details(details)
+              .build());
+    }
+    Map<String, Object> expiredDetails =
+        Map.of(
+            "reason", PRESCRIBED_BEFORE_CLOSE_REASON,
+            "closure_log_id", closureLogId.toString(),
+            "project_id", projectId.toString());
+    for (UUID trackerId : autoResolved.trackers().expired()) {
+      auditService.log(
+          AuditEventBuilder.builder()
+              .eventType("prescription_tracker.expired")
+              .entityType("prescription_tracker")
+              .entityId(trackerId)
+              .details(expiredDetails)
               .build());
     }
   }

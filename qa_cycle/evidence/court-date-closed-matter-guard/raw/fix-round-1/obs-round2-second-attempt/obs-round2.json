@@ -1,0 +1,223 @@
+{
+  "startedAt": "2026-11-29T00:54:11.729Z",
+  "gitHead": "fa278bd5e34c4ba89690b96618051687e8fe4b36",
+  "run": "mx14madt",
+  "steps": [],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "ACTIVE: New Court Date, row actions and an Actions column; no note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 1,
+        "actionsButtons": 1,
+        "note": null,
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS",
+          "ACTIONS"
+        ]
+      }
+    },
+    {
+      "name": "closed through the UI (override): CLOSED",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "CLOSED: no New Court Date, no row actions, NO Actions column, the closed note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 0,
+        "actionsButtons": 0,
+        "note": "This matter is closed. Reopen it to change court dates.",
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS"
+        ]
+      }
+    },
+    {
+      "name": "API (CLOSED): direct cancel -> 400 \"Matter is closed\" / closed detail",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+        "body": {
+          "reason": "direct write on a closed matter"
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is closed. Reopen it to change court dates.",
+          "instance": "/api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+          "status": 400,
+          "title": "Matter is closed"
+        }
+      }
+    },
+    {
+      "name": "Diary (CLOSED): Postpone refused with the closed message",
+      "ok": true,
+      "detail": "This matter is closed. Reopen it to change court dates."
+    },
+    {
+      "name": "reopened through the UI: ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "archived through the UI: ARCHIVED",
+      "ok": true,
+      "detail": "ARCHIVED"
+    },
+    {
+      "name": "ARCHIVED: no New Court Date, no row actions, NO Actions column, the archived note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 0,
+        "actionsButtons": 0,
+        "note": "This matter is archived. Restore it to change court dates.",
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS"
+        ]
+      }
+    },
+    {
+      "name": "API (ARCHIVED): direct cancel -> 400 \"Matter is archived\" / archived detail",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+        "body": {
+          "reason": "direct write on an archived matter"
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is archived. Restore it to change court dates.",
+          "instance": "/api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+          "status": 400,
+          "title": "Matter is archived"
+        }
+      }
+    }
+  ],
+  "api": {
+    "closedCancel": {
+      "request": "POST /api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+      "body": {
+        "reason": "direct write on a closed matter"
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is closed. Reopen it to change court dates.",
+        "instance": "/api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+        "status": 400,
+        "title": "Matter is closed"
+      }
+    },
+    "archivedCancel": {
+      "request": "POST /api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+      "body": {
+        "reason": "direct write on an archived matter"
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is archived. Restore it to change court dates.",
+        "instance": "/api/court-dates/1f54c1ca-4ffb-4061-9e2e-b721ca1a2922/cancel",
+        "status": 400,
+        "title": "Matter is archived"
+      }
+    }
+  },
+  "ui": {
+    "active": {
+      "newCourtDate": 1,
+      "actionsButtons": 1,
+      "note": null,
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS",
+        "ACTIONS"
+      ]
+    },
+    "closureGateFails": [
+      "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "closed": {
+      "newCourtDate": 0,
+      "actionsButtons": 0,
+      "note": "This matter is closed. Reopen it to change court dates.",
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS"
+      ]
+    },
+    "closedDiaryMessage": "This matter is closed. Reopen it to change court dates.",
+    "archived": {
+      "newCourtDate": 0,
+      "actionsButtons": 0,
+      "note": "This matter is archived. Restore it to change court dates.",
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS"
+      ]
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE"
+  },
+  "matter": {
+    "id": "159733aa-11d5-4ecc-8d49-2bb72c57c354",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "afterClose": "CLOSED",
+    "afterReopen": "ACTIVE",
+    "afterArchive": "ARCHIVED"
+  },
+  "todaySA": "2026-11-29",
+  "H": {
+    "courtName": "OBS-D135b-r2 mx14madt",
+    "reference": "D135b-r2-mx14madt",
+    "state": "cancelled",
+    "date": "2026-12-04",
+    "id": "1f54c1ca-4ffb-4061-9e2e-b721ca1a2922"
+  },
+  "error": "locator.waitFor: Error: strict mode violation: locator('[id$=\"-content-list\"]').getByTestId('diary-event-1f54c1ca-4ffb-4061-9e2e-b721ca1a2922') resolved to 2 elements:\n    1) <a data-testid=\"diary-event-1f54c1ca-4ffb-4061-9e2e-b721ca1a2922\" class=\"focus-visible:ring-ring flex items-start gap-2 rounded-sm outline-none hover:underline focus-visible:ring-2\" href=\"/org/e2e-test-org/matters/159733aa-11d5-4ecc-8d49-2bb72c57c354?tab=court-dates&courtDateId=1f54c1ca-4ffb-4061-9e2e-b721ca1a2922\">…</a> aka getByRole('link', { name: 'Court date OBS-D135b-r2' })\n    2) <a data-testid=\"diary-event-1f54c1ca-4ffb-4061-9e2e-b721ca1a2922\" class=\"focus-visible:ring-ring flex items-start gap-2 rounded-sm outline-none hover:underline focus-visible:ring-2\" href=\"/org/e2e-test-org/matters/159733aa-11d5-4ecc-8d49-2bb72c57c354?tab=court-dates&courtDateId=1f54c1ca-4ffb-4061-9e2e-b721ca1a2922\">…</a> aka locator('#radix-_R_6av5ukpfiv5ulb_-content-list').getByTestId('diary-event-1f54c1ca-4ffb-4061-9e2e-b721ca1a2922')\n\nCall log:\n\u001b[2m  - waiting for locator('[id$=\"-content-list\"]').getByTestId('diary-event-1f54c1ca-4ffb-4061-9e2e-b721ca1a2922') to be visible\u001b[22m\n\n    at diaryPostponeRefusal (/Users/rakheendama/Projects/2026/wt-court-closed-guard/qa_cycle/evidence/court-date-closed-matter-guard/scripts/obs-round2.cjs:189:50)\n    at async /Users/rakheendama/Projects/2026/wt-court-closed-guard/qa_cycle/evidence/court-date-closed-matter-guard/scripts/obs-round2.cjs:260:35",
+  "finishedAt": "2026-11-29T00:54:22.900Z",
+  "allChecksPass": false
+}

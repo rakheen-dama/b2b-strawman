@@ -1,0 +1,143 @@
+{
+  "startedAt": "2026-11-29T00:52:45.395Z",
+  "gitHead": "fa278bd5e34c4ba89690b96618051687e8fe4b36",
+  "run": "mx14kfrn",
+  "steps": [],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "ACTIVE: New Court Date, row actions and an Actions column; no note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 1,
+        "actionsButtons": 1,
+        "note": null,
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS",
+          "ACTIONS"
+        ]
+      }
+    },
+    {
+      "name": "closed through the UI (override): CLOSED",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "CLOSED: no New Court Date, no row actions, NO Actions column, the closed note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 0,
+        "actionsButtons": 0,
+        "note": "This matter is closed. Reopen it to change court dates.",
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS"
+        ]
+      }
+    },
+    {
+      "name": "API (CLOSED): direct cancel -> 400 \"Matter is closed\" / closed detail",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/court-dates/0dc448e6-63a4-4c1b-9998-2c180b44034b/cancel",
+        "body": {
+          "reason": "direct write on a closed matter"
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is closed. Reopen it to change court dates.",
+          "instance": "/api/court-dates/0dc448e6-63a4-4c1b-9998-2c180b44034b/cancel",
+          "status": 400,
+          "title": "Matter is closed"
+        }
+      }
+    }
+  ],
+  "api": {
+    "closedCancel": {
+      "request": "POST /api/court-dates/0dc448e6-63a4-4c1b-9998-2c180b44034b/cancel",
+      "body": {
+        "reason": "direct write on a closed matter"
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is closed. Reopen it to change court dates.",
+        "instance": "/api/court-dates/0dc448e6-63a4-4c1b-9998-2c180b44034b/cancel",
+        "status": 400,
+        "title": "Matter is closed"
+      }
+    }
+  },
+  "ui": {
+    "active": {
+      "newCourtDate": 1,
+      "actionsButtons": 1,
+      "note": null,
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS",
+        "ACTIONS"
+      ]
+    },
+    "closureGateFails": [
+      "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "closed": {
+      "newCourtDate": 0,
+      "actionsButtons": 0,
+      "note": "This matter is closed. Reopen it to change court dates.",
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS"
+      ]
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE"
+  },
+  "matter": {
+    "id": "79ea4c9f-3510-4443-ab47-80af36998190",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "afterClose": "CLOSED"
+  },
+  "todaySA": "2026-11-29",
+  "H": {
+    "courtName": "OBS-D135b-r2 mx14kfrn",
+    "reference": "D135b-r2-mx14kfrn",
+    "state": "cancelled",
+    "date": "2026-12-04",
+    "id": "0dc448e6-63a4-4c1b-9998-2c180b44034b"
+  },
+  "error": "locator.waitFor: Error: strict mode violation: getByTestId('diary-event-0dc448e6-63a4-4c1b-9998-2c180b44034b') resolved to 2 elements:\n    1) <a data-testid=\"diary-event-0dc448e6-63a4-4c1b-9998-2c180b44034b\" class=\"focus-visible:ring-ring flex items-start gap-2 rounded-sm outline-none hover:underline focus-visible:ring-2\" href=\"/org/e2e-test-org/matters/79ea4c9f-3510-4443-ab47-80af36998190?tab=court-dates&courtDateId=0dc448e6-63a4-4c1b-9998-2c180b44034b\">…</a> aka getByRole('link', { name: 'Court date OBS-D135b-r2' })\n    2) <a data-testid=\"diary-event-0dc448e6-63a4-4c1b-9998-2c180b44034b\" class=\"focus-visible:ring-ring flex items-start gap-2 rounded-sm outline-none hover:underline focus-visible:ring-2\" href=\"/org/e2e-test-org/matters/79ea4c9f-3510-4443-ab47-80af36998190?tab=court-dates&courtDateId=0dc448e6-63a4-4c1b-9998-2c180b44034b\">…</a> aka locator('#radix-_R_6av5ukpfiv5ulb_-content-list').getByTestId('diary-event-0dc448e6-63a4-4c1b-9998-2c180b44034b')\n\nCall log:\n\u001b[2m  - waiting for getByTestId('diary-event-0dc448e6-63a4-4c1b-9998-2c180b44034b') to be visible\u001b[22m\n\n    at diaryPostponeRefusal (/Users/rakheendama/Projects/2026/wt-court-closed-guard/qa_cycle/evidence/court-date-closed-matter-guard/scripts/obs-round2.cjs:187:49)\n    at async /Users/rakheendama/Projects/2026/wt-court-closed-guard/qa_cycle/evidence/court-date-closed-matter-guard/scripts/obs-round2.cjs:240:33",
+  "finishedAt": "2026-11-29T00:52:53.733Z",
+  "allChecksPass": false
+}

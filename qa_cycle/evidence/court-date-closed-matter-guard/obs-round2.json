@@ -1,0 +1,317 @@
+{
+  "startedAt": "2026-11-29T00:55:40.286Z",
+  "gitHead": "fa278bd5e34c4ba89690b96618051687e8fe4b36",
+  "run": "mx14o6pq",
+  "steps": [],
+  "console": [],
+  "checks": [
+    {
+      "name": "start: the matter is ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "ACTIVE: New Court Date, row actions and an Actions column; no note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 1,
+        "actionsButtons": 1,
+        "note": null,
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS",
+          "ACTIONS"
+        ]
+      }
+    },
+    {
+      "name": "closed through the UI (override): CLOSED",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "CLOSED: no New Court Date, no row actions, NO Actions column, the closed note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 0,
+        "actionsButtons": 0,
+        "note": "This matter is closed. Reopen it to change court dates.",
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS"
+        ]
+      }
+    },
+    {
+      "name": "API (CLOSED): direct cancel -> 400 \"Matter is closed\" / closed detail",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+        "body": {
+          "reason": "direct write on a closed matter"
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is closed. Reopen it to change court dates.",
+          "instance": "/api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+          "status": 400,
+          "title": "Matter is closed"
+        }
+      }
+    },
+    {
+      "name": "Diary (CLOSED): Postpone refused with the closed message",
+      "ok": true,
+      "detail": "This matter is closed. Reopen it to change court dates."
+    },
+    {
+      "name": "reopened through the UI: ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "archived through the UI: ARCHIVED",
+      "ok": true,
+      "detail": "ARCHIVED"
+    },
+    {
+      "name": "ARCHIVED: no New Court Date, no row actions, NO Actions column, the archived note",
+      "ok": true,
+      "detail": {
+        "newCourtDate": 0,
+        "actionsButtons": 0,
+        "note": "This matter is archived. Restore it to change court dates.",
+        "headers": [
+          "DATE",
+          "TIME",
+          "TYPE",
+          "COURT",
+          "MATTER",
+          "CLIENT",
+          "STATUS"
+        ]
+      }
+    },
+    {
+      "name": "API (ARCHIVED): direct cancel -> 400 \"Matter is archived\" / archived detail",
+      "ok": true,
+      "detail": {
+        "request": "POST /api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+        "body": {
+          "reason": "direct write on an archived matter"
+        },
+        "status": 400,
+        "response": {
+          "detail": "This matter is archived. Restore it to change court dates.",
+          "instance": "/api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+          "status": 400,
+          "title": "Matter is archived"
+        }
+      }
+    },
+    {
+      "name": "Diary (ARCHIVED): Postpone refused with the archived message",
+      "ok": true,
+      "detail": "This matter is archived. Restore it to change court dates."
+    },
+    {
+      "name": "H unchanged after every refused write (SCHEDULED, same date)",
+      "ok": true,
+      "detail": {
+        "id": "dd078022-443b-46bd-b9b5-1a7b8bcbe5d8",
+        "matterId": "46ac555c-c012-4627-ab44-e4ff5144ef2d",
+        "matterName": "Website Redesign",
+        "clientId": "94fb0f15-eabd-4a51-88cc-d86e36ecce50",
+        "clientName": "Acme Corp",
+        "dateType": "HEARING",
+        "scheduledDate": "2026-12-04",
+        "scheduledTime": null,
+        "courtName": "OBS-D135b-r2 mx14o6pq",
+        "courtReference": "D135b-r2-mx14o6pq",
+        "judgeMagistrate": null,
+        "description": null,
+        "status": "SCHEDULED",
+        "outcome": null,
+        "statusBeforeOutcome": null,
+        "reminderDays": 7,
+        "createdBy": "8542260d-73d3-4bb5-8abd-88067a69547c",
+        "createdAt": "2026-11-29T00:55:42.867004Z",
+        "updatedAt": "2026-11-29T00:55:42.867004Z"
+      }
+    },
+    {
+      "name": "restored: ACTIVE; New Court Date, row actions and Actions column back; no note",
+      "ok": true,
+      "detail": {
+        "status": "ACTIVE",
+        "ui": {
+          "newCourtDate": 1,
+          "actionsButtons": 1,
+          "note": null,
+          "headers": [
+            "DATE",
+            "TIME",
+            "TYPE",
+            "COURT",
+            "MATTER",
+            "CLIENT",
+            "STATUS",
+            "ACTIONS"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no console errors on the firm app",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "api": {
+    "closedCancel": {
+      "request": "POST /api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+      "body": {
+        "reason": "direct write on a closed matter"
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is closed. Reopen it to change court dates.",
+        "instance": "/api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+        "status": 400,
+        "title": "Matter is closed"
+      }
+    },
+    "archivedCancel": {
+      "request": "POST /api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+      "body": {
+        "reason": "direct write on an archived matter"
+      },
+      "status": 400,
+      "response": {
+        "detail": "This matter is archived. Restore it to change court dates.",
+        "instance": "/api/court-dates/dd078022-443b-46bd-b9b5-1a7b8bcbe5d8/cancel",
+        "status": 400,
+        "title": "Matter is archived"
+      }
+    },
+    "Hafter": {
+      "id": "dd078022-443b-46bd-b9b5-1a7b8bcbe5d8",
+      "matterId": "46ac555c-c012-4627-ab44-e4ff5144ef2d",
+      "matterName": "Website Redesign",
+      "clientId": "94fb0f15-eabd-4a51-88cc-d86e36ecce50",
+      "clientName": "Acme Corp",
+      "dateType": "HEARING",
+      "scheduledDate": "2026-12-04",
+      "scheduledTime": null,
+      "courtName": "OBS-D135b-r2 mx14o6pq",
+      "courtReference": "D135b-r2-mx14o6pq",
+      "judgeMagistrate": null,
+      "description": null,
+      "status": "SCHEDULED",
+      "outcome": null,
+      "statusBeforeOutcome": null,
+      "reminderDays": 7,
+      "createdBy": "8542260d-73d3-4bb5-8abd-88067a69547c",
+      "createdAt": "2026-11-29T00:55:42.867004Z",
+      "updatedAt": "2026-11-29T00:55:42.867004Z"
+    }
+  },
+  "ui": {
+    "active": {
+      "newCourtDate": 1,
+      "actionsButtons": 1,
+      "note": null,
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS",
+        "ACTIONS"
+      ]
+    },
+    "closureGateFails": [
+      "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "closed": {
+      "newCourtDate": 0,
+      "actionsButtons": 0,
+      "note": "This matter is closed. Reopen it to change court dates.",
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS"
+      ]
+    },
+    "closedDiaryMessage": "This matter is closed. Reopen it to change court dates.",
+    "archived": {
+      "newCourtDate": 0,
+      "actionsButtons": 0,
+      "note": "This matter is archived. Restore it to change court dates.",
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS"
+      ]
+    },
+    "archivedDiaryMessage": "This matter is archived. Restore it to change court dates.",
+    "restored": {
+      "newCourtDate": 1,
+      "actionsButtons": 1,
+      "note": null,
+      "headers": [
+        "DATE",
+        "TIME",
+        "TYPE",
+        "COURT",
+        "MATTER",
+        "CLIENT",
+        "STATUS",
+        "ACTIONS"
+      ]
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE"
+  },
+  "matter": {
+    "id": "46ac555c-c012-4627-ab44-e4ff5144ef2d",
+    "name": "Website Redesign",
+    "statusAtStart": "ACTIVE",
+    "afterClose": "CLOSED",
+    "afterReopen": "ACTIVE",
+    "afterArchive": "ARCHIVED",
+    "afterRestore": "ACTIVE"
+  },
+  "todaySA": "2026-11-29",
+  "H": {
+    "courtName": "OBS-D135b-r2 mx14o6pq",
+    "reference": "D135b-r2-mx14o6pq",
+    "state": "cancelled",
+    "date": "2026-12-04",
+    "id": "dd078022-443b-46bd-b9b5-1a7b8bcbe5d8"
+  },
+  "finishedAt": "2026-11-29T00:55:54.111Z",
+  "allChecksPass": true
+}

@@ -1,0 +1,5 @@
+commit fa278bd5e34c4ba89690b96618051687e8fe4b36
+command: bash backend/scripts/verify.sh -q (under caffeinate -dimsu)
+log: /tmp/closed-matter-guard-verify-20261129-021351.log
+start 2026-11-29T00:13:51Z  end 2026-11-29T00:40:30Z  exit 0
+surefire XML: 944 suites, 8308 <testcase>, 0 <failure>, 0 <error>, 55 <skipped>

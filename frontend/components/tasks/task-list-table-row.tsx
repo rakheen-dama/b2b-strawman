@@ -25,6 +25,8 @@ interface TaskListTableRowProps {
   projectId: string;
   currentMemberId: string | null;
   canManage: boolean;
+  /** CLOSED / ARCHIVED matter: no write actions on the row (the title still opens the task). */
+  readOnly?: boolean;
   isActioning: boolean;
   onOpenTask: (id: string) => void;
   onClaim: (id: string) => void;
@@ -39,6 +41,7 @@ export function TaskListTableRow({
   projectId,
   currentMemberId,
   canManage,
+  readOnly = false,
   isActioning,
   onOpenTask,
   onClaim,
@@ -57,13 +60,16 @@ export function TaskListTableRow({
   const overdue = isOverdue(task.dueDate, task.status);
   const isTerminal = task.status === "DONE" || task.status === "CANCELLED";
 
-  const canClaim = task.status === "OPEN" && !task.assigneeId;
+  const canClaim = !readOnly && task.status === "OPEN" && !task.assigneeId;
   const isOwnTask =
+    !readOnly &&
     task.status === "IN_PROGRESS" &&
     task.assigneeId != null &&
     currentMemberId != null &&
     task.assigneeId === currentMemberId;
-  const canMarkDone = task.status === "IN_PROGRESS" && (isOwnTask || canManage);
+  const canMarkDone = !readOnly && task.status === "IN_PROGRESS" && (isOwnTask || canManage);
+  const canLogTime = !readOnly && !isTerminal;
+  const canReopen = !readOnly && isTerminal && canManage;
 
   return (
     <TableRow className="border-slate-100 transition-colors hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-900">
@@ -136,7 +142,7 @@ export function TaskListTableRow({
       </TableCell>
       <TableCell>
         <div className="flex items-center gap-1.5">
-          {!isTerminal && (
+          {canLogTime && (
             <LogTimeDialog
               slug={slug}
               projectId={projectId}
@@ -185,7 +191,7 @@ export function TaskListTableRow({
               Done
             </Button>
           )}
-          {isTerminal && canManage && (
+          {canReopen && (
             <Button
               size="xs"
               variant="outline"

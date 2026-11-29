@@ -367,6 +367,45 @@ public class BillingRunSelectionService {
         .toList();
   }
 
+  /**
+   * The matter of each included entry of a billing run item (a time entry's task's matter, an
+   * expense's and a legal disbursement's matter), keyed by entry id. Used by {@link
+   * BillingRunGenerationService} to leave CLOSED and ARCHIVED matters out of generation.
+   */
+  @SuppressWarnings("unchecked")
+  Map<UUID, UUID> resolveSelectedEntryMatters(BillingRunItem item) {
+    String sql =
+        """
+        SELECT s.entry_id AS entry_id, t.project_id AS matter_id
+        FROM billing_run_entry_selections s
+        JOIN time_entries te ON te.id = s.entry_id
+        JOIN tasks t ON t.id = te.task_id
+        WHERE s.billing_run_item_id = :itemId AND s.included AND s.entry_type = 'TIME_ENTRY'
+        UNION ALL
+        SELECT s.entry_id, e.project_id
+        FROM billing_run_entry_selections s
+        JOIN expenses e ON e.id = s.entry_id
+        WHERE s.billing_run_item_id = :itemId AND s.included AND s.entry_type = 'EXPENSE'
+        UNION ALL
+        SELECT s.entry_id, ld.project_id
+        FROM billing_run_entry_selections s
+        JOIN legal_disbursements ld ON ld.id = s.entry_id
+        WHERE s.billing_run_item_id = :itemId AND s.included
+          AND s.entry_type = 'LEGAL_DISBURSEMENT'
+        """;
+    return ((List<Tuple>)
+            entityManager
+                .createNativeQuery(sql, Tuple.class)
+                .setParameter("itemId", item.getId())
+                .getResultList())
+        .stream()
+            .collect(
+                Collectors.toMap(
+                    t -> t.get("entry_id", UUID.class),
+                    t -> t.get("matter_id", UUID.class),
+                    (a, b) -> a));
+  }
+
   // --- Private helpers ---
 
   private void validateItemBelongsToRun(UUID billingRunId, UUID billingRunItemId) {

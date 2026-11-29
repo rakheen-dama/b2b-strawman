@@ -1,6 +1,8 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar;
 
+import io.b2mash.b2b.b2bstrawman.project.ProjectStatus;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -18,6 +20,26 @@ public interface PrescriptionTrackerRepository extends JpaRepository<Prescriptio
 
   List<PrescriptionTracker> findByStatusInAndPrescriptionDateLessThanEqual(
       List<String> statuses, LocalDate to);
+
+  /**
+   * The prescription-warning job's trackers: status in {@code statuses}, prescription date on or
+   * before {@code to}, on a matter whose status is not in {@code excludedMatterStatuses} (CLOSED
+   * and ARCHIVED — a closed matter's work is locked, founder ruling 2026-11-29; mirrors {@link
+   * CourtDateRepository#findForReminders}).
+   */
+  @Query(
+      """
+      SELECT p FROM PrescriptionTracker p
+      WHERE p.status IN :statuses
+        AND p.prescriptionDate <= :to
+        AND EXISTS (
+          SELECT 1 FROM Project m
+          WHERE m.id = p.projectId AND m.status NOT IN :excludedMatterStatuses)
+      """)
+  List<PrescriptionTracker> findForWarnings(
+      @Param("statuses") List<String> statuses,
+      @Param("to") LocalDate to,
+      @Param("excludedMatterStatuses") Collection<ProjectStatus> excludedMatterStatuses);
 
   /**
    * Counts prescription trackers on a project whose status is in the given set. Used by matter

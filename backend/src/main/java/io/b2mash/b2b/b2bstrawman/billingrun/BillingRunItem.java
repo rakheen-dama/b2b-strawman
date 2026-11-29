@@ -123,6 +123,15 @@ public class BillingRunItem {
     this.updatedAt = Instant.now();
   }
 
+  /**
+   * Generation skipped this PENDING item because every entry selected on it is on a CLOSED or
+   * ARCHIVED matter (founder ruling 2026-11-29). EXCLUDED, with the reason kept for the user.
+   */
+  public void excludeForLockedMatters(String reason) {
+    markExcluded();
+    this.failureReason = reason;
+  }
+
   public void reInclude() {
     if (this.status != BillingRunItemStatus.EXCLUDED) {
       throw new IllegalStateException("Only EXCLUDED items can be re-included");

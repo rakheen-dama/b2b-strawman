@@ -11,12 +11,14 @@ import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.member.ProjectAccessService;
 import io.b2mash.b2b.b2bstrawman.multitenancy.ActorContext;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.task.Task;
 import io.b2mash.b2b.b2bstrawman.task.TaskRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,8 +68,17 @@ public class TimeEntryBatchService {
     this.transactionTemplate = transactionTemplate;
   }
 
+  /**
+   * Creates each entry in its own transaction (a bad entry is reported, the rest are saved) —
+   * except that a batch touching a CLOSED or ARCHIVED matter is refused as a whole, before anything
+   * is written, with a 400 naming the matter (founder ruling 2026-11-29: closing a matter locks new
+   * work). Each entry's own transaction re-checks its matter, so a matter closed while the batch
+   * runs fails only its entries.
+   */
   public TimeEntryController.BatchTimeEntryResult createBatch(
       TimeEntryController.BatchTimeEntryRequest request, ActorContext actor) {
+
+    transactionTemplate.executeWithoutResult(status -> requireNoLockedMatter(request, actor));
 
     var created = new ArrayList<TimeEntryController.CreatedEntry>();
     var errors = new ArrayList<TimeEntryController.EntryError>();
@@ -182,6 +193,28 @@ public class TimeEntryBatchService {
 
     return new TimeEntryController.BatchTimeEntryResult(
         List.copyOf(created), List.copyOf(errors), created.size(), errors.size());
+  }
+
+  /**
+   * The batch pre-check: the matters of the batch's tasks that the caller can see (a task the
+   * caller cannot see is left to its own entry's 404, so a refusal never names a hidden matter),
+   * locked FOR SHARE in id order and refused on the first CLOSED or ARCHIVED one.
+   */
+  private void requireNoLockedMatter(
+      TimeEntryController.BatchTimeEntryRequest request, ActorContext actor) {
+    var taskIds =
+        request.entries().stream()
+            .map(TimeEntryController.BatchTimeEntryItem::taskId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+    var matterIds =
+        taskRepository.findAllById(taskIds).stream()
+            .map(Task::getProjectId)
+            .distinct()
+            .filter(matterId -> projectAccessService.checkAccess(matterId, actor).canView())
+            .toList();
+    timeEntryValidationService.requireMattersOpenForNewTime(matterIds);
   }
 
   private void publishTimeEntryChangedEvent(

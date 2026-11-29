@@ -358,7 +358,8 @@ class FicaStatusProjectorTest {
             mock(MemberRepository.class),
             instanceRepository,
             attestationService,
-            Clock.fixed(T0, KaziTime.ZONE));
+            Clock.fixed(T0, KaziTime.ZONE),
+            mock(io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard.class));
 
     /**
      * What the database returns: the clients' onboarding instances; the clients' requests on a

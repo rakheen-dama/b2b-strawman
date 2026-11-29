@@ -111,7 +111,9 @@ export function ProjectCourtDatesTab({
             trackers={trackers}
             slug={slug}
             matterId={projectId}
-            canManageLegal={canManageLegal}
+            // A CLOSED / ARCHIVED matter's trackers are locked too (founder ruling 2026-11-29):
+            // no New prescription tracker and no Interrupt.
+            canManageLegal={canManageLegal && !lockedNote}
             onRefresh={() => mutateTrackers()}
           />
         )}

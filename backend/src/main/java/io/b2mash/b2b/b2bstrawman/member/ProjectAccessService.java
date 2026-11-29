@@ -85,10 +85,12 @@ public class ProjectAccessService {
 
   /**
    * Verifies the project exists in the current tenant schema using a JPQL query scoped via
-   * search_path.
+   * search_path. An existence query, not a load: an access check must not put the matter into the
+   * persistence context, because {@code ProjectLifecycleGuard.requireNotClosed} reads it {@code FOR
+   * SHARE} afterwards and must be the transaction's first load of it to see its current status.
    */
   private boolean projectExistsInTenant(UUID projectId) {
-    return projectRepository.findById(projectId).isPresent();
+    return projectRepository.existsById(projectId);
   }
 
   private String lookupProjectRole(UUID projectId, UUID memberId) {

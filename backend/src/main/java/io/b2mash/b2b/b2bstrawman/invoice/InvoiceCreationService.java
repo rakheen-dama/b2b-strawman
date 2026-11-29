@@ -29,6 +29,7 @@ import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.prerequisite.PrerequisiteContext;
 import io.b2mash.b2b.b2bstrawman.prerequisite.PrerequisiteService;
 import io.b2mash.b2b.b2bstrawman.prerequisite.StructuralPrerequisiteCheck;
+import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.provisioning.OrganizationRepository;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import io.b2mash.b2b.b2bstrawman.task.TaskRepository;
@@ -47,10 +48,12 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.tariff.TariffItemRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,6 +93,7 @@ public class InvoiceCreationService {
   private final DisbursementRepository disbursementRepository;
   private final DisbursementService disbursementService;
   private final TaxRateRepository taxRateRepository;
+  private final ProjectLifecycleGuard projectLifecycleGuard;
 
   public InvoiceCreationService(
       InvoiceRepository invoiceRepository,
@@ -115,7 +119,8 @@ public class InvoiceCreationService {
       BillingRateService billingRateService,
       DisbursementRepository disbursementRepository,
       DisbursementService disbursementService,
-      TaxRateRepository taxRateRepository) {
+      TaxRateRepository taxRateRepository,
+      ProjectLifecycleGuard projectLifecycleGuard) {
     this.invoiceRepository = invoiceRepository;
     this.lineRepository = lineRepository;
     this.customerRepository = customerRepository;
@@ -140,6 +145,7 @@ public class InvoiceCreationService {
     this.disbursementRepository = disbursementRepository;
     this.disbursementService = disbursementService;
     this.taxRateRepository = taxRateRepository;
+    this.projectLifecycleGuard = projectLifecycleGuard;
   }
 
   /** Warning code surfaced on draft creation when the customer has no tax number (GAP-L-62). */
@@ -151,8 +157,18 @@ public class InvoiceCreationService {
   /** Maximum length of the narrative segment of a time-entry line, including the ellipsis. */
   private static final int MAX_TIME_LINE_NARRATIVE_LENGTH = 500;
 
+  /**
+   * What a new fee note drawing on a CLOSED or ARCHIVED matter is refused for ("Matter "X" is
+   * closed. Reopen it to bill it."). Founder ruling 2026-11-29: closing a matter locks billing.
+   */
+  static final String CLOSED_MATTER_CHANGE = "bill it";
+
   @Transactional
   public InvoiceResponse createDraft(CreateInvoiceRequest request, UUID createdBy) {
+    // No new fee note on a CLOSED or ARCHIVED matter: every matter the requested time, expenses and
+    // disbursements belong to is locked FOR SHARE (first load of each) and checked before anything
+    // is written. A fee note on several matters names the locked one.
+    projectLifecycleGuard.requireNoneClosed(matterIdsOf(request), CLOSED_MATTER_CHANGE);
     var customer = validateInvoicePrerequisites(request.clientId());
     var warnings = collectDraftWarnings(customer);
 
@@ -239,6 +255,35 @@ public class InvoiceCreationService {
             .build());
 
     return invoiceRenderingService.buildResponse(invoice, warnings);
+  }
+
+  /**
+   * The matters a draft request draws on: its time entries' tasks, its expenses and its
+   * disbursements. Unknown ids are left out (the line builders below report them).
+   */
+  private Set<UUID> matterIdsOf(CreateInvoiceRequest request) {
+    var matterIds = new HashSet<UUID>();
+    if (request.timeEntryIds() != null && !request.timeEntryIds().isEmpty()) {
+      var taskIds =
+          timeEntryRepository.findAllById(request.timeEntryIds()).stream()
+              .map(io.b2mash.b2b.b2bstrawman.timeentry.TimeEntry::getTaskId)
+              .filter(Objects::nonNull)
+              .distinct()
+              .toList();
+      taskRepository.findAllById(taskIds).forEach(task -> matterIds.add(task.getProjectId()));
+    }
+    if (request.expenseIds() != null && !request.expenseIds().isEmpty()) {
+      expenseRepository
+          .findAllById(request.expenseIds())
+          .forEach(expense -> matterIds.add(expense.getProjectId()));
+    }
+    if (request.disbursementIds() != null && !request.disbursementIds().isEmpty()) {
+      disbursementRepository
+          .findAllById(request.disbursementIds())
+          .forEach(disbursement -> matterIds.add(disbursement.getProjectId()));
+    }
+    matterIds.remove(null);
+    return matterIds;
   }
 
   /**

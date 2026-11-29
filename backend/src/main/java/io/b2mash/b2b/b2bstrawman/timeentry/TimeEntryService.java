@@ -12,15 +12,20 @@ import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.member.ProjectAccessService;
 import io.b2mash.b2b.b2bstrawman.multitenancy.ActorContext;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.task.Task;
 import io.b2mash.b2b.b2bstrawman.task.TaskRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -174,6 +179,7 @@ public class TimeEntryService {
     if (!task.getProjectId().equals(projectId)) {
       throw new ResourceNotFoundException("TimeEntry", timeEntryId);
     }
+    timeEntryValidationService.requireMatterOpenForChange(projectId);
 
     // Block toggle when time entry is part of an invoice (Epic 86A review)
     if (entry.getInvoiceId() != null) {
@@ -228,6 +234,13 @@ public class TimeEntryService {
             .findById(timeEntryId)
             .orElseThrow(() -> new ResourceNotFoundException("TimeEntry", timeEntryId));
 
+    UUID entryTaskId = entry.getTaskId();
+    var task =
+        taskRepository
+            .findById(entryTaskId)
+            .orElseThrow(() -> new ResourceNotFoundException("Task", entryTaskId));
+    timeEntryValidationService.requireMatterOpenForChange(task.getProjectId());
+
     // Block edit when time entry is part of an invoice (Epic 82B)
     if (entry.getInvoiceId() != null) {
       throw new ResourceConflictException(
@@ -235,12 +248,6 @@ public class TimeEntryService {
     }
 
     requireEditPermission(entry, actor);
-
-    UUID entryTaskId = entry.getTaskId();
-    var task =
-        taskRepository
-            .findById(entryTaskId)
-            .orElseThrow(() -> new ResourceNotFoundException("Task", entryTaskId));
 
     if (durationMinutes != null && durationMinutes <= 0) {
       throw new InvalidStateException(
@@ -380,6 +387,12 @@ public class TimeEntryService {
             .findById(timeEntryId)
             .orElseThrow(() -> new ResourceNotFoundException("TimeEntry", timeEntryId));
 
+    var task =
+        taskRepository
+            .findById(entry.getTaskId())
+            .orElseThrow(() -> new ResourceNotFoundException("Task", entry.getTaskId()));
+    timeEntryValidationService.requireMatterOpenForChange(task.getProjectId());
+
     // Block delete when time entry is part of an invoice (Epic 82B)
     if (entry.getInvoiceId() != null) {
       throw new ResourceConflictException(
@@ -387,11 +400,6 @@ public class TimeEntryService {
     }
 
     requireEditPermission(entry, actor);
-
-    var task =
-        taskRepository
-            .findById(entry.getTaskId())
-            .orElseThrow(() -> new ResourceNotFoundException("Task", entry.getTaskId()));
 
     timeEntryRepository.delete(entry);
     log.info("Deleted time entry {} by member {}", timeEntryId, actor.memberId());
@@ -439,10 +447,33 @@ public class TimeEntryService {
     return timeEntryRepository.projectTimeSummaryByTask(projectId, from, to);
   }
 
+  /**
+   * Re-applies the current rate cards to matching time recordings. A CLOSED or ARCHIVED matter's
+   * time is locked (founder ruling 2026-11-29): a re-snapshot scoped to such a matter is refused,
+   * and a firm-wide one (no matter given) skips that matter's entries, counting them as skipped.
+   */
   @Transactional
   public ReSnapshotResult reSnapshotRates(
       UUID projectId, UUID memberId, LocalDate fromDate, LocalDate toDate) {
+    if (projectId != null) {
+      timeEntryValidationService.requireMatterOpenForChange(projectId);
+    }
     var entries = timeEntryRepository.findByFilters(projectId, memberId, fromDate, toDate);
+
+    // Each entry's matter, then lock every matter FOR SHARE in id order before any rate is read
+    // or written, so a locked matter is skipped and an open one cannot close mid-run.
+    var tasksById =
+        taskRepository
+            .findAllById(entries.stream().map(TimeEntry::getTaskId).distinct().toList())
+            .stream()
+            .collect(Collectors.toMap(Task::getId, Function.identity()));
+    var lockedMatters = new HashSet<UUID>();
+    for (UUID matterId :
+        new TreeSet<>(tasksById.values().stream().map(Task::getProjectId).toList())) {
+      if (timeEntryValidationService.isMatterClosed(matterId)) {
+        lockedMatters.add(matterId);
+      }
+    }
 
     int processed = 0;
     int updated = 0;
@@ -452,12 +483,20 @@ public class TimeEntryService {
       processed++;
 
       // Look up the task to get projectId for billing rate resolution
-      var task = taskRepository.findById(entry.getTaskId()).orElse(null);
+      var task = tasksById.get(entry.getTaskId());
       if (task == null) {
         log.warn(
             "Skipping re-snapshot for time entry {}: task {} not found",
             entry.getId(),
             entry.getTaskId());
+        skipped++;
+        continue;
+      }
+      if (lockedMatters.contains(task.getProjectId())) {
+        log.debug(
+            "Skipping re-snapshot for time entry {}: matter {} is closed or archived",
+            entry.getId(),
+            task.getProjectId());
         skipped++;
         continue;
       }

@@ -434,6 +434,10 @@ public class ActivityMessageFormatter {
           "%s updated a prescription tracker".formatted(actorName);
       case "prescription_tracker.interrupted" ->
           "%s recorded an interruption of prescription".formatted(actorName);
+      case "prescription_tracker.stopped" ->
+          "%s stopped a prescription tracker when the matter closed".formatted(actorName);
+      case "prescription_tracker.expired" ->
+          "%s marked a prescription tracker as expired when the matter closed".formatted(actorName);
       // Adverse parties
       case "adverse_party.linked" -> {
         String name = str(details, "adverse_party_name");

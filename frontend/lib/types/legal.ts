@@ -47,7 +47,8 @@ export type PrescriptionType =
   | "CONTRACT_3Y"
   | "CUSTOM";
 
-export type PrescriptionStatus = "RUNNING" | "WARNED" | "INTERRUPTED" | "EXPIRED";
+/** STOPPED: stopped by an override close (founder ruling 2026-11-29) — terminal, never restarted. */
+export type PrescriptionStatus = "RUNNING" | "WARNED" | "INTERRUPTED" | "EXPIRED" | "STOPPED";
 
 export interface PrescriptionTracker {
   id: string;

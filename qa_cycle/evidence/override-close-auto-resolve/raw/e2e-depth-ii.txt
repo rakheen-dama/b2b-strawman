@@ -1,0 +1,11 @@
+# e2e depth-ii sha=627eedbbc1f8a04e9db24273e9b1bc0655815836 branch=fix/override-close-auto-resolve 2026-11-29T16:36:39Z fresh stack from /Users/rakheendama/Projects/2026/wt-override-close
+
+> frontend@0.1.0 test:e2e:legal-depth-ii /Users/rakheendama/Projects/2026/wt-override-close/frontend
+> playwright test --config e2e/playwright.legal-depth-ii.config.ts --reporter=line
+
+
+Running 44 tests using 1 worker
+
+  4 skipped
+  40 passed (1.9m)
+SUITE_EXIT=0

@@ -1,7 +1,7 @@
 {
-  "commit": "f1f71e67ebf788aca181777f8bb3aea71965f945",
-  "command": "bash backend/scripts/verify.sh -q (worktree agent-ad9a21318a7acbd4d, fix/work-billing-closed-matter-lock rebased on origin/main b735ead61, under caffeinate -dimsu, /tmp/kazi-heavy.lock held)",
+  "commit": "4199fe7e5b064b4230d8127ef2b259659c08cf0f",
+  "command": "caffeinate -dimsu bash backend/scripts/verify.sh -q (worktree /Users/rakheendama/Projects/2026/wt-override-close, branch fix/override-close-auto-resolve, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-11-29T15:06:14Z",
-  "summary": "PR #1912 fix round @f1f71e67e: 957 suites, 8398 <testcase> / 0 failures / 0 errors / 55 skipped (surefire XML from this run; exit 0). Log /tmp/work-closed-r2-verify-20261129T144127Z.log, copy qa_cycle/evidence/work-billing-closed-matter-lock/raw/verify-backend-r2.txt.gz. Run 1 at the pre-amend commit failed TaskServiceTest (missing guard mock), fixed and re-run. Later commit 463dcd031: prettier on two frontend files only."
+  "ts": "2026-11-29T18:23:06Z",
+  "summary": "Override close fix round 2 @4199fe7e5 \u2014 959 suites, 8407 <testcase> / 0 failures / 0 errors / 55 skipped, exit 0. Log /tmp/override-close-r2-verify-20261129-174413.log, copy qa_cycle/evidence/override-close-auto-resolve/raw/verify-backend-r2.txt.gz. e2e on fresh stacks: legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped, portal 34/34. OBS-R2 16/16 on a fresh stack. Later commit: evidence + markers only."
 }

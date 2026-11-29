@@ -1,0 +1,10 @@
+# e2e lifecycle sha=627eedbbc1f8a04e9db24273e9b1bc0655815836 branch=fix/override-close-auto-resolve 2026-11-29T16:32:04Z fresh stack from /Users/rakheendama/Projects/2026/wt-override-close
+
+> frontend@0.1.0 test:e2e:legal-lifecycle /Users/rakheendama/Projects/2026/wt-override-close/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project chromium --reporter=line
+
+
+Running 105 tests using 1 worker
+
+  105 passed (3.0m)
+SUITE_EXIT=0

@@ -1,0 +1,5 @@
+# RED (close behaviour) 2026-11-29T17:09:40Z @ edb080446 + new tests only (no fix), gate-detail assertion skipped temporarily
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 13.00 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.OverrideCloseAutoResolveIntegrationTest
+java.lang.AssertionError: JSON path "$.status" expected:<EXPIRED> but was:<STOPPED>
+[ERROR]   OverrideCloseAutoResolveIntegrationTest.overrideClose_expiresAPrescribedTracker_stopsAnInDateOne:280->expectTracker:589 JSON path "$.status" expected:<EXPIRED> but was:<STOPPED>
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0

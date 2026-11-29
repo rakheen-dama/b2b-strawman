@@ -1,7 +1,7 @@
 {
-  "commit": "463dcd03102c120b8c0ef7e86615356ecfa90a1c",
-  "command": "cd frontend && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree agent-ad9a21318a7acbd4d, under caffeinate -dimsu)",
+  "commit": "4199fe7e5b064b4230d8127ef2b259659c08cf0f",
+  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree /Users/rakheendama/Projects/2026/wt-override-close, branch fix/override-close-auto-resolve)",
   "exit": 0,
-  "ts": "2026-11-29T15:10:53Z",
-  "summary": "PR #1912 fix round @463dcd031: lint 0 errors (75 pre-existing warnings), format:check clean, typecheck 0, vitest 565 files / 5794 passed + 2 skipped, build ok. e2e (fresh stack per suite, PLAYWRIGHT_BASE_URL=http://localhost:3001): legal-lifecycle 105/105, exit-month 16/16 (portal dev :3002), legal-depth-ii 40 passed + 4 skipped; OBS 19/19 on its own fresh stack. Portal source unchanged."
+  "ts": "2026-11-29T18:23:06Z",
+  "summary": "fix round 2 @4199fe7e5 \u2014 lint 0, typecheck 0, format:check clean, vitest 565 files / 5805 passed + 2 skipped (first run green), build ok. Log /tmp/override-close-r2-fe-20261129-201027.log. e2e: legal-lifecycle 105/105, legal-depth-ii 40 + 4 skipped, portal 34/34 on fresh stacks; OBS-R2 16/16."
 }

@@ -1,0 +1,9 @@
+# RED: OverrideCloseAutoResolveIntegrationTest on b735ead61 + new test only (no fix)
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 26.06 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.closure.OverrideCloseAutoResolveIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.closure.OverrideCloseAutoResolveIntegrationTest.overrideClose_cancelsOpenCourtDates_stopsRunningTrackers_audits_andRecordsIt -- Time elapsed: 0.143 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.status" expected:<CANCELLED> but was:<SCHEDULED>
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.closure.OverrideCloseAutoResolveIntegrationTest.reopen_doesNotRestore_andAStoppedTrackerCannotBeEditedOrInterrupted -- Time elapsed: 0.152 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.status" expected:<CANCELLED> but was:<SCHEDULED>
+[ERROR]   OverrideCloseAutoResolveIntegrationTest.overrideClose_cancelsOpenCourtDates_stopsRunningTrackers_audits_andRecordsIt:185->expectCourtDate:454 JSON path "$.status" expected:<CANCELLED> but was:<SCHEDULED>
+[ERROR]   OverrideCloseAutoResolveIntegrationTest.reopen_doesNotRestore_andAStoppedTrackerCannotBeEditedOrInterrupted:243->expectCourtDate:454 JSON path "$.status" expected:<CANCELLED> but was:<SCHEDULED>
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0

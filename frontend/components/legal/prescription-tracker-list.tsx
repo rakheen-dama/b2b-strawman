@@ -42,6 +42,8 @@ function statusBadge(status: PrescriptionStatus) {
       return <Badge variant="neutral">Interrupted</Badge>;
     case "EXPIRED":
       return <Badge variant="destructive">Expired</Badge>;
+    case "STOPPED":
+      return <Badge variant="neutral">Stopped – matter closed</Badge>;
     default:
       return <Badge variant="neutral">{status}</Badge>;
   }
@@ -76,16 +78,32 @@ function daysRemaining(prescriptionDate: string): number {
   return daysBetween(todayInSA(), prescriptionDate);
 }
 
+/** Finished trackers have no countdown: the claim was served, prescribed or the matter closed. */
+const FINISHED_STATUSES: ReadonlySet<PrescriptionStatus> = new Set([
+  "EXPIRED",
+  "INTERRUPTED",
+  "STOPPED",
+]);
+
 /**
  * The Days left cell. The stored prescription date is the last day to serve (the anniversary minus
  * one day, SA's civilian computation), so on day 0 the backend still reports it live and the cell
- * reads "Today"; it is EXPIRED from the day after. Day 0 stays status-driven: a historic tracker
- * that still stores the anniversary, or an INTERRUPTED one, reads "—".
+ * reads "Today"; it is EXPIRED from the day after. A finished tracker (EXPIRED, INTERRUPTED or
+ * STOPPED) reads "—" whatever its date — a historic tracker that still stores the anniversary
+ * included.
  */
 function daysLeftLabel(remaining: number, status: PrescriptionStatus): string | number {
+  if (FINISHED_STATUSES.has(status)) return "—";
   if (remaining > 0) return remaining;
-  const live = status !== "EXPIRED" && status !== "INTERRUPTED";
-  return remaining === 0 && live ? "Today" : "—";
+  return remaining === 0 ? "Today" : "—";
+}
+
+/** Red within 30 days, amber within 90; a finished tracker is never coloured as a countdown. */
+function daysLeftColour(remaining: number, status: PrescriptionStatus): string {
+  if (FINISHED_STATUSES.has(status)) return "text-slate-600 dark:text-slate-400";
+  if (remaining <= 30) return "text-red-600";
+  if (remaining <= 90) return "text-amber-600";
+  return "text-slate-600 dark:text-slate-400";
 }
 
 const TH =
@@ -141,8 +159,10 @@ export function PrescriptionTrackerList({
               {trackers.map((tracker) => {
                 const remaining = daysRemaining(tracker.prescriptionDate);
                 // Interrupt records a past service date, so it stays available once EXPIRED; the
-                // dialog (and backend) check that date against the last day to serve.
-                const canInterrupt = tracker.status !== "INTERRUPTED";
+                // dialog (and backend) check that date against the last day to serve. A tracker the
+                // matter's close STOPPED is never interrupted (the backend refuses it too).
+                const canInterrupt =
+                  tracker.status !== "INTERRUPTED" && tracker.status !== "STOPPED";
 
                 return (
                   <tr
@@ -166,11 +186,7 @@ export function PrescriptionTrackerList({
                       <span
                         className={cn(
                           "text-sm font-medium",
-                          remaining <= 30
-                            ? "text-red-600"
-                            : remaining <= 90
-                              ? "text-amber-600"
-                              : "text-slate-600 dark:text-slate-400"
+                          daysLeftColour(remaining, tracker.status)
                         )}
                       >
                         {daysLeftLabel(remaining, tracker.status)}

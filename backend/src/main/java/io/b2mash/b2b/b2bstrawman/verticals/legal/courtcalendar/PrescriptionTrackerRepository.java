@@ -48,6 +48,21 @@ public interface PrescriptionTrackerRepository extends JpaRepository<Prescriptio
   long countByProjectIdAndStatusIn(UUID projectId, java.util.Collection<String> statuses);
 
   /**
+   * The trackers {@link #countByProjectIdAndStatusIn} counts, loaded — an override close stops
+   * exactly the set the {@code NO_OPEN_PRESCRIPTIONS} gate counted (founder ruling 2026-11-29).
+   */
+  List<PrescriptionTracker> findByProjectIdAndStatusIn(
+      UUID projectId, java.util.Collection<String> statuses);
+
+  /**
+   * Of the trackers {@link #countByProjectIdAndStatusIn} counts, those whose last day to serve is
+   * before {@code today} — they have prescribed, and an override close sets them EXPIRED, not
+   * STOPPED ({@code PrescriptionTrackerService.hasPrescribed}, founder ruling 2026-11-29).
+   */
+  long countByProjectIdAndStatusInAndPrescriptionDateBefore(
+      UUID projectId, java.util.Collection<String> statuses, LocalDate today);
+
+  /**
    * Portal deadline backfill (Phase 89 633B): trackers not in the given (dead) statuses whose
    * prescription date is on or after {@code from}.
    */

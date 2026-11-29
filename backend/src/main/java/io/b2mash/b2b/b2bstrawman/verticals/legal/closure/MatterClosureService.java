@@ -23,6 +23,8 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.dto.ReopenMatterRespons
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.dto.ReopenRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.event.MatterClosedEvent;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.closure.event.MatterReopenedEvent;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.CourtCalendarService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.courtcalendar.PrescriptionTrackerService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.dto.GenerateStatementRequest;
 import java.time.Clock;
@@ -80,6 +82,13 @@ public class MatterClosureService {
   static final String MODULE_ID = "matter_closure";
   static final String OVERRIDE_CAPABILITY = "OVERRIDE_MATTER_CLOSURE";
   static final String CLOSURE_LETTER_SLUG = "matter-closure-letter";
+
+  /**
+   * Audit reason for a tracker an override close marked EXPIRED: its last day to serve had passed
+   * before the close (founder ruling 2026-11-29). The daily job's own expiry writes no audit row.
+   */
+  static final String PRESCRIBED_BEFORE_CLOSE_REASON = "Prescribed before matter closed";
+
   static final int MIN_OVERRIDE_JUSTIFICATION_LENGTH = 20;
   static final int MIN_REOPEN_NOTES_LENGTH = 10;
 
@@ -95,6 +104,8 @@ public class MatterClosureService {
   private final ApplicationEventPublisher eventPublisher;
   private final StatementService statementService;
   private final MemberNameResolver memberNameResolver;
+  private final CourtCalendarService courtCalendarService;
+  private final PrescriptionTrackerService prescriptionTrackerService;
 
   /**
    * Self-reference used to invoke {@link #performClose}, {@link #generateClosureLetterSafely}, and
@@ -119,6 +130,8 @@ public class MatterClosureService {
       ApplicationEventPublisher eventPublisher,
       StatementService statementService,
       MemberNameResolver memberNameResolver,
+      CourtCalendarService courtCalendarService,
+      PrescriptionTrackerService prescriptionTrackerService,
       @Lazy MatterClosureService self,
       Clock clock) {
     this.orderedGates = gates.stream().sorted(Comparator.comparingInt(ClosureGate::order)).toList();
@@ -133,6 +146,8 @@ public class MatterClosureService {
     this.eventPublisher = eventPublisher;
     this.statementService = statementService;
     this.memberNameResolver = memberNameResolver;
+    this.courtCalendarService = courtCalendarService;
+    this.prescriptionTrackerService = prescriptionTrackerService;
     this.self = self;
     this.clock = clock;
   }
@@ -252,6 +267,21 @@ public class MatterClosureService {
           new MatterClosureReport(projectId, Instant.now(), false, gateItems));
     }
 
+    // 2b. Founder ruling 2026-11-29: an override close resolves the leftovers the court-date and
+    //     prescription gates counted — open court dates are CANCELLED ("Matter closed"), running
+    //     trackers STOPPED, or EXPIRED if their last day to serve has already passed — in this
+    //     transaction, so they commit or roll back with the close. The
+    //     matter is held FOR UPDATE, so these internal writes skip the closed-matter guard, and a
+    //     guarded court-date or tracker write (ProjectLifecycleGuard, FOR KEY SHARE) cannot change
+    //     the set meanwhile. A reopen does not restore them.
+    AutoResolved autoResolved =
+        req.override()
+            ? new AutoResolved(
+                courtCalendarService.cancelOpenCourtDatesOnOverrideClose(projectId, actingMemberId),
+                prescriptionTrackerService.resolveOpenTrackersOnOverrideClose(
+                    projectId, actingMemberId))
+            : null;
+
     // 3. Transition the project. The entity enforces ACTIVE/COMPLETED → CLOSED via
     //    requireTransition(); it throws InvalidStateException if the source status is wrong.
     //    Years come from the firm setting (seeded 5; the effective getter covers a legacy NULL
@@ -265,8 +295,12 @@ public class MatterClosureService {
     project.closeMatter(Instant.now(), retentionYears);
     var savedProject = projectRepository.save(project);
 
-    // 4. Persist the closure log with the serialised gate report + override details.
+    // 4. Persist the closure log with the serialised gate report + override details, plus what the
+    //    override close auto-resolved.
     Map<String, Object> gateReportJson = serialiseGateReport(gateItems);
+    if (autoResolved != null) {
+      gateReportJson.put("autoResolved", autoResolved.toGateReportJson());
+    }
     var closureLog =
         new MatterClosureLog(
             projectId,
@@ -324,6 +358,11 @@ public class MatterClosureService {
                       "justification", Objects.requireNonNullElse(req.overrideJustification(), ""),
                       "reason", req.reason().name()))
               .build());
+    }
+
+    // 5c. One audit row per auto-resolved entry, linked to the closure log.
+    if (autoResolved != null) {
+      auditAutoResolved(autoResolved, projectId, savedLog.getId());
     }
 
     // 6. Publish domain event. Listeners run AFTER_COMMIT (see
@@ -571,6 +610,65 @@ public class MatterClosureService {
               result.detail() != null ? result.detail() : Map.of()));
     }
     return items;
+  }
+
+  /**
+   * The ids an override close cancelled (court dates), stopped and expired (prescription trackers).
+   */
+  private record AutoResolved(
+      List<UUID> courtDatesCancelled, PrescriptionTrackerService.OverrideCloseTrackers trackers) {
+    Map<String, Object> toGateReportJson() {
+      Map<String, Object> json = new LinkedHashMap<>();
+      json.put("reason", CourtCalendarService.MATTER_CLOSED_REASON);
+      json.put("courtDatesCancelled", ids(courtDatesCancelled));
+      json.put("prescriptionTrackersStopped", ids(trackers.stopped()));
+      json.put("prescriptionTrackersExpired", ids(trackers.expired()));
+      return json;
+    }
+
+    private static List<String> ids(List<UUID> ids) {
+      return ids.stream().map(UUID::toString).toList();
+    }
+  }
+
+  private void auditAutoResolved(AutoResolved autoResolved, UUID projectId, UUID closureLogId) {
+    Map<String, Object> details =
+        Map.of(
+            "reason", CourtCalendarService.MATTER_CLOSED_REASON,
+            "closure_log_id", closureLogId.toString(),
+            "project_id", projectId.toString());
+    for (UUID courtDateId : autoResolved.courtDatesCancelled()) {
+      auditService.log(
+          AuditEventBuilder.builder()
+              .eventType("court_date.cancelled")
+              .entityType("court_date")
+              .entityId(courtDateId)
+              .details(details)
+              .build());
+    }
+    for (UUID trackerId : autoResolved.trackers().stopped()) {
+      auditService.log(
+          AuditEventBuilder.builder()
+              .eventType("prescription_tracker.stopped")
+              .entityType("prescription_tracker")
+              .entityId(trackerId)
+              .details(details)
+              .build());
+    }
+    Map<String, Object> expiredDetails =
+        Map.of(
+            "reason", PRESCRIBED_BEFORE_CLOSE_REASON,
+            "closure_log_id", closureLogId.toString(),
+            "project_id", projectId.toString());
+    for (UUID trackerId : autoResolved.trackers().expired()) {
+      auditService.log(
+          AuditEventBuilder.builder()
+              .eventType("prescription_tracker.expired")
+              .entityType("prescription_tracker")
+              .entityId(trackerId)
+              .details(expiredDetails)
+              .build());
+    }
   }
 
   private Map<String, Object> serialiseGateReport(List<GateReportItem> items) {

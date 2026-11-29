@@ -44,7 +44,8 @@ public class PortalDeadlineBackfillService {
    * Tracker statuses that are no longer a portal deadline — shared by {@link #collect} and {@link
    * #currentTracker} so the backfill read and the reconcile re-read cannot drift.
    */
-  private static final List<String> DEAD_TRACKER_STATUSES = List.of("INTERRUPTED", "EXPIRED");
+  private static final List<String> DEAD_TRACKER_STATUSES =
+      List.of("INTERRUPTED", "EXPIRED", "STOPPED");
 
   /** Court-date statuses whose portal row stays on the portal (POSTPONED is removed, B4). */
   private static final List<String> PORTAL_COURT_STATUSES =

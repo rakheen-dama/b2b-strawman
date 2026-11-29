@@ -169,6 +169,10 @@ class LegalClosedMatterGuardIntegrationTest {
       throws Exception {
     var f = fixtureOn(createMatter("Locked " + lock + " legal"));
     TestMatterLockHelper.lock(mockMvc, owner(), f.matterId(), lock);
+    // The lock itself: an override close stops the running tracker (founder ruling 2026-11-29,
+    // OverrideCloseAutoResolveIntegrationTest); an archive leaves it running.
+    String statusAfterLock = "CLOSED".equals(lock) ? "STOPPED" : "RUNNING";
+    assertThat(trackerStatus(f.tracker())).isEqualTo(statusAfterLock);
 
     expectRefused(
         mockMvc.perform(
@@ -198,7 +202,7 @@ class LegalClosedMatterGuardIntegrationTest {
 
     mockMvc
         .perform(get("/api/prescription-trackers/" + f.tracker()).with(owner()))
-        .andExpect(jsonPath("$.status").value("RUNNING"))
+        .andExpect(jsonPath("$.status").value(statusAfterLock))
         .andExpect(jsonPath("$.prescriptionType").value("GENERAL_3Y"))
         .andExpect(jsonPath("$.interruptionDate").doesNotExist());
     assertThat(trackerCount(f.matterId())).isEqualTo(1);
@@ -217,10 +221,15 @@ class LegalClosedMatterGuardIntegrationTest {
     String onArchived = createTracker(archived, dueInTenDays);
     String onActive = createTracker(active, dueInTenDays);
     String onCompleted = createTracker(completed, dueInTenDays);
-    TestMatterLockHelper.lock(mockMvc, owner(), closed, "CLOSED");
+    // An override close now stops the tracker, so a CLOSED matter with a RUNNING tracker is legacy
+    // data (closed before 2026-11-29); build it through the entity's close to keep the job's
+    // closed-matter filter under test.
+    closeLeavingTrackersRunning(closed);
     TestMatterLockHelper.lock(mockMvc, owner(), archived, "ARCHIVED");
     TestMatterLockHelper.complete(mockMvc, owner(), completed);
     String closedStatusBefore = trackerStatus(onClosed);
+    // Still open (RUNNING, read as WARNED this close to its date), not STOPPED.
+    assertThat(closedStatusBefore).isIn("RUNNING", "WARNED");
 
     reminderJob.execute();
 
@@ -254,7 +263,33 @@ class LegalClosedMatterGuardIntegrationTest {
     TestMatterLockHelper.lock(mockMvc, owner(), f.matterId(), lock);
     expectRefused(mockMvc.perform(adHocRequest(f.matterId()).with(owner())), lock, REQUEST_CHANGE);
     TestMatterLockHelper.unlock(mockMvc, owner(), f.matterId(), lock);
+    if ("CLOSED".equals(lock)) {
+      // The override close STOPPED the tracker and a reopen does not restart it (founder ruling
+      // 2026-11-29): it stays refused; every write works on a new tracker.
+      mockMvc
+          .perform(updateTrackerRequest(f.tracker()).with(owner()))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.title").value("Prescription tracker is stopped"));
+      f =
+          new Fixture(
+              f.matterId(),
+              createTracker(f.matterId(), LocalDate.now().minusYears(1)),
+              f.draftRequest(),
+              f.sentRequest());
+    }
     expectEveryWriteSucceeds(f);
+  }
+
+  /** A matter override-closed before 2026-11-29: CLOSED, its trackers still RUNNING. */
+  private void closeLeavingTrackersRunning(UUID matterId) {
+    inTenant(
+        () ->
+            transactionTemplate.executeWithoutResult(
+                tx -> {
+                  var project = projectRepository.findById(matterId).orElseThrow();
+                  project.closeMatter(java.time.Instant.now(), 5);
+                  projectRepository.saveAndFlush(project);
+                }));
   }
 
   private void expectEveryWriteSucceeds(Fixture f) throws Exception {

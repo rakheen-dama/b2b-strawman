@@ -1,0 +1,462 @@
+{
+  "startedAt": "2026-11-29T16:46:51.051Z",
+  "gitHead": "627eedbbc1f8a04e9db24273e9b1bc0655815836",
+  "run": "mx22nesr",
+  "steps": [
+    "2026-11-29T16:46:56.994Z created hearing A, hearing B, postponed B, tracker (firm UI)",
+    "2026-11-29T16:47:00.583Z portal sign-in via /login + Mailpit message fjUZRD2R2ZpAtkQievJ34A → /matters"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "before: A SCHEDULED, B POSTPONED, B' SCHEDULED",
+      "ok": true,
+      "detail": [
+        {
+          "id": "974012ee-0ef9-4b3d-a269-46fd917bd92c",
+          "courtName": "OBS-A Court mx22nesr",
+          "date": "2026-12-04",
+          "status": "SCHEDULED"
+        },
+        {
+          "id": "02d8809f-fa4f-4d43-b3b3-a0f9eb68abe0",
+          "courtName": "OBS-B Court mx22nesr",
+          "date": "2026-12-07",
+          "status": "POSTPONED"
+        },
+        {
+          "id": "04959aee-78d1-486e-bedc-085a7835cd2b",
+          "courtName": "OBS-B Court mx22nesr",
+          "date": "2026-12-11",
+          "status": "SCHEDULED"
+        }
+      ]
+    },
+    {
+      "name": "before: exactly 1 running tracker on the matter",
+      "ok": true,
+      "detail": [
+        {
+          "id": "ec516296-cb2f-4d05-997f-d362bd11f02e",
+          "status": "RUNNING"
+        }
+      ]
+    },
+    {
+      "name": "before: tracker shows Running",
+      "ok": true,
+      "detail": "General (3yr) 2025-11-29 2028-11-28 Running 730 Interrupt"
+    },
+    {
+      "name": "before: Diary lists A once and B twice (postponed B + B')",
+      "ok": true,
+      "detail": [
+        {
+          "name": "OBS-A Court mx22nesr",
+          "rows": 1
+        },
+        {
+          "name": "OBS-B Court mx22nesr",
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "name": "before: portal lists A (not cancelled)",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "text": "Hearing — OBS-A Court mx22nesr Court date Due soon 4 Dec 2026"
+      }
+    },
+    {
+      "name": "dialog: no auto-resolve line before override is ticked",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "dialog: states what the override close will do",
+      "ok": true,
+      "detail": "Closing will cancel 3 open court dates and stop 1 running prescription tracker. Reopening the matter will not restore them."
+    },
+    {
+      "name": "gates failing include court dates + prescriptions",
+      "ok": true,
+      "detail": [
+        "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+        "matter-closure-gate-fail-NO_OPEN_PRESCRIPTIONS",
+        "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+      ]
+    },
+    {
+      "name": "closed through the UI (override): CLOSED",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "after close: A Cancelled, reason \"Matter closed\" (tab)",
+      "ok": true,
+      "detail": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-04 — Hearing OBS-A Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      }
+    },
+    {
+      "name": "after close: B Cancelled, reason \"Matter closed\" (tab)",
+      "ok": true,
+      "detail": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-07 — Hearing OBS-B Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      }
+    },
+    {
+      "name": "after close: B' Cancelled, reason \"Matter closed\" (tab)",
+      "ok": true,
+      "detail": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-11 — Hearing OBS-B Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      }
+    },
+    {
+      "name": "after close: tracker 'Stopped – matter closed', no Interrupt",
+      "ok": true,
+      "detail": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed 730",
+        "interrupt": 0
+      }
+    },
+    {
+      "name": "after close (API): A, B, B' CANCELLED / Matter closed",
+      "ok": true,
+      "detail": [
+        {
+          "id": "974012ee-0ef9-4b3d-a269-46fd917bd92c",
+          "status": "CANCELLED",
+          "outcome": "Matter closed"
+        },
+        {
+          "id": "02d8809f-fa4f-4d43-b3b3-a0f9eb68abe0",
+          "status": "CANCELLED",
+          "outcome": "Matter closed"
+        },
+        {
+          "id": "04959aee-78d1-486e-bedc-085a7835cd2b",
+          "status": "CANCELLED",
+          "outcome": "Matter closed"
+        }
+      ]
+    },
+    {
+      "name": "after close (API): tracker STOPPED",
+      "ok": true,
+      "detail": "STOPPED"
+    },
+    {
+      "name": "audit: one row per entry with reason + closure_log_id",
+      "ok": true,
+      "detail": {
+        "A": [
+          {
+            "reason": "Matter closed",
+            "actor_name": "Alice Owner",
+            "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+            "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+          }
+        ],
+        "B": [
+          {
+            "reason": "Matter closed",
+            "actor_name": "Alice Owner",
+            "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+            "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+          }
+        ],
+        "B2": [
+          {
+            "reason": "Matter closed",
+            "actor_name": "Alice Owner",
+            "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+            "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+          }
+        ],
+        "T": [
+          {
+            "reason": "Matter closed",
+            "actor_name": "Alice Owner",
+            "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+            "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after close: Diary no longer lists A, B or B'",
+      "ok": true,
+      "detail": [
+        {
+          "name": "OBS-A Court mx22nesr",
+          "rows": 0
+        },
+        {
+          "name": "OBS-B Court mx22nesr",
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "name": "portal: A shows Cancelled (All statuses)",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "text": "Hearing — OBS-A Court mx22nesr Court date Cancelled 4 Dec 2026"
+      }
+    },
+    {
+      "name": "portal: A listed under the Cancelled filter",
+      "ok": true,
+      "detail": {
+        "testid": "deadline-row-COURT_DATE-974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "text": "Hearing — OBS-A Court mx22nesr Court date Cancelled 4 Dec 2026"
+      }
+    },
+    {
+      "name": "portal: no prescription row for the stopped tracker",
+      "ok": true,
+      "detail": [
+        "deadline-row-COURT_DATE-974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "deadline-row-COURT_DATE-04959aee-78d1-486e-bedc-085a7835cd2b"
+      ]
+    },
+    {
+      "name": "reopened through the UI: ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "after reopen: A and B' stay Cancelled",
+      "ok": true,
+      "detail": {
+        "A": {
+          "outcome": "Cancellation reason: Matter closed",
+          "row": "2026-12-04 — Hearing OBS-A Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+        },
+        "B2": {
+          "outcome": "Cancellation reason: Matter closed",
+          "row": "2026-12-11 — Hearing OBS-B Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+        },
+        "T": {
+          "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed 730",
+          "interrupt": 0
+        }
+      }
+    },
+    {
+      "name": "after reopen: tracker stays Stopped, no Interrupt",
+      "ok": true,
+      "detail": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed 730",
+        "interrupt": 0
+      }
+    }
+  ],
+  "api": {
+    "before": {
+      "courtDates": [
+        {
+          "id": "974012ee-0ef9-4b3d-a269-46fd917bd92c",
+          "courtName": "OBS-A Court mx22nesr",
+          "date": "2026-12-04",
+          "status": "SCHEDULED"
+        },
+        {
+          "id": "02d8809f-fa4f-4d43-b3b3-a0f9eb68abe0",
+          "courtName": "OBS-B Court mx22nesr",
+          "date": "2026-12-07",
+          "status": "POSTPONED"
+        },
+        {
+          "id": "04959aee-78d1-486e-bedc-085a7835cd2b",
+          "courtName": "OBS-B Court mx22nesr",
+          "date": "2026-12-11",
+          "status": "SCHEDULED"
+        }
+      ],
+      "openTrackers": [
+        {
+          "id": "ec516296-cb2f-4d05-997f-d362bd11f02e",
+          "status": "RUNNING"
+        }
+      ]
+    },
+    "afterClose": [
+      {
+        "id": "974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "status": "CANCELLED",
+        "outcome": "Matter closed"
+      },
+      {
+        "id": "02d8809f-fa4f-4d43-b3b3-a0f9eb68abe0",
+        "status": "CANCELLED",
+        "outcome": "Matter closed"
+      },
+      {
+        "id": "04959aee-78d1-486e-bedc-085a7835cd2b",
+        "status": "CANCELLED",
+        "outcome": "Matter closed"
+      }
+    ],
+    "trackerAfterClose": "STOPPED",
+    "audit": {
+      "A": [
+        {
+          "reason": "Matter closed",
+          "actor_name": "Alice Owner",
+          "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+          "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+        }
+      ],
+      "B": [
+        {
+          "reason": "Matter closed",
+          "actor_name": "Alice Owner",
+          "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+          "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+        }
+      ],
+      "B2": [
+        {
+          "reason": "Matter closed",
+          "actor_name": "Alice Owner",
+          "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+          "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+        }
+      ],
+      "T": [
+        {
+          "reason": "Matter closed",
+          "actor_name": "Alice Owner",
+          "project_id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+          "closure_log_id": "f647b125-9b5d-4c0a-a091-4717ddef1b95"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "trackerBefore": {
+      "text": "General (3yr) 2025-11-29 2028-11-28 Running 730 Interrupt",
+      "interrupt": 1
+    },
+    "diaryBefore": [
+      {
+        "name": "OBS-A Court mx22nesr",
+        "rows": 1
+      },
+      {
+        "name": "OBS-B Court mx22nesr",
+        "rows": 2
+      }
+    ],
+    "closureGateFails": [
+      "matter-closure-gate-fail-NO_OPEN_COURT_DATES",
+      "matter-closure-gate-fail-NO_OPEN_PRESCRIPTIONS",
+      "matter-closure-gate-fail-ALL_INFO_REQUESTS_CLOSED"
+    ],
+    "lineBeforeOverride": 0,
+    "dialogLine": "Closing will cancel 3 open court dates and stop 1 running prescription tracker. Reopening the matter will not restore them.",
+    "afterClose": {
+      "A": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-04 — Hearing OBS-A Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      },
+      "B": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-07 — Hearing OBS-B Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      },
+      "B2": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-11 — Hearing OBS-B Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      },
+      "T": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed 730",
+        "interrupt": 0
+      }
+    },
+    "diaryAfterClose": [
+      {
+        "name": "OBS-A Court mx22nesr",
+        "rows": 0
+      },
+      {
+        "name": "OBS-B Court mx22nesr",
+        "rows": 0
+      }
+    ],
+    "afterReopen": {
+      "A": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-04 — Hearing OBS-A Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      },
+      "B2": {
+        "outcome": "Cancellation reason: Matter closed",
+        "row": "2026-12-11 — Hearing OBS-B Court mx22nesr Website Redesign Acme Corp Cancelled Cancellation reason: Matter closed"
+      },
+      "T": {
+        "text": "General (3yr) 2025-11-29 2028-11-28 Stopped – matter closed 730",
+        "interrupt": 0
+      }
+    }
+  },
+  "portal": {
+    "mailpitMessageId": "fjUZRD2R2ZpAtkQievJ34A",
+    "before": [
+      {
+        "testid": "deadline-row-COURT_DATE-974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "text": "Hearing — OBS-A Court mx22nesr Court date Due soon 4 Dec 2026"
+      },
+      {
+        "testid": "deadline-row-COURT_DATE-04959aee-78d1-486e-bedc-085a7835cd2b",
+        "text": "Hearing — OBS-B Court mx22nesr Court date Upcoming 11 Dec 2026"
+      }
+    ],
+    "afterAll": [
+      {
+        "testid": "deadline-row-COURT_DATE-974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "text": "Hearing — OBS-A Court mx22nesr Court date Cancelled 4 Dec 2026"
+      },
+      {
+        "testid": "deadline-row-COURT_DATE-04959aee-78d1-486e-bedc-085a7835cd2b",
+        "text": "Hearing — OBS-B Court mx22nesr Court date Cancelled 11 Dec 2026"
+      }
+    ],
+    "afterCancelled": [
+      {
+        "testid": "deadline-row-COURT_DATE-974012ee-0ef9-4b3d-a269-46fd917bd92c",
+        "text": "Hearing — OBS-A Court mx22nesr Court date Cancelled 4 Dec 2026"
+      },
+      {
+        "testid": "deadline-row-COURT_DATE-04959aee-78d1-486e-bedc-085a7835cd2b",
+        "text": "Hearing — OBS-B Court mx22nesr Court date Cancelled 11 Dec 2026"
+      }
+    ]
+  },
+  "restore": {
+    "matterStatus": "ACTIVE"
+  },
+  "matter": {
+    "id": "75b85fc7-af58-4d02-8825-5509a91be1af",
+    "name": "Website Redesign",
+    "before": "ACTIVE",
+    "afterClose": "CLOSED",
+    "afterReopen": "ACTIVE"
+  },
+  "dates": {
+    "today": "2026-11-29",
+    "dA": "2026-12-04",
+    "dB": "2026-12-07",
+    "dB2": "2026-12-11",
+    "diaryFrom": "2026-12-01"
+  },
+  "finishedAt": "2026-11-29T16:47:14.008Z",
+  "passed": 23,
+  "total": 23
+}

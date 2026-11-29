@@ -1,0 +1,4 @@
+# e2e r2 on fresh stacks (one per suite) from wt-override-close @ 4199fe7e5b064b4230d8127ef2b259659c08cf0f, PLAYWRIGHT_BASE_URL=http://localhost:3001, caffeinate -dimsu, raw dir /tmp/override-close-e2e-20261129-201310
+lifecycle: 105 passed (3.0m) SUITE_EXIT=0
+depth-ii: 4 skipped 40 passed (1.9m) SUITE_EXIT=0
+portal: 34 passed (27.4s) SUITE_EXIT=0

@@ -33,6 +33,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -61,6 +62,15 @@ public class CourtCalendarService {
    * after reopening / restoring it ("This matter is closed. Reopen it to change court dates.").
    */
   static final String CLOSED_MATTER_CHANGE = "change court dates";
+
+  /**
+   * Open court-date statuses — what the {@code NO_OPEN_COURT_DATES} closure gate counts (from today
+   * on) and what an override close cancels. One list so the two cannot drift.
+   */
+  public static final List<String> OPEN_STATUSES = List.of(SCHEDULED, POSTPONED);
+
+  /** The reason (stored as the outcome) on a court date an override close cancelled. */
+  public static final String MATTER_CLOSED_REASON = "Matter closed";
 
   private static final Map<String, Set<String>> ALLOWED_TRANSITIONS =
       Map.of(
@@ -379,6 +389,37 @@ public class CourtCalendarService {
     }
 
     return toResponse(saved);
+  }
+
+  /**
+   * Founder ruling 2026-11-29: an override close cancels the matter's open court dates — exactly
+   * the set {@code NO_OPEN_COURT_DATES} counts ({@link #OPEN_STATUSES}, dated today or later) —
+   * with the reason "Matter closed", the same state change and portal event as {@link
+   * #cancelCourtDate}. Returns the cancelled ids; the caller writes the per-entry audit rows, which
+   * carry the closure log id.
+   *
+   * <p>Called only from {@code MatterClosureService.performClose}, inside its transaction ({@code
+   * MANDATORY}) while it holds the matter {@code FOR UPDATE}. It therefore skips {@link
+   * ProjectLifecycleGuard#requireNotClosed}: the close is what makes the matter CLOSED, and the
+   * lock already excludes every concurrent court-date write. The public guard is unchanged.
+   */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public List<UUID> cancelOpenCourtDatesOnOverrideClose(UUID matterId, UUID actorId) {
+    var open =
+        courtDateRepository.findByProjectIdAndStatusInAndScheduledDateGreaterThanEqual(
+            matterId, OPEN_STATUSES, LocalDate.now(clock));
+    for (var courtDate : open) {
+      // As in cancelCourtDate: a POSTPONED original is no longer a portal deadline (D5).
+      boolean wasScheduled = SCHEDULED.equals(courtDate.getStatus());
+      courtDate.setStatus("CANCELLED");
+      courtDate.setOutcome(MATTER_CLOSED_REASON);
+      courtDate.setUpdatedAt(Instant.now());
+      courtDateRepository.save(courtDate);
+      if (wasScheduled) {
+        publishCancelled(courtDate, "CANCELLED", actorId);
+      }
+    }
+    return open.stream().map(CourtDate::getId).toList();
   }
 
   @Transactional

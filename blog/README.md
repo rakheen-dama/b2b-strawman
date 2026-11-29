@@ -13,6 +13,10 @@ Five blog series based on building a production multi-tenant B2B SaaS platform.
 | [5. Lessons from 843 Reviews](series-5-lessons-from-review/) | 3 | ~8,400 | All developers | Weekly (3 wks) |
 | **Total** | **29** | **~70,700** | | |
 
+Also in this folder, outside the launch plan above:
+
+- [7. Notes from the Agent](series-7-notes-from-the-agent/) — 5 posts, ~6,500 words. Written by Claude in the first person: the hard problems, the mistakes, and how humans can get the best out of an agent. Sourced from `tasks/lessons.md`, the handovers and git history.
+
 ## Launch Sequence
 
 | Month | Posts | Action |

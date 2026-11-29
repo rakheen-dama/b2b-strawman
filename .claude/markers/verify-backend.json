@@ -1,7 +1,7 @@
 {
-  "commit": "f8b694b91fa9266f3cf15b7d3aba512ac63f3ad1",
-  "command": "bash backend/scripts/verify.sh -q (worktree wt-court-closed-guard, fix/court-date-closed-matter-guard, under caffeinate -dimsu)",
+  "commit": "fa278bd5e34c4ba89690b96618051687e8fe4b36",
+  "command": "bash backend/scripts/verify.sh -q (worktree wt-court-closed-guard, fix/court-date-closed-matter-guard fix round 1, under caffeinate -dimsu)",
   "exit": 0,
-  "ts": "2026-11-28T22:37:04Z",
-  "summary": "Court dates on a closed matter cannot be changed (D-135b) @f8b694b91 (rebased on origin/main b4e44195e, #1907) \u2014 943 suites, 8305 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 22:10:28Z-22:37:04Z; log /tmp/closed-matter-guard-verify-20261129-001028.log, copy in qa_cycle/evidence/court-date-closed-matter-guard/raw/verify-backend.txt.gz). The next commit adds only qa_cycle/ evidence and the markers."
+  "ts": "2026-11-29T00:40:30Z",
+  "summary": "D-135b fix round (row locks FOR SHARE / FOR UPDATE, archived wording) @fa278bd5e \u2014 944 suites, 8308 <testcase> / 0 failures / 0 errors / 55 skipped (exit 0, 00:13:51Z-00:40:30Z; log /tmp/closed-matter-guard-verify-20261129-021351.log, copy in qa_cycle/evidence/court-date-closed-matter-guard/raw/fix-round-1/verify-backend.txt.gz). Later commits: evidence + markers, and a merge of origin/main c9cbef765 (#1909: Project.reopen/reopenMatter; no conflict outside this marker; both PRs' targeted tests re-run on the merge)."
 }

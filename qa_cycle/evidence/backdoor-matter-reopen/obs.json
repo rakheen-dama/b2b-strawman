@@ -1,0 +1,432 @@
+{
+  "startedAt": "2026-11-29T00:06:39.316Z",
+  "gitHead": "4a3e24d097cefd44565163382dc576a971a6b261",
+  "run": "mx12x5g4",
+  "steps": [
+    "2026-11-29T00:06:40.967Z Alice signed in via /mock-login",
+    "2026-11-29T00:06:42.235Z gates failing -> owner override toggled with justification",
+    "2026-11-29T00:06:43.633Z closed through the Close Matter dialog",
+    "2026-11-29T00:06:43.726Z Bob PATCH /reopen -> 400",
+    "2026-11-29T00:06:45.789Z reopened through the Reopen Matter dialog"
+  ],
+  "console": [],
+  "checks": [
+    {
+      "name": "fixture matter starts ACTIVE",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "UI close -> API status CLOSED",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "closure log has one row, not reopened",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "PATCH reopen as Bob -> 400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "ProblemDetail title",
+      "ok": true,
+      "detail": "Use Reopen Matter"
+    },
+    {
+      "name": "ProblemDetail detail",
+      "ok": true,
+      "detail": "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the Close matter permission and records why it was reopened."
+    },
+    {
+      "name": "ProblemDetail status 400",
+      "ok": true,
+      "detail": 400
+    },
+    {
+      "name": "matter still CLOSED after the refused PATCH",
+      "ok": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "retentionEndsOn unchanged",
+      "ok": true,
+      "detail": "2031-11-29"
+    },
+    {
+      "name": "closure log unchanged by the refused PATCH",
+      "ok": true,
+      "detail": [
+        {
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
+          "reopenedAt": null
+        }
+      ]
+    },
+    {
+      "name": "UI still offers Reopen Matter (matter still closed) after the refused PATCH",
+      "ok": true,
+      "detail": "reopen-matter-btn visible"
+    },
+    {
+      "name": "matter ACTIVE after the closure reopen",
+      "ok": true,
+      "detail": "ACTIVE"
+    },
+    {
+      "name": "closure log row stamped reopenedAt",
+      "ok": true,
+      "detail": "2026-11-29T00:06:45.390073Z"
+    },
+    {
+      "name": "closure log row reopenedByName = Alice Owner",
+      "ok": true,
+      "detail": "Alice Owner"
+    },
+    {
+      "name": "closure log row reopenNotes = the notes entered",
+      "ok": true,
+      "detail": "OBS mx12x5g4: client produced further documents; matter resumes."
+    },
+    {
+      "name": "Activity tab shows 'Alice Owner reopened the matter'",
+      "ok": true,
+      "detail": "visible"
+    }
+  ],
+  "readings": {
+    "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
+    "statusBefore": "ACTIVE",
+    "closeUsedOverride": true,
+    "afterClose": {
+      "status": "CLOSED",
+      "retentionEndsOn": "2031-11-29",
+      "log": [
+        {
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
+          "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
+          "closedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
+          "closedByName": "Alice Owner",
+          "closedAt": "2026-11-29T00:06:42.514365Z",
+          "reason": "CONCLUDED",
+          "notes": "OBS close mx12x5g4: work concluded.",
+          "gateReport": {
+            "gates": [
+              {
+                "code": "TRUST_BALANCE_ZERO",
+                "order": 1,
+                "detail": {},
+                "passed": true,
+                "message": "Matter trust balance is R0,00."
+              },
+              {
+                "code": "ALL_DISBURSEMENTS_APPROVED",
+                "order": 2,
+                "detail": {},
+                "passed": true,
+                "message": "All disbursements approved."
+              },
+              {
+                "code": "ALL_DISBURSEMENTS_SETTLED",
+                "order": 3,
+                "detail": {},
+                "passed": true,
+                "message": "All approved disbursements are settled."
+              },
+              {
+                "code": "FINAL_BILL_ISSUED",
+                "order": 4,
+                "detail": {},
+                "passed": true,
+                "message": "Final bill issued with no unbilled items."
+              },
+              {
+                "code": "NO_OPEN_COURT_DATES",
+                "order": 5,
+                "detail": {},
+                "passed": true,
+                "message": "No court dates scheduled for today or later."
+              },
+              {
+                "code": "NO_OPEN_PRESCRIPTIONS",
+                "order": 6,
+                "detail": {},
+                "passed": true,
+                "message": "No prescription timers still running."
+              },
+              {
+                "code": "ALL_TASKS_RESOLVED",
+                "order": 7,
+                "detail": {},
+                "passed": true,
+                "message": "All tasks resolved."
+              },
+              {
+                "code": "ALL_INFO_REQUESTS_CLOSED",
+                "order": 8,
+                "detail": {
+                  "count": 1
+                },
+                "passed": false,
+                "message": "1 client information requests outstanding."
+              },
+              {
+                "code": "ALL_ACCEPTANCE_REQUESTS_FINAL",
+                "order": 9,
+                "detail": {},
+                "passed": true,
+                "message": "No document acceptances pending."
+              }
+            ],
+            "allPassed": false,
+            "evaluatedAt": "2026-11-29T00:06:42.514831551Z"
+          },
+          "overrideUsed": true,
+          "overrideJustification": "OBS mx12x5g4: owner override for the back-door reopen check.",
+          "closureLetterDocumentId": "d4b76382-94bd-4f6e-b1ec-2f9ccca21116",
+          "reopenedAt": null,
+          "reopenedBy": null,
+          "reopenedByName": null,
+          "reopenNotes": null
+        }
+      ]
+    },
+    "bobCapabilities": {
+      "capabilities": [
+        "MCP_ACCESS",
+        "PROJECT_MANAGEMENT",
+        "INTEGRATION_MANAGE",
+        "VIEW_TRUST",
+        "MANAGE_DISBURSEMENTS",
+        "APPROVE_DISBURSEMENTS",
+        "TEAM_OVERSIGHT",
+        "GENERATE_STATEMENT_OF_ACCOUNT",
+        "FINANCIAL_VISIBILITY",
+        "MANAGE_TRUST",
+        "MCP_WRITE",
+        "MANAGE_TAKE_ON",
+        "CUSTOMER_MANAGEMENT",
+        "AI_REVIEW",
+        "WRITE_OFF_DISBURSEMENTS",
+        "CLOSE_MATTER",
+        "VIEW_LEGAL",
+        "APPROVE_TRUST_PAYMENT",
+        "INVOICING",
+        "INTEGRATION_VIEW_SYNC_STATUS",
+        "AUTOMATIONS",
+        "AI_MANAGE",
+        "MANAGE_COMPLIANCE",
+        "AI_EXECUTE",
+        "MANAGE_LEGAL"
+      ],
+      "role": "Admin",
+      "isAdmin": true,
+      "isOwner": false,
+      "memberId": "5c23ecba-65b8-4f33-99e2-d68bf88279db"
+    },
+    "backdoor": {
+      "httpStatus": "400",
+      "body": {
+        "detail": "This matter is closed. Reopen it with Reopen Matter on the matter page, which needs the Close matter permission and records why it was reopened.",
+        "instance": "/api/matters/084319c7-e2a4-4ed5-81a8-5310372abbfe/reopen",
+        "status": 400,
+        "title": "Use Reopen Matter"
+      }
+    },
+    "afterBackdoor": {
+      "status": "CLOSED",
+      "retentionEndsOn": "2031-11-29",
+      "log": [
+        {
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
+          "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
+          "closedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
+          "closedByName": "Alice Owner",
+          "closedAt": "2026-11-29T00:06:42.514365Z",
+          "reason": "CONCLUDED",
+          "notes": "OBS close mx12x5g4: work concluded.",
+          "gateReport": {
+            "gates": [
+              {
+                "code": "TRUST_BALANCE_ZERO",
+                "order": 1,
+                "detail": {},
+                "passed": true,
+                "message": "Matter trust balance is R0,00."
+              },
+              {
+                "code": "ALL_DISBURSEMENTS_APPROVED",
+                "order": 2,
+                "detail": {},
+                "passed": true,
+                "message": "All disbursements approved."
+              },
+              {
+                "code": "ALL_DISBURSEMENTS_SETTLED",
+                "order": 3,
+                "detail": {},
+                "passed": true,
+                "message": "All approved disbursements are settled."
+              },
+              {
+                "code": "FINAL_BILL_ISSUED",
+                "order": 4,
+                "detail": {},
+                "passed": true,
+                "message": "Final bill issued with no unbilled items."
+              },
+              {
+                "code": "NO_OPEN_COURT_DATES",
+                "order": 5,
+                "detail": {},
+                "passed": true,
+                "message": "No court dates scheduled for today or later."
+              },
+              {
+                "code": "NO_OPEN_PRESCRIPTIONS",
+                "order": 6,
+                "detail": {},
+                "passed": true,
+                "message": "No prescription timers still running."
+              },
+              {
+                "code": "ALL_TASKS_RESOLVED",
+                "order": 7,
+                "detail": {},
+                "passed": true,
+                "message": "All tasks resolved."
+              },
+              {
+                "code": "ALL_INFO_REQUESTS_CLOSED",
+                "order": 8,
+                "detail": {
+                  "count": 1
+                },
+                "passed": false,
+                "message": "1 client information requests outstanding."
+              },
+              {
+                "code": "ALL_ACCEPTANCE_REQUESTS_FINAL",
+                "order": 9,
+                "detail": {},
+                "passed": true,
+                "message": "No document acceptances pending."
+              }
+            ],
+            "allPassed": false,
+            "evaluatedAt": "2026-11-29T00:06:42.514831551Z"
+          },
+          "overrideUsed": true,
+          "overrideJustification": "OBS mx12x5g4: owner override for the back-door reopen check.",
+          "closureLetterDocumentId": "d4b76382-94bd-4f6e-b1ec-2f9ccca21116",
+          "reopenedAt": null,
+          "reopenedBy": null,
+          "reopenedByName": null,
+          "reopenNotes": null
+        }
+      ]
+    },
+    "afterReopen": {
+      "status": "ACTIVE",
+      "retentionEndsOn": null,
+      "log": [
+        {
+          "id": "87979a33-2b29-40fb-9267-e608f3a26bfd",
+          "matterId": "084319c7-e2a4-4ed5-81a8-5310372abbfe",
+          "closedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
+          "closedByName": "Alice Owner",
+          "closedAt": "2026-11-29T00:06:42.514365Z",
+          "reason": "CONCLUDED",
+          "notes": "OBS close mx12x5g4: work concluded.",
+          "gateReport": {
+            "gates": [
+              {
+                "code": "TRUST_BALANCE_ZERO",
+                "order": 1,
+                "detail": {},
+                "passed": true,
+                "message": "Matter trust balance is R0,00."
+              },
+              {
+                "code": "ALL_DISBURSEMENTS_APPROVED",
+                "order": 2,
+                "detail": {},
+                "passed": true,
+                "message": "All disbursements approved."
+              },
+              {
+                "code": "ALL_DISBURSEMENTS_SETTLED",
+                "order": 3,
+                "detail": {},
+                "passed": true,
+                "message": "All approved disbursements are settled."
+              },
+              {
+                "code": "FINAL_BILL_ISSUED",
+                "order": 4,
+                "detail": {},
+                "passed": true,
+                "message": "Final bill issued with no unbilled items."
+              },
+              {
+                "code": "NO_OPEN_COURT_DATES",
+                "order": 5,
+                "detail": {},
+                "passed": true,
+                "message": "No court dates scheduled for today or later."
+              },
+              {
+                "code": "NO_OPEN_PRESCRIPTIONS",
+                "order": 6,
+                "detail": {},
+                "passed": true,
+                "message": "No prescription timers still running."
+              },
+              {
+                "code": "ALL_TASKS_RESOLVED",
+                "order": 7,
+                "detail": {},
+                "passed": true,
+                "message": "All tasks resolved."
+              },
+              {
+                "code": "ALL_INFO_REQUESTS_CLOSED",
+                "order": 8,
+                "detail": {
+                  "count": 1
+                },
+                "passed": false,
+                "message": "1 client information requests outstanding."
+              },
+              {
+                "code": "ALL_ACCEPTANCE_REQUESTS_FINAL",
+                "order": 9,
+                "detail": {},
+                "passed": true,
+                "message": "No document acceptances pending."
+              }
+            ],
+            "allPassed": false,
+            "evaluatedAt": "2026-11-29T00:06:42.514831551Z"
+          },
+          "overrideUsed": true,
+          "overrideJustification": "OBS mx12x5g4: owner override for the back-door reopen check.",
+          "closureLetterDocumentId": "d4b76382-94bd-4f6e-b1ec-2f9ccca21116",
+          "reopenedAt": "2026-11-29T00:06:45.390073Z",
+          "reopenedBy": "a669f20f-353f-4839-b024-585d14ac09c8",
+          "reopenedByName": "Alice Owner",
+          "reopenNotes": "OBS mx12x5g4: client produced further documents; matter resumes."
+        }
+      ]
+    }
+  },
+  "restore": {
+    "matterStatus": "ACTIVE",
+    "note": "fixture back to ACTIVE as seeded; stack wiped after OBS"
+  },
+  "finishedAt": "2026-11-29T00:06:46.903Z",
+  "allChecksPass": true
+}

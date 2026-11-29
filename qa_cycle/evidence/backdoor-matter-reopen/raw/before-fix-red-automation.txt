@@ -1,0 +1,45 @@
+22:11:43.904 [main] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from file:/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ab2a07f24a64cc71b/backend/target/test-classes/archunit.properties
+22:11:44.179 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutorExtendedTest]: AutomationActionExecutorExtendedTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+22:11:44.584 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.b2mash.b2b.b2bstrawman.BackendApplication for test class io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutorExtendedTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 15.95 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutorExtendedTest
+[ERROR] io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutorExtendedTest.updateProjectStatus_toActive_onClosedMatter_failsAndLeavesItClosed -- Time elapsed: 0.043 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  ActionSuccess[resultData={updatedEntityId=9c75a685-0dbb-438c-a213-ab4af2d2f0d8}]
+to be an instance of:
+  io.b2mash.b2b.b2bstrawman.automation.config.ActionFailure
+but was instance of:
+  io.b2mash.b2b.b2bstrawman.automation.config.ActionSuccess
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutorExtendedTest.lambda$updateProjectStatus_toActive_onClosedMatter_failsAndLeavesItClosed$0(AutomationActionExecutorExtendedTest.java:265)
+	at java.base/jdk.internal.vm.ScopedValueContainer.runWithoutScope(ScopedValueContainer.java:112)
+	at java.base/jdk.internal.vm.ScopedValueContainer.run(ScopedValueContainer.java:98)
+	at java.base/java.lang.ScopedValue$Carrier.run(ScopedValue.java:466)
+	at io.b2mash.b2b.b2bstrawman.automation.AutomationActionExecutorExtendedTest.updateProjectStatus_toActive_onClosedMatter_failsAndLeavesItClosed(AutomationActionExecutorExtendedTest.java:238)
+
+[ERROR] Failures: 
+[ERROR]   AutomationActionExecutorExtendedTest.updateProjectStatus_toActive_onClosedMatter_failsAndLeavesItClosed:238->lambda$updateProjectStatus_toActive_onClosedMatter_failsAndLeavesItClosed$0:265 
+Expecting actual:
+  ActionSuccess[resultData={updatedEntityId=9c75a685-0dbb-438c-a213-ab4af2d2f0d8}]
+to be an instance of:
+  io.b2mash.b2b.b2bstrawman.automation.config.ActionFailure
+but was instance of:
+  io.b2mash.b2b.b2bstrawman.automation.config.ActionSuccess
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ab2a07f24a64cc71b/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

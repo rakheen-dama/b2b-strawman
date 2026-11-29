@@ -92,6 +92,32 @@ class ProjectLifecycleClosureTest {
   }
 
   @Test
+  void genericReopen_onClosedMatter_throws_andLeavesTheCloseIntact() {
+    var project = new Project("Smith v Jones", "matter", MEMBER_ID);
+    Instant closedAt = Instant.parse("2026-10-22T09:00:00Z");
+    project.closeMatter(closedAt, YEARS);
+
+    // Only MatterClosureService may reopen a CLOSED matter (via reopenMatter), so the module,
+    // retention, notes and closure-log steps cannot be skipped.
+    assertThatThrownBy(project::reopen)
+        .isInstanceOf(InvalidStateException.class)
+        .satisfies(
+            e -> {
+              var problem = ((InvalidStateException) e).getBody();
+              assertThat(problem.getTitle()).isEqualTo("Use Reopen Matter");
+              assertThat(problem.getDetail())
+                  .isEqualTo(
+                      "This matter is closed. Reopen it with Reopen Matter on the matter page,"
+                          + " which needs the Close matter permission and records why it was"
+                          + " reopened.");
+            });
+
+    assertThat(project.getStatus()).isEqualTo(ProjectStatus.CLOSED);
+    assertThat(project.getClosedAt()).isEqualTo(closedAt);
+    assertThat(project.getRetentionEndsOn()).isEqualTo(LocalDate.of(2031, 10, 22));
+  }
+
+  @Test
   void reClose_resetsClockAndEndsOn() {
     var project = new Project("Smith v Jones", "matter", MEMBER_ID);
     project.closeMatter(Instant.parse("2026-10-22T09:00:00Z"), YEARS);
@@ -160,11 +186,27 @@ class ProjectLifecycleClosureTest {
 
   @Test
   void reopenFromNonClosedStates_viaReopenMatter_throws() {
-    var project = new Project("Smith v Jones", "matter", MEMBER_ID);
-    // ACTIVE -> ACTIVE via reopenMatter() must fail (no self-transition allowed)
-    assertThatThrownBy(project::reopenMatter)
-        .isInstanceOf(InvalidStateException.class)
-        .hasMessageContaining("Cannot reopen matter in status ACTIVE");
+    // reopenMatter() is the closure reopen: only CLOSED -> ACTIVE. ACTIVE, COMPLETED and ARCHIVED
+    // all refuse it, even though the generic transition table allows COMPLETED/ARCHIVED -> ACTIVE.
+    var active = new Project("Smith v Jones", "matter", MEMBER_ID);
+    var completed = new Project("Smith v Jones", "matter", MEMBER_ID);
+    completed.complete(MEMBER_ID);
+    var archived = new Project("Smith v Jones", "matter", MEMBER_ID);
+    archived.archive(MEMBER_ID);
+
+    for (var project : java.util.List.of(active, completed, archived)) {
+      var statusBefore = project.getStatus();
+      assertThatThrownBy(project::reopenMatter)
+          .isInstanceOf(InvalidStateException.class)
+          .satisfies(
+              e -> {
+                var problem = ((InvalidStateException) e).getBody();
+                assertThat(problem.getTitle()).isEqualTo("Matter is not closed");
+                assertThat(problem.getDetail())
+                    .isEqualTo("Only a closed matter can be reopened this way.");
+              });
+      assertThat(project.getStatus()).isEqualTo(statusBefore);
+    }
   }
 
   @Test

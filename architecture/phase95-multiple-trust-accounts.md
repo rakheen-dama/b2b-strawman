@@ -163,7 +163,7 @@ Built in slice 683B. One immutable row per firm per month end, written when the 
 | `creditor_total` | numeric(15,2) | |
 | `bank_total` | numeric(15,2) | sum of banking accounts' money side |
 | `investment_account_total` | numeric(15,2) | sum of investment accounts' money side |
-| `difference` | numeric(15,2) | CHECK `= 0` (each per-account list is balanced and s86(3) placements net to nil — EQ-3) |
+| `difference` | numeric(15,2) | CHECK `= 0`, a backstop: the row is written only when the totals tie and no in-scope list has a late entry (P-1 (a), founder 2026-11-30; §20.3.9.3) |
 | `locked_by` | uuid FK members | the member whose reconciliation completed the set |
 | `locked_at` | timestamptz | |
 
@@ -711,7 +711,8 @@ It is a view, not an artefact: nothing is stored and it changes if a back-dated 
 Only if the legal advisor and the founder rule that Rule 54.15.1 needs one firm-wide list per month as a formal artefact:
 
 - `TrustMonthlyListService.lock(completed)` (`books/TrustMonthlyListService.java:236-283`), after `saveAndFlush` of the account's list, calls `FirmMonthlyListService.lockIfComplete(periodEnd, lockedBy)`.
-- `lockIfComplete` takes a per-tenant advisory lock `kazi:trust-firm-list:<schema>` (so two accounts completing the same month at the same time serialise: the second waits, then sees the first's committed list under READ COMMITTED), computes the in-scope set (the §20.3.9.2 scope), and when every in-scope account has a locked list for `periodEnd` and no firm row exists, inserts one `trust_firm_monthly_lists` row built from **the locked lists only** (never live figures), with the frozen account set. `uq_trust_firm_monthly_list_period` backs up the advisory lock; a violation is a no-op (the other transaction wrote it).
+- `lockIfComplete` takes a per-tenant advisory lock `kazi:trust-firm-list:<schema>` (so two accounts completing the same month at the same time serialise: the second waits, then sees the first's committed list under READ COMMITTED), computes the in-scope set (the §20.3.9.2 scope), and when every in-scope account has a locked list for `periodEnd` and no firm row exists, and the conditions of the next bullet hold, inserts one `trust_firm_monthly_lists` row built from **the locked lists only** (never live figures), with the frozen account set. `uq_trust_firm_monthly_list_period` backs up the advisory lock; a violation is a no-op (the other transaction wrote it).
+- **Store only when it is provably right (P-1 (a), founder 2026-11-30).** The accounts' lists lock at different times, and a back-dated entry is always accepted (ADR-382). A s86(3) placement dated in the month but posted between two accounts' locks is missing from one frozen list and present in the other, so the firm total differs; a s86(4) one balances but is counted twice. The row is therefore inserted only when no in-scope list has an after-lock adjustment **and** the difference is exactly 0, both evaluated before the insert. Otherwise nothing is stored for that month, the completion succeeds, and the page shows the live view with the reason. `lockIfComplete` never fails a completion.
 - Audit `trust_firm_monthly_list.locked` {period_end, account_count, creditor_total}.
 - Reads: `GET /api/trust-firm-monthly-lists` and `/{id}` (VIEW_TRUST). The 683A page shows "Locked {date}" and reads the frozen row when one exists.
 - A completed reconciliation and a locked list are immutable (no reopen path exists at HEAD), so a firm list can never be invalidated by a per-account change; a later back-dated entry appears in the after-lock schedule. An account added to the month afterwards (an `openedDate` edited earlier) is shown as a note "Not in the locked list", never folded in.
@@ -1575,6 +1576,8 @@ Root `CLAUDE.md` §7: more than one fix in one PR needs the founder's explicit a
 | RG-2 | A practising attorney confirms the close guard (FD-6), the multi-account statement layout (FD-10) wording and the Client Trust Statement inclusion rule (FD-16) | 678B, 681B |
 
 ## 20.11 Capability Slices
+
+> **Re-cut 2026-11-30 (founder):** 678B is merged into 678A and 679C into 679A; E2E-LEGAL runs at stage checkpoints only. Order: `678A → 679A → 679B → 680A → 681A → 681B → 682A → 682B → 683A → 683B → 684A` (11 slices, 9 verifies). Phase 95 runs before Phase 94. [`tasks/phase95-multiple-trust-accounts.md`](../tasks/phase95-multiple-trust-accounts.md) governs; wherever this document or an ADR says 678B or 679C, read 678A or 679A.
 
 Seven epics, **678–684**, one per requirement epic E1–E7, cut into **13 slices** by verify cost: one PR per slice; backend and frontend together where they close one gap; a frontend-only slice where no backend changes. **Full backend verifies: 10** (678A, 679A, 679C, 680A, 681A, 681B, 682A, 682B, 683A, 683B). No backend verify: 678B, 679B, 684A (684A runs BE-VERIFY once on `main` as an exit regression — a gate run, not a slice verify).
 

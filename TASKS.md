@@ -769,6 +769,14 @@
 | 675 | Egress Log, Client AI Disclosures and DSAR (E5 + E7 log/panel) | Backend + Frontend | 673B, 674B | M | 675A (1 verify) | |
 | 676 | POPIA Documents and Wording — Register Sync, PAIA v2, Clauses v4, Engagement Letters v17, Wording Guards (E6) | Backend + Frontend + packs | 671A, 674A | M | 676A (1 verify) | |
 | 677 | QA Capstone — Observed End to End (E8) | e2e + QA / Docs | every slice merged | L | 677A (0 verifies; +1 per defect-fix PR) | |
+| **Phase 95 — More Than One Trust Account: See, Post, Approve and Reconcile Every Account** | | | | | | See [tasks/phase95-multiple-trust-accounts.md](tasks/phase95-multiple-trust-accounts.md). Architecture `architecture/phase95-multiple-trust-accounts.md` §20, ADR-404..409. Tenant migrations next free at build (678A: V40 today; 683B: the one after), no global; packs legal-za templates v17-or-next (681B), trust report pack v5 (682A). 7 epics / 11 slices (678B merged into 678A, 679C into 679A), 9 backend verifies, ≈ 69 h (flagged > 40 h; M-1, M-2, M-6 applied 2026-11-30). **Runs before Phase 94** (founder 2026-11-30). FD-1..FD-16 RULED and AU-1..AU-3 AUTHORISED 2026-11-29. P-1 RULED (a) 2026-11-30: never block a reconciliation; store the firm list only when it ties and nothing was entered late. Nothing open. **Release-gated:** RG-1, RG-2 need practising-attorney sign-off before release to a real firm (not build blockers). |
+| 678 | Trust Account Management — One Enforced Primary, Close Guard, Closed Accounts, Opened Date (E1) | Backend + Frontend (together) | — | XL | 678A (1 verify) | |
+| 679 | Account In View — Switcher Foundation, Bank-Side Screens, Posting Dialogs, Investments (E2 + E3 dialogs) | Backend + Frontend | 678A | XL | 679A, 679B (1 verify) | |
+| 680 | Firm-Wide Approvals — Awaiting Approval Page, Panel and Home Count (E3) | Backend + Frontend (together) | 679A | M | 680A (1 verify) | |
+| 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | |
+| 682 | Reports and MCP Across Accounts (E5) | Backend + Frontend; Backend | 678A; 681A for 682B | M | 682A, 682B (2 verifies) | |
+| 683 | Trust Creditors, All Accounts — Monthly View and Stored Firm List (E6) | Backend + Frontend (together) | 678A, 679A | M | 683A, 683B (2 verifies) | |
+| 684 | QA Capstone — A Balanced Month With Two Accounts (E7) | e2e + QA / Docs | every slice merged | L | 684A (0 verifies; +1 per defect-fix PR) | |
 
 ---
 

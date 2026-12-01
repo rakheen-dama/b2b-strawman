@@ -380,6 +380,59 @@ describe("Trust settings page", () => {
     expect(generalSection).toBeDefined();
     expectNoRawEnum(screen.getByTestId("trust-accounts-section"));
   });
+
+  // 678A: the tab reads closed accounts too; they stay behind the toggle and out of Approval Settings
+  it("asks for closed accounts once and keeps them out of the open list and Approval Settings", async () => {
+    vi.mocked(fetchTrustAccounts).mockResolvedValueOnce([
+      account({ id: "g", accountName: "Main Trust", accountNumberLast4: "7890", isPrimary: true }),
+      account({
+        id: "c",
+        accountName: "Old Trust",
+        accountNumberLast4: "4321",
+        status: "CLOSED",
+        closedDate: "2026-10-31",
+      }),
+    ]);
+
+    render(await renderTrustAccountingTab());
+
+    expect(fetchTrustAccounts).toHaveBeenCalledExactlyOnceWith({ includeClosed: true });
+    const section = screen.getByTestId("trust-accounts-section");
+    expect(within(section).getByText("Main Trust · ••••7890")).toBeInTheDocument();
+    expect(within(section).queryByText(/Old Trust/)).toBeNull();
+    // An owner may manage: the row carries its actions, and the create form knows a primary exists
+    expect(
+      within(section).getByRole("button", { name: "Edit Main Trust · ••••7890" })
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(section).getByRole("switch", { name: "Show closed accounts" }));
+    expect(within(section).getByText("Old Trust · ••••4321")).toBeInTheDocument();
+    expect(within(section).getByText("Closed on 31 Oct 2026")).toBeInTheDocument();
+    expectNoRawEnum(section);
+    expect(section.textContent).not.toMatch(/\bCLOSED\b/);
+
+    const approvals = screen.getByTestId("approval-settings-section");
+    expect(within(approvals).getByText("Main Trust · ••••7890")).toBeInTheDocument();
+    expect(within(approvals).queryByText(/Old Trust/)).toBeNull();
+  });
+
+  it("only closed accounts: both empty sentences, and the toggle", async () => {
+    vi.mocked(fetchTrustAccounts).mockResolvedValueOnce([
+      account({ id: "c", accountName: "Old Trust", status: "CLOSED", closedDate: "2026-10-31" }),
+    ]);
+
+    render(await renderTrustAccountingTab());
+
+    expect(
+      screen.getByText(
+        "No trust accounts configured. Add a trust account to start tracking client funds."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Add a trust account to configure approval settings.")
+    ).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Show closed accounts" })).toBeInTheDocument();
+  });
 });
 
 describe("TrustBalanceCard", () => {

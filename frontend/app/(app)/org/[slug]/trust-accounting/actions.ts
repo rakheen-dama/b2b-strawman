@@ -32,8 +32,13 @@ interface PaginatedResponse<T> {
 
 // ── Trust Account actions ──────────────────────────────────────────
 
-export async function fetchTrustAccounts(): Promise<TrustAccount[]> {
-  return api.get<TrustAccount[]>("/api/trust-accounts");
+/** The firm's open trust accounts; `includeClosed` adds the closed ones after them (678A). */
+export async function fetchTrustAccounts(
+  options: { includeClosed?: boolean } = {}
+): Promise<TrustAccount[]> {
+  return api.get<TrustAccount[]>(
+    options.includeClosed ? "/api/trust-accounts?includeClosed=true" : "/api/trust-accounts"
+  );
 }
 
 /**

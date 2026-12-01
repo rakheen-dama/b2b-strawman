@@ -6,16 +6,9 @@ import { Badge } from "@b2mash/ui/badge";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Section866Advisory } from "@/components/trust/Section866Advisory";
 import { AddTrustAccountButton } from "@/components/trust/AddTrustAccountButton";
-import {
-  INVESTMENT_BASIS_ACCOUNT_LABELS,
-  TRUST_ACCOUNT_SECTION_LABELS,
-  type TrustAccount,
-} from "@/lib/types/trust";
-
-/** K-124 (founder-approved copy): the account status in words. `CLOSED` keeps today's text (DA-6). */
-function trustAccountStatusLabel(status: TrustAccount["status"]): string {
-  return status === "ACTIVE" ? "Active" : status;
-}
+import { TrustAccountsList } from "@/components/trust/TrustAccountsList";
+import { trustAccountLabel } from "@/lib/trust/account-label";
+import type { TrustAccount } from "@/lib/types/trust";
 
 /**
  * Fees & Trust › Trust accounting tab (Phase 87 S9, ADR-341) — the former trust-accounting settings
@@ -37,13 +30,16 @@ export async function renderTrustAccountingTab() {
     );
   }
 
-  // Fetch trust accounts
+  const canManage = caps.isAdmin || caps.isOwner || caps.capabilities.includes("MANAGE_TRUST");
+
+  // Fetch trust accounts, closed ones included (678A)
   let trustAccounts: TrustAccount[] = [];
   try {
-    trustAccounts = await fetchTrustAccounts();
+    trustAccounts = await fetchTrustAccounts({ includeClosed: true });
   } catch {
     // Non-fatal: show empty state
   }
+  const activeAccounts = trustAccounts.filter((a) => a.status === "ACTIVE");
 
   return (
     <div className="space-y-8" data-testid="trust-settings-page">
@@ -62,52 +58,11 @@ export async function renderTrustAccountingTab() {
           </span>
         }
         description="Manage your firm's trust bank accounts"
-        actions={<AddTrustAccountButton />}
+        actions={<AddTrustAccountButton accounts={trustAccounts} />}
       >
-        {trustAccounts.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No trust accounts configured. Add a trust account to start tracking client funds.
-          </p>
-        ) : (
-          <>
-            <div className="divide-border divide-y">
-              {trustAccounts.map((account) => (
-                <div
-                  key={account.id}
-                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-foreground font-medium">{account.accountName}</p>
-                      {account.isPrimary && <Badge variant="success">Primary</Badge>}
-                      <Badge variant={account.status === "ACTIVE" ? "success" : "neutral"}>
-                        {trustAccountStatusLabel(account.status)}
-                      </Badge>
-                    </div>
-                    <p className="text-muted-foreground text-sm">
-                      {account.bankName} &middot; {account.branchCode} &middot;{" "}
-                      {account.accountNumber}
-                    </p>
-                  </div>
-                  {/* ADR-379: the section in the Act's words, and an investment account's basis */}
-                  <div className="text-right" data-testid="trust-account-section">
-                    <p className="text-muted-foreground text-sm">
-                      {TRUST_ACCOUNT_SECTION_LABELS[account.section]}
-                    </p>
-                    {account.investmentBasis && (
-                      <p
-                        className="text-muted-foreground text-xs"
-                        data-testid="trust-account-basis"
-                      >
-                        {INVESTMENT_BASIS_ACCOUNT_LABELS[account.investmentBasis]}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Section866Advisory className="mt-4" data-testid="section-86-6-settings-advisory" />
-          </>
+        <TrustAccountsList accounts={trustAccounts} canManage={canManage} />
+        {trustAccounts.length > 0 && (
+          <Section866Advisory className="mt-4" data-testid="section-86-6-settings-advisory" />
         )}
       </SettingsSection>
 
@@ -123,31 +78,29 @@ export async function renderTrustAccountingTab() {
         description="Configure transaction approval requirements"
       >
         <div className="space-y-4">
-          {trustAccounts.length === 0 ? (
+          {activeAccounts.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               Add a trust account to configure approval settings.
             </p>
           ) : (
-            trustAccounts
-              .filter((a) => a.status === "ACTIVE")
-              .map((account) => (
-                <div
-                  key={account.id}
-                  className="border-border flex items-center justify-between rounded-lg border p-4"
-                >
-                  <div>
-                    <p className="text-foreground font-medium">{account.accountName}</p>
-                    <p className="text-muted-foreground text-sm">
-                      {account.requireDualApproval ? "Dual approval required" : "Single approval"}
-                      {account.paymentApprovalThreshold != null &&
-                        ` above ${new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", minimumFractionDigits: 0 }).format(account.paymentApprovalThreshold)}`}
-                    </p>
-                  </div>
-                  <Badge variant={account.requireDualApproval ? "warning" : "neutral"}>
-                    {account.requireDualApproval ? "Dual" : "Single"}
-                  </Badge>
+            activeAccounts.map((account) => (
+              <div
+                key={account.id}
+                className="border-border flex items-center justify-between rounded-lg border p-4"
+              >
+                <div>
+                  <p className="text-foreground font-medium">{trustAccountLabel(account)}</p>
+                  <p className="text-muted-foreground text-sm">
+                    {account.requireDualApproval ? "Dual approval required" : "Single approval"}
+                    {account.paymentApprovalThreshold != null &&
+                      ` above ${new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", minimumFractionDigits: 0 }).format(account.paymentApprovalThreshold)}`}
+                  </p>
                 </div>
-              ))
+                <Badge variant={account.requireDualApproval ? "warning" : "neutral"}>
+                  {account.requireDualApproval ? "Dual" : "Single"}
+                </Badge>
+              </div>
+            ))
           )}
         </div>
       </SettingsSection>

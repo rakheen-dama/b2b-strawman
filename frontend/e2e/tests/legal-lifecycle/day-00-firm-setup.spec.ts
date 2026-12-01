@@ -249,7 +249,12 @@ test.describe.serial("Day 0 — Firm Setup", () => {
     await page.goto(`${BASE}/settings/fees?tab=trust-accounting`);
     const accounts = page.getByTestId("trust-accounts-section");
     await expect(accounts).toBeVisible({ timeout: 15_000 });
-    await expect(accounts.getByText(TRUST_ACCOUNT.name, { exact: true })).toBeVisible();
+    // Phase 95 678A: the row title is the account label "{name} · ••••{last4}"
+    await expect(
+      accounts.getByText(`${TRUST_ACCOUNT.name} · ••••${TRUST_ACCOUNT.accountNumber.slice(-4)}`, {
+        exact: true,
+      })
+    ).toBeVisible();
     // 0.64: the new account starts at a zero balance
     await page.goto(`${BASE}/trust-accounting`);
     await expect(page.getByRole("link", { name: "Record Transaction" })).toBeVisible({

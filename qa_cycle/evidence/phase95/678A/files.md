@@ -51,3 +51,7 @@ Portal and packages: no hit.
 - `$B/demo/seed/LegalDemoDataSeeder` IS edited (20th main file): a demo reseed keeps `trust_accounts`, so a second primary SECTION_86 account violated the new index (`DemoReseedTest` red) — decision D-30, F-678A-3.
 - New shared test helper `$BT/testutil/TestTrustFirm` (D-29).
 - Red output of 678.3: `red-678.3.txt`.
+
+## Corrections found while building (screens)
+- `frontend/e2e/tests/legal-lifecycle/day-00-firm-setup.spec.ts:252` IS edited (14th modified frontend file): an exact-text match on the account name — decision D-36.
+- `frontend/e2e/tests/legal-lifecycle/day-60-investments.spec.ts` uses the preset dialog and never touches the box: not edited (confirmed).

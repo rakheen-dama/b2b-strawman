@@ -420,8 +420,14 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
       if (a.basis) await pickOption(bob, dialog.getByTestId("trust-account-basis-select"), a.basis);
       await dialog.getByLabel("Opened Date", { exact: true }).fill(opened);
       const primary = dialog.getByRole("checkbox", { name: "Set as primary trust account" });
-      if (await primary.isChecked()) await primary.click();
-      await expect(primary).not.toBeChecked();
+      // 678A (AC-7): the firm has a primary (the seeded account), so a banking account's box starts
+      // unticked; an investment account has no box
+      if (a.type === "General") {
+        await expect(primary).toBeVisible();
+        await expect(primary).not.toBeChecked();
+      } else {
+        await expect(primary).toHaveCount(0);
+      }
       await dialog.getByRole("button", { name: "Create Account" }).click();
       await expect(dialog).toBeHidden({ timeout: 20_000 });
       await bob.reload();

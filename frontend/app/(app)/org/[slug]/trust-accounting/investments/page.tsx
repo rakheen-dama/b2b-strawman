@@ -17,7 +17,11 @@ import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { buildPageHref } from "@/lib/page-href";
 import { searchParamsToQuery } from "@/lib/search-params-query";
 import { trustAccountLabel } from "@/lib/trust/account-label";
-import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import {
+  isBankingAccount,
+  resolveTrustAccount,
+  type AccountSearchParams,
+} from "@/lib/trust/resolve-trust-account";
 import type { InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { InvestmentPageClient } from "./InvestmentPageClient";
 import { InvestmentBasisFilter } from "./InvestmentBasisFilter";
@@ -91,11 +95,7 @@ export default async function InvestmentsPage({
     (allAccounts ? openFundingAccounts.length > 0 : account !== null);
   // Names the funding account of each row; a closed one's withdrawn investments are listed too
   const fundingLabels = allAccounts
-    ? Object.fromEntries(
-        accounts
-          .filter((a) => a.accountType !== "INVESTMENT")
-          .map((a) => [a.id, trustAccountLabel(a)])
-      )
+    ? Object.fromEntries(accounts.filter(isBankingAccount).map((a) => [a.id, trustAccountLabel(a)]))
     : undefined;
 
   // Fetch investments

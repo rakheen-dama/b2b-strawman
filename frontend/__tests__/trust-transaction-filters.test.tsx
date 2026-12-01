@@ -64,4 +64,37 @@ describe("F-646E-2 transaction filters reach the request", () => {
     expect(pushed).toContain("dateTo=2026-04-30");
     expect(pushed).toContain("status=RECORDED");
   });
+
+  it("a filter change keeps the account and the closed toggle and drops the page (679B)", () => {
+    render(
+      <TransactionFilters slug="acme" search={{ account: "acc-b", closed: "1", page: "3" }} />
+    );
+    fireEvent.change(document.getElementById("filter-dateTo")!, {
+      target: { value: "2026-04-30" },
+    });
+    expect(mockPush.mock.calls).toEqual([
+      ["/org/acme/trust-accounting/transactions?account=acc-b&closed=1&dateTo=2026-04-30"],
+    ]);
+  });
+
+  it("a typed id is sent after half a second, and never after the filters are gone (679B)", () => {
+    vi.useFakeTimers();
+    const filters = (account: string) => (
+      <TransactionFilters key={account} slug="acme" search={{ account }} />
+    );
+    const type = (value: string) =>
+      fireEvent.change(document.getElementById("filter-customerId")!, { target: { value } });
+    const { rerender } = render(filters("acc-a"));
+    type("c-1");
+    vi.advanceTimersByTime(500);
+    expect(mockPush.mock.calls).toEqual([
+      ["/org/acme/trust-accounting/transactions?account=acc-a&customerId=c-1"],
+    ]);
+
+    type("c-2");
+    rerender(filters("acc-b"));
+    vi.advanceTimersByTime(1000);
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
 });

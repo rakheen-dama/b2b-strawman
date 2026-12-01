@@ -1,4 +1,4 @@
-import type { TrustAccount } from "@/lib/types/trust";
+import type { TrustAccount, TrustAccountType } from "@/lib/types/trust";
 
 /**
  * Which accounts a screen works on: `banking` and `investment-funding` the GENERAL and SECTION_86
@@ -18,6 +18,14 @@ export type TrustAccountOption = Pick<
   | "isPrimary"
   | "isDefault"
 >;
+
+/** What a posting dialog needs of the account it posts to — never the full account number. */
+export type PostingAccount = Pick<TrustAccountOption, "id" | "accountName" | "accountNumberLast4">;
+
+/** A trust banking account (GENERAL or SECTION_86), where money is posted; not an investment one. */
+export function isBankingAccount(a: { accountType: TrustAccountType }): boolean {
+  return a.accountType !== "INVESTMENT";
+}
 
 export type AccountNotice =
   /** The requested account is unknown, another tenant's, or the wrong type for the screen. */
@@ -50,7 +58,7 @@ const first = (value: string | string[] | undefined): string | undefined =>
   (Array.isArray(value) ? value[0] : value) || undefined;
 
 function passes(account: TrustAccount, kind: TrustAccountKind): boolean {
-  return kind === "any" || account.accountType !== "INVESTMENT";
+  return kind === "any" || isBankingAccount(account);
 }
 
 /** Field by field, not a spread: an option crosses to the client, the account number must not. */

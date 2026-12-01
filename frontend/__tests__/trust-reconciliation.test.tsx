@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
@@ -98,6 +97,10 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
       notes: null,
       createdAt: "2025-01-01T00:00:00Z",
       updatedAt: "2025-01-01T00:00:00Z",
+      investmentBasis: null,
+      section: "S86_2",
+      accountNumberLast4: "7890",
+      isDefault: true,
     },
   ]),
 }));
@@ -157,6 +160,8 @@ vi.mock("next/navigation", () => ({
     forward: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/org/acme/trust-accounting/reconciliation",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // ── Mock next/link ───────────────────────────────────────────────
@@ -429,6 +434,16 @@ async function renderReconciliationList() {
   render(result);
 }
 
+/** The wizard as the server page opens it (679B). */
+async function renderWizard(search: Record<string, string> = {}) {
+  return render(
+    await NewReconciliationPage({
+      params: Promise.resolve({ slug: "acme" }),
+      searchParams: Promise.resolve(search),
+    })
+  );
+}
+
 // ── Tests ────────────────────────────────────────────────────────
 
 describe("Trust Reconciliation", () => {
@@ -444,10 +459,10 @@ describe("Trust Reconciliation", () => {
 
   // FU-6b (F-652C-1): a statement left behind by a refused wizard is listed with Discard; a
   // reconciled one is not listed (retired ones never come back from the list endpoint).
-  // FU-6b (CodeRabbit round 1): the wizard's account select offers every trust account, so the
-  // list covers every account too: a statement imported into a non-primary account is listed
-  // (with its account) and can be discarded.
-  it("lists unreconciled statements of every trust account, not only the primary (FU-6b)", async () => {
+  // FU-6b (CodeRabbit round 1): the wizard's switcher offers every open trust account, so the
+  // list covers every one too: a statement imported into another account is listed (with its
+  // account's label) and can be discarded.
+  it("lists unreconciled statements of every open trust account, not only the one in view (FU-6b)", async () => {
     const account = (id: string, accountName: string, isPrimary: boolean) => ({
       id,
       accountName,
@@ -464,6 +479,10 @@ describe("Trust Reconciliation", () => {
       notes: null,
       createdAt: "2025-01-01T00:00:00Z",
       updatedAt: "2025-01-01T00:00:00Z",
+      investmentBasis: null,
+      section: "S86_2",
+      accountNumberLast4: id === "acc-1" ? "7890" : "3210",
+      isDefault: isPrimary,
     });
     vi.mocked(fetchTrustAccounts).mockResolvedValueOnce([
       account("acc-1", "Main Trust", true),
@@ -497,7 +516,7 @@ describe("Trust Reconciliation", () => {
     expect(mockFetchBankStatements).toHaveBeenCalledWith("acc-1");
     expect(mockFetchBankStatements).toHaveBeenCalledWith("acc-2");
     const row = screen.getByTestId("open-statement-row-stmt-other");
-    expect(row).toHaveTextContent("Second Trust");
+    expect(row).toHaveTextContent("Second Trust · ••••3210");
     expect(row).toHaveTextContent("second-account.csv");
     expect(screen.getByTestId("discard-statement-stmt-other")).toBeInTheDocument();
   });
@@ -572,8 +591,8 @@ describe("Trust Reconciliation", () => {
     expect(screen.getByTestId("new-reconciliation-btn")).toBeInTheDocument();
   });
 
-  // 667B: PageHeader frame and the server pager (?page=N only, as the page's pageUrl wrote)
-  it("frames the list in one h1 and pages with ?page=N links (667B)", async () => {
+  // 667B: PageHeader frame and the server pager, which names the account in view (679B)
+  it("frames the list in one h1 and pages on the account in view (667B, 679B)", async () => {
     mockFetchReconciliations.mockResolvedValue({
       content: [makeRecon({ id: "recon-p2", periodEnd: "2026-02-28" })],
       totalElements: 41,
@@ -596,16 +615,16 @@ describe("Trust Reconciliation", () => {
     expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      "/org/acme/trust-accounting/reconciliation?page=0"
+      "/org/acme/trust-accounting/reconciliation?account=acc-1&page=0"
     );
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
-      "/org/acme/trust-accounting/reconciliation?page=2"
+      "/org/acme/trust-accounting/reconciliation?account=acc-1&page=2"
     );
     expect(screen.getByTestId("reconciliation-row-recon-p2")).toBeInTheDocument();
     expect(screen.getByTestId("new-reconciliation-btn")).toHaveAttribute(
       "href",
-      "/org/acme/trust-accounting/reconciliation/new"
+      "/org/acme/trust-accounting/reconciliation/new?account=acc-1"
     );
   });
 
@@ -648,13 +667,7 @@ describe("Trust Reconciliation", () => {
   });
 
   it("frames the wizard in one h1; the active step badge uses the accent token (667B, K-76)", async () => {
-    await act(async () => {
-      render(
-        <Suspense fallback={null}>
-          <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-        </Suspense>
-      );
-    });
+    await renderWizard();
 
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
@@ -1162,17 +1175,10 @@ describe("Trust Reconciliation", () => {
       data: makeRecon({ status: "DRAFT", isBalanced: false, completedAt: null }),
     });
 
-    // act() lets React.use(params) resolve its promise before the assertions.
-    await act(async () => {
-      render(
-        <Suspense fallback={null}>
-          <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-        </Suspense>
-      );
-    });
+    await renderWizard();
 
     // Step 1: account (primary preselected) + period end
-    await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+    expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
     fireEvent.change(screen.getByTestId("period-end-input"), {
       target: { value: "2026-03-31" },
     });
@@ -1224,14 +1230,8 @@ describe("Trust Reconciliation", () => {
       .mockResolvedValueOnce(uploaded("stmt-a"))
       .mockResolvedValueOnce(uploaded("stmt-b"));
 
-    await act(async () => {
-      render(
-        <Suspense fallback={null}>
-          <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-        </Suspense>
-      );
-    });
-    await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+    await renderWizard();
+    expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
     fireEvent.change(screen.getByTestId("period-end-input"), {
       target: { value: "2026-03-31" },
     });
@@ -1286,14 +1286,8 @@ describe("Trust Reconciliation", () => {
         },
       });
 
-    await act(async () => {
-      render(
-        <Suspense fallback={null}>
-          <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-        </Suspense>
-      );
-    });
-    await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+    await renderWizard();
+    expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
     fireEvent.change(screen.getByTestId("period-end-input"), { target: { value: "2026-03-31" } });
     fireEvent.click(screen.getByTestId("step-next-btn"));
     const csvFile = () => new File(["csv"], "march-2026.csv", { type: "text/csv" });
@@ -1372,14 +1366,8 @@ describe("Trust Reconciliation", () => {
     let finishRefresh: (v: unknown) => void = () => {};
     mockFetchBankStatement.mockReturnValue(new Promise((resolve) => (finishRefresh = resolve)));
 
-    await act(async () => {
-      render(
-        <Suspense fallback={null}>
-          <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-        </Suspense>
-      );
-    });
-    await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+    await renderWizard();
+    expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
     fireEvent.change(screen.getByTestId("period-end-input"), {
       target: { value: "2026-03-31" },
     });
@@ -1456,14 +1444,8 @@ describe("Trust Reconciliation", () => {
       }),
     });
 
-    await act(async () => {
-      render(
-        <Suspense fallback={null}>
-          <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-        </Suspense>
-      );
-    });
-    await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+    await renderWizard();
+    expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
     fireEvent.change(screen.getByTestId("period-end-input"), {
       target: { value: "2026-03-31" },
     });
@@ -1974,7 +1956,7 @@ describe("Trust Reconciliation", () => {
       expect(marker).toHaveTextContent("List locked");
       expect(marker).toHaveAttribute(
         "href",
-        "/org/acme/trust-accounting/reconciliation/lists/list-1"
+        "/org/acme/trust-accounting/reconciliation/lists/list-1?account=acc-1"
       );
       expect(screen.queryByTestId("list-locked-recon-2")).not.toBeInTheDocument();
     });
@@ -2001,7 +1983,7 @@ describe("Trust Reconciliation", () => {
       );
       expect(screen.getByTestId("view-locked-list")).toHaveAttribute(
         "href",
-        "/org/acme/trust-accounting/reconciliation/lists/list-1"
+        "/org/acme/trust-accounting/reconciliation/lists/list-1?account=acc-1"
       );
       expect(screen.queryByTestId("monthly-list-not-locked")).not.toBeInTheDocument();
     });
@@ -2202,14 +2184,8 @@ describe("Trust Reconciliation", () => {
     });
 
     async function renderStepOne() {
-      await act(async () => {
-        render(
-          <Suspense fallback={null}>
-            <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-          </Suspense>
-        );
-      });
-      await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+      await renderWizard();
+      expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
     }
 
     it("keeps step 1 with an error when the period end is after today", async () => {
@@ -2845,14 +2821,8 @@ describe("Trust Reconciliation", () => {
         },
       });
 
-      await act(async () => {
-        render(
-          <Suspense fallback={null}>
-            <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-          </Suspense>
-        );
-      });
-      await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+      await renderWizard();
+      expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
       fireEvent.change(screen.getByTestId("period-end-input"), {
         target: { value: "2026-03-31" },
       });
@@ -2946,14 +2916,8 @@ describe("Trust Reconciliation", () => {
         },
       });
 
-      await act(async () => {
-        render(
-          <Suspense fallback={null}>
-            <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-          </Suspense>
-        );
-      });
-      await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+      await renderWizard();
+      expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
       fireEvent.change(screen.getByTestId("period-end-input"), {
         target: { value: "2026-03-31" },
       });
@@ -3052,14 +3016,8 @@ describe("Trust Reconciliation", () => {
         pageNumber: 0,
       });
 
-      await act(async () => {
-        render(
-          <Suspense fallback={null}>
-            <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-          </Suspense>
-        );
-      });
-      await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+      await renderWizard();
+      expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
       fireEvent.change(screen.getByTestId("period-end-input"), {
         target: { value: "2026-03-31" },
       });
@@ -3448,14 +3406,8 @@ describe("Trust Reconciliation", () => {
       mockCreateReconciliation.mockResolvedValue({ success: true, data: draft });
       mockCalculateReconciliation.mockResolvedValue({ success: true, data: draft });
 
-      await act(async () => {
-        render(
-          <Suspense fallback={null}>
-            <NewReconciliationPage params={Promise.resolve({ slug: "acme" })} />
-          </Suspense>
-        );
-      });
-      await waitFor(() => expect(screen.getByTestId("account-select")).toHaveValue("acc-1"));
+      await renderWizard();
+      expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Main Trust");
       fireEvent.change(screen.getByTestId("period-end-input"), {
         target: { value: "2026-03-31" },
       });

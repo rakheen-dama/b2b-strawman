@@ -7,6 +7,7 @@ import { MoneyCell } from "@/components/data-table/cells";
 import { defineColumns, type DataTableColumn } from "@/components/data-table/define-columns";
 import { buildPageHref } from "@/lib/page-href";
 import { formatLocalDate } from "@/lib/format";
+import { trustHref } from "@/lib/trust/trust-href";
 import type { ClientLedgerCard } from "@/lib/types";
 
 interface ClientLedgersDataTableProps {
@@ -17,7 +18,10 @@ interface ClientLedgersDataTableProps {
   pageIndex: number;
   /** `ledgerPage.totalPages`; the pager shows from 2 pages. */
   pageCount: number;
-  /** `/org/<slug>/trust-accounting/client-ledgers`; each client links to `<basePath>/<clientId>`. */
+  slug: string;
+  /** The account in view: each client links to its ledger card on it. */
+  accountId: string;
+  /** `/org/<slug>/trust-accounting/client-ledgers` (the pager). */
   basePath: string;
   /** Every string search param of the page; the pager keeps them all and sets `page`. */
   query: Record<string, string>;
@@ -63,6 +67,8 @@ export function ClientLedgersDataTable({
   currency,
   pageIndex,
   pageCount,
+  slug,
+  accountId,
   basePath,
   query,
   toolbar,
@@ -82,7 +88,11 @@ export function ClientLedgersDataTable({
           meta: { label: "Client Name", cellClassName: "whitespace-normal", minWidth: "9rem" },
           cell: ({ row }) => (
             <Link
-              href={`${basePath}/${row.original.clientId}`}
+              href={trustHref(
+                slug,
+                `client-ledgers/${encodeURIComponent(row.original.clientId)}`,
+                accountId
+              )}
               className="font-medium text-(--button-accent) hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300"
             >
               {row.original.clientName}
@@ -142,7 +152,7 @@ export function ClientLedgersDataTable({
               : "No transactions",
         },
       ]),
-    [basePath, currency, showPlaced, showInvested]
+    [slug, accountId, currency, showPlaced, showInvested]
   );
 
   return (

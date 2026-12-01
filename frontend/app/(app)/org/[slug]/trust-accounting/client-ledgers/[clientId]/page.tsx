@@ -1,10 +1,10 @@
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Receipt } from "lucide-react";
 import { getOrgSettings } from "@/lib/api/settings";
 import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
-import { PageHeader } from "@b2mash/ui/page-header";
 import { StatCard } from "@b2mash/ui/stat-card";
 import {
   fetchTrustAccounts,
@@ -16,18 +16,24 @@ import {
   type ClientHistoryPage,
 } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
 import { EmptyState } from "@/components/empty-state";
+import { AccountNotice } from "@/components/trust/AccountNotice";
+import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
 import { PrintStatementButton } from "@/components/trust/print-statement-button";
 import { ClientHistoryDataTable } from "@/components/trust/client-history-data-table";
 import { ClientHistoryFilters } from "@/components/trust/client-history-filters";
 import { LedgerTotalsBreakdown } from "@/components/trust/ledger-totals-breakdown";
+import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { searchParamsToQuery } from "@/lib/search-params-query";
+import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import { trustHref } from "@/lib/trust/trust-href";
 import {
   offeredTransactionTypes,
   type TrustTransactionStatus,
   type TrustTransactionTypeInfo,
   type ClientLedgerCard,
+  type TrustAccount,
 } from "@/lib/types";
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -62,13 +68,15 @@ export default async function ClientDetailPage({
   searchParams,
 }: {
   params: Promise<{ slug: string; clientId: string }>;
-  searchParams: Promise<{
-    status?: string;
-    type?: string;
-    dateFrom?: string;
-    dateTo?: string;
-    page?: string;
-  }>;
+  searchParams: Promise<
+    AccountSearchParams & {
+      status?: string;
+      type?: string;
+      dateFrom?: string;
+      dateTo?: string;
+      page?: string;
+    }
+  >;
 }) {
   const { slug, clientId } = await params;
   const search = await searchParams;
@@ -104,26 +112,44 @@ export default async function ClientDetailPage({
     }
   })();
 
-  // Fetch primary trust account
-  let accountId: string | null = null;
+  // The account in view (679B)
+  let accounts: TrustAccount[];
   try {
-    const accounts = await fetchTrustAccounts();
-    const primary = accounts.find((a) => a.isPrimary) ?? accounts[0];
-    if (primary) {
-      accountId = primary.id;
-    }
+    accounts = await fetchTrustAccounts({ includeClosed: true });
   } catch {
     notFound();
   }
+  const resolved = resolveTrustAccount(accounts, search, { kind: "banking" });
+  const { account } = resolved;
 
-  if (!accountId) {
-    notFound();
+  const backLink = (
+    <Link
+      href={trustHref(slug, "client-ledgers", account?.id ?? null)}
+      className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
+      data-testid="back-link"
+    >
+      <ArrowLeft className="size-4" />
+      Back to Client Ledgers
+    </Link>
+  );
+
+  if (!account) {
+    return (
+      <div className="space-y-8" data-testid="client-detail-page">
+        <div>
+          {backLink}
+          <TrustPageHeader resolved={resolved} title="Client ledger" />
+        </div>
+        <NoBankingAccountEmptyState slug={slug} />
+      </div>
+    );
   }
 
-  // Fetch client ledger card
+  // Fetch client ledger card: zeros for a client with nothing on this account, 404 for an unknown
+  // client
   let ledgerCard: ClientLedgerCard | null = null;
   try {
-    ledgerCard = await fetchClientLedger(accountId, clientId);
+    ledgerCard = await fetchClientLedger(account.id, clientId);
   } catch {
     notFound();
   }
@@ -136,7 +162,7 @@ export default async function ClientDetailPage({
   let historyPage: ClientHistoryPage | null = null;
   let fetchError = false;
   try {
-    historyPage = await fetchClientHistory(accountId, clientId, {
+    historyPage = await fetchClientHistory(account.id, clientId, {
       status: search.status,
       type: search.type,
       dateFrom: search.dateFrom,
@@ -154,13 +180,14 @@ export default async function ClientDetailPage({
   // 648E: held for the client in section 86(4) investments placed from this account
   const invested = ledgerCard.investedBalance;
   const basePath = `/org/${slug}/trust-accounting/client-ledgers/${clientId}`;
-  // Every string param, in the URL's order: the pager keeps them all and sets `page` (DA-8).
-  const query = searchParamsToQuery(search);
+  // Every string param, in the URL's order, and the account in view: the pager keeps them all and
+  // sets `page` (DA-8).
+  const query = { ...searchParamsToQuery(search), account: account.id };
 
   // Build filter URL helper (filter links drop `page`)
   function filterUrl(overrides: Record<string, string | undefined>): string {
     const newParams = new URLSearchParams();
-    const merged = { ...search, ...overrides };
+    const merged = { ...query, ...overrides };
     for (const [key, value] of Object.entries(merged)) {
       if (value && key !== "page") newParams.set(key, value);
     }
@@ -213,7 +240,7 @@ export default async function ClientDetailPage({
       </div>
 
       {/* Date Range Filters */}
-      <ClientHistoryFilters slug={slug} customerId={clientId} search={search} />
+      <ClientHistoryFilters slug={slug} customerId={clientId} search={query} />
     </div>
   );
 
@@ -221,93 +248,95 @@ export default async function ClientDetailPage({
     <div className="space-y-8" data-testid="client-detail-page">
       {/* Back link + Header */}
       <div>
-        <Link
-          href={`/org/${slug}/trust-accounting/client-ledgers`}
-          className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
-          data-testid="back-link"
-        >
-          <ArrowLeft className="size-4" />
-          Back to Client Ledgers
-        </Link>
-        <PageHeader
+        {backLink}
+        <TrustPageHeader
+          resolved={resolved}
           title={ledgerCard.clientName}
           description="Client ledger detail and transaction history"
-          actions={<PrintStatementButton accountId={accountId} customerId={clientId} />}
-        />
-      </div>
-
-      {/* Summary: the balance and the posted totals that make it up (G89-F13). Ledger read only —
-          never computed from the history rows (X2). */}
-      <div className="space-y-4" data-testid="client-summary">
-        <StatCard
-          label="Trust Balance"
-          value={formatCurrency(ledgerCard.balance, currency)}
-          className="sm:max-w-md"
-          hint={
-            // 648E (ADR-379 L7): money invested for the client stays theirs — show it beside the
-            // general balance with the unchanged total; the breakdown carries the figures
-            invested !== 0 ? (
-              <span data-testid="client-summary-invested">
-                Plus {formatCurrency(invested, currency)} invested (section 86(4)) —{" "}
-                {formatCurrency(ledgerCard.balance + invested, currency)} held in trust in total
-              </span>
-            ) : undefined
+          // A read: a closed account's statements stay printable
+          actions={
+            <PrintStatementButton key={account.id} accountId={account.id} customerId={clientId} />
           }
         />
-        <div>
-          <p className="text-muted-foreground mb-2 text-sm font-medium">Ledger totals</p>
-          <LedgerTotalsBreakdown ledger={ledgerCard} currency={currency} layout="tiles" />
-        </div>
       </div>
 
-      {/* Error State: the filters stay usable */}
-      {fetchError && (
-        <>
-          {filters}
+      <AccountNotice notice={resolved.notice} account={account} />
+
+      {/* Keyed: nothing typed on one account stays under another */}
+      <Fragment key={account.id}>
+        {/* Summary: the balance and the posted totals that make it up (G89-F13). Ledger read only —
+          never computed from the history rows (X2). */}
+        <div className="space-y-4" data-testid="client-summary">
+          <StatCard
+            label="Trust Balance"
+            value={formatCurrency(ledgerCard.balance, currency)}
+            className="sm:max-w-md"
+            hint={
+              // 648E (ADR-379 L7): money invested for the client stays theirs — show it beside the
+              // general balance with the unchanged total; the breakdown carries the figures
+              invested !== 0 ? (
+                <span data-testid="client-summary-invested">
+                  Plus {formatCurrency(invested, currency)} invested (section 86(4)) —{" "}
+                  {formatCurrency(ledgerCard.balance + invested, currency)} held in trust in total
+                </span>
+              ) : undefined
+            }
+          />
+          <div>
+            <p className="text-muted-foreground mb-2 text-sm font-medium">Ledger totals</p>
+            <LedgerTotalsBreakdown ledger={ledgerCard} currency={currency} layout="tiles" />
+          </div>
+        </div>
+
+        {/* Error State: the filters stay usable */}
+        {fetchError && (
+          <>
+            {filters}
+            <Card>
+              <CardContent>
+                <EmptyState
+                  variant="compact"
+                  icon={AlertCircle}
+                  title="Unable to load transaction history. Please try again later."
+                  description={null}
+                />
+              </CardContent>
+            </Card>
+          </>
+        )}
+
+        {/* Transaction History Table */}
+        {historyPage && (
           <Card>
+            <CardHeader>
+              <CardTitle>Transaction History</CardTitle>
+              <CardDescription>
+                {historyPage.totalElements} transaction
+                {historyPage.totalElements !== 1 ? "s" : ""} found
+              </CardDescription>
+            </CardHeader>
             <CardContent>
-              <EmptyState
-                variant="compact"
-                icon={AlertCircle}
-                title="Unable to load transaction history. Please try again later."
-                description={null}
+              <ClientHistoryDataTable
+                rows={historyPage.content}
+                currency={currency}
+                pageIndex={historyPage.pageNumber}
+                pageCount={historyPage.totalPages}
+                basePath={basePath}
+                query={query}
+                toolbar={{ filters }}
+                empty={
+                  <EmptyState
+                    variant="inline"
+                    icon={Receipt}
+                    title="No transactions match the current filters"
+                    description={null}
+                  />
+                }
               />
             </CardContent>
           </Card>
-        </>
-      )}
-
-      {/* Transaction History Table */}
-      {historyPage && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Transaction History</CardTitle>
-            <CardDescription>
-              {historyPage.totalElements} transaction
-              {historyPage.totalElements !== 1 ? "s" : ""} found
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ClientHistoryDataTable
-              rows={historyPage.content}
-              currency={currency}
-              pageIndex={historyPage.pageNumber}
-              pageCount={historyPage.totalPages}
-              basePath={basePath}
-              query={query}
-              toolbar={{ filters }}
-              empty={
-                <EmptyState
-                  variant="inline"
-                  icon={Receipt}
-                  title="No transactions match the current filters"
-                  description={null}
-                />
-              }
-            />
-          </CardContent>
-        </Card>
-      )}
+        )}
+      </Fragment>
     </div>
   );
 }

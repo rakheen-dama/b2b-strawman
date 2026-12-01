@@ -38,6 +38,10 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
       notes: null,
       createdAt: "2025-01-01T00:00:00Z",
       updatedAt: "2025-01-01T00:00:00Z",
+      investmentBasis: null,
+      section: "S86_2",
+      accountNumberLast4: "7890",
+      isDefault: true,
     },
   ]),
 }));
@@ -69,6 +73,8 @@ vi.mock("next/navigation", () => ({
     forward: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/org/acme/trust-accounting/client-ledgers",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // ── Mock next/link ───────────────────────────────────────────────
@@ -497,7 +503,7 @@ describe("Client Ledgers — PageHeader + server-paged DataTable (667A)", () => 
     expect(screen.getByRole("button", { name: "Search" })).toHaveAttribute("type", "submit");
     expect(screen.getByTestId("non-zero-filter")).toHaveAttribute(
       "href",
-      `${LIST}?search=acme&nonZeroOnly=true`
+      `${LIST}?search=acme&account=acc-1&nonZeroOnly=true`
     );
 
     expect(wrapperProps.ledgers).toHaveLength(1);
@@ -505,14 +511,14 @@ describe("Client Ledgers — PageHeader + server-paged DataTable (667A)", () => 
       expect.objectContaining({
         rows: expect.any(Array),
         basePath: LIST,
-        query: { search: "acme" },
+        query: { search: "acme", account: "acc-1" },
+        slug: "acme",
+        accountId: "acc-1",
         pageIndex: 0,
         pageCount: 1,
       })
     );
     expect(unserializableProps(wrapperProps.ledgers[0], new Set(["toolbar", "empty"]))).toEqual([]);
-    // The row link is built from basePath (no slug prop)
-    expect(wrapperProps.ledgers[0]).not.toHaveProperty("slug");
   });
 
   it("list: page 2 deep link keeps every param in the pager", async () => {
@@ -529,10 +535,10 @@ describe("Client Ledgers — PageHeader + server-paged DataTable (667A)", () => 
     expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      `${LIST}?nonZeroOnly=true&page=0`
+      `${LIST}?nonZeroOnly=true&page=0&account=acc-1`
     );
     // The toggle drops page
-    expect(screen.getByTestId("non-zero-filter")).toHaveAttribute("href", LIST);
+    expect(screen.getByTestId("non-zero-filter")).toHaveAttribute("href", `${LIST}?account=acc-1`);
   });
 
   // F-667A-10 / F-667A-4: the count and the pager describe every (filtered) ledger, not the page
@@ -605,7 +611,7 @@ describe("Client Ledgers — PageHeader + server-paged DataTable (667A)", () => 
     expect(headings[0]).toHaveTextContent("Acme Corp");
     const header = screen.getByTestId("page-header");
     expect(within(header).getByTestId("print-statement")).toBeInTheDocument();
-    expect(screen.getByTestId("back-link")).toHaveAttribute("href", LIST);
+    expect(screen.getByTestId("back-link")).toHaveAttribute("href", `${LIST}?account=acc-1`);
     expect(screen.getByTestId("history-row-tx-1")).toBeInTheDocument();
   });
 
@@ -651,14 +657,17 @@ describe("Client Ledgers — PageHeader + server-paged DataTable (667A)", () => 
     expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      `${base}?status=APPROVED&page=0`
+      `${base}?status=APPROVED&page=0&account=acc-1`
     );
     for (const pill of within(screen.getByTestId("status-filters")).getAllByRole("link")) {
       expect(pill.getAttribute("href")).not.toContain("page=");
     }
     expect(wrapperProps.history).toHaveLength(1);
     expect(wrapperProps.history[0]).toEqual(
-      expect.objectContaining({ basePath: base, query: { status: "APPROVED", page: "1" } })
+      expect.objectContaining({
+        basePath: base,
+        query: { status: "APPROVED", page: "1", account: "acc-1" },
+      })
     );
     expect(unserializableProps(wrapperProps.history[0], new Set(["toolbar", "empty"]))).toEqual([]);
   });

@@ -10,6 +10,7 @@ import { defineColumns, type DataTableColumn } from "@/components/data-table/def
 import { DiscardStatementDialog } from "@/components/trust/DiscardStatementDialog";
 import { buildPageHref } from "@/lib/page-href";
 import { formatLocalDate } from "@/lib/format";
+import { trustHref } from "@/lib/trust/trust-href";
 import type { BankStatementResponse, TrustReconciliationResponse } from "@/lib/types";
 
 /** The placeholder these two tables have always printed (not the kit's "—"). */
@@ -25,11 +26,13 @@ interface ReconciliationsDataTableProps {
   pageIndex: number;
   /** `reconciliationPage.totalPages`; the pager shows from 2 pages. */
   pageCount: number;
-  /**
-   * `/org/<slug>/trust-accounting/reconciliation`: the pager links to `<basePath>?page=N` (no other
-   * param, as the page's `pageUrl` always wrote) and a locked list to `<basePath>/lists/<id>`.
-   */
+  slug: string;
+  /** The account in view: a locked list's link carries it. */
+  accountId: string;
+  /** `/org/<slug>/trust-accounting/reconciliation` (the pager). */
   basePath: string;
+  /** The account in view and the closed toggle: the pager keeps them and sets `page`. */
+  query: Record<string, string>;
   /** Pre-rendered empty state, shown instead of the table. */
   empty: ReactNode;
 }
@@ -71,7 +74,10 @@ export function ReconciliationsDataTable({
   currency,
   pageIndex,
   pageCount,
+  slug,
+  accountId,
   basePath,
+  query,
   empty,
 }: ReconciliationsDataTableProps) {
   // Memoised: flexRender renders each cell function as a component, so a new column array would
@@ -129,7 +135,11 @@ export function ReconciliationsDataTable({
           cell: ({ row }) =>
             row.original.monthlyListId ? (
               <Link
-                href={`${basePath}/lists/${row.original.monthlyListId}`}
+                href={trustHref(
+                  slug,
+                  `reconciliation/lists/${encodeURIComponent(row.original.monthlyListId)}`,
+                  accountId
+                )}
                 data-testid={`list-locked-${row.original.id}`}
               >
                 <Badge variant="neutral">
@@ -142,7 +152,7 @@ export function ReconciliationsDataTable({
             ),
         },
       ]),
-    [basePath, currency]
+    [slug, accountId, currency]
   );
 
   return (
@@ -154,7 +164,7 @@ export function ReconciliationsDataTable({
       pagination={{
         pageIndex,
         pageCount,
-        hrefFor: (index) => buildPageHref(basePath, {}, index),
+        hrefFor: (index) => buildPageHref(basePath, query, index),
       }}
       columnVisibility={false}
       stickyHeader={false}
@@ -170,12 +180,12 @@ export function ReconciliationsDataTable({
 
 export interface OpenStatementRow {
   statement: BankStatementResponse;
-  /** The trust account the statement was imported into. */
-  accountName: string;
+  /** The trust account the statement was imported into (`trustAccountLabel`). */
+  accountLabel: string;
 }
 
 interface OpenStatementsDataTableProps {
-  /** Every open statement of every trust account, as the server listed them. */
+  /** Every open statement of every open trust account, as the server listed them. */
   rows: OpenStatementRow[];
   /** MANAGE_TRUST (or admin/owner): the Discard action shows. */
   canManageTrust: boolean;
@@ -196,7 +206,7 @@ export function OpenStatementsDataTable({ rows, canManageTrust }: OpenStatements
         {
           id: "accountName",
           meta: { label: "Trust Account", cellClassName: "whitespace-normal" },
-          cell: ({ row }) => row.original.accountName,
+          cell: ({ row }) => row.original.accountLabel,
         },
         {
           id: "fileName",

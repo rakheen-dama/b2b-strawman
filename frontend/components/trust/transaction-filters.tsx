@@ -1,25 +1,27 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Input } from "@b2mash/ui/input";
 
 interface TransactionFiltersProps {
   slug: string;
-  search: {
-    status?: string;
-    type?: string;
-    dateFrom?: string;
-    dateTo?: string;
-    customerId?: string;
-    projectId?: string;
-    page?: string;
-  };
+  /** The page's query: a filter change keeps every param (account and closed too) but `page`. */
+  search: Readonly<Record<string, string | undefined>>;
 }
 
 export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
   const router = useRouter();
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null);
+
+  // A pending timer holds the URL of the account it was typed on: it goes with the filters (the
+  // page mounts new ones for another account)
+  useEffect(
+    () => () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    },
+    []
+  );
 
   const navigate = useCallback(
     (overrides: Record<string, string | undefined>) => {

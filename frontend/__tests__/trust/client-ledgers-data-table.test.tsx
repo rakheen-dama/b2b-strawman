@@ -70,6 +70,8 @@ function renderTable(
       currency="ZAR"
       pageIndex={pageIndex}
       pageCount={pageCount}
+      slug="acme"
+      accountId="acc-1"
       basePath={BASE}
       query={query}
       toolbar={{ filters: <div data-testid="ledger-filters">filters</div> }}
@@ -122,8 +124,11 @@ describe("ClientLedgersDataTable (667A)", () => {
     const link = within(screen.getByTestId("ledger-row-cust-1")).getByRole("link", {
       name: "Acme Corp",
     });
-    // Built from basePath (no slug prop): the same href as before
-    expect(link).toHaveAttribute("href", "/org/acme/trust-accounting/client-ledgers/cust-1");
+    // 679B: the card opens on the account in view
+    expect(link).toHaveAttribute(
+      "href",
+      "/org/acme/trust-accounting/client-ledgers/cust-1?account=acc-1"
+    );
     expect(link).toHaveClass("text-(--button-accent)");
     expect(link).not.toHaveClass("text-teal-600");
   });

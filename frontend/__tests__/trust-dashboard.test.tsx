@@ -1225,18 +1225,23 @@ describe("TrustAccountingPage — the account in view (679A)", () => {
     expect(mockFetchTrustIntegrity).toHaveBeenCalledTimes(1);
   });
 
-  // Interim until 679B: the Transactions page still posts to the default account
-  it("offers Record Transaction on the default account only", async () => {
+  // 679B (D-65): the Transactions page opens, and posts, on the account the link names
+  it.each([["acc-1"], ["acc-b"]])(
+    "offers Record Transaction on %s, on that account",
+    async (id) => {
+      setup();
+      await renderPage({ account: id });
+      expect(hrefOf("Record Transaction")).toBe(
+        `/org/acme/trust-accounting/transactions?account=${id}`
+      );
+    }
+  );
+
+  // F-679A-14: an unbroken account name must not push the stat card past 390 px
+  it("wraps the account name in the balance hint", async () => {
     setup();
     await renderPage({ account: "acc-1" });
-    expect(hrefOf("Record Transaction")).toBe(
-      "/org/acme/trust-accounting/transactions?account=acc-1"
-    );
-    cleanup();
-
-    await renderPage({ account: "acc-b" });
-    expect(screen.getByRole("link", { name: "Client Ledgers" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Record Transaction" })).not.toBeInTheDocument();
+    expect(screen.getByText(/cashbook balance$/)).toHaveClass("wrap-anywhere");
   });
 
   it.each([

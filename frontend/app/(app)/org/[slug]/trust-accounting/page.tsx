@@ -101,7 +101,7 @@ function TrustBalanceHint({
   const balanced = isBalanced(position.difference);
   return (
     <div className="space-y-0.5">
-      <p>{`${position.accountName} cashbook balance`}</p>
+      <p className="wrap-anywhere">{`${position.accountName} cashbook balance`}</p>
       <p className="flex items-center gap-1">
         {balanced ? (
           <CheckCircle2 aria-hidden="true" className="text-success-foreground size-3 shrink-0" />
@@ -231,9 +231,8 @@ export default async function TrustAccountingPage({
                   Client Ledgers
                 </Link>
               </Button>
-              {/* Nothing is posted on a closed account. 679B removes the isDefault gate: until it
-                  converts the Transactions page, that page posts to the default account. */}
-              {!resolved.readOnly && account.isDefault && (
+              {/* Nothing is posted on a closed account */}
+              {!resolved.readOnly && (
                 <Button asChild>
                   <Link href={trustHref(slug, "transactions", account.id)}>
                     <ArrowUpRight className="mr-2 size-4" />

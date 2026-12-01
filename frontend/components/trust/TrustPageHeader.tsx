@@ -9,6 +9,8 @@ interface TrustPageHeaderProps extends Omit<PageHeaderProps, "children"> {
   allOption?: boolean;
   /** The account-scoped params removed on a switch; the switcher's own when absent. */
   paramsToDrop?: readonly string[];
+  /** Answers false to refuse a switch. Only ever passed by a client parent. */
+  confirmSwitch?: () => boolean;
 }
 
 /**
@@ -19,6 +21,7 @@ export function TrustPageHeader({
   resolved,
   allOption,
   paramsToDrop,
+  confirmSwitch,
   ...header
 }: TrustPageHeaderProps) {
   const inView = resolved.scope !== "none";
@@ -31,6 +34,7 @@ export function TrustPageHeader({
             resolved={resolved}
             allOption={allOption}
             paramsToDrop={paramsToDrop}
+            confirmSwitch={confirmSwitch}
           />
         </>
       ) : undefined}

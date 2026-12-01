@@ -185,6 +185,16 @@ describe("TrustPageHeader (679A)", () => {
     expect(nav.replace).toHaveBeenCalledWith(`${PATH}?page=3&account=acc-b`, { scroll: false });
   });
 
+  it("hands the switcher confirmSwitch (679B)", async () => {
+    const confirmSwitch = vi.fn(() => false);
+    const user = userEvent.setup();
+    render(<TrustPageHeader title="Trust" resolved={banking()} confirmSwitch={confirmSwitch} />);
+    await open(user);
+    await user.click(await screen.findByRole("option", { name: /Second Trust/ }));
+    expect(confirmSwitch).toHaveBeenCalledTimes(1);
+    expect(nav.replace).not.toHaveBeenCalled();
+  });
+
   it("no account in view but a closed one: the toggle without a chip", () => {
     render(<TrustPageHeader title="Trust" resolved={banking([X])} />);
     expect(chip()).toBeNull();

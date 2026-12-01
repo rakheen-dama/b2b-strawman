@@ -132,21 +132,19 @@ interface ActiveClientsResponse {
 }
 
 export async function fetchDashboardData(accountId: string): Promise<TrustDashboardData> {
-  const [cashbook, active, pendingApprovals, recentTransactions] = await Promise.all([
+  const [cashbook, active, recentTransactions] = await Promise.all([
     fetchCashbookBalance(accountId),
     // "Active" = distinct clients holding money in trust on any of the firm's trust accounts: on
     // each account a general balance or s86(4) money placed from it (the client-ledgers list's
     // "Non-zero balances only", D-126/D-131), each client once (D-133). Firm-wide, like the
     // Cashbook tile; the other figures here are the account's.
     api.get<ActiveClientsResponse>("/api/trust-active-clients"),
-    fetchPendingApprovals(accountId),
     fetchRecentTransactions(accountId),
   ]);
 
   return {
     totalBalance: cashbook.balance,
     activeClients: active.activeClients,
-    pendingApprovals: pendingApprovals.length,
     recentTransactions,
   };
 }

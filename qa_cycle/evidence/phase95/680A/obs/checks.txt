@@ -1,0 +1,380 @@
+== 01-empty
+PASS [1 db] nothing pending in psql :: 0
+PASS [1 api] empty page shape :: [200,0,{"size":20,"number":0,"totalElements":0,"totalPages":0}]
+PASS [1 alice empty] empty text on the page :: 1
+PASS [1 alice h1] title :: Awaiting approval
+PASS [9 alice breadcrumb] last crumb :: Awaiting approval
+FAIL [9 alice nav pos] directly after Transactions :: {"want":"Transactions"}
+FAIL [9 alice nav active] the only active trust entry on the page :: {"got":[],"want":["Awaiting approval"]}
+FAIL [9 alice nav on transactions] approvals entry not active on Transactions :: {"got":[],"want":["Transactions"]}
+PASS [9 alice palette] 'approvals' finds the entry first :: Awaiting approval
+PASS [9 alice palette go] Enter opens the page :: http://localhost:3001/org/e2e-test-org/trust-accounting/approvals
+PASS [1 alice panel] panel: empty text, no subtitle :: [1,1,null]
+PASS [1 alice panel link] View all -> the page :: /org/e2e-test-org/trust-accounting/approvals
+PASS [1 alice alert] the old alert section is gone :: 0
+PASS [8 alice home] 0 and the link :: ["0","/org/e2e-test-org/trust-accounting/approvals"]
+PASS [1 alice ?page=99] empty text, no error :: 1
+PASS [1 alice ?page=abc] empty text, no error :: 1
+PASS [1 alice ?page=-3] empty text, no error :: 1
+PASS [1 alice ?page=1&page=2] empty text, no error :: 1
+PASS [1 bob empty] empty text on the page :: 1
+PASS [1 bob h1] title :: Awaiting approval
+PASS [9 bob breadcrumb] last crumb :: Awaiting approval
+FAIL [9 bob nav pos] directly after Transactions :: {"want":"Transactions"}
+FAIL [9 bob nav active] the only active trust entry on the page :: {"got":[],"want":["Awaiting approval"]}
+FAIL [9 bob nav on transactions] approvals entry not active on Transactions :: {"got":[],"want":["Transactions"]}
+PASS [9 bob palette] 'approvals' finds the entry first :: Awaiting approval
+PASS [9 bob palette go] Enter opens the page :: http://localhost:3001/org/e2e-test-org/trust-accounting/approvals
+PASS [1 bob panel] panel: empty text, no subtitle :: [1,1,null]
+PASS [1 bob panel link] View all -> the page :: /org/e2e-test-org/trust-accounting/approvals
+PASS [1 bob alert] the old alert section is gone :: 0
+PASS [8 bob home] 0 and the link :: ["0","/org/e2e-test-org/trust-accounting/approvals"]
+PASS [1 bob ?page=99] empty text, no error :: 1
+PASS [1 bob ?page=abc] empty text, no error :: 1
+PASS [1 bob ?page=-3] empty text, no error :: 1
+PASS [1 bob ?page=1&page=2] empty text, no error :: 1
+PASS [1 carol empty] empty text on the page :: 1
+PASS [1 carol h1] title :: Awaiting approval
+PASS [9 carol breadcrumb] last crumb :: Awaiting approval
+FAIL [9 carol nav pos] directly after Transactions :: {"want":"Transactions"}
+FAIL [9 carol nav active] the only active trust entry on the page :: {"got":[],"want":["Awaiting approval"]}
+FAIL [9 carol nav on transactions] approvals entry not active on Transactions :: {"got":[],"want":["Transactions"]}
+PASS [9 carol palette] 'approvals' finds the entry first :: Awaiting approval
+PASS [9 carol palette go] Enter opens the page :: http://localhost:3001/org/e2e-test-org/trust-accounting/approvals
+PASS [1 carol panel] panel: empty text, no subtitle :: [1,1,null]
+PASS [1 carol panel link] View all -> the page :: /org/e2e-test-org/trust-accounting/approvals
+PASS [1 carol alert] the old alert section is gone :: 0
+PASS [1 carol ?page=99] empty text, no error :: 1
+PASS [1 carol ?page=abc] empty text, no error :: 1
+PASS [1 carol ?page=-3] empty text, no error :: 1
+PASS [1 carol ?page=1&page=2] empty text, no error :: 1
+== 01b-nav
+PASS [9 alice pos] directly after Transactions, to /approvals :: ["Transactions","/approvals",8]
+PASS [9 alice active] only it is active on the page :: ["Awaiting approval"]
+PASS [9 alice active on transactions] approvals entry not active :: false
+PASS [9 alice active on dashboard] approvals entry not active :: false
+PASS [9 alice active on client-ledgers] approvals entry not active :: false
+PASS [9 alice click] the entry opens the page :: /org/e2e-test-org/trust-accounting/approvals
+PASS [9 bob pos] directly after Transactions, to /approvals :: ["Transactions","/approvals",8]
+PASS [9 bob active] only it is active on the page :: ["Awaiting approval"]
+PASS [9 bob active on transactions] approvals entry not active :: false
+PASS [9 bob active on dashboard] approvals entry not active :: false
+PASS [9 bob active on client-ledgers] approvals entry not active :: false
+PASS [9 bob click] the entry opens the page :: /org/e2e-test-org/trust-accounting/approvals
+PASS [9 carol pos] directly after Transactions, to /approvals :: ["Transactions","/approvals",8]
+PASS [9 carol active] only it is active on the page :: ["Awaiting approval"]
+PASS [9 carol active on transactions] approvals entry not active :: false
+PASS [9 carol active on dashboard] approvals entry not active :: false
+PASS [9 carol active on client-ledgers] approvals entry not active :: false
+PASS [9 carol click] the entry opens the page :: /org/e2e-test-org/trust-accounting/approvals
+== 02-fixtures
+PASS [f1] C closed :: CLOSED
+== 03-core
+PASS [7 zero] nothing elsewhere -> no line :: null
+PASS [1 db] two awaiting approval, right accounts :: ["PAYMENT:AWAITING_APPROVAL:Obs B Trust","PAYMENT:AWAITING_APPROVAL:Mathebula & Partners Trust Account","2"]
+PASS [1 api] total and refs, same date: raised order :: [2,["PAY-B1","PAY-A1"]]
+PASS [1 head] columns :: ["date","account","type","client","matter","reference","amount","recorded by","approval","actions"]
+PASS [1 rows] account label, client, matter, ref, recorder, status :: [["Obs B Trust · ••••2222","Payment","Beta Holdings","Beta Matter","PAY-B1","Bob Admin","Needs approval"],["Mathebula & Partners Trust Account · ••••6789","Payment","Acme
+PASS [1 enabled] Alice: both Approve enabled, no reason :: [[false,false],0]
+PASS [8 home] home 2 :: 2
+PASS [8 rec] Open reconciliation keeps the default account :: aeff4265-d10a-44ed-87f5-04163a2fe4f0
+PASS [1 panel] subtitle and refs :: ["2 across 2 accounts",["PAY-B1","PAY-A1"]]
+PASS [7 line Mathebula & Partners Trust Account · ••••6789] 1 more elsewhere :: 1 more awaiting approval on other accounts · View all
+PASS [7 href Mathebula & Partners Trust Account · ••••6789] to the page :: /org/e2e-test-org/trust-accounting/approvals
+PASS [7 line Obs B Trust · ••••2222] 1 more elsewhere :: 1 more awaiting approval on other accounts · View all
+PASS [7 href Obs B Trust · ••••2222] to the page :: /org/e2e-test-org/trust-accounting/approvals
+PASS [7 switch] switching keeps the filter and the line :: ["Mathebula & Partners Trust Account · ••••6789","1 more awaiting approval on other accounts · View all",true]
+PASS [7 click] View all opens the page :: 2
+PASS [4 bob PAY-B1] Approve disabled with title and visible, described reason; Reject enabled :: [true,"A different member must approve this transaction.","A different member must approve this transaction.",true]
+PASS [4 bob PAY-A1] Approve disabled with title and visible, described reason; Reject enabled :: [true,"A different member must approve this transaction.","A different member must approve this transaction.",true]
+PASS [4 bob api] server refuses the recorder :: {"status":400,"title":"Self-approval not allowed","detail":"The transaction recorder cannot be the sole approver. A different member with APPROVE_TRUST_PAYMENT capability must approve this tra
+PASS [2 page list] row left without a reload :: ["PAY-A1"]
+PASS [2 B moves] B cashbook and Beta on B -1500.25, A unchanged :: {"cashA":55603,"cashB":65709.75,"acmeA":50000,"betaA":5000,"acmeB":40000,"betaB":24499.75}
+PASS [2 status] APPROVED :: PAYMENT:APPROVED:Obs B Trust
+PASS [2 home soft] home count follows in soft navigation :: 1
+PASS [2 panel soft] panel follows :: ["1 across 1 account",["PAY-A1"]]
+== 03b-panel
+PASS [2 chip] B in view :: Obs B Trust · ••••2222
+PASS [2 tile A before] A tile 1 :: 1
+PASS [2 tile B before] the Pending Approvals tile is B's own :: 0
+PASS [2 A moves] A cashbook and Acme on A -2000, B unchanged :: {"cashA":53603,"cashB":65709.75,"acmeA":48000,"betaA":5000,"acmeB":40000,"betaB":24499.75}
+PASS [2 panel empty] panel empties without a reload :: [1,null,"Obs B Trust · ••••2222"]
+PASS [2 tile A] A tile :: 0
+== 04-dual
+PASS [8 home 0] home 0 after both approvals :: 0
+PASS [7 none] no line :: null
+PASS [3 api modes] mode by the account's own rule :: [["D-1500","DUAL",null],["D-999","SINGLE",null],["D-1000","DUAL",null],["D2-100","DUAL",null],["D2-200","DUAL",null]]
+PASS [3 bob D-1500] recorder Bob :: ["Needs approval","Approve",false,null,true]
+PASS [3 bob D-999] recorder Bob :: ["Needs approval","Approve",true,"A different member must approve this transaction.",true]
+PASS [3 bob D-1000] recorder Bob :: ["Needs approval","Approve",false,null,true]
+PASS [3 bob D2-100] recorder Bob :: ["Needs approval","Approve",false,null,true]
+PASS [3 alice after first] second approval needed; Alice disabled with the reason :: ["Needs a second approval","Approved by you",true,"A different member must give the second approval",true]
+PASS [3 nothing posted] cashbook unchanged, still AWAITING :: [20000,"PAYMENT:AWAITING_APPROVAL:Obs D Dual Threshold"]
+PASS [3 server] server refuses the same approver :: {"status":400,"title":"Duplicate approver","detail":"Second approver must be different from the first approver"}
+PASS [3 api first] first approver named :: Alice Owner
+PASS [3 bob sees] second approval, enabled for Bob :: ["Needs a second approval","Approve",false,null,true]
+PASS [3 approved] row gone, posted on D :: [false,"PAYMENT:APPROVED:Obs D Dual Threshold",1500]
+PASS [3 D2 bob] Bob recorder + first approver :: ["Needs a second approval","Approved by you",true,"A different member must give the second approval",true]
+PASS [3 panel] subtitle :: 4 across 2 accounts
+PASS [3 D2 alice on panel] enabled for Alice :: ["Needs a second approval","Approve",false,null,true]
+PASS [3 D2 done] APPROVED; subtitle followed :: ["PAYMENT:APPROVED:Obs D2 Dual Always","3 across 2 accounts"]
+PASS [3 D-999] one approval is enough :: PAYMENT:APPROVED:Obs D Dual Threshold
+PASS [4 blank] blank reason keeps the dialog and the row :: [true,"PAYMENT:AWAITING_APPROVAL:Obs D Dual Threshold"]
+PASS [4 reject] row gone without a reload, REJECTED, nothing posted :: [false,"PAYMENT:REJECTED:Obs D Dual Threshold",17500.01]
+PASS [4 reason] reason stored :: obs: wrong payee
+PASS [3 A-3 alice] first approval does not count in single mode :: ["Needs approval","Approve",false,null,true]
+PASS [3 A-3 bob] recorder refused in single mode :: ["Needs approval","Approve",true,"A different member must approve this transaction.",true]
+PASS [3 A-3 approve] server agrees :: PAYMENT:APPROVED:Obs D2 Dual Always
+PASS [3 end] nothing pending :: ["0",1]
+== 05-first-run
+FAIL [1 eight] eight rows, psql eight :: {"got":[6,"6"],"want":[8,"8"]}
+FAIL [1 order] oldest first :: {"got":["20 Nov 2026","21 Nov 2026","22 Nov 2026","23 Nov 2026","24 Nov 2026","25 Nov 2026"],"want":["18 Nov 2026","19 Nov 2026","20 Nov 2026","21 Nov 2026","22 Nov 2026","23 Nov 2026","24 Nov 2026","25 Nov 20
+FAIL [1 accounts] right account each :: {"got":["Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Mathebula & Partners
+FAIL [1 never] transfer legs and the deposit are not listed :: {"got":true,"want":false}
+FAIL [1 no client] 86(3), Fund, allocation: em dash in Client and Matter :: {"got":2,"want":3}
+FAIL [1 panel] 5 rows, subtitle counts all :: {"got":["6 across 2 accounts",5],"want":["8 across 2 accounts",5]}
+FAIL [8 home] 8 :: {"got":"6","want":"8"}
+FAIL [7 Mathe plain] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Mathe &type=PAYMENT] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Mathe &dateFrom=2026-11-24] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Mathe &dateFrom=2026-01-01&dateTo=2026-01-02] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Mathe &page=3] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs B plain] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs B &type=PAYMENT] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs B &dateFrom=2026-11-24] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs B &dateFrom=2026-01-01&dateTo=2026-01-02] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs B &page=3] n of other accounts whatever else is filtered :: {"got":"3 more awaiting approval on other accounts · View all","want":"4 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs D] all eight elsewhere :: {"got":"6 more awaiting approval on other accounts · View all","want":"8 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs C] all eight elsewhere :: {"got":"6 more awaiting approval on other accounts · View all","want":"8 more awaiting approval on other accounts · View all"}
+FAIL [7 Obs L] all eight elsewhere :: {"got":"6 more awaiting approval on other accounts · View all","want":"8 more awaiting approval on other accounts · View all"}
+PASS [7 status=RECORDED] no line without the filter :: null
+PASS [7 status=APPROVED] no line without the filter :: null
+PASS [7 no status] no line without the filter :: null
+PASS [6 mask approvals] no full account number in the HTML :: []
+PASS [6 mask dashboard] no full account number in the HTML :: []
+PASS [6 mask transactions] no full account number in the HTML :: []
+PASS [6 mask home] home :: []
+PASS [6 mask home html] none :: []
+PASS [6 mask net] none in any HTML / RSC / JSON answer :: []
+PASS [6 mask api] API body :: []
+PASS [1 approve Unidentified deposit paid to the Fund] APPROVED :: APPROVED
+PASS [1 approve Unidentified deposit allocated] APPROVED :: APPROVED
+PASS [1 approve Reversal] APPROVED :: APPROVED
+PASS [1 approve Fee transfer] APPROVED :: APPROVED
+PASS [1 approve Refund] APPROVED :: APPROVED
+PASS [1 approve Payment] APPROVED :: APPROVED
+FAIL [1 cash] A -(101+103+301 or 302+1000), B -(102+104+1000); allocation moves no cash :: {"got":[505,206],"want":[1505,1206]}
+PASS [1 end] nothing pending :: 0
+== 05-producers
+PASS [1 eight] eight rows, psql eight :: [8,"8"]
+PASS [1 order] oldest first :: ["18 Nov 2026","19 Nov 2026","20 Nov 2026","21 Nov 2026","22 Nov 2026","23 Nov 2026","24 Nov 2026","25 Nov 2026"]
+PASS [1 accounts] right account each :: ["Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Obs B Trust · ••••2222","Mathebula & Partners Trust 
+PASS [1 never] transfer legs and the deposit are not listed :: false
+PASS [1 no client] 86(3), Fund, allocation: em dash in Client and Matter :: 3
+PASS [1 panel] 5 rows, subtitle counts all :: ["8 across 2 accounts",5]
+PASS [8 home] 8 :: 8
+PASS [7 Mathe plain] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Mathe &type=PAYMENT] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Mathe &dateFrom=2026-11-24] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Mathe &dateFrom=2026-01-01&dateTo=2026-01-02] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Mathe &page=3] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Obs B plain] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Obs B &type=PAYMENT] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Obs B &dateFrom=2026-11-24] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Obs B &dateFrom=2026-01-01&dateTo=2026-01-02] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Obs B &page=3] n of other accounts whatever else is filtered :: 4 more awaiting approval on other accounts · View all
+PASS [7 Obs D] all eight elsewhere :: 8 more awaiting approval on other accounts · View all
+PASS [7 Obs C] all eight elsewhere :: 8 more awaiting approval on other accounts · View all
+PASS [7 Obs L] all eight elsewhere :: 8 more awaiting approval on other accounts · View all
+PASS [7 status=RECORDED] no line without the filter :: null
+PASS [7 status=APPROVED] no line without the filter :: null
+PASS [7 no status] no line without the filter :: null
+PASS [6 mask approvals] no full account number in the HTML :: []
+PASS [6 mask dashboard] no full account number in the HTML :: []
+PASS [6 mask transactions] no full account number in the HTML :: []
+PASS [6 mask home html] none :: []
+PASS [6 mask net] none in any HTML / RSC / JSON answer :: []
+PASS [6 mask api] API body :: []
+PASS [1 approve Placed in section 86(3) investment] APPROVED :: APPROVED
+PASS [1 approve Placed in section 86(4) investment] APPROVED :: APPROVED
+PASS [1 approve Unidentified deposit paid to the Fund] APPROVED :: APPROVED
+PASS [1 approve Unidentified deposit allocated] APPROVED :: APPROVED
+PASS [1 approve Reversal] APPROVED :: APPROVED
+PASS [1 approve Fee transfer] APPROVED :: APPROVED
+PASS [1 approve Refund] APPROVED :: APPROVED
+PASS [1 approve Payment] APPROVED :: APPROVED
+PASS [1 cash] A -(101+103+301 or 302+1000), B -(102+104+1000); allocation moves no cash :: [1506,1206]
+PASS [1 end] nothing pending :: 0
+== 06-refusals
+PASS [6 closed] matter closed :: CLOSED
+PASS [6 toast payment] exact text, error toast :: ["This matter is closed. Reopen it to post trust money to it.","error"]
+PASS [6 stays payment] row stays, nothing inline, nothing posted :: [true,0,"26:72471.25",64505.75]
+PASS [6 toast allocation] exact text, error toast :: ["This matter is closed. Reopen it to post trust money to it.","error"]
+PASS [6 stays allocation] row stays, nothing inline, nothing posted :: [true,0,"26:72471.25",64505.75]
+PASS [6 enabled again] Approve is enabled again :: false
+PASS [6 reject payment] gone, REJECTED, nothing posted :: [false,"PAYMENT:REJECTED:Obs B Trust",64505.75]
+PASS [6 reject allocation] gone, REJECTED, nothing posted :: [false,"UNIDENT_ALLOC_OUT:REJECTED:Obs B Trust",64505.75]
+PASS [5 carol page] rows, no Actions column, no button :: [3,9,0]
+PASS [5 carol panel] panel lists, no buttons :: ["3 across 2 accounts",3,false,0]
+PASS [5 carol approve] 403 :: {"status":403,"title":"Access denied","detail":"Insufficient permissions for this operation"}
+PASS [5 carol reject] 403 :: {"status":403,"title":"Access denied","detail":"Insufficient permissions for this operation"}
+PASS [5 carol api read] 200, 3 :: [3]
+PASS [5 carol link] Reference opens the row's account with the filter :: ["c76cd605-242f-447c-82c8-9d8adc921eda","AWAITING_APPROVAL"]
+PASS [5 carol back] Back returns :: approvals
+PASS [6 stale before] first tab still shows the row :: true
+PASS [6 stale toast] server text :: Transaction must be in AWAITING_APPROVAL status to be approved
+PASS [6 stale list] list refreshed, one posting :: [false,true,"1"]
+PASS [6 reject refused] refusal inside the open dialog (A-14) :: [true,1]
+PASS [6 double] posted once :: ["PAYMENT:APPROVED:Obs B Trust",12]
+PASS [6 panel stale] toast + panel refreshed to empty :: [1,null]
+PASS [6 cover] refused, row stays :: PAYMENT:AWAITING_APPROVAL:Mathebula & Partners Trust Account
+PASS [iso] the other firm sees none; the id is 404 there :: [0,404]
+PASS [6 mask actions] no full account number in the server action answers :: []
+PASS [end] nothing pending :: 0
+== 07-paging
+PASS [9 p1] 20 rows oldest first = psql order :: ["PQ-019","PQ-018","PQ-017","PQ-016","PQ-015","PQ-014","PQ-013","PQ-012","PQ-011","PQ-010","PQ-009","PQ-008","PQ-007","PQ-006","PQ-005","PQ-004","PQ-003","PQ-023","PQ-002","PQ-022"]
+PASS [9 pager] Page 1 of 2 :: Page 1 of 2
+PASS [9 p2] 3 rows :: [["PQ-001","PQ-021","PQ-020"],"Page 2 of 2"]
+PASS [9 prev] page 1 :: 20
+PASS [9 back] Back: page 2 :: [3,"Page 2 of 2"]
+PASS [9 ?page=99] redirect to the last page :: ["1","Page 2 of 2"]
+PASS [9 ?page=2] redirect to the last page :: ["1","Page 2 of 2"]
+PASS [9 ?page=abc] no error page :: Page 1 of 2
+PASS [9 ?page=-1] no error page :: Page 1 of 2
+PASS [9 ?page=1.7] no error page :: Page 2 of 2
+PASS [9 ?page=99999999999999999999] no error page :: Page 2 of 2
+PASS [9 panel] 5 rows, subtitle counts all :: [["PQ-019","PQ-018","PQ-017","PQ-016","PQ-015"],"23 across 2 accounts"]
+PASS [9 panel link] View all :: 20
+PASS [9 panel next] next five, 22 :: [["PQ-018","PQ-017","PQ-016","PQ-015","PQ-014"],"22 across 2 accounts"]
+PASS [9 p2 now] 2 rows on page 2 :: ["PQ-021","PQ-020"]
+PASS [9 p2 one] 1 row, still page 2 :: [["PQ-020"],"Page 2 of 2"]
+FAIL [9 last row] lands on page 1 with 20 rows :: {"got":[20,"0"],"want":[20,null]}
+PASS [9 p2 again] 1 row :: 1
+FAIL [9 last row reject] lands on page 1 :: {"got":[20,"0"],"want":[20,null]}
+FAIL [9 stale last] toast, then page 1 :: {"got":[20,"0"],"want":[20,null]}
+PASS [9 count] 105 :: 105
+PASS [9 api ?size=100] rows, size, total, pages :: [100,100,105,2]
+PASS [9 api ?size=1000] rows, size, total, pages :: [100,100,105,2]
+PASS [9 api ] rows, size, total, pages :: [20,20,105,6]
+PASS [9 api ?size=1] rows, size, total, pages :: [1,1,105,105]
+PASS [9 api ?page=99] rows, size, total, pages :: [0,20,105,6]
+PASS [9 sort] client sort ignored :: true
+PASS [9 unique] 105 distinct ids = psql order :: true
+PASS [9 panel 105] over 100: no account count (A-8) :: 105 awaiting approval
+PASS [9 home 105] home :: 105
+PASS [9 line 105] n = psql :: 53 more awaiting approval on other accounts · View all
+PASS [9 p6] Page 6 of 6, 5 rows :: ["Page 6 of 6",5]
+== 08-widths
+PASS [11 B light 1440 approvals] no page-level sideways scroll :: true
+PASS [11 B light 1440 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 1078
+PASS [11 B light 1440 approvals axe] no violation :: []
+PASS [11 B light 1440 dashboard] no page-level sideways scroll :: true
+PASS [11 B light 1440 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 1078
+PASS [11 B light 1440 dashboard axe] no violation :: []
+PASS [11 B light 1440 transactions] no page-level sideways scroll :: true
+PASS [11 B light 1440 home] row inside, no sideways scroll
+PASS [11 B light 1280 approvals] no page-level sideways scroll :: true
+PASS [11 B light 1280 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 918
+PASS [11 B light 1280 dashboard] no page-level sideways scroll :: true
+PASS [11 B light 1280 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 918
+PASS [11 B light 1280 transactions] no page-level sideways scroll :: true
+PASS [11 B light 1024 approvals] no page-level sideways scroll :: true
+PASS [11 B light 1024 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 662
+PASS [11 B light 1024 dashboard] no page-level sideways scroll :: true
+PASS [11 B light 1024 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 662
+PASS [11 B light 1024 transactions] no page-level sideways scroll :: true
+PASS [11 B light 390 approvals] no page-level sideways scroll :: true
+PASS [11 B light 390 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 308
+PASS [11 B light 390 approvals axe] no violation :: []
+PASS [11 B light 390 dashboard] no page-level sideways scroll :: true
+PASS [11 B light 390 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 308
+PASS [11 B light 390 dashboard axe] no violation :: []
+PASS [11 B light 390 transactions] no page-level sideways scroll :: true
+PASS [11 B light 390 home] row inside, no sideways scroll
+PASS [11 B dark 1440 approvals] no page-level sideways scroll :: true
+PASS [11 B dark 1440 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 1086
+PASS [11 B dark 1440 approvals axe] no violation :: []
+PASS [11 B dark 1440 dashboard] no page-level sideways scroll :: true
+PASS [11 B dark 1440 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 1086
+PASS [11 B dark 1440 dashboard axe] no violation :: []
+PASS [11 B dark 1440 transactions] no page-level sideways scroll :: true
+PASS [11 B dark 1440 home] row inside, no sideways scroll
+PASS [11 B dark 1280 approvals] no page-level sideways scroll :: true
+PASS [11 B dark 1280 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 926
+PASS [11 B dark 1280 dashboard] no page-level sideways scroll :: true
+PASS [11 B dark 1280 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 926
+PASS [11 B dark 1280 transactions] no page-level sideways scroll :: true
+PASS [11 B dark 1024 approvals] no page-level sideways scroll :: true
+PASS [11 B dark 1024 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 670
+PASS [11 B dark 1024 dashboard] no page-level sideways scroll :: true
+PASS [11 B dark 1024 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 670
+PASS [11 B dark 1024 transactions] no page-level sideways scroll :: true
+PASS [11 B dark 390 approvals] no page-level sideways scroll :: true
+PASS [11 B dark 390 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 171px of 308
+PASS [11 B dark 390 approvals axe] no violation :: []
+PASS [11 B dark 390 dashboard] no page-level sideways scroll :: true
+PASS [11 B dark 390 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 171px of 308
+PASS [11 B dark 390 dashboard axe] no violation :: []
+PASS [11 B dark 390 transactions] no page-level sideways scroll :: true
+PASS [11 B dark 390 home] row inside, no sideways scroll
+PASS [11 A light 1440 approvals] no page-level sideways scroll :: true
+PASS [11 A light 1440 approvals buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 40 outside; actions sticky 115px of 1078
+PASS [11 A light 1440 approvals axe] no violation :: []
+PASS [11 A light 1440 dashboard] no page-level sideways scroll :: true
+PASS [11 A light 1440 dashboard buttons] every Approve / Reject inside the table frame without scrolling :: 0 of 10 outside; actions sticky 115px of 1078
+PASS [11 A light 1440 dashboard axe] no violation :: []
+PASS [11 A light 1440 transactions] no page-level sideways scroll :: true
+PASS [11 A light 1440 home] row inside, no sideways scroll
+PASS [11 kb approve] Enter approves :: APPROVED
+== 09-gates-races
+PASS [10 no cap api] 403 :: 403
+PASS [10 no cap page] not found, no rows :: [0,true]
+PASS [10 no cap panel] no panel :: 0
+PASS [10 no cap nav] no entry :: 0
+PASS [10 no cap palette] not offered :: []
+PASS [10 approver] VIEW + APPROVE: Actions, enabled :: ["ACTIONS",false]
+PASS [10 approver acts] approved by Carol :: Carol Member
+PASS [8 firm viewer home] VIEW_TRUST without approving sees the firm count :: 20
+PASS [10 restored] Carol is Member again :: Member
+PASS [6 dialog] dialog and text kept :: half typed
+PASS [6 both left] the row approved elsewhere leaves with the refresh :: [false,false]
+FAIL [3 simultaneous] two different approvers -> APPROVED once :: {"got":["PAYMENT:AWAITING_APPROVAL:Obs D Dual Threshold",""],"want":["PAYMENT:APPROVED:Obs D Dual Threshold","t"]}
+FAIL [3 both lists] gone for both :: {"got":[true,true],"want":[false,false]}
+PASS [10 closed row] Closed badge, Approve disabled with the reason, Reject enabled :: [1,true,"Trust account is closed",true]
+FAIL [10 closed api] server refuses :: {"got":[400,"Insufficient trust balance for Beta Holdings as at 1 November 2026. Available: R0,00, Requested: R5,00"],"want":[400,"Trust account is closed"]}
+PASS [10 closed reject] rejected :: ["REJECTED",false]
+== 10-followup
+FAIL [11 1920] the Approval column (first / second) is visible at 1920 without scrolling
+PASS [3 simultaneous] two different approvers at once -> APPROVED, posted once :: ["PAYMENT:APPROVED:Obs D Dual Threshold","t",1100]
+PASS [3 both] gone for both after a reload :: [false,false]
+PASS [6 inline] Transactions: refusal inline, no toast :: 0
+== 11-simultaneous
+PASS [3 SM-0-1] the member whose approval completed it sees the row leave :: {"second":1,"L":[false,false]}
+PASS [3 SM-0-2] the member whose approval completed it sees the row leave :: {"second":0,"L":[false,false]}
+PASS [3 SM-0-3] the member whose approval completed it sees the row leave :: {"second":1,"L":[false,false]}
+PASS [3 SM-0-4] the member whose approval completed it sees the row leave :: {"second":1,"L":[false,false]}
+PASS [3 SM-0-5] the member whose approval completed it sees the row leave :: {"second":0,"L":[false,false]}
+PASS [3 SM-0-6] the member whose approval completed it sees the row leave :: {"second":1,"L":[false,false]}
+PASS [3 SM-400-1] the member whose approval completed it sees the row leave :: {"second":1,"L":[true,false]}
+PASS [3 SM-400-2] the member whose approval completed it sees the row leave :: {"second":1,"L":[true,false]}
+PASS [3 SM-400-3] the member whose approval completed it sees the row leave :: {"second":1,"L":[true,false]}
+PASS [3 SM-400-4] the member whose approval completed it sees the row leave :: {"second":1,"L":[true,false]}
+PASS [3 SM-400-5] the member whose approval completed it sees the row leave :: {"second":1,"L":[true,false]}
+PASS [3 SM-400-6] the member whose approval completed it sees the row leave :: {"second":1,"L":[true,false]}
+== 11b-simultaneous-loop
+PASS [3 loop] 40 simultaneous dual approvals: the completing member's list loses the row :: 0 of 40 did not
+== 12-clipped-amount
+   1024 approvals {"under":["MATTER","REFERENCE","AMOUNT","RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: "],["R 18 500,00","sees: "],["R 250 000,00","sees: "],["R 400,00","sees: "]]}
+   1024 dashboard panel {"under":["MATTER","REFERENCE","AMOUNT","RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: "],["R 18 500,00","sees: "],["R 250 000,00","sees: "],["R 400,00","sees: "]]}
+   1024 transactions {"under":["STATUS"],"out":[["R 400,00","sees: R 400,00"],["R 18 500,00","sees: R 18 500,00"]]}
+   1280 approvals {"under":["AMOUNT","RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: "],["R 18 500,00","sees: R"],["R 250 000,00","sees: R"],["R 400,00","sees: "]]}
+   1280 dashboard panel {"under":["AMOUNT","RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: "],["R 18 500,00","sees: R"],["R 250 000,00","sees: R"],["R 400,00","sees: "]]}
+   1280 transactions {"under":[],"out":[["R 400,00","sees: R 400,00"],["R 18 500,00","sees: R 18 500,00"]]}
+   1366 approvals {"under":["AMOUNT","RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: R 1 200,00"],["R 18 500,00","sees: R 18 500,00"],["R 250 000,00","sees: R 250 000,00"],["R 400,00","sees: R 400,00"]]}
+   1366 dashboard panel {"under":["AMOUNT","RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: R 1 200,00"],["R 18 500,00","sees: R 18 500,00"],["R 250 000,00","sees: R 250 000,00"],["R 400,00","sees: R 400,00"]]}
+   1366 transactions {"under":[],"out":[["R 400,00","sees: R 400,00"],["R 18 500,00","sees: R 18 500,00"]]}
+   1440 approvals {"under":["RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: R 1 200,00"],["R 18 500,00","sees: R 18 500,00"],["R 250 000,00","sees: R 250 000,00"],["R 400,00","sees: R 400,00"]]}
+   1440 dashboard panel {"under":["RECORDED BY","APPROVAL"],"out":[["R 1 200,00","sees: R 1 200,00"],["R 18 500,00","sees: R 18 500,00"],["R 250 000,00","sees: R 250 000,00"],["R 400,00","sees: R 400,00"]]}
+   1440 transactions {"under":[],"out":[["R 400,00","sees: R 400,00"],["R 18 500,00","sees: R 18 500,00"]]}
+   size 1 ms 9 10 10 11 11 11 11 11 15 19 (pending 4)
+   size 100 ms 9 9 10 10 10 11 11 12 13 21 (pending 4)

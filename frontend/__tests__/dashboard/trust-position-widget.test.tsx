@@ -209,7 +209,7 @@ describe("TrustPositionWidget", () => {
   ])("a count of %s reads %s", (approvals, shown) => {
     render(<TrustPositionWidget slug="acme" approvals={approvals} data={BALANCED} />);
     const link = screen.getByRole("link", { name: "Awaiting approval (all accounts)" });
-    expect(link.closest("dt")?.nextElementSibling).toHaveTextContent(shown);
+    expect(link.closest("dt")?.nextElementSibling).toHaveTextContent(new RegExp(`^${shown}$`));
   });
 
   it("one banking account beside an investment account: there is nothing to switch to", () => {

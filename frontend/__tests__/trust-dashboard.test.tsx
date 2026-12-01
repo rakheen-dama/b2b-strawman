@@ -141,7 +141,6 @@ function defaultDashboardData() {
   return {
     totalBalance: 125000.5,
     activeClients: 8,
-    pendingApprovals: 3,
     recentTransactions: [
       {
         id: "tx-1",

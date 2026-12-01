@@ -7,8 +7,9 @@ import type { TrustTransaction, TrustTransactionStatus } from "@/lib/types";
 
 /**
  * Cells and column metas shared by the trust transaction tables on `DataTable` — the dashboard's
- * "Recent Transactions" and the Trust › Transactions register (`TrustTransactionsTable`) and a
- * client's ledger history (`ClientHistoryDataTable`). No hooks, so both client modules import it.
+ * "Recent Transactions" and the Trust › Transactions register (`TrustTransactionsTable`), a client's
+ * ledger history (`ClientHistoryDataTable`) and what awaits approval (`PendingApprovalsTable`). No
+ * hooks, so each client module imports it.
  */
 
 /** Nothing row-typed in it, so a table of any row takes the metas below. */

@@ -35,8 +35,25 @@ interface PendingApprovalsTableProps {
   pager?: { pageIndex: number; pageCount: number; basePath: string; query: Record<string, string> };
 }
 
-/** Prose wraps (the kit cell is nowrap), over a floor that keeps it readable. */
-const PROSE = { cellClassName: "whitespace-normal wrap-anywhere", minWidth: "8rem" };
+/**
+ * Prose wraps (the kit cell is nowrap), over a floor that keeps it readable. The floors are low, so
+ * that the ten columns fit the 918 px frame of a 1280 window: Amount must never end up under the
+ * sticky Actions column, where R 250 000,00 read "R 2" beside Approve (680A OBS F-1).
+ */
+const PROSE = { cellClassName: "whitespace-normal wrap-anywhere", minWidth: "5rem" };
+
+/** Below a 62rem frame (1280 and narrower) the cells stand closer (F-1). */
+const COMPACT_CLASS = "@max-[62rem]:[&_td]:px-1 @max-[62rem]:[&_th]:px-1";
+
+/**
+ * Sticky, except on the frames where the column would lie over a part of Amount at rest (F-1). On
+ * narrower ones Amount is past the edge; on wider ones it is clear of the column.
+ */
+const ACTIONS_CLASS = cn(STICKY_ACTIONS_CLASS, "@min-[36rem]:@max-[49rem]:static");
+
+/** The buttons stack and "Approved by you" wraps, so the column stays narrow (F-1). */
+const ACTION_BUTTONS_CLASS =
+  "max-w-52 [&>div]:flex-wrap [&_button]:h-auto [&_button]:min-h-8 [&_button]:shrink [&_button]:py-1 [&_button]:whitespace-normal @max-[62rem]:[&_button]:gap-0 @max-[62rem]:[&_button]:px-2 @max-[62rem]:[&_button]:text-xs";
 
 const getRowId = (row: PendingApproval) => row.transaction.id;
 const rowTestId = (row: PendingApproval) => `pending-approval-row-${row.transaction.id}`;
@@ -75,14 +92,14 @@ export function PendingApprovalsTable({
     const base: DataTableColumn<PendingApproval>[] = defineColumns<PendingApproval>([
       {
         id: "transactionDate",
-        meta: { label: "Date" },
+        meta: { label: "Date", cellClassName: "whitespace-normal", minWidth: "3.75rem" },
         cell: ({ row }) => (
           <DateCell value={row.original.transaction.transactionDate} kind="local" />
         ),
       },
       {
         id: "account",
-        meta: { label: "Account", ...PROSE, minWidth: "9rem" },
+        meta: { label: "Account", ...PROSE, minWidth: "6rem" },
         cell: ({ row }) => (
           <span className="inline-flex flex-wrap items-center gap-1.5">
             <span className="min-w-0">{trustAccountLabel(row.original.account)}</span>
@@ -92,7 +109,7 @@ export function PendingApprovalsTable({
       },
       {
         id: "type",
-        meta: REGISTER_TYPE_META,
+        meta: { ...REGISTER_TYPE_META, minWidth: "6rem" },
         cell: ({ row }) => <RegisterType transaction={row.original.transaction} />,
       },
       {
@@ -107,7 +124,7 @@ export function PendingApprovalsTable({
       },
       {
         id: "reference",
-        meta: referenceMeta(true),
+        meta: { ...referenceMeta(true), minWidth: "5rem" },
         cell: ({ row }) => (
           <Link
             href={trustHref(slug, "transactions", row.original.account.id, {
@@ -132,14 +149,14 @@ export function PendingApprovalsTable({
       },
       {
         id: "recordedBy",
-        meta: { label: "Recorded by", ...PROSE, minWidth: "6rem" },
-        cell: ({ row }) => row.original.recordedByName ?? <EmptyCell />,
+        meta: { label: "Recorded by", ...PROSE, headerClassName: "whitespace-normal" },
+        cell: ({ row }) => row.original.recordedByName || <EmptyCell />,
       },
       {
         id: "approval",
-        meta: { label: "Approval", cellClassName: "whitespace-normal", minWidth: "8rem" },
+        meta: { label: "Approval", cellClassName: "whitespace-normal", minWidth: "5rem" },
         cell: ({ row }) => (
-          <Badge variant="warning" className="shrink whitespace-normal">
+          <Badge variant="warning" className="shrink rounded-md whitespace-normal">
             {firstApproverOf(row.original) ? "Needs a second approval" : "Needs approval"}
           </Badge>
         ),
@@ -153,13 +170,12 @@ export function PendingApprovalsTable({
         enableHiding: false,
         meta: {
           label: "Actions",
-          headerClassName: STICKY_ACTIONS_CLASS,
-          cellClassName: cn(STICKY_ACTIONS_CLASS, "whitespace-normal"),
+          headerClassName: ACTIONS_CLASS,
+          cellClassName: cn(ACTIONS_CLASS, "whitespace-normal"),
         },
         cell: ({ row }) => (
-          // Capped, and the button row may wrap, so the sticky column stays narrow
           <div
-            className="max-w-52 [&>div]:flex-wrap"
+            className={ACTION_BUTTONS_CLASS}
             data-testid={`approval-actions-${row.original.transaction.id}`}
           >
             <ApprovalBadge
@@ -189,16 +205,20 @@ export function PendingApprovalsTable({
     tableTestId: "pending-approvals-table",
   };
 
-  return pager ? (
-    <DataTable
-      {...shared}
-      pagination={{
-        pageIndex: pager.pageIndex,
-        pageCount: pager.pageCount,
-        hrefFor: (index) => buildPageHref(pager.basePath, pager.query, index),
-      }}
-    />
-  ) : (
-    <DataTable {...shared} pageSize={null} />
+  return (
+    <div className={COMPACT_CLASS}>
+      {pager ? (
+        <DataTable
+          {...shared}
+          pagination={{
+            pageIndex: pager.pageIndex,
+            pageCount: pager.pageCount,
+            hrefFor: (index) => buildPageHref(pager.basePath, pager.query, index),
+          }}
+        />
+      ) : (
+        <DataTable {...shared} pageSize={null} />
+      )}
+    </div>
   );
 }

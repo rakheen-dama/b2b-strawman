@@ -879,7 +879,6 @@ export interface PendingApproval {
 export interface TrustDashboardData {
   totalBalance: number;
   activeClients: number;
-  pendingApprovals: number;
   recentTransactions: TrustTransaction[];
 }
 

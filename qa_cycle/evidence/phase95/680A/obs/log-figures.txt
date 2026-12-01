@@ -1,0 +1,31 @@
+backend log, Tue Dec  1 18:30:36 SAST 2026
+lines:      588
+level ERROR: 2
+"@timestamp":"2026-12-01T16:17:04.360468509Z" "logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler" "message":"Unhandled exception "message":"could not execute batch [Batch entry 0 insert into trust_investments (account_number,accrued_interest_at_take_on,created chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate "@timestamp":"2026-12-01T16:17:04.384519259Z" "logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler" "message":"Unhandled exception "message":"could not execute batch [Batch entry 0 insert into trust_investments (account_number,accrued_interest_at_take_on,created chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate chk_trust_invest_rate
+WARN loggers:
+   5 "logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"
+   2 "logger":"io.b2mash.b2b.b2bstrawman.invoice.InvoiceCreationService"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.notification.NotificationService"
+  40 "logger":"io.b2mash.b2b.b2bstrawman.portal.PortalEmailService"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.template.PdfConversionService"
+   2 "logger":"io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.idempotency.TrustIdempotencyInterceptor"
+   3 "logger":"org.apache.pdfbox.pdmodel.font.FileSystemFontProvider"
+  64 "logger":"org.apache.pdfbox.pdmodel.font.PDType1Font"
+   8 "logger":"org.hibernate.orm.jdbc.error"
+   1 "logger":"org.springframework.aop.framework.CglibAopProxy"
+   6 "logger":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker"
+HTTP 5xx seen by scripts: grep below
+05-first-run.log
+frontend log:
+   1 ✓ Running next.config took 1.1ms
+   1 ✓ Ready in 0ms
+   1 ▲ Next.js 16.3.8
+   1 }
+   1 Failed to fetch trust accounts: Error [ApiError]: Insufficient permissions for this operation
+   1 - Network:       http://0.0.0.0:3000
+   1 - Local:         http://localhost:3000
+   1   }
+   1   status: 403,
+   1   detail: {
+   1     title: 'Access denied'
+   1     status: 403,

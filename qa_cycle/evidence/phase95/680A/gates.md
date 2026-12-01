@@ -13,7 +13,10 @@ Node v20.11.1, `rm -rf .next` first. Frontend figures are of the final code (aft
 | `pnpm format:check` | 0 | exit 0 |
 | `pnpm test` (full) | 582 files; 6162 passed, 2 skipped | exit 0; **584 files; 6244 passed, 2 skipped** |
 | `pnpm build` | 0 | exit 0; route `/org/[slug]/trust-accounting/approvals` |
-| OBS (680.5) | — | **pending (orchestrator): not yet PASS** |
+| OBS (680.5) | — | run on 15269ba10 (`obs/README.md`): all checks PASS but 11 (F-1 MEDIUM: Amount cut beside Approve). F-1 fixed and measured again: PASS; F-2, F-3, F-4 LOW → `found.md` F-680A-8 … -10. Deferred items as listed there |
+| Reviews | — | first round: both reviewers APPROVE @15269ba10, CodeRabbit no actionable findings. Fix round: the MEDIUM both named (orphaned per-account read) and OBS F-1; delta review pending |
+| Fix round, frontend (`rm -rf .next` first) | 584 files; 6244 passed, 2 skipped | lint 0 errors, typecheck 0, format:check 0, full vitest exit 0: **584 files; 6245 passed, 2 skipped**; build 0. Backend untouched |
+| Fix round, red first | — | old table: 2 cases fail; old `fetchDashboardData`: 5 cases fail |
 | E2E-LEGAL | — | not in this slice (M-6, next checkpoint 681A); `sidebar-navigation.spec.ts` edited, not run |
 
 Wire JSON (ADR-365): regenerated on purpose; two records (`PendingApprovalAccount`, `PendingApprovalResponse`) and one enum (`TrustApprovalMode`) added, nothing else changed.

@@ -95,7 +95,11 @@ describe("PendingApprovalsTable — the rows", () => {
         matterName: null,
         recordedByName: null,
       }),
+      // A member without a name: the resolver answers ""
+      pendingApproval("noname", { recordedByName: "" }),
     ]);
+    const noname = screen.getByTestId("pending-approval-row-noname").querySelectorAll("td");
+    expect(noname[7]).toHaveTextContent(/^—$/);
     expect(row("alloc").getByText("To Dlamini Holdings — Erf 1182: deposit")).toBeInTheDocument();
     const cells = screen.getByTestId("pending-approval-row-alloc").querySelectorAll("td");
     expect(cells[3]).toHaveTextContent(/^—/);
@@ -113,6 +117,34 @@ describe("PendingApprovalsTable — the rows", () => {
       "href",
       "/org/acme/trust-accounting/transactions?account=acc-a&status=AWAITING_APPROVAL"
     );
+  });
+
+  // OBS F-1: Amount was cut under the sticky Actions column. jsdom has no layout: the widths were
+  // measured in a browser (`qa_cycle/evidence/phase95/680A/obs/13-*`); this pins what carries them.
+  it("the columns are low enough for a 918 px frame, and Actions never lies over an amount", () => {
+    renderTable([pendingApproval("p")]);
+    const heads = screen.getAllByRole("columnheader");
+    const cells = [...screen.getByTestId("pending-approval-row-p").querySelectorAll("td")];
+    const floors = ["3.75rem", "6rem", "6rem", "5rem", "5rem", "5rem", "", "5rem", "5rem", ""];
+    expect(heads.map((h) => h.style.minWidth)).toEqual(floors);
+    expect(cells.map((c) => c.style.minWidth)).toEqual(floors);
+    cells.forEach((cell, i) => {
+      // Amount alone never wraps, and no column is hidden at any width (X3)
+      expect(cell).toHaveClass(i === 6 ? "whitespace-nowrap" : "whitespace-normal");
+      expect(cell).not.toHaveClass("hidden");
+    });
+    for (const actions of [heads[9], cells[9]]) {
+      expect(actions).toHaveClass("sticky", "@min-[36rem]:@max-[49rem]:static");
+    }
+    expect(heads[7]).toHaveClass("whitespace-normal");
+    expect(screen.getByTestId("approval-actions-p")).toHaveClass(
+      "[&>div]:flex-wrap",
+      "[&_button]:whitespace-normal",
+      "@max-[62rem]:[&_button]:px-2"
+    );
+    expect(
+      screen.getByRole("table").closest('[data-slot="data-table"]')!.parentElement
+    ).toHaveClass("@max-[62rem]:[&_td]:px-1", "@max-[62rem]:[&_th]:px-1");
   });
 
   it("the pager's links keep the query", () => {

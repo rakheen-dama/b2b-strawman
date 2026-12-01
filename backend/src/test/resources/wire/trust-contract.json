@@ -15,6 +15,37 @@
     "TrustTransactionType.Reversal" : [ "IMMEDIATE", "NEEDS_APPROVAL", "PAIR", "VIA_PAIR", "OWNER", "NONE" ]
   },
   "records" : {
+    "AccountBalance" : [ {
+      "name" : "trustAccountId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "accountName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountNumberLast4",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountType",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType"
+    }, {
+      "name" : "status",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus"
+    }, {
+      "name" : "isPrimary",
+      "type" : "boolean"
+    }, {
+      "name" : "generalBalance",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "investedBalance",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "totalHeld",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "lastTransactionDate",
+      "type" : "java.time.LocalDate"
+    } ],
     "AdjustmentEntry" : [ {
       "name" : "transactionId",
       "type" : "java.util.UUID"
@@ -264,6 +295,31 @@
     }, {
       "name" : "updatedAt",
       "type" : "java.time.Instant"
+    } ],
+    "ClientTrustBalances" : [ {
+      "name" : "clientId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "asAt",
+      "type" : "java.time.LocalDate"
+    }, {
+      "name" : "currency",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accounts",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService$AccountBalance>"
+    }, {
+      "name" : "generalTotal",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "investedTotal",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "totalHeld",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "accountsHolding",
+      "type" : "int"
     } ],
     "CloseBlocker" : [ {
       "name" : "kind",
@@ -572,6 +628,31 @@
       "name" : "expectedPrimaryId",
       "type" : "java.util.UUID"
     } ],
+    "MatterAccountBalance" : [ {
+      "name" : "trustAccountId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "accountName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountNumberLast4",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "clientId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "clientName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "generalBalance",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "investedBalance",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "totalHeld",
+      "type" : "java.math.BigDecimal"
+    } ],
     "MatterBalance" : [ {
       "name" : "matterId",
       "type" : "java.util.UUID"
@@ -581,6 +662,19 @@
     }, {
       "name" : "balance",
       "type" : "java.math.BigDecimal"
+    } ],
+    "MatterTrustBalanceResponse" : [ {
+      "name" : "matterId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "balance",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "currency",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accounts",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.dto.MatterTrustBalanceResponse$MatterAccountBalance>"
     } ],
     "MonthlyListResponse" : [ {
       "name" : "id",

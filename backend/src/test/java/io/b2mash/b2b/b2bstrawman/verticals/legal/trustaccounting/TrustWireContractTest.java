@@ -14,8 +14,10 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustInte
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.creditor.TrustInterestMemoService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.creditor.UnidentifiedDepositService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.dto.MatterTrustBalanceResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLinePostingService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService;
@@ -59,7 +61,8 @@ import tools.jackson.databind.json.JsonMapper;
  * trust-creditor list (summary, one list with its creditor lines and the entries made after the
  * lock) and the reconciliation's {@code monthlyListId}; 650B the at-source memo record and its save
  * request; 652C the body of calculate and complete (the statement the wizard reviewed); 679A the
- * dashboard account refs; 680A the pending approval and its account.
+ * dashboard account refs; 680A the pending approval and its account; 681A the client's balances per
+ * account and the matter balance with its account rows.
  *
  * <p>The actual is always written to {@code target/wire/trust-contract.actual.json}. Regenerate
  * ONLY deliberately with {@code -Dtrust.contract.update=true}; the PR that does so must say why in
@@ -134,7 +137,12 @@ class TrustWireContractTest {
           TrustPositionResponse.TrustAccountRef.class,
           // 680A: one transaction awaiting approval and the account it is on
           PendingApprovalResponse.class,
-          PendingApprovalResponse.PendingApprovalAccount.class);
+          PendingApprovalResponse.PendingApprovalAccount.class,
+          // 681A: the client's balances per account, and the matter balance's account rows
+          ClientTrustBalancesService.ClientTrustBalances.class,
+          ClientTrustBalancesService.AccountBalance.class,
+          MatterTrustBalanceResponse.class,
+          MatterTrustBalanceResponse.MatterAccountBalance.class);
 
   private static final String UPDATE_FLAG = "trust.contract.update";
   private static final Path SNAPSHOT = Path.of("src/test/resources/wire/trust-contract.json");

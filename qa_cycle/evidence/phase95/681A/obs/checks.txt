@@ -1,0 +1,698 @@
+== 01-one-account
+   A {"id":"58f16b37-a149-49b6-95c8-3e95cd5c6a94","accountName":"Mathebula & Partners Trust Account","bankName":"Standard Bank","branchCode":"051001","accountNumber":"…","accountType":"GENERAL","investmentBasis":null,"se
+PASS [4 one acct tab] Dlamini Holdings: headline = psql sum :: R 142 000,00
+PASS [4 one acct rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 142 000,00","Total held in trust":"R 142 000,00","closed":false}]
+PASS [4 one acct api] API = psql :: [142000,142000,0,1,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",142000,0]]]
+PASS [4 one acct tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 142 000,00","LA"]
+PASS [4 no chooser] one open account: no chooser, three actions :: [0,0,["Record Deposit","Record Payment","Fee Transfer"]]
+   place 201 {"id":"08334ca4-94f2-49f8-a74e-f7668e44f58e","trustAccountId":"58f16b37-a149-49b6-95c8-3e95cd5c6a94","investmentAccountId":"5de77a41-3e84-45ec-9cef-149901c246b7","investmentAccountName":"Obs I4 Invest","clie
+PASS [8 placement pending (client) tab] Dlamini Holdings: headline = psql sum :: R 142 000,00
+PASS [8 placement pending (client) rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 142 000,00","Total held in trust":"R 142 000,00","closed":false
+PASS [8 placement pending (client) api] API = psql :: [142000,142000,0,1,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",142000,0]]]
+PASS [8 placement pending (matter) tab] headline = psql sum = matterBalance :: ["R 142 000,00",142000]
+PASS [8 placement pending (matter) rows] rows account x client = psql :: [{"label":"LA","client":null,"General balance":"R 142 000,00","Total held in trust":"R 142 000,00"}]
+PASS [8 placement pending (matter) api] API balance = Σ accounts.totalHeld = psql :: [142000,142000]
+PASS [8 placement approved (matter) tab] headline = psql sum = matterBalance :: ["R 142 000,00",142000]
+PASS [8 placement approved (matter) rows] rows account x client = psql :: [{"label":"LA","client":null,"General balance":"R 42 000,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 142 000,00"}]
+PASS [8 placement approved (matter) api] API balance = Σ accounts.totalHeld = psql :: [142000,142000]
+PASS [8 unchanged] matter balance the same, General -> Invested on the funding account A :: [142000,142000,[["LA","R 42 000,00","R 100 000,00"]]]
+PASS [4 invested tab] Dlamini Holdings: headline = psql sum :: R 142 000,00
+PASS [4 invested rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 42 000,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 142
+PASS [4 invested api] API = psql :: [142000,42000,100000,1,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",42000,100000]]]
+PASS [4 invested tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 142 000,00","LA"]
+PASS [4 headline] headline includes invested; breakdown still there; last transaction :: ["R 142 000,00","Last transaction: 2026/11/10"]
+   card: Trust Balance | Funds Held | Total held in trust | R 142 000,00 | LA | View ledger | General balance | R 42 000,00 | Invested (section 86(4)) | R 100 000,00 | Total held in trust | R 142 000,00 | Deposits | R 14
+PASS [4 no chooser 2] an investment account is no posting account :: 0
+PASS [4 dialog] Into: A :: Into: LA
+PASS [5 empty tab] Empty Client: headline = psql sum :: R 0,00
+PASS [5 empty rows] Empty Client: rows = psql per account, order, Closed badge :: []
+PASS [5 empty api] API = psql :: [0,0,0,0,[]]
+PASS [5 empty] R 0,00, No Funds, no rows, actions :: ["R 0,00",["No Funds"],0,["Record Deposit","Record Payment","Fee Transfer"],["Trust balance","R 0,00"]]
+   matter tile ["Trust balance","R 142 000,00"]
+== 02-fixtures
+PASS [f1] C closed :: CLOSED
+== 02b-fixtures
+   link 201
+   foreign provision 201
+== 03-core
+PASS [2 tab] Dlamini Holdings: headline = psql sum :: R 149 500,00
+PASS [2 rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 42 000,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 142 000,00",
+PASS [2 api] API = psql :: [149500,49500,100000,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",42000,100000],["3a6b1878-ef88-4640-bd97-f4175da045f5",7500,0]]]
+PASS [1 tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 149 500,00","Across 2 accounts","LA: R 142 000,00","Obs B Trust · ••••2222: R 7 500,00"]
+PASS [1 tile literal] tile :: ["Trust balance","R 149 500,00","Across 2 accounts","LA: R 142 000,00","Obs B Trust · ••••2222: R 7 500,00"]
+PASS [2 literal] tab :: ["R 149 500,00",[["R 42 000,00","R 100 000,00","R 142 000,00"],["R 7 500,00",null,"R 7 500,00"]]]
+PASS [2 breakdown] no one-account breakdown with two rows; last transaction = latest of both :: [0,"Last transaction: 2026/11/10",["Funds Held"]]
+PASS [2 links] View ledger text, accessible name, href :: [["View ledger","View ledger, LA","/org/e2e-test-org/trust-accounting/client-ledgers/a1bf7d6e-c98d-49ea-9b2b-4e08b4e796b9?account=58f16b37-a149-49b6-95c8-3e95cd5c
+PASS [2 api keys] wire key order :: [["clientId","asAt","currency","accounts","generalTotal","investedTotal","totalHeld","accountsHolding"],["trustAccountId","accountName","accountNumberLast4","accountType","status","isP
+PASS [1 ledger card Mathe] card names the account and shows the same figures :: ["LA",true,true]
+   Back to Client Ledgers | Dlamini Holdings | Client ledger detail and transaction history | From | To | Print Statement | LA | Trust account | LA | Show closed accounts | Trust Balance | R 42 000,00 | Plus R 100 000,00
+PASS [1 back 0] Back: same headline and default account :: ["R 149 500,00","LA"]
+PASS [1 ledger card Obs B] card names the account and shows the same figures :: ["Obs B Trust · ••••2222",true,true]
+   Back to Client Ledgers | Dlamini Holdings | Client ledger detail and transaction history | From | To | Print Statement | Obs B Trust · ••••2222 | Trust account | Obs B Trust · ••••2222 | Show closed accounts | Trust B
+PASS [1 back 1] Back: same headline and default account :: ["R 149 500,00","LA"]
+   ?asAt=2026-11-04 200 [["Mathebul",142000,0,"2026-11-02"]] total 142000 asAt 2026-11-04
+   ?asAt=2026-11-09 200 [["Mathebul",142000,0,"2026-11-02"],["Obs B Tr",7500,0,"2026-11-05"]] total 149500 asAt 2026-11-09
+   ?asAt=2026-10-01 200 [] total 0 asAt 2026-10-01
+   ?activitySince=2026-11-08 200 [["Mathebul",42000,100000,"2026-11-10"],["Obs B Tr",7500,0,"2026-11-05"]] total 149500 asAt null
+   ?asAt=nope 400 {"detail":"Parameter 'asAt' should be of type LocalDate","instance":"/api/clients/a1bf7d6e-c98d-49ea-9b2b-4e08b4e796b9/trust-balances","status":400,"title":"Invalid parameter value"} total undefined asA
+   ?asAt=2026-11-30&activitySince=2026-12-31 200 [["Mathebul",42000,100000,"2026-11-10"],["Obs B Tr",7500,0,"2026-11-05"]] total 149500 asAt 2026-11-30
+PASS [3 preselected] A (largest) :: LA
+PASS [3 label] label and help :: ["Trust account","Choose the account the money goes into or comes out of."]
+PASS [3 options] open banking accounts only (no I4, no closed C), no full number :: ["LA","Obs B Trust · ••••2222","Obs S Section 86 · ••••9999"]
+PASS [3 role] combobox by its label :: 1
+PASS [3 into B] dialog line :: Into: Obs B Trust · ••••2222
+   combos [["trust-deposit-customer-trigger","Dlamini Holdings",true],["trust-deposit-matter-trigger","Loading matters...",false]]
+PASS [3 dep closed] dialog closes
+PASS [3 posted B] row on B, Dlamini :: ["Obs B Trust | Dlamini Holdings | Dlamini Matter | DEPOSIT | 250.25 | RECORDED"]
+PASS [3 after dep tab] Dlamini Holdings: headline = psql sum :: R 149 750,25
+PASS [3 after dep rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 42 000,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 14
+PASS [3 after dep api] API = psql :: [149750.25,49750.25,100000,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",42000,100000],["3a6b1878-ef88-4640-bd97-f4175da045f5",7750.25,0]]]
+PASS [3 after dep (no reload) tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 149 750,25","Across 2 accounts","LA: R 142 000,00","Obs B Trust · ••••2222: R 7 750,25"]
+PASS [3 stays B] the pick stands :: Obs B Trust · ••••2222
+PASS [3 from A] dialog line :: From: LA
+PASS [3 pay closed] 
+PASS [3 pay] awaits on A :: ["Mathebula & Partners Trust Account | Dlamini Holdings | Dlamini Matter | PAYMENT | 1000.00 | AWAITING_APPROVAL"]
+PASS [3 pay pending tab] Dlamini Holdings: headline = psql sum :: R 149 750,25
+PASS [3 pay pending rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 42 000,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 
+PASS [3 pay pending api] API = psql :: [149750.25,49750.25,100000,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",42000,100000],["3a6b1878-ef88-4640-bd97-f4175da045f5",7750.25,0]]]
+PASS [3 pay pending tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 149 750,25","Across 2 accounts","LA: R 142 000,00","Obs B Trust · ••••2222: R 7 750,25"]
+PASS [3 pending total] not in totals :: R 149 750,25
+PASS [3 pay approved tab] Dlamini Holdings: headline = psql sum :: R 148 750,25
+PASS [3 pay approved rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 41 000,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R
+PASS [3 pay approved api] API = psql :: [148750.25,48750.25,100000,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",41000,100000],["3a6b1878-ef88-4640-bd97-f4175da045f5",7750.25,0]]]
+PASS [3 pay approved tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 148 750,25","Across 2 accounts","LA: R 141 000,00","Obs B Trust · ••••2222: R 7 750,25"]
+PASS [3 approved total] A -1 000 :: R 148 750,25
+PASS [3 acme tab] Acme Corp: headline = psql sum :: R 9 000,00
+PASS [3 acme rows] Acme Corp: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 5 000,00","Total held in trust":"R 5 000,00","closed":false},{"label":"Obs B Trust · ••••222
+PASS [3 acme api] API = psql :: [9000,9000,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",5000,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",4000,0]]]
+PASS [3 acme tile] Acme Corp: tile = psql :: ["Trust balance","R 9 000,00","Across 2 accounts","LA: R 5 000,00","Obs B Trust · ••••2222: R 4 000,00"]
+PASS [3 acme default] A :: LA
+PASS [3 fee line] From B :: From: Obs B Trust · ••••2222
+   invoice ["SENT","b9ef219e-d0c4-408e-b628-7192ecd40e06",8625]
+   posted ["Obs B Trust | Acme Corp | Website Redesign | FEE_TRANSFER | 100.00 | AWAITING_APPROVAL"]
+PASS [3 fee] on B :: ["Obs B Trust"]
+PASS [5 OneB Client tab] OneB Client: headline = psql sum :: R 3 300,00
+PASS [5 OneB Client rows] OneB Client: rows = psql per account, order, Closed badge :: [{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 3 300,00","Total held in trust":"R 3 300,00","closed":false}]
+PASS [5 OneB Client api] API = psql :: [3300,3300,0,1,[["3a6b1878-ef88-4640-bd97-f4175da045f5",3300,0]]]
+PASS [5 OneB Client tile] OneB Client: tile = psql :: ["Trust balance","R 3 300,00","Obs B Trust · ••••2222"]
+PASS [5 OneB Client default] only money on B :: Obs B Trust · ••••2222
+PASS [5 OneB Client dialog] Into = chooser; client fixed :: ["Into: Obs B Trust · ••••2222","OneB Client"]
+PASS [5 Solo Client tab] Solo Client: headline = psql sum :: R 9 000,00
+PASS [5 Solo Client rows] Solo Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 9 000,00","Total held in trust":"R 9 000,00","closed":false}]
+PASS [5 Solo Client api] API = psql :: [9000,9000,0,1,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",9000,0]]]
+PASS [5 Solo Client tile] Solo Client: tile = psql :: ["Trust balance","R 9 000,00","LA"]
+PASS [5 Solo Client default] only money on A :: LA
+PASS [5 Solo Client dialog] Into = chooser; client fixed :: ["Into: LA","Solo Client"]
+PASS [5 Empty Client tab] Empty Client: headline = psql sum :: R 0,00
+PASS [5 Empty Client rows] Empty Client: rows = psql per account, order, Closed badge :: []
+PASS [5 Empty Client api] API = psql :: [0,0,0,0,[]]
+PASS [5 Empty Client tile] Empty Client: tile = psql :: ["Trust balance","R 0,00"]
+PASS [5 Empty Client default] nothing: the firm's default :: LA
+PASS [5 Empty Client dialog] Into = chooser; client fixed :: ["Into: LA","Empty Client"]
+PASS [5 Tie Client tab] Tie Client: headline = psql sum :: R 1 000,00
+PASS [5 Tie Client rows] Tie Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 500,00","Total held in trust":"R 500,00","closed":false},{"label":"Obs B Trust · ••••
+PASS [5 Tie Client api] API = psql :: [1000,1000,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",500,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",500,0]]]
+PASS [5 Tie Client tile] Tie Client: tile = psql :: ["Trust balance","R 1 000,00","Across 2 accounts","LA: R 500,00","Obs B Trust · ••••2222: R 500,00"]
+PASS [5 Tie Client default] tie A = B: default :: LA
+PASS [5 Tie Client dialog] Into = chooser; client fixed :: ["Into: LA","Tie Client"]
+PASS [5 TieBS Client tab] TieBS Client: headline = psql sum :: R 1 210,00
+PASS [5 TieBS Client rows] TieBS Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 10,00","Total held in trust":"R 10,00","closed":false},{"label":"Obs B Trust · ••
+PASS [5 TieBS Client api] API = psql :: [1210,1210,0,3,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",10,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",600,0],["df1b2a98-46c5-403b-be0c-24b02edc45fb",600,0]]]
+PASS [5 TieBS Client tile] TieBS Client: tile = psql :: ["Trust balance","R 1 210,00","Across 3 accounts","LA: R 10,00","Obs B Trust · ••••2222: R 600,00","Obs S Section 86 · ••••9999: R 600,00"]
+PASS [5 TieBS Client default] tie B = S above A: the default even when not tied :: LA
+PASS [5 TieBS Client dialog] Into = chooser; client fixed :: ["Into: LA","TieBS Client"]
+   OneB Trust Balance | Funds Held | Total held in trust | R 3 300,00 | Obs B Trust · ••••2222 | View ledger | General balance | R 3 300,00 | Total held in trust | R 3 300,00 | Deposits | R 3 300,00 | − | less | Payments
+PASS [4 breakdown] one row: breakdown still there, of B :: [1]
+== 04-wrong-account
+PASS [s1 Record Deposit] line :: Into: Obs B Trust · ••••2222
+PASS [s2 Record Payment] line :: From: Obs B Trust · ••••2222
+PASS [s3 Fee Transfer] line :: From: Obs B Trust · ••••2222
+PASS [s4 Record Deposit] line :: Into: Obs S Section 86 · ••••9999
+PASS [s5 Record Payment] line :: From: Obs S Section 86 · ••••9999
+PASS [s6 Fee Transfer] line :: From: Obs S Section 86 · ••••9999
+PASS [s7 Record Deposit] line :: Into: LA
+PASS [s8 Record Payment] line :: From: LA
+PASS [s9 Fee Transfer] line :: From: LA
+PASS [s10 Record Deposit] line :: Into: Obs B Trust · ••••2222
+PASS [s11 Record Payment] line :: From: Obs B Trust · ••••2222
+PASS [s12 Fee Transfer] line :: From: Obs B Trust · ••••2222
+PASS [s13 Record Deposit] line :: Into: Obs S Section 86 · ••••9999
+PASS [s14 Record Payment] line :: From: Obs S Section 86 · ••••9999
+PASS [s15 Fee Transfer] line :: From: Obs S Section 86 · ••••9999
+PASS [s post S shown] dialog shows the chooser's account and the page's client :: ["Obs S Section 86 · ••••9999","Dlamini Holdings","Obs S Section 86 · ••••9999"]
+PASS [s post S posted] posted = shown :: [["Obs S Section 86","Dlamini Holdings"]]
+PASS [s post B shown] dialog shows the chooser's account and the page's client :: ["Obs B Trust · ••••2222","Dlamini Holdings","Obs B Trust · ••••2222"]
+PASS [s post B posted] posted = shown :: [["Obs B Trust","Dlamini Holdings"]]
+PASS [s post A pay shown] dialog shows the chooser's account and the page's client :: ["LA","Dlamini Holdings","LA"]
+PASS [s post A pay posted] posted = shown :: [["Mathebula & Partners Trust Account","Dlamini Holdings"]]
+PASS [draft] fresh form on A :: ["Into: LA",""]
+   after Back chooser LA
+PASS [back shown] dialog shows the chooser's account and the page's client :: ["LA","Dlamini Holdings","LA"]
+PASS [back posted] posted = shown :: [["Mathebula & Partners Trust Account","Dlamini Holdings"]]
+PASS [back figures tab] Dlamini Holdings: headline = psql sum :: R 148 787,25
+PASS [back figures rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 41 014,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 1
+PASS [back figures api] API = psql :: [148787.25,48787.25,100000,3,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",41014,100000],["3a6b1878-ef88-4640-bd97-f4175da045f5",7762.25,0],["df1b2a98-46c5-403b-be0c-24b02edc45fb",11,0]]]
+PASS [back figures tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 148 787,25","Across 3 accounts","LA: R 141 014,00","Obs B Trust · ••••2222: R 7 762,25","Obs S Section 86 · ••••9999: R 11,00"]
+== 04b-wrong-account
+PASS [nav solo shown] dialog shows the chooser's account and the page's client :: ["LA","Solo Client","LA"]
+PASS [nav solo posted] posted = shown :: [["Mathebula & Partners Trust Account","Solo Client"]]
+PASS [nav solo tab] Solo Client: headline = psql sum :: R 9 015,00
+PASS [nav solo rows] Solo Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 9 015,00","Total held in trust":"R 9 015,00","closed":false}]
+PASS [nav solo api] API = psql :: [9015,9015,0,1,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",9015,0]]]
+   back at e2e-test-org/clients/a1bf7d6e-c98d-49ea-9b2b-4e08b4e796b9?tab=trust chooser LA
+PASS [nav back shown] dialog shows the chooser's account and the page's client :: ["LA","Dlamini Holdings","LA"]
+PASS [nav back posted] posted = shown :: [["Mathebula & Partners Trust Account","Dlamini Holdings"]]
+PASS [r0] A :: LA
+== 04c-wrong-account
+PASS [r0] A :: LA
+   dialog open after focus revalidation: true; chooser LA
+PASS [r1] dialog closed with the moved default, or still A; nothing posted by it :: ["Into: LA",true,1]
+PASS [r2 shown] dialog shows the chooser's account and the page's client :: ["Obs B Trust · ••••2222","Tie Client","Obs B Trust · ••••2222"]
+PASS [r2 posted] posted = shown :: [["Obs B Trust","Tie Client"]]
+PASS [p1] still open on S with the text :: [true,"Into: Obs S Section 86 · ••••9999","C4-PICK"]
+PASS [p2] posted on S :: [["Obs S Section 86","Tie Client"]]
+PASS [p3] pick still S :: Obs S Section 86 · ••••9999
+PASS [p4 tab] Tie Client: headline = psql sum :: R 6 135,00
+PASS [p4 rows] Tie Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 5 500,00","Total held in trust":"R 5 500,00","closed":false},{"label":"Obs B Trust · ••••2222",
+PASS [p4 api] API = psql :: [6135,6135,0,3,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",5500,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",617,0],["df1b2a98-46c5-403b-be0c-24b02edc45fb",18,0]]]
+PASS [f0] B :: Into: Obs B Trust · ••••2222
+PASS [f1] held; posted once on B as shown :: [1,[["Obs B Trust","OneB Client"]]]
+PASS [f2 tab] OneB Client: headline = psql sum :: R 53 319,00
+PASS [f2 rows] OneB Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 50 000,00","Total held in trust":"R 50 000,00","closed":false},{"label":"Obs B Trust · ••••222
+PASS [f2 api] API = psql :: [53319,53319,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",50000,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",3319,0]]]
+PASS [f2 tile] OneB Client: tile = psql :: ["Trust balance","R 53 319,00","Across 2 accounts","LA: R 50 000,00","Obs B Trust · ••••2222: R 3 319,00"]
+PASS [f3] default now A :: LA
+PASS [o1 shown] dialog shows the chooser's account and the page's client :: ["Obs B Trust · ••••2222","OneB Client","Obs B Trust · ••••2222"]
+PASS [o1 posted] posted = shown :: [["Obs B Trust","OneB Client"]]
+PASS [o2] B stays :: Obs B Trust · ••••2222
+PASS [o3] default B after reload (largest) :: Obs B Trust · ••••2222
+PASS [dbl] one row on B :: ["Obs B Trust"]
+PASS [slow1] no buttons while loading :: []
+PASS [slow2] B offered when loaded :: Obs B Trust · ••••2222
+== 04d-revalidation
+PASS [d0] default A :: LA
+PASS [d1 ran] server actions were refetched :: 4
+PASS [d1] dialog closed, chooser and rows follow, nothing posted :: [false,"Obs B Trust · ••••2222",[]]
+PASS [d1 tab] Reval Client: headline = psql sum :: R 2 600,00
+PASS [d1 rows] Reval Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 500,00","Total held in trust":"R 500,00","closed":false},{"label":"Obs B Trust · ••••2222","c
+PASS [d1 api] API = psql :: [2600,2600,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",500,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",2100,0]]]
+   body pointer-events auto aria-hidden main null
+PASS [d2] a new dialog names B, empty :: ["Into: Obs B Trust · ••••2222",""]
+PASS [p1 ran]  :: 4
+PASS [p1] open on S with the text :: [true,"Into: Obs S Section 86 · ••••9999","RV-PICK"]
+PASS [p2] on S :: [["Obs S Section 86","Reval Client"]]
+PASS [f0] A :: LA
+   refetches while held 1 (Next runs actions one after another), dialog true, chooser LA
+PASS [f1] once, on A as shown :: [1,[["Mathebula & Partners Trust Account","Reval Client"]]]
+   dialog false chooser Obs B Trust · ••••2222
+PASS [x0] Into X :: Into: Obs X Short · ••••1212
+PASS [x1] refetched; dialog closed; X not offered; default B :: [true,false,"Obs B Trust · ••••2222",false]
+== 05-matter
+PASS [6 tab] headline = psql sum = matterBalance :: ["R 18 000,00",18000]
+PASS [6 rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 000,00","Tota
+PASS [6 api] API balance = Σ accounts.totalHeld = psql :: [18000,18000]
+PASS [6 literal] rows :: ["R 18 000,00",[["LA","Joint One","R 3 000,00"],["LA","Joint Two","R 6 000,00"],["Obs B Trust · ••••2222","Joint One","R 8 000,00"],["Obs B Trust · ••••2222","Joint Two","R 1 000,00"]]]
+PASS [6 hero] hero tile = headline :: ["Trust balance","R 18 000,00"]
+FAIL [6 gate] closure gate amount :: {"got":[false,"Matter trust balance is R18 000,00. Transfer to client or office before closure."],"want":[false,"Matter trust balance is R 18 000,00. Transfer to client or office befo
+PASS [6 links] each row: its account, its client, accessible name :: [["View ledger, Joint One, LA","4c051fb8-696e-4ab6-bcea-4c7e5f3bc7db?account=58f16b37-a149-49b6-95c8-3e95cd5c6a94"],["View ledger, Joint Two, LA","630d
+PASS [6 lines] a line per client = that client's total across accounts and matters :: ["Joint One — trust balance across all matters: R 31 000,00","Joint Two — trust balance across all matters: R 7 000,00"]
+PASS [6 other matter] Joint One's other matter counts on the client, not here :: [31000,20000]
+PASS [6 client chooser] Client; first client; both offered :: ["Client",["Joint One","Joint Two"]]
+   first client Joint One
+PASS [6 default Joint One] account default = where the client's money on the matter is :: Obs B Trust · ••••2222
+FAIL [6 Joint One Record Deposit] account, client, matter of the dialog :: {"got":["Into: Obs B Trust · ••••2222","Joint One","Loading matters..."],"want":["Into: Obs B Trust · ••••2222","Joint One","Joint Matter"]}
+PASS [6 Joint One Record Payment] account, client, matter of the dialog :: ["From: Obs B Trust · ••••2222","Joint One","Joint Matter"]
+PASS [6 default Joint Two] account default = where the client's money on the matter is :: LA
+FAIL [6 Joint Two Record Deposit] account, client, matter of the dialog :: {"got":["Into: LA","Joint Two","Loading matters..."],"want":["Into: LA","Joint Two","Joint Matter"]}
+PASS [6 Joint Two Record Payment] account, client, matter of the dialog :: ["From: LA","Joint Two","Joint Matter"]
+PASS [6 default Joint One] account default = where the client's money on the matter is :: Obs B Trust · ••••2222
+PASS [6 Joint One Record Deposit] account, client, matter of the dialog :: ["Into: Obs B Trust · ••••2222","Joint One","Joint Matter"]
+PASS [6 Joint One Record Payment] account, client, matter of the dialog :: ["From: Obs B Trust · ••••2222","Joint One","Joint Matter"]
+PASS [6 default Joint Two] account default = where the client's money on the matter is :: LA
+PASS [6 Joint Two Record Deposit] account, client, matter of the dialog :: ["Into: LA","Joint Two","Joint Matter"]
+PASS [6 Joint Two Record Payment] account, client, matter of the dialog :: ["From: LA","Joint Two","Joint Matter"]
+PASS [6a shown] dialog :: ["Into: LA","Joint Two"]
+PASS [6a posted] account, client, matter in psql :: [["Mathebula & Partners Trust Account","Joint Two","Joint Matter"]]
+PASS [6a tab] headline = psql sum = matterBalance :: ["R 18 021,00",18021]
+PASS [6a rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 021,00","Tot
+PASS [6a api] API balance = Σ accounts.totalHeld = psql :: [18021,18021]
+PASS [6b shown] dialog :: ["Into: Obs B Trust · ••••2222","Joint Two"]
+PASS [6b posted] account, client, matter in psql :: [["Obs B Trust","Joint Two","Joint Matter"]]
+PASS [6c reset] client change resets the account pick :: Obs B Trust · ••••2222
+PASS [6d reset] S is not carried to Joint Two :: LA
+PASS [6e not restored] D-159 :: Obs B Trust · ••••2222
+PASS [6f shown] dialog :: ["From: Obs B Trust · ••••2222","Joint One"]
+PASS [6f posted] account, client, matter in psql :: [["Obs B Trust","Joint One","Joint Matter"]]
+PASS [6f pending tab] headline = psql sum = matterBalance :: ["R 18 043,00",18043]
+PASS [6f pending rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 021,
+PASS [6f pending api] API balance = Σ accounts.totalHeld = psql :: [18043,18043]
+PASS [6g approved tab] headline = psql sum = matterBalance :: ["R 18 020,00",18020]
+PASS [6g approved rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 021
+PASS [6g approved api] API balance = Σ accounts.totalHeld = psql :: [18020,18020]
+PASS [6g tile] hero tile follows :: ["Trust balance","R 18 020,00"]
+PASS [8 pending tab] headline = psql sum = matterBalance :: ["R 18 020,00",18020]
+PASS [8 pending rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 021,0
+PASS [8 pending api] API balance = Σ accounts.totalHeld = psql :: [18020,18020]
+PASS [8 approved tab] headline = psql sum = matterBalance :: ["R 18 020,00",18020]
+PASS [8 approved rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 021,
+PASS [8 approved api] API balance = Σ accounts.totalHeld = psql :: [18020,18020]
+PASS [8] balance unchanged; B row of Joint One split :: [true,"R 5 000,00",true]
+PASS [8 default] invested counts for the default (A-11) :: Obs B Trust · ••••2222
+   unlink 204 null
+PASS [6 unlinked tab] headline = psql sum = matterBalance :: ["R 18 020,00",18020]
+PASS [6 unlinked rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 021,
+PASS [6 unlinked api] API balance = Σ accounts.totalHeld = psql :: [18020,18020]
+PASS [6 unlinked choosers] no client chooser (one client left), its row stays :: [0,2]
+PASS [7 tab] headline = psql sum = matterBalance :: ["R 3 251,25",3251.25]
+PASS [7 rows] rows account x client = psql :: [{"label":"LA","client":null,"General balance":"R 1 250,75","Total held in trust":"R 1 250,75"},{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 2 000,50"
+PASS [7 api] API balance = Σ accounts.totalHeld = psql :: [3251.25,3251.25]
+FAIL [7 amount] gate = tab :: {"got":["R 3 251,25","Matter trust balance is R3 251,25. Transfer to client or office before closure."],"want":["R 3 251,25","Matter trust balance is R 3 251,25. Transfer to client or office
+   close 400 {"detail":"The request body could not be read or parsed","instance":"/api/matters/629d98f7-6122-406e-99c3-e03a4fef89fa/closure/close","status":400,"title":"Malformed request body"}
+PASS [7 refused] closure refused with money
+PASS [7 zeroed tab] headline = psql sum = matterBalance :: ["R 0,00",0]
+PASS [7 zeroed rows] rows account x client = psql :: []
+PASS [7 zeroed api] API balance = Σ accounts.totalHeld = psql :: [0,0]
+PASS [7 zero] R 0,00, No Funds, no rows; the gate passes :: ["R 0,00",["No Funds"],0,true,1]
+   close 200
+PASS [7 closed at zero status]  :: CLOSED
+PASS [7 closed at zero tab] headline = psql sum = matterBalance :: ["R 0,00",0]
+PASS [7 closed at zero rows] rows account x client = psql :: []
+PASS [7 closed at zero api] API balance = Σ accounts.totalHeld = psql :: [0,0]
+PASS [7 closed at zero note] note, no buttons, no choosers :: ["This matter is closed. Reopen it to post trust money to it.",[],0,0]
+   override close with money: 200
+PASS [7 closed by override status]  :: CLOSED
+PASS [7 closed by override tab] headline = psql sum = matterBalance :: ["R 88,00",88]
+PASS [7 closed by override rows] rows account x client = psql :: [{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 88,00","Total held in trust":"R 88,00"}]
+PASS [7 closed by override api] API balance = Σ accounts.totalHeld = psql :: [88,88]
+PASS [7 closed by override note] note, no buttons, no choosers :: ["This matter is closed. Reopen it to post trust money to it.",[],0,0]
+   complete 200 archive 200 {"id":"df8bbeef-a11c-4dd0-96ec-d44927827793","name":"Archived Matter","description":"obs","status":"ARCHIVED","clientId":"4eb11198-4325-4e45-af8b-234c7e3d4fab","dueDate":null,"createdBy":"b003
+PASS [7 archived status]  :: ARCHIVED
+PASS [7 archived tab] headline = psql sum = matterBalance :: ["R 77,00",77]
+PASS [7 archived rows] rows account x client = psql :: [{"label":"LA","client":null,"General balance":"R 77,00","Total held in trust":"R 77,00"}]
+PASS [7 archived api] API balance = Σ accounts.totalHeld = psql :: [77,77]
+PASS [7 archived note] note, no buttons, no choosers :: ["This matter is archived. Restore it to post trust money to it.",[],0,0]
+   close 200
+   DIALOG STILL OPEN: Record Deposit | Into: LA | Record a trust deposit from a client into the trust account. | Client | Closing Client | Matter | Race Matter | Amount | Reference | Description (Optional) | Transaction 
+PASS [7 race] server refusal in the dialog, nothing posted :: [true,[]]
+PASS [7 client tab] Closing Client: headline = psql sum :: R 165,00
+PASS [7 client rows] Closing Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 77,00","Total held in trust":"R 77,00","closed":false},{"label":"Obs B Trust · ••••22
+PASS [7 client api] API = psql :: [165,165,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",77,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",88,0]]]
+PASS [7 client tile] Closing Client: tile = psql :: ["Trust balance","R 165,00","Across 2 accounts","LA: R 77,00","Obs B Trust · ••••2222: R 88,00"]
+== 06-edges
+   409 {"detail":"2 of 9 closure gates failed.","instance":"/api/matters/929b9774-7f01-42f2-adb1-99b1d7c44ca4/closure/close","status":409,"title":"Matter closure gates failed","type":"https://kazi.app/problems/closure-ga
+PASS [7 refused] refused, matter stays open, the gate names the tab's amount :: 409
+PASS [9 before tab] Old Client: headline = psql sum :: R 600,00
+PASS [9 before rows] Old Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 200,00","Total held in trust":"R 200,00","closed":false},{"label":"Obs Old Trust · ••••31
+PASS [9 before api] API = psql :: [600,600,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",200,0],["ea404236-a81d-406d-bb37-5baa10a90465",400,0]]]
+PASS [9 default] O holds most :: Obs Old Trust · ••••3131
+PASS [9 zero row tab] Old Client: headline = psql sum :: R 200,00
+PASS [9 zero row rows] Old Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 200,00","Total held in trust":"R 200,00","closed":false},{"label":"Obs Old Trust · ••••
+PASS [9 zero row api] API = psql :: [200,200,0,1,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",200,0],["ea404236-a81d-406d-bb37-5baa10a90465",0,0]]]
+PASS [9 zero row tile] Old Client: tile = psql :: ["Trust balance","R 200,00","LA"]
+PASS [9 zero] row O with zeros stays, after A; default A; tile hint = A alone :: [[["LA","R 200,00",false],["Obs Old Trust · ••••3131","R 0,00",false]],"LA",["LA"]]
+PASS [9 offered] still offered while open :: true
+   close 200 {"id":"ea404236-a81d-406d-bb37-5baa10a90465","accountName":"Obs Old Trust","bankName":"Standard Bank","branchCode":"051001","accountNumber":"5551113131","accountType":"GENERAL","investmentBasis":null,
+PASS [9 closed tab] Old Client: headline = psql sum :: R 200,00
+PASS [9 closed rows] Old Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 200,00","Total held in trust":"R 200,00","closed":false},{"label":"Obs Old Trust · ••••31
+PASS [9 closed api] API = psql :: [200,200,0,1,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",200,0],["ea404236-a81d-406d-bb37-5baa10a90465",0,0]]]
+PASS [9 closed tile] Old Client: tile = psql :: ["Trust balance","R 200,00","LA"]
+PASS [9 closed row] Closed badge, total unchanged, not offered, link kept :: [[["LA",false,"View ledger"],["Obs Old Trust · ••••3131",true,"View ledger"]],"R 200,00",false]
+   ledger of the closed account: Obs Old Trust · ••••3131 | Closed | Back to Client Ledgers | Old Client | Client ledger detail and transaction history | From | To | Print Statement | Obs Old Trust · ••••3131 | Closed | 
+PASS [9b tab] OnlyClosed Client: headline = psql sum :: R 0,00
+PASS [9b rows] OnlyClosed Client: rows = psql per account, order, Closed badge :: [{"label":"Obs Old2 Trust · ••••4141","client":null,"General balance":"R 0,00","Total held in trust":"R 0,00","closed":true}]
+PASS [9b api] API = psql :: [0,0,0,0,[["6b8a4780-baf1-4af4-9fbd-200c22f3a7d2",0,0]]]
+PASS [9b tile] OnlyClosed Client: tile = psql :: ["Trust balance","R 0,00"]
+PASS [9b] R 0,00, No Funds, the closed row, breakdown, default account offered :: ["R 0,00",["No Funds"],[["Obs Old2 Trust · ••••4141",true]],1,"LA"]
+   Trust Balance | No Funds | Total held in trust | R 0,00 | Obs Old2 Trust · ••••4141 | Closed | View ledger | General balance | R 0,00 | Total held in trust | R 0,00 | Deposits | R 70,00 | − | less | Payments | R 70,00
+PASS [10 tab] Future Client: headline = psql sum :: R 1 000,00
+PASS [10 rows] Future Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 100,00","Total held in trust":"R 100,00","closed":false},{"label":"Obs B Trust · ••••2222","
+PASS [10 api] API = psql :: [1000,1000,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",100,0],["3a6b1878-ef88-4640-bd97-f4175da045f5",900,0]]]
+PASS [10 tile] Future Client: tile = psql :: ["Trust balance","R 1 000,00","Across 2 accounts","LA: R 100,00","Obs B Trust · ••••2222: R 900,00"]
+PASS [10 literal] the 2027-03-15 deposit counts :: ["R 1 000,00","Last transaction: 2027/03/15","Obs B Trust · ••••2222"]
+PASS [10 ledger] ledger card on B says the same :: Back to Client Ledgers | Future Client | Client ledger detail and transaction history | From | To | Print Statement | Obs B Trust · ••••2222 | Trust account | Obs B Trus
+PASS [10 matter tab] headline = psql sum = matterBalance :: ["R 1 000,00",1000]
+PASS [10 matter rows] rows account x client = psql :: [{"label":"LA","client":null,"General balance":"R 100,00","Total held in trust":"R 100,00"},{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 900,0
+PASS [10 matter api] API balance = Σ accounts.totalHeld = psql :: [1000,1000]
+FAIL [10 matter tile] tile and gate :: {"got":[["Trust balance","R 1 000,00"],false],"want":[["Trust balance","R 1 000,00"],true]}
+   asAt today: 100
+PASS [10 ui] the tab that recorded a future deposit shows it :: ["R 1 033,00",1]
+   calculate 200 complete 200 {"id":"b807faf3-0fb2-45cc-8449-e75140c2c6bf","trustAccountId":"556da733-eb34-4e6b-a793-09c39849393b","periodEnd":"2026-10-31","bankStatementId":"0b71c675-18b1-4326-9aca-76443c47d94c","bankBa
+PASS [13 locked] accounts read :: [["Obs R Locked","2026-10-31"]]
+PASS [13 Obs R L Record Deposit 2026-10-15] warning of the chosen account :: ["Into: Obs R Locked · ••••5151",1]
+PASS [13 Mathebu Record Deposit 2026-10-15] warning of the chosen account :: ["Into: LA",0]
+PASS [13 Obs R L Record Payment 2026-10-31] warning of the chosen account :: ["From: Obs R Locked · ••••5151",1]
+PASS [13 Obs R L Record Deposit 2026-11-01] warning of the chosen account :: ["Into: Obs R Locked · ••••5151",0]
+PASS [13 Obs B T Record Payment 2026-10-15] warning of the chosen account :: ["From: Obs B Trust · ••••2222",0]
+PASS [13 Obs R L Record Deposit 2026-10-15] warning of the chosen account :: ["Into: Obs R Locked · ••••5151",1]
+   DIALOG STILL OPEN: Record Deposit | Into: Obs Z Two Tabs · ••••6161 | Record a trust deposit from a client into the trust account. | Client | Lock Client | Matter | Lock Matter | Amount | Reference | Description (Opti
+PASS [14] server refusal in the dialog, nothing posted :: [1,[]]
+PASS [14 after] reload: Z gone :: false
+== 07-roles-mask
+PASS [10 gate] closure gate = tab (R 1 033,00) :: Matter trust balance is R1 033,00. Transfer to client or office before closure.
+   carol trust caps ["VIEW_TRUST"]
+PASS [11 carol client] figures, rows, no chooser, no buttons :: ["R 148 787,25",3,0,[]]
+PASS [11 carol tile] Dlamini Holdings: tile = psql :: ["Trust balance","R 148 787,25","Across 3 accounts","LA: R 141 014,00","Obs B Trust · ••••2222: R 7 762,25","Obs S Section 86 · ••••9999: R 11,00"]
+   add 201 lead 204 null
+   lead
+PASS [11 carol lead tab] headline = psql sum = matterBalance :: ["R 18 020,00",18020]
+PASS [11 carol lead rows] rows account x client = psql :: [{"label":"LA","client":"Joint One","General balance":"R 3 000,00","Total held in trust":"R 3 000,00"},{"label":"LA","client":"Joint Two","General balance":"R 6 0
+PASS [11 carol lead api] API balance = Σ accounts.totalHeld = psql :: [18020,18020]
+PASS [11 carol lead] lead without MANAGE_TRUST: rows, lines, no choosers, no buttons (A-10) :: [0,0,[],2]
+PASS [11 carol post] server 403 :: {"status":403,"title":"Access denied","detail":"Insufficient permissions for this operation"}
+PASS [11 bob] admin: as Alice :: ["LA",["Record Deposit","Record Payment","Fee Transfer"]]
+   assign 200
+PASS [11 no cap api] 403 :: {"status":403,"title":"Access denied","detail":"Insufficient permissions for this operation"}
+PASS [11 no cap matter api] 403 :: {"status":403,"title":"Access denied","detail":"Insufficient permissions for this operation"}
+PASS [11 no cap unknown] 403 before 404 :: {"status":403,"title":"Access denied","detail":"Insufficient permissions for this operation"}
+PASS [11 no cap clients] locked text, no figure, no tile, no trust read :: ["Trust details are not available",0,[],null,false]
+PASS [11 no cap matters] locked text, no figure, no tile, no trust read :: ["Trust details are not available",0,[],null,false]
+   server actions on the tab: 2
+   assign 200
+   MANAGE_TRUST member, matter lead: [1,1,["Record Deposit","Record Payment","Fee Transfer"]]
+   MANAGE_TRUST member, not admin, client page: [0,[]] (F-681A-6)
+   assign 200
+PASS [11 no session] 401 :: [401,401]
+PASS [11 unknown] 404 Client not found :: {"status":404,"title":"Client not found","detail":"No client found with id 11111111-2222-4333-8444-555555555555"}
+PASS [11 malformed] 400 :: 400
+PASS [11 foreign client] other organisation: 404 :: {"status":404,"title":"Client not found","detail":"No client found with id a1bf7d6e-c98d-49ea-9b2b-4e08b4e796b9"}
+PASS [11 foreign matter] 404 :: {"status":404,"title":"Matter not found","detail":"No matter found with id 31d37771-b887-4dc1-9ea8-e3b5951b513d"}
+PASS [11 their client here] 404 :: {"status":404,"title":"Client not found","detail":"No client found with id 9ebcc436-0bb1-4f1f-9b67-1a42b3659244"}
+PASS [11 their own] 200, empty :: [[]]
+PASS [5 firm without account] empty text, no tile, no actions :: [1,null,[]]
+   nomod: patch 200 profile null modules ["information_requests","bulk_billing"]
+PASS [11 module off] 403 Module not enabled :: {"status":403,"title":"Module not enabled","detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features."}
+   {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/clients/4822e16f-cc6f-4f62-9d7c-a4fd9f1830da/trust-balances","status":403,"title":"Module 
+PASS [11 module off unknown] 403 before 404 :: {"status":403,"title":"Module not enabled","detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features."}
+   matter 400 {"detail":"Cannot create matter for client in PROSPECT lifecycle status","instance":"/api/matters","status":400,"title":"Lifecycle action blocked"}
+PASS [11 module off page] no Trust tab content, no tile :: [0,null]
+   10 numbers
+   128 bodies; with a full number: [["POST","/org/e2e-test-org/clients/a1bf7d6e-c98d-49ea-9b2b-4e08b4e796","[]","0:{\"a\":\"$@1\",\"f\":\"\",\"q\":\"?tab=trust\",\"i\":false,\"b\":\"v1j3dMf3"],["POST","/org/e2e-test-org/
+PASS [12 html rsc] no full number in HTML, RSC, DOM :: []
+PASS [12 actions] only the accounts action (XC-2) carries one :: 2
+PASS [12 api] two endpoints: no full number :: []
+== 08-widths
+PASS [16 light 1440 client L] no sideways page scroll :: true
+PASS [16 light 1440 client L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,1408],"out":[],"ch":[[1078,true]],"dd":[],"over":0} dark=false
+FAIL [16 light 1440 client L axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/02</p>","Element has insufficient col
+PASS [16 light 1440 client L tiles axe] no violation in the hero tiles :: []
+PASS [16 light 1440 client L tile] tile content inside :: [true,0]
+   tile {"box":[576,838,230],"over":0,"out":0}
+PASS [16 light 1440 matter L] no sideways page scroll :: true
+PASS [16 light 1440 matter L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[304,1384],"out":[],"ch":[[590,false],[1030,true]],"dd":[],"over":0} dark=false
+PASS [16 light 1440 matter L axe] no violation in the card :: []
+PASS [16 light 1440 client closed acct] no sideways page scroll :: true
+PASS [16 light 1440 client closed acct card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,1408],"out":[],"ch":[[355,false]],"dd":[],"over":0} dark=false
+FAIL [16 light 1440 client closed acct axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/26</p>","Element has insuff
+FAIL [16 light 1024 client L] no sideways page scroll :: {"got":false,"want":true}
+   1235 > 1024
+PASS [16 light 1024 client L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,992],"out":[],"ch":[[662,true]],"dd":[],"over":0} dark=false
+FAIL [16 light 1024 client L axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/02</p>","Element has insufficient col
+PASS [16 light 1024 client L tiles axe] no violation in the hero tiles :: []
+PASS [16 light 1024 client L tile] tile content inside :: [true,0]
+   tile {"box":[642,971,214],"over":0,"out":0}
+PASS [16 light 1024 matter L] no sideways page scroll :: true
+PASS [16 light 1024 matter L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[304,968],"out":[],"ch":[[590,false],[614,true]],"dd":[],"over":0} dark=false
+PASS [16 light 1024 matter L axe] no violation in the card :: []
+PASS [16 light 1024 client closed acct] no sideways page scroll :: true
+PASS [16 light 1024 client closed acct card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,992],"out":[],"ch":[[355,false]],"dd":[],"over":0} dark=false
+FAIL [16 light 1024 client closed acct axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/26</p>","Element has insuff
+FAIL [16 light 390 client L] no sideways page scroll :: {"got":false,"want":true}
+   971 > 390
+PASS [16 light 390 client L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[16,374],"out":[],"ch":[[308,true]],"dd":[],"over":0} dark=false
+FAIL [16 light 390 client L axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/02</p>","Element has insufficient colo
+PASS [16 light 390 client L tiles axe] no violation in the hero tiles :: []
+FAIL [16 light 390 client L tile] tile content inside :: {"got":[false,0],"want":[true,0]}
+   tile {"box":[201,353,326],"over":24,"out":0}
+FAIL [16 light 390 client L list] open list inside the screen :: {"got":[true,true,0,false],"want":[true,true,0,true]}
+   list [10,380,390,0,971]
+PASS [16 light 390 client L dialog] dialog names L, inside the screen :: ["Into: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888",true]
+FAIL [16 light 390 matter L] no sideways page scroll :: {"got":false,"want":true}
+   609 > 390
+FAIL [16 light 390 matter L card] nothing outside the card, amounts whole :: {"got":[[],[],false],"want":[[],[],true]}
+   {"card":[32,358],"out":[],"ch":[[276,true],[276,true]],"dd":[],"over":199} dark=false
+PASS [16 light 390 matter L axe] no violation in the card :: []
+PASS [16 light 390 client closed acct] no sideways page scroll :: true
+PASS [16 light 390 client closed acct card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[16,374],"out":[],"ch":[[308,true]],"dd":[],"over":0} dark=false
+FAIL [16 light 390 client closed acct axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/26</p>","Element has insuffi
+PASS [16 dark 1440 client L] no sideways page scroll :: true
+PASS [16 dark 1440 client L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,1416],"out":[],"ch":[[1086,true]],"dd":[],"over":0} dark=true
+FAIL [16 dark 1440 client L axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/02</p>","Element has insufficient colo
+PASS [16 dark 1440 client L tiles axe] no violation in the hero tiles :: []
+PASS [16 dark 1440 client L tile] tile content inside :: [true,0]
+   tile {"box":[578,842,230],"over":0,"out":0}
+PASS [16 dark 1440 matter L] no sideways page scroll :: true
+PASS [16 dark 1440 matter L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[304,1392],"out":[],"ch":[[590,false],[1038,true]],"dd":[],"over":0} dark=true
+PASS [16 dark 1440 matter L axe] no violation in the card :: []
+PASS [16 dark 1440 client closed acct] no sideways page scroll :: true
+PASS [16 dark 1440 client closed acct card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,1416],"out":[],"ch":[[355,false]],"dd":[],"over":0} dark=true
+FAIL [16 dark 1440 client closed acct axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/26</p>","Element has insuffi
+FAIL [16 dark 1024 client L] no sideways page scroll :: {"got":false,"want":true}
+   1235 > 1024
+PASS [16 dark 1024 client L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,1000],"out":[],"ch":[[670,true]],"dd":[],"over":0} dark=true
+FAIL [16 dark 1024 client L axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/02</p>","Element has insufficient colo
+PASS [16 dark 1024 client L tiles axe] no violation in the hero tiles :: []
+PASS [16 dark 1024 client L tile] tile content inside :: [true,0]
+   tile {"box":[646,979,214],"over":0,"out":0}
+PASS [16 dark 1024 matter L] no sideways page scroll :: true
+PASS [16 dark 1024 matter L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[304,976],"out":[],"ch":[[590,false],[622,true]],"dd":[],"over":0} dark=true
+PASS [16 dark 1024 matter L axe] no violation in the card :: []
+PASS [16 dark 1024 client closed acct] no sideways page scroll :: true
+PASS [16 dark 1024 client closed acct card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[280,1000],"out":[],"ch":[[355,false]],"dd":[],"over":0} dark=true
+FAIL [16 dark 1024 client closed acct axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/26</p>","Element has insuffi
+FAIL [16 dark 390 client L] no sideways page scroll :: {"got":false,"want":true}
+   971 > 390
+PASS [16 dark 390 client L card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[16,374],"out":[],"ch":[[308,true]],"dd":[],"over":0} dark=true
+FAIL [16 dark 390 client L axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/02</p>","Element has insufficient color
+PASS [16 dark 390 client L tiles axe] no violation in the hero tiles :: []
+FAIL [16 dark 390 client L tile] tile content inside :: {"got":[false,0],"want":[true,0]}
+   tile {"box":[201,353,326],"over":24,"out":0}
+FAIL [16 dark 390 client L list] open list inside the screen :: {"got":[true,true,0,false],"want":[true,true,0,true]}
+   list [10,380,390,0,971]
+PASS [16 dark 390 client L dialog] dialog names L, inside the screen :: ["Into: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888",true]
+FAIL [16 dark 390 matter L] no sideways page scroll :: {"got":false,"want":true}
+   609 > 390
+FAIL [16 dark 390 matter L card] nothing outside the card, amounts whole :: {"got":[[],[],false],"want":[[],[],true]}
+   {"card":[32,358],"out":[],"ch":[[276,true],[276,true]],"dd":[],"over":199} dark=true
+PASS [16 dark 390 matter L axe] no violation in the card :: []
+PASS [16 dark 390 client closed acct] no sideways page scroll :: true
+PASS [16 dark 390 client closed acct card] nothing outside the card, amounts whole :: [[],[],true]
+   {"card":[16,374],"out":[],"ch":[[308,true]],"dd":[],"over":0} dark=true
+FAIL [16 dark 390 client closed acct axe] no violation in the card :: {"got":[["color-contrast","serious",1,"<p class=\"text-xs text-slate-400 dark:text-slate-500\">Last transaction: 2026/11/26</p>","Element has insuffic
+   [["A","View ledger, Joint One, LA",true],["A","View ledger, Joint Two, LA",true],["A","View ledger, Joint One, Obs B Trust · ••••2222",true],["A","View ledger, Joint Two, Obs B Trust · ••••2222",true],["BUTTON","trust
+PASS [16 kb order] links, client chooser, account chooser, buttons; focus visible :: [["trust-tab-client-chooser","trust-tab-account-chooser","Record Deposit","Record Payment"],true]
+PASS [16 kb escape] Escape closes without choosing, focus on the chooser :: [0,"Obs B Trust · ••••2222","trust-tab-account-chooser"]
+FAIL [16 kb choose] type-ahead + Enter chooses A; focus stays :: {"got":["Obs B Trust · ••••2222","trust-tab-account-chooser"],"want":["LA","trust-tab-account-chooser"]}
+FAIL [16 kb dialog] Into A; Escape returns :: {"got":"Into: Obs B Trust · ••••2222","want":"Into: LA"}
+   focus after Escape from the dialog: BODY Skip to content
+   aria: - text: Trust Balance Funds Held / - paragraph: Total held in trust / - text: R 18 020,00 / - list: / - listitem: / - text: LA / - link "View ledger, Joint One, LA": / - /url: /org/e2e-test-org/trust-accounting/
+== 08b-widths
+PASS [16 light 1440 client] no sideways page scroll (L, ordinary client) :: true
+PASS [16 light 1440 client card] card inside :: 0
+   [0,[[1078,1128]],[97,140]]
+PASS [16 light 1440 client tile] tile inside :: true
+   tile {"w":263,"h":230,"over":0,"value":["R 251 235,00",0]}
+PASS [16 light 1440 matter] no sideways page scroll (L, ordinary client) :: true
+PASS [16 light 1440 matter card] card inside :: 0
+   [0,[[177,1080],[1030,1080]],[125,169,168]]
+PASS [16 light 1440 matter tile] tile inside :: true
+   tile {"w":251,"h":98,"over":0,"value":["R 251 247,00",0]}
+PASS [16 light 1024 client] no sideways page scroll (L, ordinary client) :: true
+PASS [16 light 1024 client card] card inside :: 0
+   [0,[[662,712]],[97,160]]
+PASS [16 light 1024 client tile] tile inside :: true
+   tile {"w":329,"h":214,"over":0,"value":["R 251 235,00",0]}
+PASS [16 light 1024 matter] no sideways page scroll (L, ordinary client) :: true
+PASS [16 light 1024 matter card] card inside :: 0
+   [0,[[177,664],[614,664]],[125,209,208]]
+PASS [16 light 1024 matter tile] tile inside :: true
+   tile {"w":305,"h":98,"over":0,"value":["R 251 247,00",0]}
+PASS [16 light 390 client] no sideways page scroll (L, ordinary client) :: true
+PASS [16 light 390 client card] card inside :: 0
+   [0,[[308,358]],[141,220]]
+PASS [16 light 390 client tile] tile inside :: true
+   tile {"w":152,"h":326,"over":0,"value":["R 251 235,00",4]}
+PASS [16 light 390 client list] open list inside :: [true,true,true]
+FAIL [16 light 390 matter] no sideways page scroll (L, ordinary client) :: {"got":false,"want":true}
+   609 [["SPAN","sr-only","More actions",593,false,false,"overflow-actions-trigger"],["BUTTON","relative shrink-0 cursor-pointer rounded-sm px-2 p","Diary",463,false,false,"tab-group-schedule"]]
+PASS [16 light 390 matter card] card inside :: 0
+   [0,[[177,326],[276,326]],[169,249,248]]
+FAIL [16 light 390 matter tile] tile inside :: {"got":false,"want":true}
+   tile {"w":136,"h":98,"over":8,"value":["R 251 247,00",20]}
+PASS [16 dark 1440 client] no sideways page scroll (L, ordinary client) :: true
+PASS [16 dark 1440 client card] card inside :: 0
+   [0,[[1086,1136]],[97,140]]
+PASS [16 dark 1440 client tile] tile inside :: true
+   tile {"w":265,"h":230,"over":0,"value":["R 251 235,00",0]}
+PASS [16 dark 1440 matter] no sideways page scroll (L, ordinary client) :: true
+PASS [16 dark 1440 matter card] card inside :: 0
+   [0,[[177,1088],[1038,1088]],[125,169,168]]
+PASS [16 dark 1440 matter tile] tile inside :: true
+   tile {"w":253,"h":98,"over":0,"value":["R 251 247,00",0]}
+PASS [16 dark 1024 client] no sideways page scroll (L, ordinary client) :: true
+PASS [16 dark 1024 client card] card inside :: 0
+   [0,[[670,720]],[97,160]]
+PASS [16 dark 1024 client tile] tile inside :: true
+   tile {"w":333,"h":214,"over":0,"value":["R 251 235,00",0]}
+PASS [16 dark 1024 matter] no sideways page scroll (L, ordinary client) :: true
+PASS [16 dark 1024 matter card] card inside :: 0
+   [0,[[177,672],[622,672]],[125,209,208]]
+PASS [16 dark 1024 matter tile] tile inside :: true
+   tile {"w":309,"h":98,"over":0,"value":["R 251 247,00",0]}
+PASS [16 dark 390 client] no sideways page scroll (L, ordinary client) :: true
+PASS [16 dark 390 client card] card inside :: 0
+   [0,[[308,358]],[141,220]]
+PASS [16 dark 390 client tile] tile inside :: true
+   tile {"w":152,"h":326,"over":0,"value":["R 251 235,00",4]}
+PASS [16 dark 390 client list] open list inside :: [true,true,true]
+FAIL [16 dark 390 matter] no sideways page scroll (L, ordinary client) :: {"got":false,"want":true}
+   609 [["SPAN","sr-only","More actions",593,false,false,"overflow-actions-trigger"],["BUTTON","relative shrink-0 cursor-pointer rounded-sm px-2 p","Diary",463,false,false,"tab-group-schedule"]]
+PASS [16 dark 390 matter card] card inside :: 0
+   [0,[[177,326],[276,326]],[169,249,248]]
+FAIL [16 dark 390 matter tile] tile inside :: {"got":false,"want":true}
+   tile {"w":136,"h":98,"over":8,"value":["R 251 247,00",20]}
+   1024 clients ?tab=trust: [1235,1024] []
+   1024 clients ?tab=overview: [1235,1024] []
+   1024 matters ?tab=trust: [1024,1024] []
+   1024 matters ?tab=overview: [1024,1024] []
+   390 clients ?tab=trust: [971,390] [["BUTTON","relative shrink-0 cursor-pointer rounded-sm px-2 p","Activity",579,false,false,"tab-group-activity"]]
+   390 clients ?tab=overview: [971,390] [["BUTTON","relative shrink-0 cursor-pointer rounded-sm px-2 p","Activity",579,false,false,"tab-group-activity"]]
+   390 matters ?tab=trust: [609,390] [["SPAN","sr-only","More actions",593,false,false,"overflow-actions-trigger"],["A","text-teal-600 hover:text-teal-700 hover:underline ","Longnamexxxxxxxxxxxxxxxx",552,false,false,"mat
+   390 matters ?tab=overview: [639,390] [["SPAN","sr-only","More actions",593,false,false,"overflow-actions-trigger"],["A","text-teal-600 hover:text-teal-700 hover:underline ","Longnamexxxxxxxxxxxxxxxx",552,false,false,"
+PASS [16 kb choose] type-ahead + Enter chooses A; focus stays :: ["LA","trust-tab-account-chooser"]
+PASS [16 kb arrow] arrow + Enter: B :: Obs B Trust · ••••2222
+PASS [16 kb client] client by keyboard resets the account :: ["Joint Two","LA"]
+PASS [16 kb dialog] dialog :: ["Into: LA","Joint Two"]
+   focus after Escape: BODY Skip to content
+   page errors: []
+== 09-network
+   client overview (no tab): backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances"]; server actions 1
+FAIL [17 client page] one trust read :: {"got":["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances"],"want":["/api/clients/{id}/trust-balances"]}
+   client overview, nothing held: backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/trust-accounts","/api/trust-accounts"]; server actions 1
+FAIL [17 client empty] accounts read only with no rows :: {"got":["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/trust-accounts","/api/trust-accounts"],"want":["/api/clients/{id}/trust-balanc
+   client tab, two rows: backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/trust-accounts","/api/trust-
+   client tab, one row: backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/trust-accounts","/api/trust-a
+   matter tab, two clients: backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/matters/{id}/trust-balanc
+   matter: 4 actions
+FAIL [17 matter] balances of two clients in one batch :: {"got":4,"want":2}
+   matter overview: backend trust reads ["/api/matters/{id}/trust-balance","/api/matters/{id}/trust-balance"]; server actions 1
+   switching client and account choosers: backend trust reads []; server actions 4
+PASS [17 choosers] choosing reads nothing :: []
+   200
+   dep 201
+PASS [11 module off matter] on: 100 with a row; off: 200, 0, [] :: [100,1,200,0,[]]
+PASS [15 500 clients] Unable to load trust balance, no figure, no buttons, page alive :: [1,0,[],true]
+   card: Trust Balance | Unable to load trust balance
+PASS [15 500 matters] Unable to load trust balance, no figure, no buttons, page alive :: [1,0,[],true]
+   card: Trust Balance | Unable to load trust balance
+PASS [15 abort clients] Unable to load trust balance, no figure, no buttons, page alive :: [1,0,[],true]
+   card: Trust Balance | Unable to load trust balance
+PASS [15 abort matters] Unable to load trust balance, no figure, no buttons, page alive :: [1,0,[],true]
+   card: Trust Balance | Unable to load trust balance
+== 09b-network
+   client overview (no tab): backend trust reads ["/api/clients/{id}/trust-balances"]; server actions 1
+PASS [17 client page] one trust read :: ["/api/clients/{id}/trust-balances"]
+   client overview, nothing held: backend trust reads ["/api/clients/{id}/trust-balances","/api/trust-accounts"]; server actions 1
+PASS [17 client empty] accounts read only with no rows :: ["/api/clients/{id}/trust-balances","/api/trust-accounts"]
+   client tab, two rows: backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/trust-accounts"]; server actions 3
+   client tab, one row: backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/trust-accounts","/api/trust-accounts/{id}/client-ledgers/{id}"]; server actions 4
+   matter tab, two clients: backend trust reads ["/api/clients/{id}/trust-balances","/api/clients/{id}/trust-balances","/api/matters/{id}/trust-balance","/api/matters/{id}/trust-balance","/api/trust-accounts"]; server ac
+   matter: 4 actions
+PASS [17 matter] balances of two clients in one batch :: 2
+   matter overview: backend trust reads ["/api/matters/{id}/trust-balance"]; server actions 1
+   switching client and account choosers: backend trust reads []; server actions 4
+PASS [17 choosers] choosing reads nothing :: []
+   {"card":"Trust Balance | Funds Held | Total held in trust | R 18 020,00 | LA | View ledger | Joint One | General balance | R 3 000,00 | Total held in trust | R 3 000,00 | LA | View ledger | Joint Two | General balance
+PASS [15 matter lines] balances of the clients fail: figure, rows, choosers and buttons stay, no client line
+   accounts fail (client): {"card":"Trust Balance | Funds Held | Total held in trust | R 148 787,25 | LA | View ledger | General balance | R 41 014,00 | Invested (section 86(4)) | R 100 000,00 | Total held in trust | R 1
+PASS [15 accounts] accounts read fails: figure and rows stay, no actions
+   accounts fail, nothing held: Trust Balance | No Funds | Total held in trust | R 0,00
+PASS [15 accounts empty] D-156: R 0,00, No Funds, no claim that there is no account
+   balances fail (client): Trust Balance | Unable to load trust balance
+PASS [15 balances] Unable to load trust balance
+== 10-last
+PASS [6 snapshot] balance = Σ rows in every read :: [60,0]
+   ledger card keys id,trustAccountId,clientId,clientName,balance,totalDeposits,totalPayments,totalFeeTransfers,totalRefunds,totalTransfersIn,totalTransfersOut,totalInvestmentPlacements,totalInvestmentReturns,broughtForw
+   ledger card keys id,trustAccountId,clientId,clientName,balance,totalDeposits,totalPayments,totalFeeTransfers,totalRefunds,totalTransfersIn,totalTransfersOut,totalInvestmentPlacements,totalInvestmentReturns,broughtForw
+PASS [parity clients 18] API = psql = ledger cards :: []
+PASS [parity matters 19] balance = Σ rows = psql = closure gate, same order :: []
+   clients list trustBalance of Dlamini: 48787.25 tab total 148787.25
+PASS [firm total] Σ of all clients = psql :: 10681758.38
+   201 {"id":"ec20e288-37d3-4977-ac90-514e7b977914","trustAccountId":"5de77a41-3e84-45ec-9cef-149901c246b7","transactionType":"DEPOSIT","typeLabel":"Deposit","direction":"IN","ledger":"CLIENT","amount":7,"clientId":"f525
+PASS [A-8 tab] Solo Client: headline = psql sum :: R 9 022,00
+PASS [A-8 rows] Solo Client: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 9 015,00","Total held in trust":"R 9 015,00","closed":false},{"label":"Obs I4 Invest · ••••44
+PASS [A-8 api] API = psql :: [9022,9022,0,2,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",9015,0],["5de77a41-3e84-45ec-9cef-149901c246b7",7,0]]]
+PASS [A-8 tile] Solo Client: tile = psql :: ["Trust balance","R 9 022,00","Across 2 accounts","LA: R 9 015,00","Obs I4 Invest · ••••4444: R 7,00"]
+PASS [A-8 row] listed, counted, no link, not offered :: [[["LA","View ledger"],["Obs I4 Invest · ••••4444",null]],false]
+PASS [A-8 matter tab] headline = psql sum = matterBalance :: ["R 9 022,00",9022]
+PASS [A-8 matter rows] rows account x client = psql :: [{"label":"LA","client":null,"General balance":"R 9 015,00","Total held in trust":"R 9 015,00"},{"label":"Obs I4 Invest · ••••4444","client":null,"General balance":"
+PASS [A-8 matter api] API balance = Σ accounts.totalHeld = psql :: [9022,9022]
+   matter row of the investment account: ["Obs I4 Invest · ••••4444","View ledger","f5250fae-1afe-4749-8056-6caa788f652a?account=5de77a41-3e84-45ec-9cef-149901c246b7"]
+   its link opens: LA | Back to Client Ledgers | Solo Client | Client ledger detail and transaction history | From | To | Print Statement | LA | Trust account | LA | Show closed accounts | That trust account isn't availa
+   client: null h1 0
+FAIL [15 stopped client] Unable to load, no buttons, no crash
+   matter: Trust Balance | Unable to load trust balance
+PASS [15 stopped matter] Unable to load, no buttons
+PASS [15 back tab] Dlamini Holdings: headline = psql sum :: R 148 787,25
+PASS [15 back rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 41 014,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 141 01
+PASS [15 back api] API = psql :: [148787.25,48787.25,100000,3,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",41014,100000],["3a6b1878-ef88-4640-bd97-f4175da045f5",7762.25,0],["df1b2a98-46c5-403b-be0c-24b02edc45fb",11,0]]]
+   expected console lines while stopped: 3
+== 11-stopped
+   client page, Fee notes tab: est.local | Toggle menu | E2E Test Organization | Clients | Client | Search | ⌘K | 38 unread notifications | 38 | e2e-test-org | AO | Something went wrong | Unable to load client data. Plea
+PASS [other tab the same] any client tab click with the backend down leaves the page (no h1): not this slice's
+   submit while stopped: dialog ngs | Matter | Dlamini Matter | Amount | Reference | Description (Optional) | Transaction Date | A submit of this entry may already have been recorded — check the ledger before submitting 
+   open tab revalidated while stopped: Trust Balance | Unable to load trust balance
+PASS [15 stopped open tab] no stale figure, no buttons :: [true,false,[]]
+== 11b-recover
+   answer lost (posted on the server): dialog ion Date | A submit of this entry may already have been recorded — check the ledger before submitting again. | Only if you have checked the ledger and it was not recorded: | 
+PASS [u1] posted once on B, the browser does not know :: ["Obs B Trust"]
+   failed revalidation: card Trust Balance | Unable to load trust balance dialog open false
+   30 s after the backend is back, no focus: Trust Balance | Unable to load trust balance
+   after a focus: Trust Balance | Funds Held | Total held in trust | R 148 790,25 | Mathebula & Partners Tru
+PASS [u2] a focus brings it back
+PASS [u2 tab] Dlamini Holdings: headline = psql sum :: R 148 790,25
+PASS [u2 rows] Dlamini Holdings: rows = psql per account, order, Closed badge :: [{"label":"LA","client":null,"General balance":"R 41 014,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 141 014,00"
+PASS [u2 api] API = psql :: [148790.25,48790.25,100000,3,[["58f16b37-a149-49b6-95c8-3e95cd5c6a94",41014,100000],["3a6b1878-ef88-4640-bd97-f4175da045f5",7765.25,0],["df1b2a98-46c5-403b-be0c-24b02edc45fb",11,0]]]
+   chooser Obs B Trust · ••••2222
+PASS [u3] pick B stood through the outage :: Obs B Trust · ••••2222
+   same entry again, before submit:  | Transaction Date | A submit of this entry may already have been recorded — check the ledger before submitting again. | Only if you have checked the ledger and it was not recorded: |
+PASS [u4] one posting (the stored key is replayed) :: 1
+== 12-loose-ends
+   C3-DEP-B | Obs B Trust | Dlamini Holdings | Dlamini Matter | 250.25 | RECORDED
+   C3-PAY-A | Mathebula & Partners Trust Account | Dlamini Holdings | Dlamini Matter | 1000.00 | APPROVED
+   C3-FEE-B | Obs B Trust | Acme Corp | Website Redesign | 100.00 | AWAITING_APPROVAL
+   C4-S | Obs S Section 86 | Dlamini Holdings | Dlamini Matter | 11.00 | RECORDED
+   C4-B | Obs B Trust | Dlamini Holdings | Dlamini Matter | 12.00 | RECORDED
+   C4-A | Mathebula & Partners Trust Account | Dlamini Holdings | Dlamini Matter | 13.00 | AWAITING_APPROVAL
+   C4-BACK | Mathebula & Partners Trust Account | Dlamini Holdings | Dlamini Matter | 14.00 | RECORDED
+   C4-SOLO | Mathebula & Partners Trust Account | Solo Client | Solo Matter | 15.00 | RECORDED
+   C4-NAVB | Mathebula & Partners Trust Account | Dlamini Holdings | Dlamini Matter | 16.00 | AWAITING_APPROVAL
+   C4-REV2 | Obs B Trust | Tie Client | Tie Matter | 17.00 | RECORDED
+   C4-PICK | Obs S Section 86 | Tie Client | Tie Matter | 18.00 | RECORDED
+   C4-FLY | Obs B Trust | OneB Client | OneB Matter | 19.00 | RECORDED
+   C4-OWN | Obs B Trust | OneB Client | OneB Matter | 60000.00 | RECORDED
+   C4-DBL | Obs B Trust | OneB Client | OneB Matter | 20.00 | RECORDED
+   RV-PICK | Obs S Section 86 | Reval Client | Reval Matter | 18.00 | RECORDED
+   RV-FLY | Mathebula & Partners Trust Account | Reval Client | Reval Matter | 19.00 | AWAITING_APPROVAL
+   C6-J2A | Mathebula & Partners Trust Account | Joint Two | Joint Matter | 21.00 | RECORDED
+   C6-J2B | Obs B Trust | Joint Two | Joint Matter | 22.00 | RECORDED
+   C6-J1P | Obs B Trust | Joint One | Joint Matter | 23.00 | APPROVED
+   C10-UI | Obs B Trust | Future Client | Future Matter | 33.00 | RECORDED
+   ST-2 | Obs B Trust | Dlamini Holdings | Dlamini Matter | 3.00 | RECORDED
+PASS [W list] 21 postings through the dialogs, matter = the client's :: 21
+PASS [W none] refused, dropped or abandoned dialogs posted nothing :: 0
+   [["P","trust-balance-client-line","Longnamexxxxxxxxxxxx",499,276,"visible"],["P","trust-balance-client-line","Second yyyyyyyyyyyyy",373,276,"visible"],["SPAN","","Longnamexxxxxxxxxxxx",540,226,"hidden"],["SPAN","","Ob

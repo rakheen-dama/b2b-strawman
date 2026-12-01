@@ -13,13 +13,18 @@ Node v20.11.1, `rm -rf .next` first. Frontend figures are of the final code. Aft
 | `pnpm format:check` | 0 | exit 0 |
 | `pnpm test` (full) | 584 files; 6245 passed, 2 skipped | exit 0; **588 files; 6329 passed, 2 skipped** |
 | `pnpm build` | 0 | exit 0 |
-| OBS (681.6) | — | pending: observer |
+| OBS (681.6) | — | run on 28faffa00 (`obs/README.md`): 489 check lines, 450 PASS, 39 FAIL (28 are LOWs that are on main too, 11 observer mistakes redone). No HIGH, no MEDIUM; seven LOW. F-2 and F-6 fixed in the fix round; F-1, F-3, F-4, F-5, F-7 → `found.md`. DEFERRED: the hero tile's "Couldn't load" and a `Closed` badge with money. The fix round is not observed on a stack again: F-2 measured (below), F-6 by vitest on real SWR |
+| Reviews | — | both full reviewers APPROVE @28faffa00 (Low only); CodeRabbit: 1 actionable (the date), 1 nitpick, both fixed in the fix round. Review of the fix round: pending, orchestrator |
+| Fix round, frontend (`rm -rf .next` first) | 588 files; 6329 passed, 2 skipped | lint 0 errors (74 warnings), typecheck 0, format:check 0, full vitest exit 0: **589 files; 6334 passed, 2 skipped**; build 0 |
+| Fix round, backend (tests only, product code untouched) | — | spotless:apply, compile; trustaccounting/ledger/**, architecture/**, `WireVocabularyContractTest`: exit 0, 24 classes, 126 `<testcase>`, 0 failures, 0 skipped (`ClientTrustBalancesIntegrationTest` 15, `MatterTrustBalanceAccountsIntegrationTest` 8). No full verify here |
+| Fix round, red first | — | on 28faffa00: the date west of UTC (shows 2026/11/26) and the client tab's retry (read once, not twice) fail; the three cases that keep the states as they were are green there |
+| Fix round, F-2 measured | — | the trigger's merged classes on the built CSS, Chromium, 390 and 1440: a label of 70 unbroken characters and ••••8888: before, the last four outside the trigger; after, inside it (110 px and 50 px high). A short label keeps 32 px. Light only |
 | E2E-LEGAL, `test:e2e:navigation` (A-29) | 105 · 40 + 4 · 16 · 34 | pending: orchestrator. No e2e file edited |
 
 Wire JSON (ADR-365): regenerated on purpose; four records added (`AccountBalance`, `ClientTrustBalances`, `MatterAccountBalance`, `MatterTrustBalanceResponse`, the last one not pinned before), no enum, nothing existing changed.
 
 ## Mutations
-One product line broken at a time, the named tests run, the line restored; `git diff` on the product code empty afterwards. Backend 38 of 41 killed, frontend 49 of 50; the survivors are equivalent or not observable, as said in their row. Four first survived and got a test: "invested activity not counted", "inclusion: invested dropped", "largest of zero counts", "dialogs key without the client".
+One product line broken at a time, the named tests run, the line restored; `git diff` on the product code empty afterwards. Backend 39 of 42 killed, frontend 54 of 55 (with the fix round's one and five); the survivors are equivalent or not observable, as said in their row. Four first survived and got a test: "invested activity not counted", "inclusion: invested dropped", "largest of zero counts", "dialogs key without the client".
 
 ### Backend
 | Mutation | Result | Failing cases | First / all |
@@ -38,7 +43,7 @@ One product line broken at a time, the named tests run, the line restored; `git 
 | activitySince exclusive | killed | 1 | activitySince_keepsMoneyAndRecentEntries_dropsOldEmptyAccounts |
 | general last date only | killed | 2 | rowsEqualTheLedgerCards, theLastTransaction_isTheLaterOfTheTwoLedgers |
 | order without primary | killed | 4 | aClosedAccount_isListedAsClosed, asAtBoundsBothBalances, moneyOnTwoAccounts_oneRowEach_andTheTotal, rowsAreOrderedByPrimaryThenOpenedDate |
-| order without opened date | killed | 1 | accountsOpenedTheSameDay_areInTheClientReadsOrder |
+| order without opened date | killed | 1 | rowsAreOrderedByPrimaryThenOpenedDate (run again in the fix round. Corrected: this row credited `accountsOpenedTheSameDay_…`, which cannot kill it, all its accounts are opened on one day; the case of that round had two non-primary accounts, so the random ids could agree with the dates. Now six, opened in the reverse of the order made) |
 | inclusion: activity dropped | killed | 3 | aClosedAccount_isListedAsClosed, activitySince_keepsMoneyAndRecentEntries_dropsOldEmptyAccounts, unpostedRowsCountNowhere |
 | inclusion: general dropped | killed | 1 | activitySince_keepsMoneyAndRecentEntries_dropsOldEmptyAccounts |
 | inclusion filter removed | killed | 2 | activitySince_keepsMoneyAndRecentEntries_dropsOldEmptyAccounts, asAtBoundsBothBalances |
@@ -59,6 +64,7 @@ One product line broken at a time, the named tests run, the line restored; `git 
 | matter: module off returns rows | killed | 1 | trustModuleTurnedOffAfterDeposits_still200WithZero |
 | matter: no name order | killed | 1 | twoClientsOnTwoAccounts_oneRowPerAccountAndClient |
 | matter: primary not first | killed | 2 | theBalanceIsTheClosureGates, twoClientsOnTwoAccounts_oneRowPerAccountAndClient |
+| matter: order without opened date | killed | 1 | accountsAreOrderedByOpenedDate (new in the fix round, six accounts) |
 | matter: UUID order, not SQL order | killed | 1 | accountsOpenedTheSameDay_areInTheClientReadsOrder |
 | matter: full number | killed | 2 | owner_getsOnlyThatMattersBalance, twoClientsOnTwoAccounts_oneRowPerAccountAndClient |
 | matter: row total is general only | killed | 1 | placementAndWithdrawal_moveMoneyWithinTheFundingAccountsRow |
@@ -119,6 +125,11 @@ One product line broken at a time, the named tests run, the line restored; `git 
 | an allow-list entry comes back | killed | 1 | every allow-list entry still matches |
 | default: largest of zero counts | killed | 1 | nil is not the largest of overdrawn ones |
 | dialogs key without the client | killed | 1 | the client chosen is the dialog's on the same account too |
+| fix round: last transaction in the browser's zone | killed | 1 | Last transaction is the stored date west of UTC too |
+| fix round: a withheld read is thrown too | killed | 1 | client tab: a withheld read is an answer, not read again |
+| fix round: thrown on a matter too | killed | 1 | matter tab: one client's failed read keeps the other's line |
+| fix round: the figure before the failure stays | killed | 1 | client tab: a failure after a figure shows no figure and no badge |
+| fix round: loading shown while it is read again | killed | 1 | client tab: is read again without a focus; until then it says so |
 
 ## Re-pinned, not weakened
 Why each changed; no assertion about a figure, a note, a gate or a name was dropped.

@@ -1,0 +1,22 @@
+// Check 4 (one account in the firm), 5 (nothing held), and check 1's state before B exists.
+import fs from "node:fs"; import path from "node:path";
+import { call, ok, sql, psql, S, note, openLog, check, eq, acct, state, results, DIR } from "./lib.mjs";
+import { launch, login, shot, consoleLog } from "./browser.mjs";
+import * as K from "./common.mjs"; const { q } = K;
+openLog("01-one-account.log"); await launch();
+const A = (await ok("alice", "GET", "/api/trust-accounts", undefined, q))[0]; note("   A " + JSON.stringify({ ...A, accountNumber: "…" }));
+const d = await K.client("Dlamini Holdings", { m: "Dlamini Matter" }); const solo = await K.client("Solo Client", { m: "Solo Matter" }); const empty = await K.client("Empty Client", { m: "Empty Matter" });
+await K.dep(A, d, 142000, "DL-A1"); await K.dep(A, solo, 9000, "SO-A1"); state.put({ A, d, solo, empty });
+const p = await login("Alice (Owner)"); await K.settle(p);
+await K.tab(p, "clients", d.id); await K.checkClient(p, "4 one acct", d); await K.checkTile(p, "4 one acct", d);
+eq("4 no chooser", "one open account: no chooser, three actions", [await K.acctChooser(p).count(), await K.clientChooser(p).count(), await K.buttons(p)], [0, 0, ["Record Deposit", "Record Payment", "Fee Transfer"]]);
+const I4 = await ok("alice", "POST", "/api/trust-accounts", acct({ openedDate: "2026-07-01", accountName: "Obs I4 Invest", accountNumber: "5550004444", accountType: "INVESTMENT", investmentBasis: "CLIENT_INSTRUCTION" }), q);
+const pl = await call("alice", "POST", `/api/trust-accounts/${A.id}/investments`, { investmentAccountId: I4.id, institution: "Nedbank", accountNumber: "INV-99887766", principal: 100000, interestRate: 0.07, depositDate: "2026-11-10", notes: "obs", investmentBasis: "CLIENT_INSTRUCTION", clientId: d.id, matterId: d.m }, q); note("   place " + pl.status + " " + JSON.stringify(pl.data).slice(0, 250));
+await K.tab(p, "clients", d.id); await K.checkClient(p, "8 placement pending (client)", d); await K.tab(p, "matters", d.m); const before = await K.checkMatter(p, "8 placement pending (matter)", d.m, false);
+const tid = sql(`select id from ${S}.trust_transactions where status='AWAITING_APPROVAL' order by created_at limit 1`); await ok("bob", "POST", `/api/trust-transactions/${tid}/approve`, undefined, q); psql(`select transaction_type,ledger,ledger_effect,status,posted_at is not null from ${S}.trust_transactions where customer_id='${d.id}' order by created_at`);
+await K.tab(p, "matters", d.m); const after = await K.checkMatter(p, "8 placement approved (matter)", d.m, false); eq("8 unchanged", "matter balance the same, General -> Invested on the funding account A", [before.a.balance, after.a.balance, after.r.map((x) => [x.label, x["General balance"], x["Invested (section 86(4))"]])], [142000, 142000, [[K.LA, "R 42 000,00", "R 100 000,00"]]]); await shot(p, "01-matter-placement.png");
+await K.tab(p, "clients", d.id); await K.checkClient(p, "4 invested", d); await K.checkTile(p, "4 invested", d); eq("4 headline", "headline includes invested; breakdown still there; last transaction", [await K.head(p), await K.card(p).getByText(/Last transaction/).innerText()], ["R 142 000,00", "Last transaction: 2026/11/10"]); note("   card: " + await K.one(K.card(p))); eq("4 no chooser 2", "an investment account is no posting account", await K.acctChooser(p).count(), 0); await p.setViewportSize({ width: 1280, height: 1100 }); await shot(p, "01-one-account.png"); await p.setViewportSize({ width: 1280, height: 720 });
+const dd = await K.openDlg(p, "Record Deposit"); eq("4 dialog", "Into: A", await K.line(dd), `Into: ${K.LA}`); await p.keyboard.press("Escape");
+await K.tab(p, "clients", empty.id); await K.checkClient(p, "5 empty", empty); eq("5 empty", "R 0,00, No Funds, no rows, actions", [await K.head(p), await K.badge(p), (await K.tabRows(p)).length, await K.buttons(p), await K.readTile(p)], ["R 0,00", ["No Funds"], 0, ["Record Deposit", "Record Payment", "Fee Transfer"], ["Trust balance", "R 0,00"]]);
+await K.tab(p, "matters", d.m); note("   matter tile " + JSON.stringify(await K.readTile(p)));
+state.put({ A, I4, d, solo, empty }); fs.writeFileSync(path.join(DIR, "01-console.log"), consoleLog.join("\n")); note("console " + JSON.stringify(consoleLog)); note(`TOTAL ${results.filter((x) => x.pass).length}/${results.length}`); process.exit(0);

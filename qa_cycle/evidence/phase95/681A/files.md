@@ -15,3 +15,5 @@ The brief's "8 backend main" counts a "(none other)" row: the seven files are it
 Both new frontend files are kept: the card would be about 550 lines without the rows; it is 467 with them.
 
 Not edited, checked: `TrustPostingService`, `TrustTransactionType` (`git diff origin/main --stat`: empty); `TrustLedgerQueryRepository` additions only (`git diff | grep '^-'`: none); `TrustBalanceZeroGate`, `TrustSnapshotReads`, `TrustAccountLabels`, `ClientLedgerService`, `TrustClosedMatterLockIntegrationTest`, `TrustMatterDebitGuardIntegrationTest`, `TrustBalanceZeroGateTest`, `ledger-totals-breakdown` and its test, the ten posting dialogs, `client-header-card.tsx`, `client-page-data.ts` (A-28), `client-ledger-page`, `client-ledgers-accounts`, `trust-client-ledgers`, `legal-wire-bodies` tests, `portal/**`, `qa/testplan/**`, `e2e/**`.
+
+Fix round: one new vitest file (`trust-balance-card-retry`), so 43; `MatterTrustBalanceAccountsIntegrationTest` has 8 cases.

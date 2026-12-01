@@ -610,6 +610,94 @@ public interface TrustLedgerQueryRepository extends Repository<TrustTransaction,
   BigDecimal matterBalance(@Param("projectId") UUID projectId);
 
   /**
+   * One client on every account it ever used (Phase 95 681A, §20.3.4.1): per account its general
+   * ({@code CLIENT}) balance and what is held in section 86(4) investments placed from it ({@link
+   * #CLIENT_LEDGER_ROWS}' predicates and funding-account rule, transposed: grouped by account for
+   * one client), the last posted date and the posted entries dated from {@code activitySince} (null
+   * = all), as at {@code asAt} (null = every posted row). An account whose rows all lie after
+   * {@code asAt} comes back with zeros and no activity.
+   */
+  @Query(
+      nativeQuery = true,
+      value =
+          """
+          WITH general AS (
+            SELECT t.trust_account_id AS account_id,
+                   COALESCE(SUM(t.ledger_effect) FILTER (WHERE """
+              + IN_RANGE
+              + """
+                   ), 0) AS balance,
+                   MAX(t.transaction_date) FILTER (WHERE """
+              + IN_RANGE
+              + """
+                   ) AS last_date,
+                   COUNT(*) FILTER (WHERE """
+              + IN_RANGE
+              + """
+                     AND (CAST(:activitySince AS date) IS NULL
+                          OR t.transaction_date >= CAST(:activitySince AS date))) AS active
+              FROM trust_transactions t
+             WHERE t.customer_id = :customerId AND t.ledger = 'CLIENT' AND t.posted_at IS NOT NULL
+             GROUP BY t.trust_account_id),
+          invested AS (
+            SELECT i.trust_account_id AS account_id,
+                   COALESCE(SUM(t.ledger_effect) FILTER (WHERE """
+              + IN_RANGE
+              + """
+                   ), 0) AS balance,
+                   MAX(t.transaction_date) FILTER (WHERE """
+              + IN_RANGE
+              + """
+                   ) AS last_date,
+                   COUNT(*) FILTER (WHERE """
+              + IN_RANGE
+              + """
+                     AND (CAST(:activitySince AS date) IS NULL
+                          OR t.transaction_date >= CAST(:activitySince AS date))) AS active
+              FROM trust_transactions t
+              JOIN trust_investments i ON i.id = t.investment_id
+             WHERE t.customer_id = :customerId AND t.ledger = 'CLIENT_INVESTMENT'
+               AND t.trust_account_id = i.investment_account_id AND t.posted_at IS NOT NULL
+             GROUP BY i.trust_account_id)
+          SELECT a.id AS trustAccountId, COALESCE(g.balance, 0) AS generalBalance,
+                 COALESCE(v.balance, 0) AS investedBalance,
+                 GREATEST(g.last_date, v.last_date) AS lastTransactionDate,
+                 COALESCE(g.active, 0) + COALESCE(v.active, 0) AS activityCount
+            FROM trust_accounts a
+            LEFT JOIN general g ON g.account_id = a.id
+            LEFT JOIN invested v ON v.account_id = a.id
+           WHERE (g.account_id IS NOT NULL OR v.account_id IS NOT NULL)
+           ORDER BY a.is_primary DESC, a.opened_date, a.id""")
+  List<ClientAccountBalanceRow> clientBalancesByAccount(
+      @Param("customerId") UUID customerId,
+      @Param("asAt") LocalDate asAt,
+      @Param("activitySince") LocalDate activitySince);
+
+  /**
+   * The money of {@link #matterBalance}, per account and client (681A, §20.3.4.2): invested money
+   * on the account it was placed from. The rows' totals sum to {@link #matterBalance}.
+   */
+  @Query(
+      nativeQuery = true,
+      value =
+          """
+          SELECT COALESCE(i.trust_account_id, t.trust_account_id) AS trustAccountId,
+                 t.customer_id AS customerId,
+                 COALESCE(SUM(t.ledger_effect) FILTER (WHERE t.ledger = 'CLIENT'), 0)
+                   AS generalBalance,
+                 COALESCE(SUM(t.ledger_effect) FILTER (WHERE t.ledger = 'CLIENT_INVESTMENT'), 0)
+                   AS investedBalance
+            FROM trust_transactions t
+            LEFT JOIN trust_investments i
+                   ON i.id = t.investment_id AND t.ledger = 'CLIENT_INVESTMENT'
+           WHERE t.project_id = :projectId AND t.ledger IN ('CLIENT', 'CLIENT_INVESTMENT')
+             AND t.posted_at IS NOT NULL
+           GROUP BY COALESCE(i.trust_account_id, t.trust_account_id), t.customer_id
+          HAVING SUM(t.ledger_effect) FILTER (WHERE t.ledger = 'CLIENT') <> 0
+              OR SUM(t.ledger_effect) FILTER (WHERE t.ledger = 'CLIENT_INVESTMENT') <> 0""")
+  List<MatterAccountBalanceRow> matterBalancesByAccount(@Param("projectId") UUID projectId);
+
+  /**
    * Every book-side term of EQ-2 for one account as at {@code asAt} (Phase 92 646C, §16.3.3,
    * ADR-377): the cashbook and the six creditor terms. {@code otherNonClient} is always zero in
    * this phase; it is a term so a future creditor type is counted from its first row. {@code asAt}

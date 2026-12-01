@@ -1,0 +1,47 @@
+backend log (container lifetime; it was stopped and started three times in 10, 11, 11b), Tue Dec  1 22:02:33 SAST 2026
+lines:     1547
+level ERROR: 0
+WARN loggers:
+   2 "logger":"io.b2mash.b2b.b2bstrawman.audit.AuditAuthenticationEntryPoint"
+  11 "logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"
+   2 "logger":"io.b2mash.b2b.b2bstrawman.invoice.InvoiceCreationService"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.notification.NotificationService"
+  46 "logger":"io.b2mash.b2b.b2bstrawman.portal.PortalEmailService"
+   4 "logger":"io.b2mash.b2b.b2bstrawman.template.PdfConversionService"
+  91 "logger":"io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustStatementContext"
+   3 "logger":"org.apache.pdfbox.pdmodel.font.FileSystemFontProvider"
+  32 "logger":"org.apache.pdfbox.pdmodel.font.PDType1Font"
+   4 "logger":"org.springframework.aop.framework.CglibAopProxy"
+   1 "logger":"org.springframework.boot.micrometer.metrics.MaximumAllowableTagsMeterFilter"
+  24 "logger":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker"
+mentions of trust-balances:
+930:{"@timestamp":"2026-12-01T19:51:42.917680928Z","log":{"level":"WARN","logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"},"process":{"pid":1,"thread":{"name":"tomcat-handler-4110"}},"service":{"name":"backend","version":"0.0.1-SNAPSHOT","node":{}},"message":"Access denied: path
+931:{"@timestamp":"2026-12-01T19:51:42.925347887Z","log":{"level":"WARN","logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"},"process":{"pid":1,"thread":{"name":"tomcat-handler-4111"}},"service":{"name":"backend","version":"0.0.1-SNAPSHOT","node":{}},"message":"Access denied: path
+932:{"@timestamp":"2026-12-01T19:51:42.932455595Z","log":{"level":"WARN","logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"},"process":{"pid":1,"thread":{"name":"tomcat-handler-4112"}},"service":{"name":"backend","version":"0.0.1-SNAPSHOT","node":{}},"message":"Access denied: path
+939:{"@timestamp":"2026-12-01T19:51:50.134438084Z","log":{"level":"WARN","logger":"io.b2mash.b2b.b2bstrawman.audit.AuditAuthenticationEntryPoint"},"process":{"pid":1,"thread":{"name":"tomcat-handler-4255"}},"service":{"name":"backend","version":"0.0.1-SNAPSHOT","node":{}},"message":"security.auth_fa
+940:{"@timestamp":"2026-12-01T19:51:50.137526668Z","log":{"level":"WARN","logger":"io.b2mash.b2b.b2bstrawman.audit.AuditAuthenticationEntryPoint"},"process":{"pid":1,"thread":{"name":"tomcat-handler-4256"}},"service":{"name":"backend","version":"0.0.1-SNAPSHOT","node":{}},"message":"security.auth_fa
+frontend log:
+     361
+  27 }
+  27   }
+  22 ⨯ TypeError: fetch failed
+  20   digest: '258798177',
+  15   [cause]: Error: getaddrinfo ENOTFOUND backend
+  15     syscall: 'getaddrinfo',
+  15     hostname: 'backend'
+  15     errno: -3008,
+  15     code: 'ENOTFOUND',
+  12   [cause]: Error: connect ECONNREFUSED 172.18.0.6:8080
+  12     syscall: 'connect',
+  12     port: 8080
+  12     errno: -111,
+  12     code: 'ECONNREFUSED',
+  12     address: '172.18.0.6',
+   4 Failed to load client trust balances: TypeError: fetch failed
+   2   digest: '1663307769',
+   1 ✓ Running next.config took 1.4ms
+   1 ✓ Ready in 0ms
+   1 ▲ Next.js 16.3.8
+   1 Failed to load matter trust balance: TypeError: fetch failed
+   1 - Network:       http://0.0.0.0:3000
+   1 - Local:         http://localhost:3000

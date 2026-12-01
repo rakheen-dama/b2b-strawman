@@ -75,7 +75,7 @@ const UNBILLED = {
   entryCount: 6,
   byMatter: null,
 };
-const TRUST = { matterId: MATTER, balance: 50000, currency: "ZAR" };
+const TRUST = { matterId: MATTER, balance: 50000, currency: "ZAR", accounts: [] };
 const OUTSTANDING = {
   currency: "ZAR",
   outstandingTotal: 3450,

@@ -230,6 +230,12 @@ class MatterTrustBalanceEndpointTest {
     assertThat(body.get("matterId").asText()).isEqualTo(matterA.toString());
     assertThat(body.get("balance").decimalValue()).isEqualByComparingTo("50000.00");
     assertThat(body.get("currency").asText()).isEqualTo("ZAR");
+    assertThat(body.get("accounts")).hasSize(1);
+    JsonNode row = body.get("accounts").get(0);
+    assertThat(row.get("accountName").asText()).isEqualTo("634B Trust Account");
+    assertThat(row.get("accountNumberLast4").asText()).isEqualTo("0634");
+    assertThat(row.get("clientName").asText()).isEqualTo("Trust Balance Client");
+    assertThat(row.get("totalHeld").decimalValue()).isEqualByComparingTo("50000.00");
 
     JsonNode b = getOk(matterB, TestJwtFactory.ownerJwt(ORG_ID, OWNER));
     assertThat(b.get("balance").decimalValue()).isEqualByComparingTo("12000.00");
@@ -241,6 +247,7 @@ class MatterTrustBalanceEndpointTest {
     assertThat(body.get("matterId").asText()).isEqualTo(matterEmpty.toString());
     assertThat(body.get("balance").decimalValue()).isEqualByComparingTo(BigDecimal.ZERO);
     assertThat(body.get("currency").asText()).isEqualTo("ZAR");
+    assertNoAccounts(body);
   }
 
   @Test
@@ -296,6 +303,7 @@ class MatterTrustBalanceEndpointTest {
     assertThat(body.get("matterId").asText()).isEqualTo(matterOff.toString());
     assertThat(body.get("balance").decimalValue()).isEqualByComparingTo(BigDecimal.ZERO);
     assertThat(body.get("currency").asText()).isEqualTo("ZAR");
+    assertNoAccounts(body);
   }
 
   @Test
@@ -304,9 +312,16 @@ class MatterTrustBalanceEndpointTest {
     assertThat(body.get("matterId").asText()).isEqualTo(matterFlipped.toString());
     assertThat(body.get("balance").decimalValue()).isEqualByComparingTo(BigDecimal.ZERO);
     assertThat(body.get("currency").asText()).isEqualTo("ZAR");
+    assertNoAccounts(body);
   }
 
   // --- helpers ---
+
+  /** An empty array, never absent or null (681A). */
+  private static void assertNoAccounts(JsonNode body) {
+    assertThat(body.path("accounts").isArray()).isTrue();
+    assertThat(body.get("accounts")).isEmpty();
+  }
 
   private UUID saveMatter(String name, UUID clientId, UUID ownerId) {
     var project = new Project(name, "634B trust balance", ownerId);

@@ -1,0 +1,47 @@
+{
+ "matterId": "31d37771-b887-4dc1-9ea8-e3b5951b513d",
+ "balance": 18000,
+ "currency": "ZAR",
+ "accounts": [
+  {
+   "trustAccountId": "58f16b37-a149-49b6-95c8-3e95cd5c6a94",
+   "accountName": "Mathebula & Partners Trust Account",
+   "accountNumberLast4": "6789",
+   "clientId": "4c051fb8-696e-4ab6-bcea-4c7e5f3bc7db",
+   "clientName": "Joint One",
+   "generalBalance": 3000,
+   "investedBalance": 0,
+   "totalHeld": 3000
+  },
+  {
+   "trustAccountId": "58f16b37-a149-49b6-95c8-3e95cd5c6a94",
+   "accountName": "Mathebula & Partners Trust Account",
+   "accountNumberLast4": "6789",
+   "clientId": "630d5517-d8a2-4262-9dab-263abadb0bb4",
+   "clientName": "Joint Two",
+   "generalBalance": 6000,
+   "investedBalance": 0,
+   "totalHeld": 6000
+  },
+  {
+   "trustAccountId": "3a6b1878-ef88-4640-bd97-f4175da045f5",
+   "accountName": "Obs B Trust",
+   "accountNumberLast4": "2222",
+   "clientId": "4c051fb8-696e-4ab6-bcea-4c7e5f3bc7db",
+   "clientName": "Joint One",
+   "generalBalance": 8000,
+   "investedBalance": 0,
+   "totalHeld": 8000
+  },
+  {
+   "trustAccountId": "3a6b1878-ef88-4640-bd97-f4175da045f5",
+   "accountName": "Obs B Trust",
+   "accountNumberLast4": "2222",
+   "clientId": "630d5517-d8a2-4262-9dab-263abadb0bb4",
+   "clientName": "Joint Two",
+   "generalBalance": 1000,
+   "investedBalance": 0,
+   "totalHeld": 1000
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "clientId": "a1bf7d6e-c98d-49ea-9b2b-4e08b4e796b9",
+ "asAt": null,
+ "currency": "ZAR",
+ "accounts": [
+  {
+   "trustAccountId": "58f16b37-a149-49b6-95c8-3e95cd5c6a94",
+   "accountName": "Mathebula & Partners Trust Account",
+   "accountNumberLast4": "6789",
+   "accountType": "GENERAL",
+   "status": "ACTIVE",
+   "isPrimary": true,
+   "generalBalance": 42000,
+   "investedBalance": 100000,
+   "totalHeld": 142000,
+   "lastTransactionDate": "2026-11-10"
+  },
+  {
+   "trustAccountId": "3a6b1878-ef88-4640-bd97-f4175da045f5",
+   "accountName": "Obs B Trust",
+   "accountNumberLast4": "2222",
+   "accountType": "GENERAL",
+   "status": "ACTIVE",
+   "isPrimary": false,
+   "generalBalance": 7500,
+   "investedBalance": 0,
+   "totalHeld": 7500,
+   "lastTransactionDate": "2026-11-05"
+  }
+ ],
+ "generalTotal": 49500,
+ "investedTotal": 100000,
+ "totalHeld": 149500,
+ "accountsHolding": 2
+}

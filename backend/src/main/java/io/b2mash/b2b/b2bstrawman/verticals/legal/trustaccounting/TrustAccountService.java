@@ -4,6 +4,8 @@ import static io.b2mash.b2b.b2bstrawman.exception.ConstraintViolations.violates;
 
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
 import io.b2mash.b2b.b2bstrawman.audit.AuditService;
+import io.b2mash.b2b.b2bstrawman.customer.Customer;
+import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
@@ -20,7 +22,9 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMont
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListRepository.LockedThroughRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.creditor.TrustCreditorLedgerService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.dto.MatterTrustBalanceResponse;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.dto.MatterTrustBalanceResponse.MatterAccountBalance;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.MatterAccountBalanceRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustLedgerQueryRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import jakarta.validation.constraints.NotBlank;
@@ -29,11 +33,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -49,6 +55,13 @@ public class TrustAccountService {
 
   private static final String UPDATE_REFUSED = "Cannot update trust account";
 
+  /** SQL's {@code is_primary DESC, opened_date, id}; as text, since UUID compares signed. */
+  private static final Comparator<TrustAccount> ACCOUNT_ORDER =
+      Comparator.comparing(TrustAccount::isPrimary)
+          .reversed()
+          .thenComparing(TrustAccount::getOpenedDate)
+          .thenComparing(account -> account.getId().toString());
+
   private final TrustAccountRepository trustAccountRepository;
   private final VerticalModuleGuard moduleGuard;
   private final AuditService auditService;
@@ -63,6 +76,8 @@ public class TrustAccountService {
   private final TrustPrimaryLock primaryLock;
   private final TrustAccountDefaults accountDefaults;
   private final TrustAccountCloseGuard closeGuard;
+  private final TrustSnapshotReads snapshotReads;
+  private final CustomerRepository customerRepository;
 
   public TrustAccountService(
       TrustAccountRepository trustAccountRepository,
@@ -78,7 +93,9 @@ public class TrustAccountService {
       TrustTransactionRepository transactionRepository,
       TrustPrimaryLock primaryLock,
       TrustAccountDefaults accountDefaults,
-      TrustAccountCloseGuard closeGuard) {
+      TrustAccountCloseGuard closeGuard,
+      TrustSnapshotReads snapshotReads,
+      CustomerRepository customerRepository) {
     this.trustAccountRepository = trustAccountRepository;
     this.moduleGuard = moduleGuard;
     this.auditService = auditService;
@@ -93,6 +110,8 @@ public class TrustAccountService {
     this.primaryLock = primaryLock;
     this.accountDefaults = accountDefaults;
     this.closeGuard = closeGuard;
+    this.snapshotReads = snapshotReads;
+    this.customerRepository = customerRepository;
   }
 
   // --- DTO Records ---
@@ -216,24 +235,77 @@ public class TrustAccountService {
   // --- Service Methods ---
 
   /**
-   * The matter Overview "Trust balance" tile (Phase 89 §14.3.18, G88-M13): the sum of the matter's
-   * RECORDED/APPROVED trust transactions (only transactions tagged with this matter — client money
-   * held without a matter tag counts on no matter). Deliberately NOT module-guarded (no 403),
-   * unlike every other method here: with trust accounting off the matter reports nothing — 200 with
-   * zero, even if trust rows were recorded before the profile was cleared — and the frontend hides
-   * the tile ({@code trust_transactions} exists in every tenant). Matter visibility is checked
-   * first, so a caller who cannot view the matter (or an unknown id) gets 404 via {@link
-   * ProjectAccessService#requireViewAccess} regardless of the module. Pure read — no audit.
+   * The matter Overview "Trust balance" tile and the matter's Trust tab (Phase 89 §14.3.18,
+   * G88-M13): the sum of the matter's posted trust entries (only those tagged with this matter —
+   * client money held without a matter tag counts on no matter), and the accounts and clients it is
+   * made of (681A), read on one snapshot so that they always sum to it. Deliberately NOT
+   * module-guarded (no 403), unlike every other method here: with trust accounting off the matter
+   * reports nothing — 200 with zero, even if trust rows were recorded before the profile was
+   * cleared — and the frontend hides the tile ({@code trust_transactions} exists in every tenant).
+   * Matter visibility is checked first, so a caller who cannot view the matter (or an unknown id)
+   * gets 404 via {@link ProjectAccessService#requireViewAccess} regardless of the module. Pure read
+   * — no audit. Not {@code @Transactional}: the snapshot is a transaction of its own ({@link
+   * TrustSnapshotReads}).
    */
-  @Transactional(readOnly = true)
   public MatterTrustBalanceResponse matterBalance(UUID projectId, ActorContext actor) {
     projectAccessService.requireViewAccess(projectId, actor);
-    BigDecimal balance =
-        moduleGuard.isModuleEnabled(MODULE_ID) ? ledgerQueries.matterBalance(projectId) : null;
-    return new MatterTrustBalanceResponse(
-        projectId,
-        balance != null ? balance : BigDecimal.ZERO,
-        orgSettingsService.getDefaultCurrency());
+    var currency = orgSettingsService.getDefaultCurrency();
+    if (!moduleGuard.isModuleEnabled(MODULE_ID)) {
+      return new MatterTrustBalanceResponse(projectId, BigDecimal.ZERO, currency, List.of());
+    }
+    return snapshotReads.read(
+        () ->
+            new MatterTrustBalanceResponse(
+                projectId,
+                ledgerQueries.matterBalance(projectId),
+                currency,
+                matterAccounts(projectId)));
+  }
+
+  /** One row per account and client, in the client read's account order, then by client name. */
+  private List<MatterAccountBalance> matterAccounts(UUID projectId) {
+    var rows = ledgerQueries.matterBalancesByAccount(projectId);
+    if (rows.isEmpty()) {
+      return List.of();
+    }
+    var accounts =
+        trustAccountRepository
+            .findAllById(rows.stream().map(MatterAccountBalanceRow::getTrustAccountId).toList())
+            .stream()
+            .collect(Collectors.toMap(TrustAccount::getId, Function.identity()));
+    var clientNames =
+        customerRepository
+            .findByIdIn(
+                rows.stream()
+                    .map(MatterAccountBalanceRow::getCustomerId)
+                    .collect(Collectors.toSet()))
+            .stream()
+            .collect(Collectors.toMap(Customer::getId, Customer::getName));
+    return rows.stream()
+        .sorted(
+            Comparator.comparing(
+                    (MatterAccountBalanceRow row) -> accounts.get(row.getTrustAccountId()),
+                    ACCOUNT_ORDER)
+                .thenComparing(row -> clientName(clientNames, row))
+                .thenComparing(MatterAccountBalanceRow::getCustomerId))
+        .map(
+            row -> {
+              var account = accounts.get(row.getTrustAccountId());
+              return new MatterAccountBalance(
+                  account.getId(),
+                  account.getAccountName(),
+                  TrustAccountLabels.maskedLast4(account.getAccountNumber()),
+                  row.getCustomerId(),
+                  clientName(clientNames, row),
+                  row.getGeneralBalance(),
+                  row.getInvestedBalance(),
+                  row.getGeneralBalance().add(row.getInvestedBalance()));
+            })
+        .toList();
+  }
+
+  private static String clientName(Map<UUID, String> names, MatterAccountBalanceRow row) {
+    return names.getOrDefault(row.getCustomerId(), "(deleted customer)");
   }
 
   /** The ACTIVE accounts, in the fixed order of {@link #listTrustAccounts(boolean)}. */

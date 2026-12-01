@@ -7,6 +7,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLe
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.ClientLedgerListFilter;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.LedgerStatementResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.TotalBalanceResponse;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService.ClientTrustBalances;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService.TrustTransactionResponse;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -22,9 +23,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class ClientLedgerController {
 
   private final ClientLedgerService clientLedgerService;
+  private final ClientTrustBalancesService clientTrustBalancesService;
 
-  public ClientLedgerController(ClientLedgerService clientLedgerService) {
+  public ClientLedgerController(
+      ClientLedgerService clientLedgerService,
+      ClientTrustBalancesService clientTrustBalancesService) {
     this.clientLedgerService = clientLedgerService;
+    this.clientTrustBalancesService = clientTrustBalancesService;
   }
 
   @GetMapping("/api/trust-accounts/{accountId}/client-ledgers")
@@ -87,5 +92,15 @@ public class ClientLedgerController {
   public ResponseEntity<TotalBalanceResponse> getTotalBalance(
       @PathVariable UUID accountId, @RequestParam(required = false) LocalDate asAt) {
     return ResponseEntity.ok(clientLedgerService.getTotalTrustBalance(accountId, asAt));
+  }
+
+  /** The client's trust money on every account, one row per account (681A, ADR-406). */
+  @GetMapping("/api/clients/{clientId}/trust-balances")
+  @RequiresCapability("VIEW_TRUST")
+  public ResponseEntity<ClientTrustBalances> getClientTrustBalances(
+      @PathVariable UUID clientId,
+      @RequestParam(required = false) LocalDate asAt,
+      @RequestParam(required = false) LocalDate activitySince) {
+    return ResponseEntity.ok(clientTrustBalancesService.forClient(clientId, asAt, activitySince));
   }
 }

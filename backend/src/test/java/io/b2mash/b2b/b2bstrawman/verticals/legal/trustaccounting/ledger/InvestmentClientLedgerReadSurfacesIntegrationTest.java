@@ -210,9 +210,9 @@ class InvestmentClientLedgerReadSurfacesIntegrationTest {
 
   /**
    * Every read surface the firm app calls for the investor or the account: the card, the list (both
-   * clients), the history and statement, the account totals, the Trust overview's reads, and the
-   * matter's balance, the register and the investment — all 200, all agreeing on the investor's
-   * general balance.
+   * clients), the history and statement, the account totals, the Trust overview's reads, the
+   * matter's balance, the client's balances per account, the register and the investment — all 200,
+   * all agreeing on the investor's general balance.
    */
   private void assertEveryReadSurfaceAnswers(
       String investmentId, String investorGeneral, String invested) throws Exception {
@@ -264,6 +264,13 @@ class InvestmentClientLedgerReadSurfacesIntegrationTest {
     // The matter Trust tab: the matter's total (general + invested) never moves, R50 000
     var matter = getOk("/api/matters/" + investorMatter + "/trust-balance");
     assertThat(money(JsonPath.read(matter, "$.balance"))).isEqualByComparingTo("50000.00");
+    // ... on the account the investment was placed from (681A)
+    assertOneRow(matter, investorGeneral, invested);
+
+    // The client's Trust tab: the total across accounts (681A)
+    var held = getOk("/api/clients/" + investor + "/trust-balances");
+    assertThat(money(JsonPath.read(held, "$.totalHeld"))).isEqualByComparingTo("50000.00");
+    assertOneRow(held, investorGeneral, invested);
 
     // Client Trust Balances report (also folds LedgerTotals)
     var reportRow = reportRow(UUID.fromString(investor));
@@ -276,6 +283,15 @@ class InvestmentClientLedgerReadSurfacesIntegrationTest {
   }
 
   // --- Helpers ---
+
+  private void assertOneRow(String body, String general, String invested) {
+    List<Map<String, Object>> rows = JsonPath.read(body, "$.accounts");
+    assertThat(rows).hasSize(1);
+    var row = rows.getFirst();
+    assertThat(row.get("trustAccountId")).isEqualTo(fundingAccountId);
+    assertThat(money(row.get("generalBalance"))).isEqualByComparingTo(general);
+    assertThat(money(row.get("investedBalance"))).isEqualByComparingTo(invested);
+  }
 
   private String place(String principal) throws Exception {
     return mockMvc

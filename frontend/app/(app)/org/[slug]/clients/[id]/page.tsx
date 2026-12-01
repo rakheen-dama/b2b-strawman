@@ -62,7 +62,7 @@ export default async function CustomerDetailPage({
   const orgSettings = await settingsPromise;
 
   // Loaders (642B, §15.3.5): the tab-panel reads (./client-page-data) and the hero reads
-  // (./hero-tiles — open matters, debtor detail, trust pair, FICA; the debtor detail is shared
+  // (./hero-tiles — open matters, debtor detail, trust balances, FICA; the debtor detail is shared
   // with the Chase-history card). Each read once; the loaders run in parallel. 655B: the FICA
   // attestation (CUSTOMER_MANAGEMENT; 403/404 → absent → no card) rides alongside.
   const [data, hero, ficaAttestation] = await Promise.all([
@@ -372,7 +372,13 @@ export default async function CustomerDetailPage({
             />
           ) : undefined
         }
-        trustPanel={<TrustBalanceCard customerId={id} slug={slug} showQuickActions={isAdmin} />}
+        trustPanel={
+          <TrustBalanceCard
+            clients={[{ id, name: customer.name }]}
+            slug={slug}
+            showQuickActions={isAdmin}
+          />
+        }
         auditPanel={<CustomerAuditTab customerId={id} />}
         onboardingPanel={
           showOnboardingTab ? (

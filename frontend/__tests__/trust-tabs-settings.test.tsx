@@ -105,6 +105,8 @@ vi.mock("@/lib/api/capabilities", () => ({
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
   fetchClientLedger: vi.fn().mockResolvedValue(null),
+  fetchClientTrustBalances: vi.fn(),
+  fetchClientsTrustBalances: vi.fn(),
   fetchClientHistory: vi.fn().mockResolvedValue({ content: [] }),
 }));
 
@@ -127,6 +129,8 @@ import { getSettingsFamily, settingsHref } from "@/lib/settings-nav";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import { renderTrustAccountingTab } from "@/app/(app)/org/[slug]/settings/fees/_tabs/trust-accounting";
 import type { TrustAccount } from "@/lib/types/trust";
+import { trustAccount } from "./helpers/trust-accounts";
+import { balancesOf, clientBalances, clientRow } from "./helpers/trust-balances";
 
 afterEach(() => cleanup());
 beforeEach(() => vi.clearAllMocks());
@@ -151,6 +155,29 @@ function withNoModules(ui: React.ReactElement) {
       {ui}
     </OrgProfileProvider>
   );
+}
+
+const CLIENTS = [{ id: "cust-1", name: "Moroka Holdings" }];
+const ACCOUNT = trustAccount("acc-1", { isPrimary: true, isDefault: true });
+
+/** TrustBalanceCard's reads on one account: what is held for the client, or a failed read. */
+function mockCardReads(balances: { held: number } | { error: Error }) {
+  vi.mocked(useSWR).mockImplementation((key) => {
+    const answer = (data: unknown, error?: Error) =>
+      ({
+        data,
+        error,
+        isLoading: false,
+        mutate: vi.fn(),
+        isValidating: false,
+      }) as ReturnType<typeof useSWR>;
+    if (typeof key !== "string") return answer(undefined);
+    if (key.startsWith("trust-accounts-")) return answer([ACCOUNT]);
+    if (!key.startsWith("client-trust-balances-")) return answer(undefined);
+    return "error" in balances
+      ? answer(undefined, balances.error)
+      : answer(balancesOf(clientBalances("cust-1", [clientRow(ACCOUNT, balances.held)])));
+  });
 }
 
 // Minimal placeholder panels for required MatterTabs props
@@ -179,7 +206,7 @@ describe("Project detail Trust tab", () => {
           tasksPanel={placeholder}
           timePanel={placeholder}
           activityPanel={placeholder}
-          trustPanel={<TrustBalanceCard customerId="cust-1" slug="acme" showQuickActions={false} />}
+          trustPanel={<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions={false} />}
         />
       )
     );
@@ -264,7 +291,7 @@ describe("Customer detail Trust tab", () => {
           overviewPanel={placeholder}
           mattersPanel={placeholder}
           documentsPanel={placeholder}
-          trustPanel={<TrustBalanceCard customerId="cust-1" slug="acme" showQuickActions={true} />}
+          trustPanel={<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions={true} />}
         />
       )
     );
@@ -445,32 +472,15 @@ describe("TrustBalanceCard", () => {
       isValidating: false,
     } as ReturnType<typeof useSWR>);
 
-    render(withTrustEnabled(<TrustBalanceCard customerId="cust-1" slug="acme" />));
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" />));
 
     expect(screen.getByText("Loading trust balance...")).toBeInTheDocument();
   });
 
   it("renders error state", () => {
-    vi.mocked(useSWR).mockImplementation((key) => {
-      if (key && typeof key === "string" && key.startsWith("trust-ledger-")) {
-        return {
-          data: undefined,
-          error: new Error("Network error"),
-          isLoading: false,
-          mutate: vi.fn(),
-          isValidating: false,
-        } as ReturnType<typeof useSWR>;
-      }
-      return {
-        data: [{ id: "acc-1", isPrimary: true, status: "ACTIVE", accountName: "Trust" }],
-        error: undefined,
-        isLoading: false,
-        mutate: vi.fn(),
-        isValidating: false,
-      } as ReturnType<typeof useSWR>;
-    });
+    mockCardReads({ error: new Error("Network error") });
 
-    render(withTrustEnabled(<TrustBalanceCard customerId="cust-1" slug="acme" />));
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" />));
 
     expect(screen.getByText("Unable to load trust balance")).toBeInTheDocument();
   });
@@ -484,46 +494,15 @@ describe("TrustBalanceCard", () => {
       isValidating: false,
     } as ReturnType<typeof useSWR>);
 
-    render(withTrustEnabled(<TrustBalanceCard customerId="cust-1" slug="acme" />));
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" />));
 
     expect(screen.getByText(/No trust account configured/)).toBeInTheDocument();
   });
 
   it("renders balance data with Funds Held badge", () => {
-    vi.mocked(useSWR).mockImplementation((key) => {
-      if (key && typeof key === "string" && key.startsWith("trust-ledger-")) {
-        return {
-          data: {
-            balance: 50000,
-            totalDeposits: 80000,
-            totalPayments: 25000,
-            totalFeeTransfers: 5000,
-            totalRefunds: 0,
-            totalTransfersIn: 0,
-            totalTransfersOut: 0,
-            totalInvestmentPlacements: 0,
-            totalInvestmentReturns: 0,
-            investedBalance: 0,
-            lastTransactionDate: "2026-03-15",
-          },
-          error: undefined,
-          isLoading: false,
-          mutate: vi.fn(),
-          isValidating: false,
-        } as ReturnType<typeof useSWR>;
-      }
-      return {
-        data: [{ id: "acc-1", isPrimary: true, status: "ACTIVE" }],
-        error: undefined,
-        isLoading: false,
-        mutate: vi.fn(),
-        isValidating: false,
-      } as ReturnType<typeof useSWR>;
-    });
+    mockCardReads({ held: 50000 });
 
-    render(
-      withTrustEnabled(<TrustBalanceCard customerId="cust-1" slug="acme" trustAccountId="acc-1" />)
-    );
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" />));
 
     expect(screen.getByText("Funds Held")).toBeInTheDocument();
     // locale-agnostic: accepts en-ZA "R 50 000,00" or en-US "R 50,000.00"
@@ -535,85 +514,18 @@ describe("TrustBalanceCard", () => {
   });
 
   it("renders Overdrawn badge for negative balance", () => {
-    vi.mocked(useSWR).mockImplementation((key) => {
-      if (key && typeof key === "string" && key.startsWith("trust-ledger-")) {
-        return {
-          data: {
-            balance: -1000,
-            totalDeposits: 5000,
-            totalPayments: 6000,
-            totalFeeTransfers: 0,
-            totalRefunds: 0,
-            totalTransfersIn: 0,
-            totalTransfersOut: 0,
-            totalInvestmentPlacements: 0,
-            totalInvestmentReturns: 0,
-            investedBalance: 0,
-            lastTransactionDate: "2026-03-15",
-          },
-          error: undefined,
-          isLoading: false,
-          mutate: vi.fn(),
-          isValidating: false,
-        } as ReturnType<typeof useSWR>;
-      }
-      return {
-        data: [{ id: "acc-1", isPrimary: true, status: "ACTIVE" }],
-        error: undefined,
-        isLoading: false,
-        mutate: vi.fn(),
-        isValidating: false,
-      } as ReturnType<typeof useSWR>;
-    });
+    mockCardReads({ held: -1000 });
 
-    render(
-      withTrustEnabled(<TrustBalanceCard customerId="cust-1" slug="acme" trustAccountId="acc-1" />)
-    );
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" />));
 
     expect(screen.getByText("Overdrawn")).toBeInTheDocument();
   });
 
   it("renders quick action buttons when showQuickActions is true", () => {
-    vi.mocked(useSWR).mockImplementation((key) => {
-      if (key && typeof key === "string" && key.startsWith("trust-ledger-")) {
-        return {
-          data: {
-            balance: 10000,
-            totalDeposits: 10000,
-            totalPayments: 0,
-            totalFeeTransfers: 0,
-            totalRefunds: 0,
-            totalTransfersIn: 0,
-            totalTransfersOut: 0,
-            totalInvestmentPlacements: 0,
-            totalInvestmentReturns: 0,
-            investedBalance: 0,
-            lastTransactionDate: null,
-          },
-          error: undefined,
-          isLoading: false,
-          mutate: vi.fn(),
-          isValidating: false,
-        } as ReturnType<typeof useSWR>;
-      }
-      return {
-        data: [{ id: "acc-1", isPrimary: true, status: "ACTIVE" }],
-        error: undefined,
-        isLoading: false,
-        mutate: vi.fn(),
-        isValidating: false,
-      } as ReturnType<typeof useSWR>;
-    });
+    mockCardReads({ held: 10000 });
 
     render(
-      withTrustEnabled(
-        <TrustBalanceCard
-          customerId="cust-1"
-          slug="acme"
-          trustAccountId="acc-1"
-          showQuickActions={true}
-        />
-      )
+      withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions={true} />)
     );
 
     expect(screen.getByRole("button", { name: /Record Deposit/ })).toBeInTheDocument();

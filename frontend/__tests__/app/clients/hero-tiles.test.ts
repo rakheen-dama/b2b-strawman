@@ -11,8 +11,8 @@ import { unserializableProps } from "@/__tests__/helpers/rsc-props";
 
 vi.mock("server-only", () => ({}));
 
-const { mockMatterRows, mockFica, mockDebtor, mockAccounts, mockLedger, MockApiError } = vi.hoisted(
-  () => {
+const { mockMatterRows, mockFica, mockDebtor, mockAccounts, mockBalances, MockApiError } =
+  vi.hoisted(() => {
     class MockApiError extends Error {
       constructor(
         public status: number,
@@ -27,11 +27,10 @@ const { mockMatterRows, mockFica, mockDebtor, mockAccounts, mockLedger, MockApiE
       mockFica: vi.fn(),
       mockDebtor: vi.fn(),
       mockAccounts: vi.fn(),
-      mockLedger: vi.fn(),
+      mockBalances: vi.fn(),
       MockApiError,
     };
-  }
-);
+  });
 
 vi.mock("@/lib/api/matters", () => ({ listMatterRows: mockMatterRows }));
 vi.mock("@/lib/api/clients", () => ({ getClientFicaStatus: mockFica }));
@@ -40,7 +39,7 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
   fetchTrustAccounts: mockAccounts,
 }));
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
-  fetchClientLedger: mockLedger,
+  fetchClientTrustBalances: mockBalances,
 }));
 // The real settle(): its deps are the API client's ApiError and the expired-session funnel.
 vi.mock("@/lib/api/client", () => ({ ApiError: MockApiError }));
@@ -52,6 +51,8 @@ import {
   loadClientHeroData,
 } from "@/app/(app)/org/[slug]/clients/[id]/hero-tiles";
 import type { HomeCaps } from "@/lib/dashboard-home";
+import { A, B, I, X } from "@/__tests__/helpers/trust-accounts";
+import { clientBalances, clientRow, rand } from "@/__tests__/helpers/trust-balances";
 
 const CLIENT = "c-1";
 const OPTS = { trustEnabled: true, chasePage: 0 };
@@ -75,11 +76,8 @@ const ACTIVE_ROWS = [
   { id: "m1", status: "ACTIVE" },
   { id: "m2", status: "ACTIVE" },
 ];
-const ACCOUNTS = [
-  { id: "acc-2", accountName: "Investment", isPrimary: false, status: "ACTIVE" },
-  { id: "acc-1", accountName: "Main Trust", isPrimary: true, status: "ACTIVE" },
-];
-const LEDGER = { clientId: CLIENT, balance: 50000 };
+const BALANCES = clientBalances(CLIENT, [clientRow(A, 50000)]);
+const ok = (data: unknown) => ({ state: "ok", data });
 const row = (currency: string, balanceDue: number, daysOverdue = 0) => ({
   invoiceId: `i-${currency}-${balanceDue}`,
   invoiceNumber: "FN-1",
@@ -128,8 +126,8 @@ describe("client hero tiles (642B)", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mockMatterRows.mockResolvedValue(ACTIVE_ROWS);
     mockDebtor.mockResolvedValue(DEBTOR);
-    mockAccounts.mockResolvedValue(ACCOUNTS);
-    mockLedger.mockResolvedValue(LEDGER);
+    mockAccounts.mockResolvedValue([A, B]);
+    mockBalances.mockResolvedValue(ok(BALANCES));
     mockFica.mockResolvedValue(FICA);
   });
 
@@ -151,9 +149,12 @@ describe("client hero tiles (642B)", () => {
       "FICA",
     ]);
     expect(tiles.every((t) => t.state === "ready" && !t.href)).toBe(true);
-    for (const read of [mockMatterRows, mockDebtor, mockAccounts, mockLedger, mockFica]) {
+    for (const read of [mockMatterRows, mockDebtor, mockBalances, mockFica]) {
       expect(read).toHaveBeenCalledTimes(1);
     }
+    expect(mockBalances).toHaveBeenCalledWith(CLIENT);
+    // 681A: the rows name their accounts
+    expect(mockAccounts).not.toHaveBeenCalled();
     expect(mockDebtor).toHaveBeenCalledWith(CLIENT, { page: 0 });
     expect(mockFica).toHaveBeenCalledWith(CLIENT);
   });
@@ -295,53 +296,105 @@ describe("client hero tiles (642B)", () => {
     });
   });
 
-  describe("Trust balance (primary account only — OQ #11)", () => {
-    it("reads the primary account's ledger; account name as hint", async () => {
+  describe("Trust balance (across accounts — 681A, FD-2)", () => {
+    const hintText = (hint: unknown) =>
+      [...renderNode(hint).querySelectorAll("span > span")].map((line) =>
+        line.textContent?.replace(/\s/g, " ")
+      );
+
+    it("one account holding: its label is the hint", async () => {
       const tiles = await tilesFor(MEMBER);
 
-      expect(mockLedger).toHaveBeenCalledWith("acc-1", CLIENT);
+      expect(mockBalances).toHaveBeenCalledWith(CLIENT);
       expect(tile(tiles, "trust")).toMatchObject({
         value: formatCurrency(50000, "ZAR"),
-        hint: "Main Trust",
+        hint: "Main Trust · ••••7890",
         state: "ready",
       });
     });
 
-    it("no primary: falls back to the first account", async () => {
-      mockAccounts.mockResolvedValue([ACCOUNTS[0]]);
-      const tiles = await tilesFor(ADMIN);
+    it("two accounts: the total with invested money, how many, and each one's amount", async () => {
+      mockBalances.mockResolvedValue(
+        ok(clientBalances(CLIENT, [clientRow(A, 42000, 100000), clientRow(B, 7500)]))
+      );
+      const trust = tile(await tilesFor(MEMBER), "trust");
 
-      expect(mockLedger).toHaveBeenCalledWith("acc-2", CLIENT);
-      expect(tile(tiles, "trust").hint).toBe("Investment");
+      expect(trust.value).toBe(formatCurrency(149500, "ZAR"));
+      expect(isValidElement(trust.hint)).toBe(true);
+      expect(renderNode(trust.hint)).toHaveTextContent(/^Across 2 accounts/);
+      expect(hintText(trust.hint)).toEqual([
+        `Main Trust · ••••7890: ${rand(142000)}`,
+        `Second Trust · ••••2222: ${rand(7500)}`,
+      ]);
+      expect(document.body.innerHTML).not.toContain(A.accountNumber);
     });
 
-    it("no ledger card (backend's synthesised zero) → R 0,00", async () => {
-      mockLedger.mockResolvedValue({ clientId: CLIENT, balance: 0 });
-      const tiles = await tilesFor(ADMIN);
+    it("accounts holding nothing are neither counted nor listed; a closed one holding is", async () => {
+      mockBalances.mockResolvedValue(
+        ok(
+          clientBalances(CLIENT, [
+            clientRow(A, 0),
+            clientRow(B, 10),
+            clientRow(I, 0),
+            clientRow(X, 5),
+          ])
+        )
+      );
+      const trust = tile(await tilesFor(ADMIN), "trust");
 
-      expect(tile(tiles, "trust")).toMatchObject({
-        value: formatCurrency(0, "ZAR"),
-        state: "ready",
-      });
+      expect(renderNode(trust.hint)).toHaveTextContent(/^Across 2 accounts/);
+      expect(hintText(trust.hint)).toEqual([
+        `Second Trust · ••••2222: ${rand(10)}`,
+        `Old Trust · ••••5555: ${rand(5)}`,
+      ]);
     });
 
-    it("ledger 404 → R 0,00 (not omitted)", async () => {
-      mockLedger.mockRejectedValue(new MockApiError(404, "Not found"));
-      const tiles = await tilesFor(ADMIN);
-
-      expect(tile(tiles, "trust")).toMatchObject({
-        value: formatCurrency(0, "ZAR"),
-        hint: "Main Trust",
-        state: "ready",
-      });
+    it("one of several holding: that one's label", async () => {
+      mockBalances.mockResolvedValue(
+        ok(clientBalances(CLIENT, [clientRow(A, 0), clientRow(B, 10)]))
+      );
+      expect(tile(await tilesFor(ADMIN), "trust").hint).toBe("Second Trust · ••••2222");
     });
 
-    it("no trust account → omitted and the ledger never read", async () => {
+    it("rows but nothing held: R 0,00 without a hint", async () => {
+      mockBalances.mockResolvedValue(
+        ok(clientBalances(CLIENT, [clientRow(A, 0), clientRow(B, 0)]))
+      );
+      const trust = tile(await tilesFor(ADMIN), "trust");
+
+      expect(trust).toMatchObject({ value: formatCurrency(0, "ZAR"), state: "ready" });
+      expect(trust.hint).toBeUndefined();
+      expect(mockAccounts).not.toHaveBeenCalled();
+    });
+
+    it("never any money, the firm has an account: R 0,00 without a hint", async () => {
+      mockBalances.mockResolvedValue(ok(clientBalances(CLIENT)));
+      const trust = tile(await tilesFor(ADMIN), "trust");
+
+      expect(trust).toMatchObject({ value: formatCurrency(0, "ZAR"), state: "ready" });
+      expect(trust.hint).toBeUndefined();
+      expect(mockAccounts).toHaveBeenCalledTimes(1);
+    });
+
+    it("never any money and no open trust account → omitted", async () => {
+      mockBalances.mockResolvedValue(ok(clientBalances(CLIENT)));
       mockAccounts.mockResolvedValue([]);
-      const tiles = await tilesFor(ADMIN);
 
-      expect(ids(tiles)).not.toContain("trust");
-      expect(mockLedger).not.toHaveBeenCalled();
+      expect(ids(await tilesFor(ADMIN))).not.toContain("trust");
+    });
+
+    it("never any money and the accounts cannot be read → state error", async () => {
+      mockBalances.mockResolvedValue(ok(clientBalances(CLIENT)));
+      mockAccounts.mockRejectedValue(new MockApiError(500, "boom"));
+
+      expect(tile(await tilesFor(ADMIN), "trust")).toMatchObject({ value: null, state: "error" });
+    });
+
+    it("refused or unknown client (403/404) → omitted", async () => {
+      mockBalances.mockResolvedValue({ state: "absent" });
+
+      expect(ids(await tilesFor(ADMIN))).not.toContain("trust");
+      expect(mockAccounts).not.toHaveBeenCalled();
     });
 
     it("VIEW_TRUST absent → omitted without a request", async () => {
@@ -353,7 +406,7 @@ describe("client hero tiles (642B)", () => {
 
       expect(ids(tiles)).toEqual(["openMatters", "outstanding", "fica"]);
       expect(mockAccounts).not.toHaveBeenCalled();
-      expect(mockLedger).not.toHaveBeenCalled();
+      expect(mockBalances).not.toHaveBeenCalled();
     });
 
     it("trust_accounting off → omitted without a request", async () => {
@@ -361,10 +414,11 @@ describe("client hero tiles (642B)", () => {
 
       expect(ids(tiles)).toEqual(["openMatters", "outstanding", "fica"]);
       expect(mockAccounts).not.toHaveBeenCalled();
+      expect(mockBalances).not.toHaveBeenCalled();
     });
 
-    it("ledger read failed (500) → state error", async () => {
-      mockLedger.mockRejectedValue(new MockApiError(500, "boom"));
+    it("balances read failed (500) → state error", async () => {
+      mockBalances.mockResolvedValue({ state: "error" });
       const tiles = await tilesFor(ADMIN);
 
       expect(tile(tiles, "trust")).toMatchObject({ value: null, state: "error" });
@@ -483,6 +537,7 @@ describe("client hero tiles (642B)", () => {
 
   it("OQ #26: tiles carry only data across the RSC boundary", async () => {
     mockDebtor.mockResolvedValue({ ...DEBTOR, outstandingInvoices: [row("ZAR", 10, 3)] });
+    mockBalances.mockResolvedValue(ok(clientBalances(CLIENT, [clientRow(A, 1), clientRow(B, 2)])));
     const tiles = await tilesFor(ADMIN);
 
     const slots = new Set(["value", "hint"]);
@@ -493,7 +548,8 @@ describe("client hero tiles (642B)", () => {
         )
       )
     ).toEqual([]);
-    // Non-vacuous: the FICA value and the overdue hint are pre-rendered elements.
+    // Non-vacuous: the FICA value and the trust and overdue hints are pre-rendered elements.
+    expect(isValidElement(tile(tiles, "trust").hint)).toBe(true);
     expect(isValidElement(tile(tiles, "fica").value)).toBe(true);
     expect(isValidElement(tile(tiles, "outstanding").hint)).toBe(true);
   });

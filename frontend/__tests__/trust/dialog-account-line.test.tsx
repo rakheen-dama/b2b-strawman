@@ -37,6 +37,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
   fetchClientLedger: vi.fn(),
+  fetchClientTrustBalances: vi.fn(),
+  fetchClientsTrustBalances: vi.fn(),
 }));
 
 vi.mock("@/app/(app)/org/[slug]/clients/[id]/actions", () => ({
@@ -55,13 +57,13 @@ vi.mock("next/navigation", () => ({
 }));
 
 // The card's reads: one answer per key prefix, changed between renders
-const swr = vi.hoisted(() => ({ accounts: undefined as unknown, ledger: undefined as unknown }));
+const swr = vi.hoisted(() => ({ accounts: undefined as unknown, balances: undefined as unknown }));
 vi.mock("swr", () => ({
   default: (key: string | null) => ({
     data: key?.startsWith("trust-accounts-")
       ? swr.accounts
-      : key?.startsWith("trust-ledger-")
-        ? swr.ledger
+      : key?.startsWith("client-trust-balances-")
+        ? swr.balances
         : undefined,
     error: undefined,
     isLoading: false,
@@ -87,6 +89,7 @@ import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import type { BankStatementLineResponse, UnidentifiedDeposit } from "@/lib/types";
 import { readSourceTree } from "../helpers/source-scan";
 import { A, B, I, trustAccount } from "../helpers/trust-accounts";
+import { balancesOf, clientBalances, clientRow } from "../helpers/trust-balances";
 
 const CLIENT = "550e8400-e29b-41d4-a716-446655440000";
 const CLIENT_2 = "550e8400-e29b-41d4-a716-446655440001";
@@ -313,7 +316,7 @@ async function openDialog({ element, trigger }: DialogCase, account: PostingAcco
 beforeEach(() => {
   window.sessionStorage.clear();
   swr.accounts = undefined;
-  swr.ledger = undefined;
+  swr.balances = undefined;
 });
 
 afterEach(() => {
@@ -456,10 +459,10 @@ describe("TrustBalanceCard: quick actions are the named account's (A-14)", () =>
       enabledModules={["trust_accounting"]}
       terminologyNamespace={null}
     >
-      <TrustBalanceCard customerId={CLIENT} slug="acme" showQuickActions />
+      <TrustBalanceCard clients={CUSTOMERS} slug="acme" showQuickActions />
     </OrgProfileProvider>
   );
-  const LEDGER = { clientName: "Sipho Dlamini", balance: 100, lastTransactionDate: null };
+  const BALANCES = balancesOf(clientBalances(CLIENT, [clientRow(A, 100)]));
 
   it.each([
     ["Record Deposit", "Into"],
@@ -467,7 +470,7 @@ describe("TrustBalanceCard: quick actions are the named account's (A-14)", () =>
     ["Fee Transfer", "From"],
   ])("%s names it", async (button, word) => {
     swr.accounts = [B, A, I];
-    swr.ledger = LEDGER;
+    swr.balances = BALANCES;
     render(card());
     fireEvent.click(screen.getByRole("button", { name: button }));
     const dialog = await screen.findByRole("dialog");
@@ -477,22 +480,23 @@ describe("TrustBalanceCard: quick actions are the named account's (A-14)", () =>
 
   it("another account after a revalidation closes an open dialog", async () => {
     swr.accounts = [A, B];
-    swr.ledger = LEDGER;
+    swr.balances = BALANCES;
     const { rerender } = render(card());
     fireEvent.click(screen.getByRole("button", { name: "Record Deposit" }));
     expect(await screen.findByRole("dialog")).toHaveTextContent("Into: Main Trust");
 
     swr.accounts = [
-      { ...A, isPrimary: false },
-      { ...B, isPrimary: true },
+      { ...A, isPrimary: false, isDefault: false },
+      { ...B, isPrimary: true, isDefault: true },
     ];
+    swr.balances = balancesOf(clientBalances(CLIENT));
     await act(async () => rerender(card()));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("the same account after a revalidation keeps it open", async () => {
     swr.accounts = [A, B];
-    swr.ledger = LEDGER;
+    swr.balances = BALANCES;
     const { rerender } = render(card());
     fireEvent.click(screen.getByRole("button", { name: "Record Deposit" }));
     swr.accounts = [{ ...A }, { ...B }];
@@ -501,14 +505,14 @@ describe("TrustBalanceCard: quick actions are the named account's (A-14)", () =>
   });
 
   it("with no accounts list there is no account to name, so nothing is offered", () => {
-    swr.ledger = LEDGER;
+    swr.balances = BALANCES;
     render(
       <OrgProfileProvider
         verticalProfile="legal-za"
         enabledModules={["trust_accounting"]}
         terminologyNamespace={null}
       >
-        <TrustBalanceCard customerId={CLIENT} trustAccountId="acc-b" slug="acme" showQuickActions />
+        <TrustBalanceCard clients={CUSTOMERS} slug="acme" showQuickActions />
       </OrgProfileProvider>
     );
     expect(screen.getByTestId("trust-balance-primary")).toBeInTheDocument();

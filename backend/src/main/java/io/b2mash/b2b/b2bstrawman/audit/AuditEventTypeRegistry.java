@@ -108,8 +108,7 @@ public class AuditEventTypeRegistry {
                 AuditSeverity.INFO,
                 AuditEventGroup.FINANCIAL),
             // FINANCIAL — the firm's primary trust account moved (Phase 95 678A, ADR-404): by a
-            // user
-            // or because the previous primary was closed. Additive key (pin 102 → 103).
+            // user or because the previous primary was closed. Additive key (pin 102 → 103).
             new AuditEventTypeMetadata(
                 "trust_account.primary_changed",
                 "Primary trust account changed",

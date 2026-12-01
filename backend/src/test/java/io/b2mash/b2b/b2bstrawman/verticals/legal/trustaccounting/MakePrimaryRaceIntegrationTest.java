@@ -71,6 +71,25 @@ class MakePrimaryRaceIntegrationTest {
     assertThat(primaryChangedAudits(firm)).isEqualTo(1);
   }
 
+  /** Two pages that both saw no primary (null): the second is stale, not "last wins" (D-41). */
+  @Test
+  void twoTargetsWithNoPrimaryYet_oneSucceeds_theOtherIsRefused409() throws Exception {
+    var firm = firm("org_mpr_none_yet");
+    var b = firm.account("B", "GENERAL", false);
+    var c = firm.account("C", "GENERAL", false);
+
+    var race =
+        race(
+            firm,
+            () -> trustAccountService.makePrimary(b, new MakePrimaryRequest(null)),
+            () -> trustAccountService.makePrimary(c, new MakePrimaryRequest(null)));
+
+    assertThat(race.secondBlockedOnFirst()).isTrue();
+    assertConflict(race.second(), "PRIMARY_CHANGED", "The primary account has changed");
+    assertThat(primaries(firm)).containsExactly("B");
+    assertThat(primaryChangedAudits(firm)).isEqualTo(1);
+  }
+
   @Test
   void theSameTargetTwice_bothSucceed_withOneAuditRow() throws Exception {
     var firm = firm("org_mpr_same_target");

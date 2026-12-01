@@ -149,6 +149,8 @@ class TrustAccountListIntegrationTest {
 
     firm.update(account, "{\"notes\":\"x\"}")
         .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value("Cannot update trust account"))
         .andExpect(jsonPath("$.detail").value("Account is closed and cannot be modified"));
     mockMvc
         .perform(
@@ -162,6 +164,7 @@ class TrustAccountListIntegrationTest {
                     """
                         .formatted(client.id(), client.matter())))
         .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Cannot record deposit"))
         .andExpect(jsonPath("$.detail").value("Trust account is closed"));
   }

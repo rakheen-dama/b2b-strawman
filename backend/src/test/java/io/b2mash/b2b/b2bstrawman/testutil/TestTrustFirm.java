@@ -71,7 +71,7 @@ public record TestTrustFirm(
             create(name, type, isPrimary, openedDate).andExpect(status().isCreated()).andReturn()));
   }
 
-  /** {@code expectedPrimaryId} null is sent as JSON null. */
+  /** {@code expectedPrimaryId} null is sent as JSON null: "there was no primary". */
   public ResultActions makePrimary(UUID id, UUID expectedPrimaryId) throws Exception {
     return mockMvc.perform(
         post(ACCOUNTS + "/" + id + "/make-primary")

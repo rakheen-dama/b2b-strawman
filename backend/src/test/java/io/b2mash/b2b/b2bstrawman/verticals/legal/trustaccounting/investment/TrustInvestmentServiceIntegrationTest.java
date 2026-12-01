@@ -39,6 +39,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -1264,9 +1265,17 @@ class TrustInvestmentServiceIntegrationTest {
                                   .isEqualTo("This account can't be closed yet");
                               assertThat(e.getBody().getProperties())
                                   .containsEntry("code", "CLOSE_BLOCKED");
-                              assertThat((List<?>) e.getBody().getProperties().get("blockers"))
-                                  .extracting(blocker -> ((CloseBlocker) blocker).kind())
+                              var blockers =
+                                  ((List<?>) e.getBody().getProperties().get("blockers"))
+                                      .stream().map(CloseBlocker.class::cast).toList();
+                              assertThat(blockers)
+                                  .extracting(CloseBlocker::kind)
                                   .containsExactly(kinds);
+                              assertThat(e.getBody().getDetail())
+                                  .isEqualTo(
+                                      blockers.stream()
+                                          .map(CloseBlocker::message)
+                                          .collect(Collectors.joining(" ")));
                             })));
     assertThat(
             jdbc.queryForObject(

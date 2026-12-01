@@ -32,6 +32,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -174,8 +175,9 @@ public class TrustAccountService {
   }
 
   /**
-   * {@code expectedPrimaryId}: the primary the user was looking at — when it is no longer the
-   * primary the request is refused (409 {@code PRIMARY_CHANGED}). Null = no such check.
+   * {@code expectedPrimaryId}: the primary the user was looking at; null (or omitted) = there was
+   * none. When the firm's primary is now another account, or there is one where there was none (or
+   * none where there was one), the request is refused (409 {@code PRIMARY_CHANGED}).
    */
   public record MakePrimaryRequest(UUID expectedPrimaryId) {}
 
@@ -440,8 +442,8 @@ public class TrustAccountService {
 
   /**
    * Moves the firm's primary flag to the account (ADR-404). Already primary → 200 with no change
-   * and no audit. The old primary is cleared and flushed before the new one is set, so {@code
-   * uq_trust_accounts_one_primary} never sees two.
+   * and no audit; a stale page ({@link MakePrimaryRequest}) → 409. The old primary is cleared and
+   * flushed before the new one is set, so {@code uq_trust_accounts_one_primary} never sees two.
    */
   @Transactional
   public TrustAccountResponse makePrimary(UUID id, MakePrimaryRequest request) {
@@ -467,8 +469,8 @@ public class TrustAccountService {
     }
     // Locked too: clearing the flag rewrites the whole row, so it must be the committed one.
     var current = trustAccountRepository.findPrimaryForUpdate().orElse(null);
-    if (request.expectedPrimaryId() != null
-        && (current == null || !current.getId().equals(request.expectedPrimaryId()))) {
+    // Null = "there was none": refused too when there is one now (§20.4.1, ADR-404)
+    if (!Objects.equals(current == null ? null : current.getId(), request.expectedPrimaryId())) {
       throw primaryChanged();
     }
     if (current != null) {

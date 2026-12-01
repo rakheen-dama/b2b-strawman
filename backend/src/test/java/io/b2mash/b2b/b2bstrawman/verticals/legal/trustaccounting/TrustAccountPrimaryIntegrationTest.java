@@ -25,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * Phase 95 678A (ADR-404): who becomes the firm's primary trust account when one is opened, and
@@ -122,12 +123,11 @@ class TrustAccountPrimaryIntegrationTest {
                 .value(
                     "Only a trust banking account (general or section 86) can be the primary"
                         + " account."));
-    firm.create("Section 86", "SECTION_86", true, "2026-01-01")
-        .andExpect(status().isCreated())
-        .andExpect(jsonPath("$.isPrimary").value(true));
+    var section86 = firm.account("Section 86", "SECTION_86", true);
+    firm.account(section86).andExpect(jsonPath("$.isPrimary").value(true));
 
     var investment = firm.account("Investment", "INVESTMENT", null);
-    firm.makePrimary(investment, null)
+    firm.makePrimary(investment, section86)
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Investment accounts can't be primary"))
@@ -173,16 +173,7 @@ class TrustAccountPrimaryIntegrationTest {
     var third = firm.account("Third", "GENERAL", false);
     firm.makePrimary(second, first).andExpect(status().isOk());
 
-    firm.makePrimary(third, first)
-        .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.status").value(409))
-        .andExpect(jsonPath("$.code").value("PRIMARY_CHANGED"))
-        .andExpect(jsonPath("$.title").value("The primary account has changed"))
-        .andExpect(
-            jsonPath("$.detail")
-                .value(
-                    "Someone else changed the primary trust account. Reload to see the current"
-                        + " primary."));
+    assertPrimaryChanged(firm.makePrimary(third, first));
     assertThat(primaries(firm)).containsExactly("Second");
 
     firm.close(third).andExpect(status().isOk());
@@ -201,6 +192,43 @@ class TrustAccountPrimaryIntegrationTest {
         .satisfies(details -> assertThat(details).doesNotContain("from_account_id"));
   }
 
+  /** Null = "there was none" (§20.4.1, D-41): a page that saw no primary is stale once one is. */
+  @Test
+  void expectingNoPrimary_isRefused409_onceThereIsOne() throws Exception {
+    var firm = firm("org_tap_expect_none");
+    var b = firm.account("B", "GENERAL", false);
+    var c = firm.account("C", "GENERAL", false);
+
+    // Both users saw a firm without a primary
+    firm.makePrimary(b, null).andExpect(status().isOk());
+    assertPrimaryChanged(firm.makePrimary(c, null));
+    assertThat(primaries(firm)).containsExactly("B");
+
+    // The same target is still idempotent, and an omitted field is the same as null
+    firm.makePrimary(b, null).andExpect(status().isOk());
+    assertPrimaryChanged(
+        mockMvc.perform(
+            post("/api/trust-accounts/" + c + "/make-primary")
+                .with(firm.owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}")));
+    assertThat(primaries(firm)).containsExactly("B");
+    assertThat(audits(firm, "trust_account.primary_changed", b)).hasSize(1);
+    assertThat(audits(firm, "trust_account.primary_changed", c)).isEmpty();
+  }
+
+  /** The other way round: the page showed a primary and there is none any more. */
+  @Test
+  void expectingAPrimary_isRefused409_whenThereIsNone() throws Exception {
+    var firm = firm("org_tap_expect_gone");
+    var gone = firm.account("Gone", "GENERAL", true);
+    firm.close(gone).andExpect(status().isOk());
+    var b = firm.account("B", "GENERAL", false);
+
+    assertPrimaryChanged(firm.makePrimary(b, gone));
+    assertThat(primaries(firm)).isEmpty();
+  }
+
   @Test
   void managingThePrimaryNeedsManageTrust() throws Exception {
     var firm = firm("org_tap_capability");
@@ -215,10 +243,16 @@ class TrustAccountPrimaryIntegrationTest {
                 .with(member)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.status").value(403))
+        .andExpect(jsonPath("$.title").value("Access denied"))
+        .andExpect(jsonPath("$.detail").value("Insufficient permissions for this operation"));
     mockMvc
         .perform(get("/api/trust-accounts/" + account + "/close-check").with(member))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.status").value(403))
+        .andExpect(jsonPath("$.title").value("Access denied"))
+        .andExpect(jsonPath("$.detail").value("Insufficient permissions for this operation"));
     assertThat(primaries(firm)).isEmpty();
   }
 
@@ -226,6 +260,19 @@ class TrustAccountPrimaryIntegrationTest {
 
   private TestTrustFirm firm(String orgId) throws Exception {
     return TestTrustFirm.provision(mockMvc, provisioningService, fixture, orgId);
+  }
+
+  private static void assertPrimaryChanged(ResultActions result) throws Exception {
+    result
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status").value(409))
+        .andExpect(jsonPath("$.code").value("PRIMARY_CHANGED"))
+        .andExpect(jsonPath("$.title").value("The primary account has changed"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "Someone else changed the primary trust account. Reload to see the current"
+                        + " primary."));
   }
 
   private List<String> primaries(TestTrustFirm firm) {

@@ -99,13 +99,22 @@ class TrustAccountIsolationIntegrationTest {
     firmA
         .makePrimary(aSecond, bPrimary)
         .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.code").value("PRIMARY_CHANGED"));
+        .andExpect(jsonPath("$.status").value(409))
+        .andExpect(jsonPath("$.code").value("PRIMARY_CHANGED"))
+        .andExpect(jsonPath("$.title").value("The primary account has changed"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "Someone else changed the primary trust account. Reload to see the current"
+                        + " primary."));
   }
 
   private void assertNotFound(MockHttpServletRequestBuilder request) throws Exception {
     mockMvc
         .perform(request.with(firmA.owner()))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.status").value(404));
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("TrustAccount not found"))
+        .andExpect(jsonPath("$.detail").value("No trustaccount found with id " + bSecond));
   }
 }

@@ -39,16 +39,8 @@ class TrustPrimaryWritersScanTest {
   private static final String MAKE_PRIMARY = "TrustAccountService.makePrimary";
   private static final String CLOSE = "TrustAccountService.closeTrustAccount";
 
-  /** Account reads and writes the lock must precede. */
-  private static final Set<String> LOCKED_STEPS =
-      Set.of(
-          "findByIdForUpdate",
-          "existsPrimary",
-          "findPrimary",
-          "findPrimaryForUpdate",
-          "setPrimary",
-          "close",
-          "<init>");
+  /** The entity's own steps the lock must precede, besides every account repository call. */
+  private static final Set<String> LOCKED_ENTITY_STEPS = Set.of("setPrimary", "close", "<init>");
 
   private JavaClasses main;
 
@@ -100,11 +92,13 @@ class TrustPrimaryWritersScanTest {
       var stepLines =
           lines(
                   method,
+                  // Any repository call (an inherited one has the repository as its owner too):
+                  // an entity loaded before the lock would not be refreshed by the locking read.
+                  // The lock itself is a TrustPrimaryLock call.
                   call ->
-                      LOCKED_STEPS.contains(call.getName())
-                          && (call.getTargetOwner().isEquivalentTo(TrustAccount.class)
-                              || call.getTargetOwner()
-                                  .isEquivalentTo(TrustAccountRepository.class)))
+                      call.getTargetOwner().isEquivalentTo(TrustAccountRepository.class)
+                          || (call.getTargetOwner().isEquivalentTo(TrustAccount.class)
+                              && LOCKED_ENTITY_STEPS.contains(call.getName())))
               .toList();
       assertThat(stepLines).as("%s reads or writes an account", name).isNotEmpty();
       assertThat(stepLines)

@@ -147,7 +147,8 @@ class ClosePrimaryIntegrationTest {
         .perform(get("/api/dashboard/trust-position").with(firm.owner()))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.status").value(404))
-        .andExpect(jsonPath("$.title").value("No trust account"));
+        .andExpect(jsonPath("$.title").value("No trust account"))
+        .andExpect(jsonPath("$.detail").value("No trust account has been configured"));
   }
 
   // --- helpers ---

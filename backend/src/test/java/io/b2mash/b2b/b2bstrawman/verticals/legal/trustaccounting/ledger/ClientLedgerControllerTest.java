@@ -19,6 +19,7 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustInvestmentAccountHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustMatterHelper;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityMessages;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -449,7 +450,14 @@ class ClientLedgerControllerTest {
                 .value(
                     "1 client still holds money on this account: Ledger Test Customer."
                         + " Each client ledger must be zero."))
-        .andExpect(jsonPath("$.blockers[1].kind").value("CASHBOOK"));
+        .andExpect(jsonPath("$.blockers[1].kind").value("CASHBOOK"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "1 client still holds money on this account: Ledger Test Customer."
+                        + " Each client ledger must be zero. The cashbook still shows "
+                        + IntegrityMessages.rand(new BigDecimal("5000.00"))
+                        + ". It must be zero before the account closes."));
   }
 
   @Test

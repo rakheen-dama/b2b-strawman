@@ -92,8 +92,9 @@ export interface UpdateTrustAccountRequest {
 }
 
 /**
- * Mirrors TrustAccountService.MakePrimaryRequest: the primary the user was looking at (409
- * PRIMARY_CHANGED when it no longer is). Null = there was none.
+ * Mirrors TrustAccountService.MakePrimaryRequest: the primary the user was looking at; null = there
+ * was none. 409 PRIMARY_CHANGED when the current primary is not exactly that (null with a primary
+ * present included).
  */
 export interface MakePrimaryRequest {
   expectedPrimaryId: string | null;

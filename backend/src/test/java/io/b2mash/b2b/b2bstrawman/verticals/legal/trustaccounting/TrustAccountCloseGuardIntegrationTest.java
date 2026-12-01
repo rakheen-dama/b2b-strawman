@@ -314,6 +314,9 @@ class TrustAccountCloseGuardIntegrationTest {
     assertThat(blockers).extracting(CloseBlocker::kind).containsExactly(CloseBlockerKind.values());
     firm.close(account)
         .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status").value(409))
+        .andExpect(jsonPath("$.title").value("This account can't be closed yet"))
+        .andExpect(jsonPath("$.code").value("CLOSE_BLOCKED"))
         .andExpect(
             jsonPath("$.detail")
                 .value(String.join(" ", blockers.stream().map(CloseBlocker::message).toList())));
@@ -336,19 +339,27 @@ class TrustAccountCloseGuardIntegrationTest {
 
     firm.close(account)
         .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Cannot close trust account"))
         .andExpect(jsonPath("$.detail").value("Account is already closed"));
     firm.closeCheck(account)
         .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Cannot close trust account"))
         .andExpect(jsonPath("$.detail").value("Account is already closed"));
     var unknown = UUID.randomUUID();
     mockMvc
         .perform(get("/api/trust-accounts/" + unknown + "/close-check").with(firm.owner()))
-        .andExpect(status().isNotFound());
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("TrustAccount not found"))
+        .andExpect(jsonPath("$.detail").value("No trustaccount found with id " + unknown));
     mockMvc
         .perform(post("/api/trust-accounts/" + unknown + "/close").with(firm.owner()))
-        .andExpect(status().isNotFound());
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("TrustAccount not found"))
+        .andExpect(jsonPath("$.detail").value("No trustaccount found with id " + unknown));
   }
 
   /** FD-6: an unreconciled last month warns and never blocks; with no completed one, no warning. */
@@ -358,7 +369,7 @@ class TrustAccountCloseGuardIntegrationTest {
     firm.closeCheck(never).andExpect(jsonPath("$.warnings").isEmpty());
 
     var account = books.freshAccount(false);
-    completedReconciliationDirect(account, MARCH_END);
+    completedReconciliation(account, MARCH_END);
     firm.closeCheck(account)
         .andExpect(jsonPath("$.canClose").value(true))
         .andExpect(jsonPath("$.warnings.length()").value(1))
@@ -369,7 +380,7 @@ class TrustAccountCloseGuardIntegrationTest {
                         + " month before you close it."));
 
     var lastMonthEnd = books.today().withDayOfMonth(1).minusDays(1);
-    completedReconciliationDirect(account, lastMonthEnd);
+    completedReconciliation(account, lastMonthEnd);
     firm.closeCheck(account).andExpect(jsonPath("$.warnings").isEmpty());
 
     // An entry after the reconciled month (dated today, the 1st included): it warns again
@@ -413,19 +424,16 @@ class TrustAccountCloseGuardIntegrationTest {
         () -> reconciliationService.createReconciliation(account, periodEnd, statement));
   }
 
-  /** A COMPLETED reconciliation, written straight (the warning reads only its period end). */
-  private void completedReconciliationDirect(UUID account, LocalDate periodEnd) {
-    jdbc.update(
-        """
-        INSERT INTO "%s".trust_reconciliations (trust_account_id, period_end, bank_balance,
-            cashbook_balance, client_ledger_total, adjusted_bank_balance, is_balanced, status,
-            completed_by, completed_at)
-        VALUES (?, ?, 0, 0, 0, 0, true, 'COMPLETED', ?, now())
-        """
-            .formatted(firm.schema()),
-        account,
-        periodEnd,
-        firm.ownerId());
+  /** A COMPLETED reconciliation of an account with no money on it, through the service. */
+  private void completedReconciliation(UUID account, LocalDate periodEnd) {
+    var statement =
+        books.statementDirect(account, periodEnd.withDayOfMonth(1), periodEnd, "0.00", "0.00");
+    books.as(
+        firm.ownerId(),
+        () -> {
+          var draft = reconciliationService.createReconciliation(account, periodEnd, statement);
+          reconciliationService.completeReconciliation(draft.id(), statement);
+        });
   }
 
   private String statusOf(UUID account) {

@@ -19,6 +19,7 @@ describe("defaultPostingAccount", () => {
     ["a tie without the default", { b: 5, c: 5 }, "a"],
     ["a tie below the largest", { a: 1, b: 1, c: 2 }, "c"],
     ["overdrawn is not held", { b: -5 }, "a"],
+    ["nil is not the largest of overdrawn ones", { a: -5, c: -5 }, "a"],
     ["money on an account not offered", { x: 99 }, "a"],
   ])("%s", (_, held, expected) => {
     expect(defaultPostingAccount([A, B, C], new Map(Object.entries(held)))?.id).toBe(expected);

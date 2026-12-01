@@ -19,6 +19,7 @@ import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture.Client;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService.AccountActivity;
 import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -60,6 +61,7 @@ class ClientTrustBalancesIntegrationTest {
   @Autowired private TenantProvisioningService provisioningService;
   @Autowired private TrustBooksFixture fixture;
   @Autowired private EntityManagerFactory entityManagerFactory;
+  @Autowired private ClientTrustBalancesService service;
 
   /** A firm, its books (the owner is the maker), and a second member who may approve. */
   private record Books(TestTrustFirm firm, TrustBooksFixture.Tenant tenant, UUID approverId) {}
@@ -162,6 +164,9 @@ class ClientTrustBalancesIntegrationTest {
     assertThat(money(invested, "$.generalTotal")).isEqualByComparingTo("0");
     assertThat(JsonPath.<String>read(invested, "$.accounts[0].lastTransactionDate"))
         .isEqualTo("2026-03-10");
+    // invested money alone keeps the account, without an entry since
+    assertThat(accounts(body(books, url(takenOn) + "?activitySince=2026-03-11")))
+        .containsExactly(a);
   }
 
   /** {@code asAt} bounds both balances, the last date and the listing; its own day is included. */
@@ -219,6 +224,33 @@ class ClientTrustBalancesIntegrationTest {
     var body = body(books, url(client));
     assertRow(body, 0, "100.00", "1000.00", "2026-03-20");
     assertRow(body(books, url(client) + "?asAt=2026-03-19"), 0, "100.00", "0", "2026-03-10");
+  }
+
+  /** The service's own read (681B) is unfiltered, and counts the entries of both ledgers. */
+  @Test
+  void read_isUnfiltered_andCountsTheEntriesOfBothLedgers() throws Exception {
+    var books = books("org_ctb_read");
+    var tenant = books.tenant();
+    var a = books.firm().account("Trust Account 1", "GENERAL", true);
+    var b = books.firm().account("Trust Account 2", "GENERAL", null);
+    var client = tenant.newClient("read");
+    tenant.deposit(a, client, "100.00", MARCH_10);
+    var i4 = tenant.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
+    tenant.takenOnInvestment(
+        tenant.authority(tenant.takeOnBatch(a, MARCH_20), MARCH_20),
+        a,
+        i4,
+        client,
+        "1000.00",
+        MARCH_1);
+    emptyOut(books, b, client, "50.00", MARCH_1);
+
+    var all = tenant.read(() -> service.read(client.id(), null, null));
+    assertThat(all).extracting(AccountActivity::activityCount).containsExactly(2L, 2L);
+    var since = tenant.read(() -> service.read(client.id(), null, MARCH_20));
+    assertThat(since).extracting(r -> r.balance().trustAccountId()).containsExactly(a, b);
+    assertThat(since).extracting(AccountActivity::activityCount).containsExactly(1L, 0L);
+    assertThat(since).extracting(AccountActivity::included).containsExactly(true, false);
   }
 
   /** {@code activitySince}: money keeps an account, an old empty one drops out. */

@@ -175,6 +175,16 @@ describe("TrustBalanceCard: a matter with two clients (681A)", () => {
     expect(dialog).not.toHaveTextContent("Dlamini Holdings");
   });
 
+  it("the client chosen is the dialog's on the same account too", async () => {
+    renderMatter({ rows: [matterRow(A, DLAMINI, 100), matterRow(A, NKOSI, 5)] });
+
+    await pick("trust-tab-client-chooser", "Nkosi Trading");
+    fireEvent.click(screen.getByRole("button", { name: "Record Payment" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("From: Main Trust · ••••7890");
+    expect(dialog).toHaveTextContent("Nkosi Trading");
+  });
+
   it("another client drops the account chosen for the one before", async () => {
     renderMatter();
     await pick("trust-tab-account-chooser", "Section Trust");

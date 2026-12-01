@@ -16,6 +16,8 @@
 
 **Founder rulings 2026-12-01, fourth set (after 681A; "go with your recommendations").** Accepted as built: D-124 (Trust tab balances are undated; statements, 681B, still pass a date), D-132 (quick actions need MANAGE_TRUST), D-133 and D-135 (preselected account, "Client" selector). D-130 / F-681A-1 (the server accepts a client deposit on an INVESTMENT account): follow-up (4) after this phase, own PR, the server refuses it; it joins the end of the follow-up list of the second set; no slice builds it.
 
+**Founder 2026-12-02: "don't worry about existing client data".** There is no real-tenant data to protect, so existing data is not a reason for a `STOP` in this phase. This changes nothing else: migrations stay forward-only and tested on a populated schema (R-3), the books must stay correct for data the product creates, the FROZEN list and the gates hold, and no one deletes data outside local and e2e stacks on the strength of this line. The other two hard stops (security hole; legal question with no safe default) stand.
+
 **Slicing rule (founder ruling 2026-11-04; Phase 92/93 lesson).** One slice is one PR, built by one builder from a pre-written brief and sized by PR cost. File estimates are **main · test · frontend** from greps at `650cbca3b` (± 25 %; the commands are in [Cost estimate](#cost-estimate)). Each builder re-counts in its scout task and records the count in the PR body.
 
 **Shape.** 7 epics (678–684), **11 slices**, **9 certain backend verifies** + conditional ones (one per capstone defect-fix PR, outside the run order). Estimated **≈ 69 h** by the cost model (flagged above 40 h; M-1, M-2 and M-6 applied). TASKS.md carries the Phase 95 header row and rows 678–684.

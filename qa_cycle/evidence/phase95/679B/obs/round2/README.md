@@ -34,3 +34,20 @@ A = Mathebula ····6789 (primary), B = Obs B ····2222, C = Obs C ····
 - **G-3 note** Enter pressed 0 ms after the list opened and a letter was typed: the choice stays on the current account and Radix's Select throws the page error above. Also without any filter text (the control).
 - **G-4 note** half an id ("abc") and then the switch: A opens with `customerId=abc` and "Unable to load transactions", the text in the field, the filters usable. r03b
 - **G-5 note, pre-existing** with the accounts read failing the ledger card is "Page not found" (`catch → notFound()`, c16cadb38 the same). Seen, origin not checked: the expired session's `returnTo` is `/dashboard`.
+
+## After the G-1 fix: r11, on fd09cad65 (frontend rebuilt, same fixtures)
+
+The filters no longer send on leaving the field; a switch drops what is waiting. r03 and r03b run again by the orchestrator
+(`r11-r03-typing-switch.mjs`, `r11-r03b-typing-switch.mjs`; only log and screenshot names differ).
+
+| | Result |
+|---|---|
+| r11-r03b (keyboard, 16 timings; pill, date) | 38/38 |
+| r11-r03 | 78 PASS, 8 FAIL, then the known stop on the collapsed sidebar (last block, covered by r03b) |
+| F-1, mouse and paste, every delay, both fields | PASS: ends on A, nothing undone |
+| G-1, pill right after typing, normal speed | PASS: the field shows what the URL filters by |
+
+The 8 FAIL lines: 4 "leaves at once" expectations of the replaced behaviour (now one request at 502–508 ms, as on main);
+2 keyboard lines with Enter 0 ms after the letter (G-3, observer timing; r03b has them at 60 ms, PASS);
+2 "pill, B delayed 2.5 s": the timer's request replaces the pill's that is still loading, so the id applies and the type does not.
+URL, pills, field and rows agree. Same as on main from reading its code (timer with the query on screen); LOW, F-679B-29.

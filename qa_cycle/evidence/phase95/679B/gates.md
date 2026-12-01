@@ -106,3 +106,21 @@ Mutations, 24 of 24 red (M43 to M45 and M53, M54 prove the tightened tests that 
 | M54 the list link names a fixed list | RED | 2 | ?account=acc-b reads that account's; every link carries it |
 
 Re-pinned: `reconciliation-accounts` (the D-72 text; each account its own reconciliation and locked list; Done asserted as one new navigation) and `investments-data-table` (the funding account carries its status). The scan's allow-list is unchanged (two files).
+
+## Final gates — PR #1916, product code of fd09cad65 (2026-12-01)
+
+Only evidence and records are pushed after fd09cad65.
+
+| Gate | Baseline (679A / 678A) | fd09cad65 |
+|---|---|---|
+| FE-GATE (run by the orchestrator) | 576 files / 5959 + 2 skipped | 582 files / 6162 + 2 skipped; lint 0 errors (74 warnings, as before), typecheck, format:check, build 0 |
+| legal-lifecycle | 105 | 105 |
+| legal-depth-ii | 40 + 4 skipped | 40 + 4 skipped |
+| exit-month (production portal on :3002) | 16 | 16 |
+| take-on | 17 | 17 |
+| portal e2e (production portal on :3002) | 34 | 34 |
+| OBS | — | round 1 on 9794c52d3 (968/983 script checks), round 2 on fe882bb0f (311/325), r11 on fd09cad65; every FAIL line explained in `obs/README.md`, `obs/round2/README.md`. DEFERRED: the lists there |
+| BE-VERIFY | — | none (no backend file; the task file plans none for this slice) |
+
+Each e2e suite ran on its own fresh stack built from the branch; the same five also passed on fe882bb0f.
+The G-1 fix: 4 new cases red on fe882bb0f's filters (`red-679B.txt`); mutation "the switcher does not announce a switch": 2 red.

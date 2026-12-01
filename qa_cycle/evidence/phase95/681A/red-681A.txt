@@ -1,0 +1,186 @@
+681A red first — HEAD 9361aca1cddf954fe8ec3a8d4051ae2eabbca378 (origin/main), product code unchanged; 2026-12-01 20:29
+
+== Backend: ./mvnw test -Dtest='ClientTrustBalancesIntegrationTest,MatterTrustBalanceAccountsIntegrationTest,InvestmentClientLedgerReadSurfacesIntegrationTest,MatterTrustBalanceEndpointTest' (exit 1) ==
+[ERROR] Failures: 
+[ERROR]   MatterTrustBalanceEndpointTest.matterWithoutTransactions_isZero:250->assertNoAccounts:322 
+[ERROR]   MatterTrustBalanceEndpointTest.owner_getsOnlyThatMattersBalance:233 
+[ERROR]   MatterTrustBalanceEndpointTest.trustModuleOff_still200WithZero:306->assertNoAccounts:322 
+[ERROR]   MatterTrustBalanceEndpointTest.trustModuleTurnedOffAfterDeposits_still200WithZero:315->assertNoAccounts:322 
+[ERROR]   ClientTrustBalancesIntegrationTest.aClientWithNothing_isZeros:335 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.aClosedAccount_isListedAsClosed:319 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.activitySince_keepsMoneyAndRecentEntries_dropsOldEmptyAccounts:237->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.anotherFirmsClient_is404:411->assertClientNotFound:525 JSON path "$.title" expected:<Client not found> but was:<Not Found>
+[ERROR]   ClientTrustBalancesIntegrationTest.asAtBoundsBothBalances:181->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.gates:365 Status expected:<403> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.moduleOff_is403:393 Status expected:<403> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.moneyOnTwoAccounts_oneRowEach_andTheTotal:81->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.rowsAreOrderedByPrimaryThenOpenedDate:128->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.rowsEqualTheLedgerCards:148->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.section86_3_isNoClientsMoney:294->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.theAccountsAreReadInOneBatch:429->statementsToRead:439->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.theLastTransaction_isTheLaterOfTheTwoLedgers:219->body:584 Status expected:<200> but was:<404>
+[ERROR]   ClientTrustBalancesIntegrationTest.unpostedRowsCountNowhere:274->body:584 Status expected:<200> but was:<404>
+[ERROR]   MatterTrustBalanceAccountsIntegrationTest.onlyThoseWhoMaySeeTheMatter:249 No value at JSON path "$.accounts.length()"
+[ERROR]   MatterTrustBalanceAccountsIntegrationTest.twoClientsOnTwoAccounts_oneRowPerAccountAndClient:94 
+[ERROR] Errors: 
+[ERROR]   InvestmentClientLedgerReadSurfacesIntegrationTest.approvedSection86_4Placement_andItsWithdrawal_everyClientReadSurfaceAnswers_andReconciles » PathNotFound No results for path: $['accounts']
+[ERROR]   MatterTrustBalanceAccountsIntegrationTest.moneyWithoutAMatter_isOnNoMatter » PathNotFound No results for path: $['accounts']
+[ERROR]   MatterTrustBalanceAccountsIntegrationTest.placementAndWithdrawal_moveMoneyWithinTheFundingAccountsRow » PathNotFound No results for path: $['accounts']
+[ERROR]   MatterTrustBalanceAccountsIntegrationTest.theBalanceIsTheClosureGates » PathNotFound No results for path: $['accounts']
+[ERROR]   MatterTrustBalanceAccountsIntegrationTest.transferBetweenTwoMatters_movesBetweenTheirRows » PathNotFound No results for path: $['accounts']
+[ERROR] Tests run: 30, Failures: 20, Errors: 5, Skipped: 0
+
+Green in the same run (characterisation of main):
+- moneyOnTwoAccounts_oneRowEach_andTheTotal fails at the new endpoint, after two green assertions: a client whose R900 is on
+  account B reads R0 on the primary's ledger card and R900 on B's. The client hero tile and Trust tab of main read the primary's
+  card only, so they show R 0,00 for that client.
+- anotherFirmsClient_is404 fails on the title ("Not Found", the unknown route), not by accident on the status.
+- MatterTrustBalanceEndpointTest: the 404 / 403 / member / legacy-row cases. onlyThoseWhoMaySeeTheMatter fails at $.accounts,
+  after the non-member's 404.
+
+== Frontend: vitest run trust-balance-card (7 files), dialog-account-line, client-ledgers-actions, trust-tabs-settings, trust-coexistence, stub-pages, trust-wire-shapes, no-primary-fallback, hero-tiles (clients, matters), client-header-card, kpi-dashboard, default-posting-account (exit 1) ==
+      Tests  92 failed | 262 passed (354)
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > OQ #26: tiles carry only data across the RSC boundary
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > Trust balance (across accounts — 681A, FD-2) > accounts holding nothing are neither counted nor listed; a closed one holding is
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > Trust balance (across accounts — 681A, FD-2) > never any money, the firm has an account: R 0,00 without a hint
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > Trust balance (across accounts — 681A, FD-2) > one account holding: its label is the hint
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > Trust balance (across accounts — 681A, FD-2) > one of several holding: that one's label
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > Trust balance (across accounts — 681A, FD-2) > refused or unknown client (403/404) → omitted
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > Trust balance (across accounts — 681A, FD-2) > rows but nothing held: R 0,00 without a hint
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > Trust balance (across accounts — 681A, FD-2) > two accounts: the total with invested money, how many, and each one's amount
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > admin: four tiles in order, each read once
+ FAIL  __tests__/app/clients/hero-tiles.test.ts > client hero tiles (642B) > owner: four tiles in order, each read once
+ FAIL  __tests__/lib/trust/default-posting-account.test.ts [ __tests__/lib/trust/default-posting-account.test.ts ]
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > no fallback outside the allow-list
+ FAIL  __tests__/trust-tabs-settings.test.tsx > TrustBalanceCard > renders Overdrawn badge for negative balance
+ FAIL  __tests__/trust-tabs-settings.test.tsx > TrustBalanceCard > renders balance data with Funds Held badge
+ FAIL  __tests__/trust-tabs-settings.test.tsx > TrustBalanceCard > renders error state
+ FAIL  __tests__/trust-tabs-settings.test.tsx > TrustBalanceCard > renders quick action buttons when showQuickActions is true
+ FAIL  __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > ClientAccountBalance ↔ ClientTrustBalancesService.AccountBalance (681A)
+ FAIL  __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > ClientTrustBalances ↔ ClientTrustBalancesService.ClientTrustBalances (681A)
+ FAIL  __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > MatterAccountBalance ↔ MatterTrustBalanceResponse.MatterAccountBalance (681A)
+ FAIL  __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > MatterTrustBalance ↔ dto.MatterTrustBalanceResponse (681A)
+ FAIL  __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > pins exactly the trust records
+ FAIL  __tests__/trust/client-ledgers-actions.test.ts > a client's balances per account (681A) > 403 is absent
+ FAIL  __tests__/trust/client-ledgers-actions.test.ts > a client's balances per account (681A) > 404 is absent
+ FAIL  __tests__/trust/client-ledgers-actions.test.ts > a client's balances per account (681A) > 500 is error
+ FAIL  __tests__/trust/client-ledgers-actions.test.ts > a client's balances per account (681A) > reads the client's trust balances
+ FAIL  __tests__/trust/client-ledgers-actions.test.ts > a client's balances per account (681A) > several clients in one call, each settled on its own
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > Fee Transfer names it
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > Record Deposit names it
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > Record Payment names it
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > another account after a revalidation closes an open dialog
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > the same account after a revalidation keeps it open
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > with no accounts list there is no account to name, so nothing is offered
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > Last transaction is the latest of the rows
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > View ledger opens the client's ledger on that row's account
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > a closed account's row says Closed and still counts
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > an account whose number is too short to mask is named alone
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > every account closed: the rows stay, nothing is offered
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > money on an investment account itself is listed, without a ledger link (A-8)
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > nothing held: R 0,00, No Funds, no rows, and posting is offered
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > one account: a failed card read drops only the totals
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > one account: its ledger card's totals stay (G89-F13)
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > overdrawn
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > the accounts read fails with nothing held: no claim that the firm has no account
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > the accounts read fails: the balance stays, nothing is offered
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > the headline is everything held, with a row per account
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > the read answers absent: unable to load, no actions
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > the read answers error: unable to load, no actions
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > the read throws: unable to load, no actions
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > two accounts: no account's totals are shown, and no card is read
+ FAIL  __tests__/trust/trust-balance-card-accounts.test.tsx > TrustBalanceCard: a client across accounts (681A) > waits for the balances before it shows a figure
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > after a revalidation > a chosen account that closes gives way to the default, closing its dialog
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > after a revalidation > a default that moves closes an open dialog (D-83); one that stays keeps it
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > after a revalidation > an explicit choice stands when the default moves
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen at first (A-11) > a tie: the default
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen at first (A-11) > invested money counts
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen at first (A-11) > nothing held: the default
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen at first (A-11) > on a matter: the one holding most for the matter, not for the client
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen at first (A-11) > only on an account that takes no postings: the default
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen at first (A-11) > the one holding most
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen is the one posted to (HB-2) > Fee Transfer
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen is the one posted to (HB-2) > Record Deposit
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen is the one posted to (HB-2) > Record Payment
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > the account chosen is the one posted to (HB-2) > a client's one ledger card is read again too
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > which accounts are offered > is labelled, and says what it is for
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > which accounts are offered > one open banking account is used without asking
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > which accounts are offered > the open banking accounts, by label: no investment account, no closed one
+ FAIL  __tests__/trust/trust-balance-card-chooser.test.tsx > which accounts are offered > without MANAGE_TRUST: the figures, no chooser and no buttons (A-10)
+ FAIL  __tests__/trust/trust-balance-card-closed-matter.test.tsx > TrustBalanceCard — a closed matter takes no trust money (founder ruling 2026-11-29) > ACTIVE: the quick actions show and there is no note
+ FAIL  __tests__/trust/trust-balance-card-closed-matter.test.tsx > TrustBalanceCard — a closed matter takes no trust money (founder ruling 2026-11-29) > ARCHIVED: with two open accounts no account is asked for either (681A)
+ FAIL  __tests__/trust/trust-balance-card-closed-matter.test.tsx > TrustBalanceCard — a closed matter takes no trust money (founder ruling 2026-11-29) > CLOSED: with two open accounts no account is asked for either (681A)
+ FAIL  __tests__/trust/trust-balance-card-closed-matter.test.tsx > TrustBalanceCard — a closed matter takes no trust money (founder ruling 2026-11-29) > COMPLETED: the quick actions show and there is no note
+ FAIL  __tests__/trust/trust-balance-card-closed-matter.test.tsx > TrustBalanceCard — a closed matter takes no trust money (founder ruling 2026-11-29) > undefined: the quick actions show and there is no note
+ FAIL  __tests__/trust/trust-balance-card-locked-month.test.tsx > TrustBalanceCard — locked-month warning in its posting dialogs (650D) > passes the chosen account's lockedThrough (not the default's) to all three dialogs
+ FAIL  __tests__/trust/trust-balance-card-locked-month.test.tsx > TrustBalanceCard — locked-month warning in its posting dialogs (650D) > passes the default account's lockedThrough to the deposit dialog
+ FAIL  __tests__/trust/trust-balance-card-locked-month.test.tsx > TrustBalanceCard — locked-month warning in its posting dialogs (650D) > when the accounts list fails, the balance stays and no posting is offered (679B)
+ FAIL  __tests__/trust/trust-balance-card-matter-mode.test.tsx > TrustBalanceCard — matter mode (G89-F14) > a failed client-balances fetch keeps the matter figure and drops only the client line
+ FAIL  __tests__/trust/trust-balance-card-matter-mode.test.tsx > TrustBalanceCard — matter mode (G89-F14) > client mode (no matter) keeps the client card with its breakdown
+ FAIL  __tests__/trust/trust-balance-card-matter-mode.test.tsx > TrustBalanceCard — matter mode (G89-F14) > client mode still reports a failed balances fetch
+ FAIL  __tests__/trust/trust-balance-card-matter-mode.test.tsx > TrustBalanceCard — matter mode (G89-F14) > fetches the matter balance under the matter-trust-balance SWR key
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > ARCHIVED: the rows and the note, no chooser, no buttons (HB-13)
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > CLOSED: the rows and the note, no chooser, no buttons (HB-13)
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > a former client's money is named on a matter with one client too
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > a line per client: everything held for that client, across all matters
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > a row's ledger link is that client's, on that account
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > another client drops the account chosen for the one before
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > both clients are read in one call, and no ledger card is
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > lists account × client with names; the rows sum to the headline
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > money of a client no longer on the matter is listed by name and not offered
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > one client's read is absent: only its line is missing
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > one client's read is error: only its line is missing
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > one client: no client chooser, and the rows do not repeat the client
+ FAIL  __tests__/trust/trust-balance-card-two-clients.test.tsx > TrustBalanceCard: a matter with two clients (681A) > the client chosen is the dialog's, and its own accounts decide the default
+ FAIL  __tests__/trust/trust-balance-card-view-trust.test.tsx > TrustBalanceCard without VIEW_TRUST (G89-F64) > with VIEW_TRUST the card still loads the trust accounts
+ Test Files  14 failed | 5 passed (19)
+
+First error of each (counted):
+   9 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-tab-account-chooser"]
+   7 TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Record Deposit"
+   5 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-balance-primary"]
+   4 TypeError: Cannot read properties of undefined (reading 'map')
+   4 TestingLibraryElementError: Unable to find an element with the text: Unable to load trust balance. This could be because the text is broken up by multiple elements. In th
+   3 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-rows"]
+   3 Error: expect(element).toHaveTextContent()
+   2 TypeError: fetchClientTrustBalances is not a function
+   2 TestingLibraryElementError: Unable to find an element with the text: Overdrawn. This could be because the text is broken up by multiple elements. In this case, you can pr
+   2 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-balance-client-line"]
+   2 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-row-acc-a-client-9"]
+   2 TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Fee Transfer"
+   2 AssertionError: expected { id: 'trust', …(3) } to match object { value: 'R 0,00', state: 'ready' }
+   2 AssertionError: expected false to be true // Object.is equality
+   2 AssertionError: expected <p …(1)></p> to be null
+   1 TypeError: fetchClientsTrustBalances is not a function
+   1 TestingLibraryElementError: Unable to find an element with the text: Loading trust balance.... This could be because the text is broken up by multiple elements. In this c
+   1 TestingLibraryElementError: Unable to find an element with the text: Funds Held. This could be because the text is broken up by multiple elements. In this case, you can p
+   1 TestingLibraryElementError: Unable to find an element with the text: /Last transaction/. This could be because the text is broken up by multiple elements. In this case, y
+   1 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-row-acc-x"]
+   1 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-row-acc-short"]
+   1 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-row-acc-i"]
+   1 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-row-acc-b"]
+   1 TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-row-acc-a-client-1"]
+   1 TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "View ledger, Nkosi Trading, Main Trust · ••••7890"
+   1 TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/Record Deposit/`
+   1 TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Record Payment"
+   1 TestingLibraryElementError: Unable to find a label with the text of: Trust account
+   1 TestingLibraryElementError: Unable to find a label with the text of: Client
+   1 Error: Failed to resolve import "@/lib/trust/default-posting-account" from "__tests__/lib/trust/default-posting-account.test.ts". Does the file exist?
+   1 AssertionError: expected undefined to be 'Second Trust · ••••2222' // Object.is equality
+   1 AssertionError: expected true to be false // Object.is equality
+   1 AssertionError: expected null to be 'R 149 500,00' // Object.is equality
+   1 AssertionError: expected [ …(6) ] to deeply equal []
+   1 AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+   1 AssertionError: expected [ 'trust-accounts-acme', …(2) ] to include 'client-trust-balances-acme-cust-1'
+   1 AssertionError: expected [ 'trust-accounts-acme', …(1) ] to include 'trust-ledger-acme-acc-b-client-1'
+   1 AssertionError: expected [ 'trust-accounts-acme', null, null ] to include 'client-trust-balances-acme-cust-1'
+   1 AssertionError: expected [ 'openMatters', 'trust', …(2) ] to not include 'trust'
+   1 AssertionError: expected [ 'AdjustmentEntry', …(48) ] to deeply equal [ 'AccountBalance', …(52) ]
+
+no-primary-fallback with the emptied allow-list names both fallbacks of main:
++   "app/(app)/org/[slug]/clients/[id]/hero-tiles.ts:68: primaryAccount(",
++   "app/(app)/org/[slug]/clients/[id]/hero-tiles.ts:69: ?? accounts[0]",
++   "app/(app)/org/[slug]/clients/[id]/hero-tiles.ts:69: isPrimary && a.status === \"ACTIVE\") ??",
++   "app/(app)/org/[slug]/clients/[id]/hero-tiles.ts:74: primaryAccount(",
++   "components/trust/TrustBalanceCard.tsx:168: ?? accounts?.[0]",
++   "components/trust/TrustBalanceCard.tsx:168: isPrimary && a.status === \"ACTIVE\")?.id ??",

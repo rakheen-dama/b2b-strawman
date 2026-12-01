@@ -617,6 +617,8 @@ SELECT t.*, a.account_name, a.account_number, a.account_type, a.status AS accoun
 -- count: SELECT COUNT(*) FROM trust_transactions WHERE status = 'AWAITING_APPROVAL'
 ```
 
+As built (680A, D-100 to D-103): no join and no native SQL. A JPQL page of rows with the literal status (so the partial index is used) in the order above, then one batch each of accounts, clients, matters and members, all inside the one `REPEATABLE_READ` read. A client `sort` is ignored; the size is clamped to 100. The mode rule is `TrustAccount.approvalModeFor(amount)`, shared with `approveTransaction`.
+
 Each row carries `approvalMode` (`SINGLE` | `DUAL`, computed with the account's own threshold rule exactly as `approveTransaction` does, `TrustTransactionService.java:948-951`) and `firstApprovedBy`, so the UI can say "Needs a second approval" and disable the button for the member who recorded a single-mode item or gave the first dual-mode approval. The server still enforces every rule: approve and reject stay `POST /api/trust-transactions/{id}/approve|reject`, keyed by transaction id, `APPROVE_TRUST_PAYMENT`, `@IdempotentTrustWrite`, row lock and status check unchanged. Approval rules stay per account (A: dual approval and threshold on `trust_accounts`).
 
 Every producer of `AWAITING_APPROVAL` appears: payments, refunds, fee transfers (`TrustTransactionService:682, :797, :874`), credit contra reversals (`:1616`), unidentified-deposit allocate and pay-to-Fund (`UnidentifiedDepositService:348, :393`) and investment placements.
@@ -814,8 +816,8 @@ The 409 ProblemDetail carries `code: "CLOSE_BLOCKED"` and the same `blockers` ar
 
 | Method | Path | Description | Auth | R/W |
 |---|---|---|---|---|
-| GET | `/api/trust-pending-approvals?page=&size=&sort=` | **New:** every AWAITING_APPROVAL transaction, with its account | `VIEW_TRUST` | R |
-| GET | `/api/trust-accounts/{accountId}/pending-approvals` | Unchanged (per-account dashboard count) | `VIEW_TRUST` | R |
+| GET | `/api/trust-pending-approvals?page=&size=&sort=` | **New:** every AWAITING_APPROVAL transaction, with its account. As built (680A, D-100): `transaction` is the unchanged `TrustTransactionResponse` (`clientId`, `matterId`, no names); `clientName`, `matterName`, `recordedByName`, `firstApprovedBy`, `firstApprovedByName` stand beside it, not as in the sample below; `sort` is ignored. Pinned in `wire/trust-contract.json` | `VIEW_TRUST` | R |
+| GET | `/api/trust-accounts/{accountId}/pending-approvals` | Unchanged (as built, 680A: read by Transactions for its "more on other accounts" line; the dashboard tile reads the trust position) | `VIEW_TRUST` | R |
 | POST | `/api/trust-transactions/{id}/approve` · `/reject` | Unchanged | `APPROVE_TRUST_PAYMENT` + idempotent | W |
 
 ```json
@@ -1141,7 +1143,7 @@ Behaviour: a shadcn `Select` labelled "Trust account"; each option shows `trustA
 
 ### 20.6.5 Home widget
 
-The lighter form is chosen ([ADR-406](../adr/ADR-406-firm-wide-vs-per-account-trust-surfaces.md)): the widget keeps showing the **default** account's position (one `GET /api/dashboard/trust-position` call, as today), adds the header chip, replaces "Awaiting approval" with the **firm-wide** count ("Awaiting approval (all accounts)", from `GET /api/trust-pending-approvals?size=1` → `totalElements`, linking to the approvals page), and replaces "Primary of N trust accounts" with "1 of N trust accounts · Open the trust dashboard to switch" (a link). A switcher would put account state on the home route beside unrelated widgets; a list would cost one position read per account on every home load. Other accounts' balance problems are already on the trust dashboard's firm-wide integrity card.
+The lighter form is chosen ([ADR-406](../adr/ADR-406-firm-wide-vs-per-account-trust-surfaces.md)): the widget keeps showing the **default** account's position (one `GET /api/dashboard/trust-position` call, as today), adds the header chip, replaces "Awaiting approval" with the **firm-wide** count ("Awaiting approval (all accounts)", from `GET /api/trust-pending-approvals?size=1` → `totalElements`, linking to the approvals page), and replaces "Primary of N trust accounts" with "1 of N trust accounts · Open the trust dashboard to switch" (a link). A switcher would put account state on the home route beside unrelated widgets; a list would cost one position read per account on every home load. Other accounts' balance problems are already on the trust dashboard's firm-wide integrity card. As built (680A): Home makes two trust reads, the position and the firm-wide count; the count shows "—" when its read is absent or fails.
 
 ### 20.6.6 MCP and the Phase 94 egress guard
 
@@ -1513,7 +1515,7 @@ One term per concept. The client's total in trust is **"Total held in trust"** =
 | `TrustAccountRef(id, name, isPrimary)` | **Extended** (additive) | Nobody; wire pins re-recorded |
 | Eleven `isPrimary ?? [0]` copies, `hero-tiles.ts primaryAccount()`, `CreateTrustAccountDialog` `isPrimary: preset === undefined` | **Deleted** in 679A–681A; the scan test keeps them out | Nobody |
 | Reconciliation wizard's `<select data-testid="account-select">` | **Replaced** by the switcher in 679B; e2e selectors move to the switcher's test id | Playwright specs using `account-select` are updated in the same slice |
-| `fetchPendingApprovals(accountId)` frontend action (dashboard alert) | **Kept** for the per-account dashboard tile; the alert and home widget move to the firm-wide read | Nobody |
+| `fetchPendingApprovals(accountId)` frontend action (dashboard alert) | **Kept** (as built, 680A, D-110: read by Transactions; the dashboard tile reads the trust position and `fetchDashboardData` no longer calls it); the alert and home widget move to the firm-wide read | Nobody |
 | `trust-balanced-month.spec.ts` D-1 ("every posting screen binds to the primary", `:10, :306, :778-837`) | **Rewritten** in 684A to "the account in view defaults to the primary; every posting dialog names its account" | The old assertion, which is now false by design |
 | `take-on.spec.ts` B-1 workaround (first month's deposit and payment recorded from statement lines because no UI posts to a non-primary account, `:20-24, :379-440`) | **Removed** in 684A: the take-on still goes into non-primary G, and the first month's client deposit and payment are posted from `transactions?account=G` | The workaround; option B's statement-line coverage stays in `trust-balanced-month.spec.ts` |
 | Close refusals as 400 `InvalidStateException` | **Changed** to 409 `CLOSE_BLOCKED` | No caller exists (no UI called close) |

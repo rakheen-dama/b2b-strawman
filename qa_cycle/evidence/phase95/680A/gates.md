@@ -7,14 +7,14 @@ Node v20.11.1, `rm -rf .next` first. Frontend figures are of the final code (aft
 | Red first | — | backend 11 of 11 failed (404); frontend 18 of 237 in the six re-pinned files (`red-680A.txt`) |
 | Backend Tier 1 | — | `PendingApprovalsFirmWideIntegrationTest` 12, `TrustWireContractTest` 1: green |
 | Backend Tier 2 (trustaccounting/**, architecture/**, dashboard, wire scanners, MCP contract, importers: take-on, portal sync, statements, disbursements, demo seed, AI) | — | exit 0; 181 reports, **1777 `<testcase>`**, 0 failures, 0 errors, 29 skipped |
-| Full backend verify | 8521 / 0 / 55 skipped (679A) | **NOT run here; the orchestrator owns it** |
+| Full backend verify | 8521 / 0 / 55 skipped (679A) | not run by the builder; see "Final gates" |
 | `pnpm lint` | 0 errors, 74 warnings | exit 0; 0 errors, 74 warnings |
 | `pnpm typecheck` | 0 | exit 0 |
 | `pnpm format:check` | 0 | exit 0 |
 | `pnpm test` (full) | 582 files; 6162 passed, 2 skipped | exit 0; **584 files; 6244 passed, 2 skipped** |
 | `pnpm build` | 0 | exit 0; route `/org/[slug]/trust-accounting/approvals` |
 | OBS (680.5) | — | run on 15269ba10 (`obs/README.md`): all checks PASS but 11 (F-1 MEDIUM: Amount cut beside Approve). F-1 fixed and measured again: PASS; F-2, F-3, F-4 LOW → `found.md` F-680A-8 … -10. Deferred items as listed there |
-| Reviews | — | first round: both reviewers APPROVE @15269ba10, CodeRabbit no actionable findings. Fix round: the MEDIUM both named (orphaned per-account read) and OBS F-1; delta review pending |
+| Reviews | — | first round: both reviewers APPROVE @15269ba10, CodeRabbit no actionable findings. Fix round: the MEDIUM both named (orphaned per-account read) and OBS F-1; delta review: both APPROVE @2c20b04a1 (0 Critical / High / Medium) |
 | Fix round, frontend (`rm -rf .next` first) | 584 files; 6244 passed, 2 skipped | lint 0 errors, typecheck 0, format:check 0, full vitest exit 0: **584 files; 6245 passed, 2 skipped**; build 0. Backend untouched |
 | Fix round, red first | — | old table: 2 cases fail; old `fetchDashboardData`: 5 cases fail |
 | E2E-LEGAL | — | not in this slice (M-6, next checkpoint 681A); `sidebar-navigation.spec.ts` edited, not run |
@@ -54,3 +54,15 @@ One product line broken at a time, the named tests run, the line restored (25 of
 
 ## Re-pinned, not weakened
 `trust-position-widget` (the figure is now the firm's, the old one asserted absent) · `trust-dashboard` (fixture without `alerts`; nav 8) · `dashboard-active-clients` (`alerts` gone; the new action added) · `nav-items`, `app-sidebar`, `trust-tabs-settings`, `trust-coexistence` (Trust 8, 29 items) · `breadcrumbs` (one label) · `trust-wire-shapes` (two records, one enum) · `home-matrix`, `dashboard-actions`, `dashboard-home` (the count).
+
+## Final gates (orchestrator, head 2c20b04a1, 2026-12-01)
+
+| Gate | Result |
+|---|---|
+| BE-VERIFY (`bash scripts/verify.sh -q`, from an empty `target/`) | exit 0, 28 min: 974 reports, **8533 `<testcase>`, 0 failures, 0 errors, 55 skipped** (baseline 8521 + the 12 new) |
+| An earlier full run on the same head | exit 0, not counted: `clean` was passed after `verify`, so Maven deleted the reports. Run again for that reason |
+| FE-GATE (`rm -rf .next` first, node v20.11.1) | lint 0 errors / 74 warnings, typecheck 0, format:check 0, full vitest 584 files / 6245 passed / 2 skipped, build 0 |
+| CI on the head | Backend, Frontend, qodana pass |
+| OBS | `obs/README.md`: every check PASS (11 after the fix), deferred items listed there |
+| CodeRabbit | one round @15269ba10, no actionable findings |
+| E2E-LEGAL | not in this slice (M-6); 681A's checkpoint covers it, including the edited `sidebar-navigation.spec.ts` |

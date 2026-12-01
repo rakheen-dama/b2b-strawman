@@ -1,6 +1,6 @@
 # Phase 95 — More Than One Trust Account: See, Post, Approve and Reconcile Every Account
 
-**Status: IN PROGRESS — 3/11 slices.** Breakdown written 2026-11-30 against `main` @ `bb8201604` (code as at `650cbca3b`, #1913; docs only since). A Kazi firm can already hold several trust accounts and the backend already works per account. The firm app does not show it: ten files pick `isPrimary ?? [0]`, no posting dialog names its account, an approval raised on a second account is invisible, and the Statement of Account (SoA) and Client Trust Statement (CTS) print one account. This phase makes the account **visible and choosable** without changing how money is posted: one enforced primary, an account switcher in the URL on every bank-side screen, firm-wide approvals, client balances and statements across accounts, firm-wide reports and MCP defaults, and a firm-wide monthly trust-creditor list. The exit bar is 684A: one balanced month with two accounts, driven in the browser on a fresh stack.
+**Status: IN PROGRESS — 4/11 slices.** Breakdown written 2026-11-30 against `main` @ `bb8201604` (code as at `650cbca3b`, #1913; docs only since). A Kazi firm can already hold several trust accounts and the backend already works per account. The firm app does not show it: ten files pick `isPrimary ?? [0]`, no posting dialog names its account, an approval raised on a second account is invisible, and the Statement of Account (SoA) and Client Trust Statement (CTS) print one account. This phase makes the account **visible and choosable** without changing how money is posted: one enforced primary, an account switcher in the URL on every bank-side screen, firm-wide approvals, client balances and statements across accounts, firm-wide reports and MCP defaults, and a firm-wide monthly trust-creditor list. The exit bar is 684A: one balanced month with two accounts, driven in the browser on a fresh stack.
 
 **Sources.** Architecture: [`architecture/phase95-multiple-trust-accounts.md`](../architecture/phase95-multiple-trust-accounts.md) (Section 20: §20.2 model, §20.3 flows, §20.4 API, §20.6 surfaces and URL rules, **§20.7 migrations**, §20.8 file tables and tests, §20.9 permissions and audit, §20.10 X1–X5 and founder rulings FD-1..FD-16, AU-1..AU-3, RG-1/RG-2, **§20.11 slices**). ADRs [404](../adr/ADR-404-trust-primary-account-semantics.md) · [405](../adr/ADR-405-trust-account-in-view.md) · [406](../adr/ADR-406-firm-wide-vs-per-account-trust-surfaces.md) · [407](../adr/ADR-407-multi-account-client-statements.md) · [408](../adr/ADR-408-firm-wide-monthly-trust-creditor-position.md) · [409](../adr/ADR-409-trust-mcp-default-account.md) (all Accepted). Requirements: [`requirements/claude-code-prompt-phase95.md`](../requirements/claude-code-prompt-phase95.md) (founder decisions 1–5, L-1, A1–A5, E1–E7). **Migrations:** two tenant migrations, 678A and 683B, each the next free number at build (**V40** today for 678A; tenant latest on disk is `V39__d135_court_date_outcome_before_outcome.sql`). No global migration. **Packs:** `legal-za` template pack v16 → next (681B; v17, or v18 if 676A lands first), trust report pack v4 → **v5** (682A). **Line numbers in the architecture are HEAD `c9cbef765`; the trust posting files moved since ([Drift](#drift-since-c9cbef765)). Re-grep every file:line.**
 
@@ -189,7 +189,7 @@ Each slice is one gap of one requirement epic as cut in §20.11, which the found
 |------|------|-------|------|--------|--------|--------|
 | 678 | Trust Account Management — One Enforced Primary, Close Guard, Closed Accounts, Opened Date (E1) | Backend + Frontend (together) | — | XL | 678A (1 verify) | **Done** (PR #1914) |
 | 679 | Account In View — Switcher Foundation, Bank-Side Screens, Posting Dialogs, Investments (E2 + E3 dialogs) | Backend + Frontend | 678A | XL | 679A, 679B (1 verify) | **Done** (PR #1915, #1916) |
-| 680 | Firm-Wide Approvals — Awaiting Approval Page, Panel and Home Count (E3) | Backend + Frontend (together) | 679A | M | 680A (1 verify) | |
+| 680 | Firm-Wide Approvals — Awaiting Approval Page, Panel and Home Count (E3) | Backend + Frontend (together) | 679A | M | 680A (1 verify) | **Done** (PR #1917) |
 | 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | |
 | 682 | Reports and MCP Across Accounts (E5) | Backend + Frontend; Backend | 678A; 681A for 682B | M | 682A, 682B (2 verifies) | |
 | 683 | Trust Creditors, All Accounts — Monthly View and Stored Firm List (E6) | Backend + Frontend (together) | 678A, 679A | M | 683A, 683B (2 verifies) | |
@@ -312,7 +312,7 @@ Cross-slice facts a builder must not rediscover:
 | **0 — Baseline** | 678.1 (task inside 678A) | BE-VERIFY `<testcase>` total, FE-GATE vitest total, counts of legal-lifecycle, depth-ii, exit-month, take-on, portal e2e on fresh stacks, audit registry count, next free migration, recorded on `main` in `$EV/baseline/README.md` | — |
 | **1 — Accounts** | 678A **Done** (PR #1914) | BE-VERIFY · FE-GATE · **E2E-LEGAL + take-on (checkpoint)** · OBS by API, then in the browser: edit opened date, make B primary (stale tab → message), close refused with names, closed at zero, auto-promotion toast, closed row read-only | — |
 | **2 — Account in view** | 679A **Done** (PR #1915) → 679B **Done** (PR #1916) | BE-VERIFY (679A) · FE-GATE ×2 · **E2E-LEGAL + take-on at 679B only (checkpoint)** · OBS: switch A↔B on every bank-side screen, foreign/closed/investment id notices, dialog lines, All banking accounts | 679B ∥ 680A after 679A |
-| **3 — Approvals** | 680A | BE-VERIFY · FE-GATE · (no E2E-LEGAL, M-6) · OBS: payment raised on B approved from the page and from the panel; Carol sees it without buttons; closed-matter item refused with the message, then rejected | 680A ∥ 679B |
+| **3 — Approvals** | 680A **Done** (PR #1917) | BE-VERIFY · FE-GATE · (no E2E-LEGAL, M-6) · OBS: payment raised on B approved from the page and from the panel; Carol sees it without buttons; closed-matter item refused with the message, then rejected | 680A ∥ 679B |
 | **4 — Clients** | 681A → 681B | BE-VERIFY ×2 · FE-GATE (681A) · **E2E-LEGAL (681A, checkpoint, covers 680A)** · OBS: client with money on A and B: tile, tab, chooser default, matter with two clients; SoA and CTS PDFs with both accounts, single-account PDF unchanged | 681B ∥ 682A |
 | **5 — Reports and MCP** | 682A → 682B | BE-VERIFY ×2 · FE-GATE (682A; no E2E-LEGAL, M-6) · OBS: R&P all banking accounts, firm-level Section 35 exported; MCP calls over the real transport, bodies saved | 682A ∥ 682B (tests share no pack) |
 | **6 — Firm month** | 683A → 683B | BE-VERIFY ×2 · FE-GATE ×2 · **E2E-LEGAL at 683B only (checkpoint, covers 682A, 683A)** · OBS: month with one account locked, then both; stored row shown; totals tie to the per-account lists | — |
@@ -483,13 +483,13 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 
 **Dependencies**: 679A. **Scope**: Backend + Frontend together. **Verifies: 1.** **Estimated Effort**: M
 
-**Status**:
+**Status**: 680A **Done** (PR #1917), squash `bfd28424f`, 2026-12-01
 
 ### Slices
 
 | Slice | Scope | Delivers | Files (est.) main · test · FE | Migration | Verify | PW / OBS | Depends on |
 |-------|-------|----------|-------------------------------|-----------|--------|----------|------------|
-| **680A** | `GET /api/trust-pending-approvals` (paged, approval mode, one snapshot); Awaiting approval page, dashboard panel, Transactions link, home count | E3 approvals | ≈ 6 · 5 · 17 = ≈ 28 | — | **yes** | (no E2E-LEGAL, M-6); OBS with Alice, Bob, Carol | 679A |
+| **680A** | `GET /api/trust-pending-approvals` (paged, approval mode, one snapshot); Awaiting approval page, dashboard panel, Transactions link, home count | E3 approvals | ≈ 6 · 5 · 17 = ≈ 28 | — | **yes** | (no E2E-LEGAL, M-6); OBS with Alice, Bob, Carol | 679A · **Done** (PR #1917) |
 
 ### Tasks
 

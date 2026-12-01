@@ -6,7 +6,7 @@ Defaults applied by builders under the standing protocol (no founder stop). The 
 
 **Founder rulings 2026-12-01, second set:** D-52, D-53, D-57, D-72, D-77 ACCEPTED as built · D-97 (with FU-95-1, one PR), then D-98, then F-679B-22: follow-up PRs after the phase, in that order. Full text: task-file header.
 
-**Founder rulings 2026-12-01, third set:** D-105, D-107, D-108, D-116, D-117, D-121 ACCEPTED as built · D-118 to the LOW backlog. Full text: task-file header.
+**Founder rulings 2026-12-01, third set:** D-105, D-107, D-108, D-116, D-117, D-121 ACCEPTED as built · D-118 to the LOW backlog · D-120 to the backlog. Full text: task-file header.
 
 | # | Slice | Decision | Default applied | Source | Status |
 |---|---|---|---|---|---|

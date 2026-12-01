@@ -34,6 +34,21 @@ public interface TrustInvestmentRepository extends JpaRepository<TrustInvestment
   Page<TrustInvestment> findByFundingOrInvestmentAccount(
       @Param("accountId") UUID accountId, @Param("basis") InvestmentBasis basis, Pageable pageable);
 
+  /**
+   * The firm's investments whichever account funded them (679A, "All banking accounts"), optionally
+   * of one status or basis, newest deposit first. The id is the final key so the order is total and
+   * consecutive pages never repeat or drop a row while the result set is unchanged.
+   */
+  @Query(
+      """
+      SELECT i FROM TrustInvestment i
+       WHERE (:status IS NULL OR i.status = :status)
+         AND (:basis IS NULL OR i.investmentBasis = :basis)
+       ORDER BY i.depositDate DESC, i.id
+      """)
+  Page<TrustInvestment> findAllFiltered(
+      @Param("status") String status, @Param("basis") InvestmentBasis basis, Pageable pageable);
+
   List<TrustInvestment> findByCustomerId(UUID customerId);
 
   /**

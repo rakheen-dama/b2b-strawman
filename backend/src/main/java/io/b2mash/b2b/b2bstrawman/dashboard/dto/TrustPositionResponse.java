@@ -1,5 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.dashboard.dto;
 
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.CreditorBreakdown;
 import java.math.BigDecimal;
@@ -33,8 +35,18 @@ public record TrustPositionResponse(
     List<TrustAccountRef> accounts,
     IntegritySummary integrity) {
 
-  /** An active trust account the widget can switch to. */
-  public record TrustAccountRef(UUID id, String accountName, boolean isPrimary) {}
+  /**
+   * An open trust account of the firm, named by {@code accountName} and {@code accountNumberLast4}
+   * (never the full number); {@code isDefault} on at most one (679A, ADR-405).
+   */
+  public record TrustAccountRef(
+      UUID id,
+      String accountName,
+      boolean isPrimary,
+      boolean isDefault,
+      TrustAccountType accountType,
+      TrustAccountStatus status,
+      String accountNumberLast4) {}
 
   /**
    * The account's integrity check as at today (649C, ruling D-3): {@code balanced} when no flag is

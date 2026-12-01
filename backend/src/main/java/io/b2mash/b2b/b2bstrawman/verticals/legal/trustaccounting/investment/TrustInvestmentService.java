@@ -61,8 +61,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -1385,8 +1387,29 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
         .findById(accountId)
         .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", accountId));
 
-    var page =
-        investmentRepository.findByFundingOrInvestmentAccount(accountId, investmentBasis, pageable);
+    return toResponsePage(
+        investmentRepository.findByFundingOrInvestmentAccount(
+            accountId, investmentBasis, pageable));
+  }
+
+  /**
+   * The firm's investments across every funding account (679A, §20.3.3): the Investments page's
+   * "All banking accounts". The order is the query's (newest deposit first, then id): a client sort
+   * is ignored, so it can neither break the order nor name an unknown property. One snapshot for
+   * the page, its count and the balances beside it; only the controller calls it.
+   */
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public Page<TrustInvestmentResponse> listAllInvestments(
+      String status, InvestmentBasis basis, Pageable pageable) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    return toResponsePage(
+        investmentRepository.findAllFiltered(
+            status, basis, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize())));
+  }
+
+  /** The page's rows as responses, in the page's order (names and balances batch-loaded). */
+  private Page<TrustInvestmentResponse> toResponsePage(Page<TrustInvestment> page) {
     Map<UUID, TrustInvestmentResponse> byId =
         toResponses(page.getContent()).stream()
             .collect(Collectors.toMap(TrustInvestmentResponse::id, Function.identity()));

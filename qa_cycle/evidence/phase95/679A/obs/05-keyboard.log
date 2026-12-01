@@ -1,0 +1,7 @@
+focus combobox:Mathebula & Partners Trust Account · ••••6789
+open option:Mathebula & Partners Trust Account · ••••6789|General|Primar
+down option:Obs B Trust · ••••2222|General
+PASS [8k] keyboard: Enter, Down, Enter switches to B :: http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+after combobox:Obs B Trust · ••••2222
+PASS [8l] typeahead back to A, focus stays on the trigger :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb","combobox:Mathebula & Partners Trust Account · ••••6789"]
+

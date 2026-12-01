@@ -1,0 +1,12 @@
+PASS [0a] home chip, one account :: Mathebula & Partners Trust Account · ••••6789
+PASS [0b] home: no '1 of N' line with one account :: 0
+PASS [0c] dashboard: chip shows A; switcher, toggle, notice absent; URL not rewritten :: ["Mathebula & Partners Trust Account · ••••6789",0,0,0,"http://localhost:3001/org/e2e-test-org/trust-accounting"]
+PASS [0d] h1 :: Trust Accounting
+PASS [0e] investments: chip A, switcher absent, plain Place button :: ["Mathebula & Partners Trust Account · ••••6789",0,1,0,1]
+== create B in Settings (UI)
+PASS [1p] primary box unticked :: false
+PASS [1a] B created via UI, GENERAL, not primary :: ["GENERAL",false,"2222"]
+  alice PUT /api/trust-accounts/054f0813-df20-443a-bdbf-9caad67ccbfb {"openedDate":"2026-07-01"}
+    -> 200 {"id":"054f0813-df20-443a-bdbf-9caad67ccbfb","accountName":"Mathebula & Partners Trust Account","bankName":"Standard Bank","branchCode":"051001","accountNumber":"0123456789","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":true,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-07-01","closedDate":null,"notes":null,"createdAt":"2026-12-01T11:13:20.053363Z","updatedAt":"2026-12-01T11:14:20.491489547Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"6789","isDefault":true}
+PASS [0z] console/http :: []
+TOTAL 8/8

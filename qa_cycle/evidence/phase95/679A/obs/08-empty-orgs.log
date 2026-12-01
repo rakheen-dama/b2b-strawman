@@ -1,0 +1,41 @@
+== 21 an organisation that never had an account
+  provision 201
+  21.1 dashboard: Trust Accounting | LSSA-compliant trust account management for client funds | No open trust banking account | Add one in Settings → Fees & trust → Trust accounting. | Add Account
+PASS [21.1a] title, body, Add Account; no header CTAs, no chip, no notice :: [true,true,1,0,0,0]
+PASS [21.1b] settings link :: /org/obs-empty-679a/settings/fees?tab=trust-accounting
+PASS [21.1c] switcher and toggle absent :: [0,0]
+PASS [21.1d] unknown id with no account: empty state, no notice :: [true,0]
+FAIL [21.1e] Investments empty state, text only, no register :: {"got":[true,0,1],"want":[true,0,0]}
+  alice GET /api/dashboard/trust-position 
+    -> 404 {"detail":"No open trust banking account has been configured","instance":"/api/dashboard/trust-position","status":404,"title":"No trust account"}
+PASS [21.1f] backend 404 :: {"status":404,"title":"No trust account","detail":"No open trust banking account has been configured"}
+  alice GET /api/dashboard/trust-balance-trend 
+    -> 404 {"detail":"No open trust banking account has been configured","instance":"/api/dashboard/trust-balance-trend","status":404,"title":"No trust account"}
+PASS [21.1g] trend 404 :: {"status":404,"title":"No trust account","detail":"No open trust banking account has been configured"}
+PASS [21.1h] home: widget absent :: 0
+== only an INVESTMENT account
+  21.2 dashboard: Trust Accounting | LSSA-compliant trust account management for client funds | No open trust banking account | Add one in Settings → Fees & trust → Trust accounting. | Add Account
+PASS [21.2a] title, body, Add Account; no header CTAs, no chip, no notice :: [true,true,1,0,0,0]
+PASS [21.2b] settings link :: /org/obs-empty-679a/settings/fees?tab=trust-accounting
+  alice GET /api/dashboard/trust-position 
+    -> 404 {"detail":"No open trust banking account has been configured","instance":"/api/dashboard/trust-position","status":404,"title":"No trust account"}
+PASS [21.2c] backend: investment never the default :: {"status":404,"title":"No trust account","detail":"No open trust banking account has been configured"}
+  investments ?account=all with no banking account (D-56): Investments | Trust investment register and maturity tracking | All banking accounts | Trust account | All banking accounts | Investment Register | 0 investments found | All | No investments yet. Place one to get started.
+PASS [21.2d] all: no Place :: 0
+== one open + one closed (organisation obs-foreign-679a)
+PASS [21.3a] one open, one closed: chip, no Select, toggle shown :: ["ForeignFirm Trust · ••••7776",0,1]
+PASS [21.3b] the closed one is reachable through the toggle :: ["http://localhost:3001/org/obs-foreign-679a/trust-accounting?closed=1&account=73dd91e2-108e-4443-b05c-b29f12e68400","Foreign G · ••••0001 is closed. Its history is read-only."]
+== closed only + investment
+  21.4 dashboard: Trust Accounting | LSSA-compliant trust account management for client funds | Show closed accounts | No open trust banking account | Add one in Settings → Fees & trust → Trust accounting. | Add Account
+PASS [21.4a] title, body, Add Account; no header CTAs, no chip, no notice :: [true,true,1,0,0,0]
+PASS [21.4b] settings link :: /org/obs-foreign-679a/settings/fees?tab=trust-accounting
+PASS [21.4c] toggle kept (D-47), Select hidden :: [1,0]
+  closed on, scope none: select 1 text Trust account
+PASS [21.4d] closed history opens read-only :: ["ForeignFirm Trust · ••••7776 is closed. Its history is read-only.",0]
+PASS [21.4e] home widget absent :: 0
+  investments: Investments | Trust investment register and maturity tracking | Show closed accounts | No open trust banking account | Add one in Settings → Fees & trust → Trust accounting.
+== isolation: e2e-test-org's account id from the other organisation
+PASS [iso] 404 / notice :: [404,0]
+console:
+
+TOTAL 19/20

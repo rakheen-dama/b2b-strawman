@@ -1,0 +1,93 @@
+== 13 default
+PASS [13a] chip A, count 12, only A's rows, newest first :: ["Mathebula & Partners Trust Account · ••••6789","12 investments found",["dbb9b83c-ac0f-4d8f-b663-2803cbca8d87","102e0b24-a34b-4a71-89f9-674f81b1ce09","23a60ecb-89a5-4318-a12f-f0a3bb714a88","790ae11a-ce59-4238-b003-02dafb6c10ed","ca57877a-ce88-4109-927a-8f6c0052b276","5dc9a94b-2a54-4769-a521-4bda15b277b6","df80efed-0287-491e-b335-b45cbcff35a3","18943b09-2700-4929-84dd-7ce8ea0dae03","f525600a-4d50-4b08-850f-30c1f440d6d7","cd13712a-166b-4f17-b3eb-527edde6bcf0","da028d00-fff7-447e-9f53-23574c658006","b6f71118-1f5c-47b5-822f-2f8ce8d103c8"]]
+FAIL [13b] headers, no Funding account :: {"got":["CLIENT","INVESTMENT ACCOUNT","RATE","TERM","PRINCIPAL","BALANCE","STATUS","ACTIONS"],"want":["INSTITUTION","CLIENT","BASIS","INVESTMENT ACCOUNT","TERM","PRINCIPAL","BALANCE","STATUS","ACTIONS"]}
+PASS [13c] options: All first :: ["All banking accounts","Mathebula & Partners Trust Account · ••••6789 | General | Primary","Obs B Trust · ••••2222 | General"]
+PASS [13d] plain Place button :: [1,0]
+== 14 all
+PASS [14a] URL, chip, count :: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all","All banking accounts","All banking accounts","25 investments found"]
+PASS [14b] total = psql :: 25
+  headers ["CLIENT","FUNDING ACCOUNT","INVESTMENT ACCOUNT","RATE","TERM","PRINCIPAL","BALANCE","STATUS","ACTIONS"]
+  first rows [["Acme Corp | Section 86(4)","Obs B Trust · ••••2222","Obs I4 Invest | Absa | 7770000099","7.00% | LPFF share 5% (statutory)","19 Nov 2026 | to 20 Dec 2026","R 300,00 | Gross interest R 0,00 | Fund 5% R 0,00 | Net interest R 0,00","R 0,00","Awaiting approval",""],["Firm (section 86(3)) | Section 86(3)","Obs B Trust · ••••2222","Obs I3 Invest | Bank B12 | 7770000012","7.00% | LPFF share Arrangement","17 Nov 2026 | Call deposit","R 112,00 | Interest is the Fund's — record it from the investment account's statement","R 0,00","Awaiting approval",""],["Firm (section 86(3)) | Section 86(3)","Mathebula & Partners Trust Account · ••••6789","Obs I3 Invest | Bank A12 | 7770000012","7.00% | LPFF share Arrangement","17 Nov 2026 | Call deposit","R 112,00 | Interest is the Fund's — record it from the investment account's statement","R 0,00","Awaiting approval",""],["Firm (section 86(3)) | Section 86(3)","Mathebula & Partners Trust Account · ••••6789","Obs I3 Invest | Bank A11 | 7770000011","7.00% | LPFF share Arrangement","16 Nov 2026 | Call deposit","R 111,00 | Interest is the Fund's — record it from the investment account's statement","R 0,00","Awaiting approval",""]]
+PASS [14c] Funding account column after Client :: [1,"CLIENT"]
+PASS [14d] page 2 keeps account=all :: all
+PASS [14e] 20 + 5 rows, no repeats, order = psql deposit_date desc, id :: [20,5,["ab046ab2-bc5f-4a7a-b62e-49f96503734b","c10595d3-351b-43c3-a9f3-7f26e6760b27","dbb9b83c-ac0f-4d8f-b663-2803cbca8d87","102e0b24-a34b-4a71-89f9-674f81b1ce09","23a60ecb-89a5-4318-a12f-f0a3bb714a88","96ec91e4-ee1c-4001-813c-a22c16ee7853","790ae11a-ce59-4238-b003-02dafb6c10ed","86a6950c-aab1-4175-8836-d1bbd6bda218","07eeec3a-cb46-4067-bc34-843e8cabb882","2570f40a-78c9-474b-a110-957c40d5ba9d","ca57877a-ce88-4109-927a-8f6c0052b276","5dc9a94b-2a54-4769-a521-4bda15b277b6","054af520-47bf-4966-a9e6-837cd9bd382a","df80efed-0287-491e-b335-b45cbcff35a3","18943b09-2700-4929-84dd-7ce8ea0dae03","1a536369-fde1-4266-9203-8e62962b9f59","76261938-1fe6-4c42-a3c7-43e0d54de3ee","879ea690-d30f-4034-a011-dc2aa14f7765","f525600a-4d50-4b08-850f-30c1f440d6d7","cd13712a-166b-4f17-b3eb-527edde6bcf0","07381861-116e-4d93-89d3-c3125c2a0f51","da028d00-fff7-447e-9f53-23574c658006","9fd47edb-501d-4606-b2d4-34ca171b400e","b6f71118-1f5c-47b5-822f-2f8ce8d103c8","aa65eac3-6e1a-4738-9f9d-f8df0669d5ba"]]
+PASS [14f] every Funding account cell = psql funding account :: ["Obs B Trust · ••••2222","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Mathebula & Partners Trust Account · ••••6789","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Obs B Trust · ••••2222","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Obs B Trust · ••••2222","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222"]
+PASS [14g] reload page 2 :: ["07381861-116e-4d93-89d3-c3125c2a0f51","da028d00-fff7-447e-9f53-23574c658006","9fd47edb-501d-4606-b2d4-34ca171b400e","b6f71118-1f5c-47b5-822f-2f8ce8d103c8","aa65eac3-6e1a-4738-9f9d-f8df0669d5ba"]
+PASS [14h] back to page 1 :: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all",["ab046ab2-bc5f-4a7a-b62e-49f96503734b","c10595d3-351b-43c3-a9f3-7f26e6760b27","dbb9b83c-ac0f-4d8f-b663-2803cbca8d87","102e0b24-a34b-4a71-89f9-674f81b1ce09","23a60ecb-89a5-4318-a12f-f0a3bb714a88","96ec91e4-ee1c-4001-813c-a22c16ee7853","790ae11a-ce59-4238-b003-02dafb6c10ed","86a6950c-aab1-4175-8836-d1bbd6bda218","07eeec3a-cb46-4067-bc34-843e8cabb882","2570f40a-78c9-474b-a110-957c40d5ba9d","ca57877a-ce88-4109-927a-8f6c0052b276","5dc9a94b-2a54-4769-a521-4bda15b277b6","054af520-47bf-4966-a9e6-837cd9bd382a","df80efed-0287-491e-b335-b45cbcff35a3","18943b09-2700-4929-84dd-7ce8ea0dae03","1a536369-fde1-4266-9203-8e62962b9f59","76261938-1fe6-4c42-a3c7-43e0d54de3ee","879ea690-d30f-4034-a011-dc2aa14f7765","f525600a-4d50-4b08-850f-30c1f440d6d7","cd13712a-166b-4f17-b3eb-527edde6bcf0"]]
+PASS [14h2] forward :: ["07381861-116e-4d93-89d3-c3125c2a0f51","da028d00-fff7-447e-9f53-23574c658006","9fd47edb-501d-4606-b2d4-34ca171b400e","b6f71118-1f5c-47b5-822f-2f8ce8d103c8","aa65eac3-6e1a-4738-9f9d-f8df0669d5ba"]
+== basis filter on page 2
+  ["All","Firm Discretion","Client Instruction"]
+PASS [14i] filter keeps all, drops page :: ["all",null,"CLIENT_INSTRUCTION","1 investment found",["ab046ab2-bc5f-4a7a-b62e-49f96503734b"]]
+PASS [14j] switch keeps the basis filter :: ["8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","CLIENT_INSTRUCTION","1 investment found"]
+== 15 B only, from page 2
+PASS [15a] URL: account=B, page dropped :: http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+PASS [15b] only B's rows, no Funding column, chip :: [["ab046ab2-bc5f-4a7a-b62e-49f96503734b","c10595d3-351b-43c3-a9f3-7f26e6760b27","96ec91e4-ee1c-4001-813c-a22c16ee7853","86a6950c-aab1-4175-8836-d1bbd6bda218","2570f40a-78c9-474b-a110-957c40d5ba9d","07eeec3a-cb46-4067-bc34-843e8cabb882","054af520-47bf-4966-a9e6-837cd9bd382a","1a536369-fde1-4266-9203-8e62962b9f59","879ea690-d30f-4034-a011-dc2aa14f7765","76261938-1fe6-4c42-a3c7-43e0d54de3ee","07381861-116e-4d93-89d3-c3125c2a0f51","9fd47edb-501d-4606-b2d4-34ca171b400e","aa65eac3-6e1a-4738-9f9d-f8df0669d5ba"],false,"Obs B Trust · ••••2222","13 investments found"]
+PASS [15c] back to All :: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all","25 investments found"]
+== paging edges
+  page=99: rows - empty 1 text ["25 investments found","No investments yet. Place one to get started.","Page 100 of 2"] console []
+  page=-3: rows 20 empty 0 text ["25 investments found","Page 1 of 2"] console []
+  page=abc: rows 20 empty 0 text ["25 investments found","Page 1 of 2"] console []
+  page=1&page=0: rows 5 empty 0 text ["25 investments found","Page 2 of 2"] console []
+== 18/19 notices
+PASS [19a I4] notice, default account's rows :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789","12 investments found"]
+PASS [19b foreign] notice, default account's rows :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789","12 investments found"]
+PASS [19c garbage] notice, default account's rows :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789","12 investments found"]
+PASS [19d ALL upper] notice, default account's rows :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789","12 investments found"]
+PASS [19e] array all,B: first wins :: [null,"All banking accounts"]
+PASS [18a] closed X: notice, no Place, no rows :: ["Obs X Closed · ••••7777 is closed. Its history is read-only.",[0,0],1,"Obs X Closed · ••••7777 | Closed"]
+PASS [18b] toggle present; X listed :: ["All banking accounts","Mathebula & Partners Trust Account · ••••6789 | General | Primary","Obs B Trust · ••••2222 | General","Obs X Closed · ••••7777 | General | Closed"]
+== 16 Place in All
+PASS [16a] menu: heading and A, B only :: [["Trust account","Mathebula & Partners Trust Account · ••••6789","Obs B Trust · ••••2222"]]
+  basis radios "Section 86(3) — the firm invests surplus trust money\nSection 86(4) — invested on a client's instruction"
+  investment accounts ["Obs I3 Invest (Standard Bank 5550003333)"]
+PASS [16b] DB: the row is funded from B :: 8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+PASS [16c] list: first row, funding B, 26 found, URL kept :: ["Obs B Trust · ••••2222",true,"26 investments found","http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all&closed=1"]
+== 16d menu: open A's form, cancel, then B: form is not carried over
+PASS [16d] B's form is its own :: 
+  basis radios "Section 86(3) — the firm invests surplus trust money\nSection 86(4) — invested on a client's instruction"
+  investment accounts ["Obs I3 Invest (Standard Bank 5550003333)"]
+PASS [16e] A chosen after B: the row is funded from A :: 054f0813-df20-443a-bdbf-9caad67ccbfb
+== 17 Place in single mode
+PASS [17a] plain button :: [1,0]
+  basis radios "Section 86(3) — the firm invests surplus trust money\nSection 86(4) — invested on a client's instruction"
+  investment accounts ["Obs I3 Invest (Standard Bank 5550003333)"]
+PASS [17b] row on B :: 8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+  basis radios "Section 86(3) — the firm invests surplus trust money\nSection 86(4) — invested on a client's instruction"
+  investment accounts ["Obs I3 Invest (Standard Bank 5550003333)"]
+PASS [17c] row on A (default, no param) :: 054f0813-df20-443a-bdbf-9caad67ccbfb
+== switch from single B via client nav, then Place posts to the account in view
+  basis radios "Section 86(3) — the firm invests surplus trust money\nSection 86(4) — invested on a client's instruction"
+  investment accounts ["Obs I3 Invest (Standard Bank 5550003333)"]
+PASS [17d] after a switch A → B the row is on B :: 8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+== s86(4) through the dialog, in All, on B
+PASS [16f] s86(4) row on B :: 8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | CLIENT_INSTRUCTION
+== row actions in All
+  rows with actions on page 1: 3; buttons ""
+  withdraw dialog: Withdraw Investment | The whole investment returns to the trust banking account it was placed from. | Returns to trust | R 105,00 | The capital and any section 86(4) interest posted to the books (section 86(3) interest belongs to the Legal Practitioners' Fidelity Fund). | Withdrawal date | Cancel | Confirm Withdrawal | Close row investment-row-18943b09-2700-4929-84dd-7ce8ea0dae03
+== 9 payload
+  (default) A: 0/1 responses 
+PASS [9 A ] full banking number absent :: 0
+  (default) B: 0/1 responses 
+PASS [9 B ] full banking number absent :: 0
+  (default) I3: 1/1 responses ockedThrough\":null,\"takeOnCutoverDate\":null,\"accountNumberLast4\":\"4444\",\"isDefault\":false},{\"id\":\"eb425cae-22eb-449a-af53-a8cba0df01f6\",\"accountName\":\"Obs I3 Invest\",\"bankName\":\"Standard Bank\",\"branchCode\":\"051001\",\"accountNumber\":\"5550003333\",\"accountType\":\
+  (default) I4: 1/1 responses "accountId\":\"054f0813-df20-443a-bdbf-9caad67ccbfb\",\"variant\":\"place\",\"investmentAccounts\":[{\"id\":\"52029180-12e8-4343-b47d-0d1036bd240b\",\"accountName\":\"Obs I4 Invest\",\"bankName\":\"Standard Bank\",\"branchCode\":\"051001\",\"accountNumber\":\"5550004444\",\"accountType\":\
+  (default) X: 0/1 responses 
+PASS [9 X ] full banking number absent :: 0
+  ?account=all A: 0/1 responses 
+PASS [9 A ?account=all] full banking number absent :: 0
+  ?account=all B: 0/1 responses 
+PASS [9 B ?account=all] full banking number absent :: 0
+  ?account=all I3: 1/1 responses ockedThrough\":null,\"takeOnCutoverDate\":null,\"accountNumberLast4\":\"4444\",\"isDefault\":false},{\"id\":\"eb425cae-22eb-449a-af53-a8cba0df01f6\",\"accountName\":\"Obs I3 Invest\",\"bankName\":\"Standard Bank\",\"branchCode\":\"051001\",\"accountNumber\":\"5550003333\",\"accountType\":\
+  ?account=all I4: 1/1 responses \"children\":[\"$\",\"$L27\",null,{\"accountId\":null,\"variant\":\"place\",\"investmentAccounts\":[{\"id\":\"52029180-12e8-4343-b47d-0d1036bd240b\",\"accountName\":\"Obs I4 Invest\",\"bankName\":\"Standard Bank\",\"branchCode\":\"051001\",\"accountNumber\":\"5550004444\",\"accountType\":\
+  ?account=all X: 0/1 responses 
+PASS [9 X ?account=all] full banking number absent :: 0
+  ?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf A: 0/3 responses 
+PASS [9 A ?account=8c9f2] full banking number absent :: 0
+  ?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf B: 0/3 responses 
+PASS [9 B ?account=8c9f2] full banking number absent :: 0
+  ?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf I3: 1/3 responses ockedThrough\":null,\"takeOnCutoverDate\":null,\"accountNumberLast4\":\"4444\",\"isDefault\":false},{\"id\":\"eb425cae-22eb-449a-af53-a8cba0df01f6\",\"accountName\":\"Obs I3 Invest\",\"bankName\":\"Standard Bank\",\"branchCode\":\"051001\",\"accountNumber\":\"5550003333\",\"accountType\":\
+  ?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf I4: 1/3 responses "accountId\":\"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf\",\"variant\":\"place\",\"investmentAccounts\":[{\"id\":\"52029180-12e8-4343-b47d-0d1036bd240b\",\"accountName\":\"Obs I4 Invest\",\"bankName\":\"Standard Bank\",\"branchCode\":\"051001\",\"accountNumber\":\"5550004444\",\"accountType\":\
+  ?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf X: 0/3 responses 
+PASS [9 X ?account=8c9f2] full banking number absent :: 0
+PASS [23b] console :: []
+TOTAL 44/45

@@ -1,0 +1,171 @@
+  alice POST /api/bank-statement-lines/142350e7-fdd5-4ac2-85ed-f6240eeaf015/record {"classification":"BANK_CHARGE","notes":"obs","chargeRecoverable":true,"chargeVatAmount":0}
+    -> 201 {"line":{"id":"142350e7-fdd5-4ac2-85ed-f6240eeaf015","lineNumber":3,"transactionDate":"2026-11-25","description":"SERVICE FEE","reference":null,"amount":-60,"runningBalance":40015,"matchStatus":"RECORDED","trustTransactionId":"9d3cc62c-68ef-4763-af39-a23e6a7f8411","matchConfidence":null,"classification":"BANK_CHARGE","classificationLabel":"Bank charge","suggestedClassification":"BANK_CHARGE","createdTransactionIds":["9d3cc62c-68ef-4763-af39-a23e6a7f8411"]},"transactions":[{"id":"9d3cc62c-68ef-4763-af39-a23e6a7f8411","trustAccountId":"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","transactionType":"BANK_CHARGE","typeLabel":"Bank charge","direction":"OUT","ledger":"NON_CLIENT","amount":60,"clientId":null,"matterId":null,"creditorAccountId":"35086473-b5e2-4b2a-8774-e3caea121930","investmentId":null,"counterpartyClientId":null,"invoiceId":null,"reference":"STMT-3-20261125","description":"SERVICE FEE","transactionDate":"2026-11-25","status":"RECORDED","postedAt":"2026-12-01T11:15:14.872156836Z","approvedBy":null,"approvedAt":null,"secondApprovedBy":null,"secondApprovedAt":null,"rejectedBy":null,"rejectedAt":null,"rejectionReason":null,"reversalOf":null,"reversedById":null,"reversalPending":false,"bankStatementLineId":"142350e7-fdd5-4ac2-85ed-f6240eeaf015","recordedBy":"d8794033-f81e-4563-9dfb-b5e476ced219","createdAt":"2026-12-01T11:15:14.872229669Z","runningBalance":null,"chargeRecoverable":true,"chargeVatAmount":0}],"unidentifiedDepositId":null,"investmentInterestId":null}
+  psql> select trust_account_id,transaction_type,reference,amount,status,transaction_date,cashbook_effect,ledger_effect from tenant_7d218705360b.trust_transactions order by 1,6 desc limit 60
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-DBB9B83C | 112.00 | AWAITING_APPROVAL | 2026-11-17 | 0.00 | 0.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-102E0B24 | 111.00 | AWAITING_APPROVAL | 2026-11-16 | 0.00 | 0.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-23A60ECB | 110.00 | AWAITING_APPROVAL | 2026-11-15 | 0.00 | 0.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-790AE11A | 109.00 | AWAITING_APPROVAL | 2026-11-14 | 0.00 | 0.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-CA57877A | 108.00 | AWAITING_APPROVAL | 2026-11-13 | 0.00 | 0.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-5DC9A94B | 107.00 | APPROVED | 2026-11-12 | -107.00 | -107.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-DF80EFED | 106.00 | APPROVED | 2026-11-11 | -106.00 | -106.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-18943B09 | 105.00 | APPROVED | 2026-11-10 | -105.00 | -105.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-F525600A | 104.00 | APPROVED | 2026-11-09 | -104.00 | -104.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-CD13712A | 103.00 | APPROVED | 2026-11-08 | -103.00 | -103.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-DA028D00 | 102.00 | APPROVED | 2026-11-07 | -102.00 | -102.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | FIRM_INV_PLACE | INV-B6F71118 | 101.00 | APPROVED | 2026-11-06 | -101.00 | -101.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | DEPOSIT | OBS-A3 | 20000.00 | RECORDED | 2026-11-05 | 20000.00 | 20000.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | DEPOSIT | OBS-A2 | 30000.00 | RECORDED | 2026-10-15 | 30000.00 | 30000.00
+    054f0813-df20-443a-bdbf-9caad67ccbfb | DEPOSIT | OBS-A1 | 50000.00 | RECORDED | 2026-09-10 | 50000.00 | 50000.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | PAYMENT | OBS-B-PAY | 1234.56 | AWAITING_APPROVAL | 2026-11-28 | 0.00 | 0.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | BANK_CHARGE | STMT-3-20261125 | 60.00 | RECORDED | 2026-11-25 | -60.00 | -60.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | DEPOSIT | OBS-B2 | 15000.00 | RECORDED | 2026-11-20 | 15000.00 | 15000.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | INV_PLACE | INV-AB046AB2 | 300.00 | AWAITING_APPROVAL | 2026-11-19 | 0.00 | 0.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-C10595D3 | 112.00 | AWAITING_APPROVAL | 2026-11-17 | 0.00 | 0.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-96EC91E4 | 111.00 | AWAITING_APPROVAL | 2026-11-15 | 0.00 | 0.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-86A6950C | 110.00 | AWAITING_APPROVAL | 2026-11-14 | 0.00 | 0.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-07EEEC3A | 108.00 | AWAITING_APPROVAL | 2026-11-13 | 0.00 | 0.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-2570F40A | 109.00 | AWAITING_APPROVAL | 2026-11-13 | 0.00 | 0.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-054AF520 | 107.00 | APPROVED | 2026-11-11 | -107.00 | -107.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-1A536369 | 106.00 | APPROVED | 2026-11-10 | -106.00 | -106.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-879EA690 | 105.00 | APPROVED | 2026-11-09 | -105.00 | -105.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-76261938 | 104.00 | APPROVED | 2026-11-09 | -104.00 | -104.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-07381861 | 103.00 | APPROVED | 2026-11-07 | -103.00 | -103.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-9FD47EDB | 102.00 | APPROVED | 2026-11-06 | -102.00 | -102.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | FIRM_INV_PLACE | INV-AA65EAC3 | 101.00 | APPROVED | 2026-11-05 | -101.00 | -101.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | DEPOSIT | OBS-B1 | 25000.00 | RECORDED | 2026-10-02 | 25000.00 | 25000.00
+    8c9f20f8-488e-4f36-bd9c-8121fadb4bdf | UNIDENTIFIED_DEPOSIT | STMT-1-20250915 | 75.00 | RECORDED | 2025-09-15 | 75.00 | 75.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-5DC9A94B | 107.00 | APPROVED | 2026-11-12 | 107.00 | 107.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-054AF520 | 107.00 | APPROVED | 2026-11-11 | 107.00 | 107.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-DF80EFED | 106.00 | APPROVED | 2026-11-11 | 106.00 | 106.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-18943B09 | 105.00 | APPROVED | 2026-11-10 | 105.00 | 105.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-1A536369 | 106.00 | APPROVED | 2026-11-10 | 106.00 | 106.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-879EA690 | 105.00 | APPROVED | 2026-11-09 | 105.00 | 105.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-76261938 | 104.00 | APPROVED | 2026-11-09 | 104.00 | 104.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-F525600A | 104.00 | APPROVED | 2026-11-09 | 104.00 | 104.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-CD13712A | 103.00 | APPROVED | 2026-11-08 | 103.00 | 103.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-07381861 | 103.00 | APPROVED | 2026-11-07 | 103.00 | 103.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-DA028D00 | 102.00 | APPROVED | 2026-11-07 | 102.00 | 102.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-B6F71118 | 101.00 | APPROVED | 2026-11-06 | 101.00 | 101.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-9FD47EDB | 102.00 | APPROVED | 2026-11-06 | 102.00 | 102.00
+    eb425cae-22eb-449a-af53-a8cba0df01f6 | FIRM_INV_RECEIVE | INV-AA65EAC3 | 101.00 | APPROVED | 2026-11-05 | 101.00 | 101.00
+    f68a271a-abaf-4551-9ace-5ca84de66cdd | PAYMENT | OBS-X-OUT | 700.00 | APPROVED | 2026-09-12 | -700.00 | -700.00
+    f68a271a-abaf-4551-9ace-5ca84de66cdd | DEPOSIT | OBS-X-IN | 700.00 | RECORDED | 2026-08-10 | 700.00 | 700.00
+Trust Balance
+R 39 287,00
+
+Obs B Trust cashbook balance
+
+Trust creditors R 39 287,00
+(agrees with the cashbook)
+
+Active Clients
+1
+Clients with trust balances, all trust accounts
+Pending Approvals
+7
+Transactions awaiting approval
+Needs attention
+Reconciliation
+Unbalanced
+Period to 31 Oct 2026, in draft
+Trust integrity
+As at 01 Dec 2026, all trust accounts
+
+Books balance
+
+Warning
+Obs B Trust · ••••2222: Statement lines not yet resolved
+
+3 statement lines are neither matched, recorded nor excluded on 2 statements not yet reconciled.
+
+b-oct.csv
+b-nov.csv
+Warning
+Obs B Trust · ••••2222: Fund interest and charges ledger in debit
+R 60,00
+
+The Fund interest and charges ledger is R60,00 in debit.
+
+Legal Practitioners' Fidelity Fund — interest and charges
+R 60,00
+Warning
+Obs B Trust · ••••2222: Unidentified deposit held over a year
+R 75,00
+
+1 unidentified deposit of R75,00 has been held for more than a year.
+
+CASH DEPOSIT BRANCH 0045
+R 75,00
+Warning
+Obs I4 Invest · ••••4444: Statement lines not yet resolved
+
+1 statement line is neither matched, recorded nor excluded on a statement not yet reconciled.
+
+i4-nov.csv
+[
+ [
+  "b-oct.csv",
+  "/org/e2e-test-org/trust-accounting/reconciliation?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"
+ ],
+ [
+  "b-nov.csv",
+  "/org/e2e-test-org/trust-accounting/reconciliation?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"
+ ],
+ [
+  "Legal Practitioners' Fidelity Fund — interest and charges",
+  "/org/e2e-test-org/trust-accounting/other-creditors?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"
+ ],
+ [
+  "CASH DEPOSIT BRANCH 0045",
+  "/org/e2e-test-org/trust-accounting/other-creditors?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"
+ ],
+ [
+  "i4-nov.csv",
+  "/org/e2e-test-org/trust-accounting/reconciliation?account=52029180-12e8-4343-b47d-0d1036bd240b"
+ ]
+]
+Trust balance trend
+Month-end balances as currently recorded (ZAR)
+Cashbook
+Trust creditors
+Jan 2026
+Feb 2026
+Mar 2026
+Apr 2026
+May 2026
+Jun 2026
+Jul 2026
+Aug 2026
+Sep 2026
+Oct 2026
+Nov 2026
+Dec 2026
+R 0
+R 10 k
+R 20 k
+R 30 k
+R 40 k
+
+Trust balance trend: Cashbook from R 75,00 in Jan 2026 to R 39 287,00 in Dec 2026 (to date), peak R 39 287,00 in Nov 2026; Trust creditors from R 75,00 in Jan 2026 to R 39 287,00 in Dec 2026 (to date), peak R 39 287,00 in Nov 2026.
+
+Hide table
+Trust balance trend
+MONTH	CASHBOOK	TRUST CREDITORS
+Jan 2026	R 75,00	R 75,00
+Feb 2026	R 75,00	R 75,00
+Mar 2026	R 75,00	R 75,00
+Apr 2026	R 75,00	R 75,00
+May 2026	R 75,00	R 75,00
+Jun 2026	R 75,00	R 75,00
+Jul 2026	R 75,00	R 75,00
+Aug 2026	R 75,00	R 75,00
+Sep 2026	R 75,00	R 75,00
+Oct 2026	R 25 075,00	R 25 075,00
+Nov 2026	R 39 287,00	R 39 287,00
+Dec 2026 (to date)	R 39 287,00	R 39 287,00
+["Trust balance trend\nMONTH\tCASHBOOK\tTRUST CREDITORS\nJan 2026\tR 75,00\tR 75,00\nFeb 2026\tR 75,00\tR 75,00\nMar 2026\tR 75,00\tR 75,00\nApr 2026\tR 75,00\tR 75,00\nMay 2026\tR 75,00\tR 75,00\nJun 2026\tR 75,00\tR 75,00\nJul 2026\tR 75,00\tR 75,00\nAug 2026\tR 75,00\tR 75,00\nSep 2026\tR 75,00\tR 75,00\nOct 2026\tR 25 075,00\tR 25 075,00\nNov 2026\tR 39 287,00\tR 39 287,00\nDec 2026 (to date)\tR 39 287,00\tR 39 287,00","Recent trust transactions\nDATE\tREFERENCE\tTYPE\tAMOUNT\tSTATUS\n28 Nov 2026\t\nOBS-B-PAY\n\tPayment\t\nR 1 234,56\tAWAITING APPROVAL\n25 Nov 2026\t\nSTMT-3-20261125\n\tBank charge\t\nR 60,00\tRECORDED\n20 Nov 2026\t\nOBS-B2\n\tDeposit\t\nR 15 000,00\tRECORDED\n19 Nov 2026\t\nINV-AB046AB2\n\tPlaced in section 86(4) investment\t\nR 300,00\tAWAITING APPROVAL\n17 Nov 2026\t\nINV-C10595D3\n\tPlaced in section 86(3) investment\t\nR 112,00\tAWAITING APPROVAL\n15 Nov 2026\t\nINV-96EC91E4\n\tPlaced in section 86(3) investment\t\nR 111,00\tAWAITING APPROVAL\n14 Nov 2026\t\nINV-86A6950C\n\tPlaced in section 86(3) investment\t\nR 110,00\tAWAITING APPROVAL\n13 Nov 2026\t\nINV-2570F40A\n\tPlaced in section 86(3) investment\t\nR 109,00\tAWAITING APPROVAL\n13 Nov 2026\t\nINV-07EEEC3A\n\tPlaced in section 86(3) investment\t\nR 108,00\tAWAITING APPROVAL\n11 Nov 2026\t\nINV-054AF520\n\tPlaced in section 86(3) investment\t\nR 107,00\tAPPROVED"]
+TimeoutError: locator.innerText: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('main header').first()[22m
+
+

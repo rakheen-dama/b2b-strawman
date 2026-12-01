@@ -1,0 +1,69 @@
+== light1280
+PASS [22 light1280 dashboard] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 light1280 dashboard notice] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 light1280 notice contrast] warning notice >= 4.5 :: 4.85
+PASS [22 light1280 dashboard closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  light1280 contrast {"chip":10.35,"notice":7.57,"label":17.79,"trigger":17.79,"toggle":17.79,"optHighlighted":4.5,"optBadge":6.76}; listbox {"x":617,"right":1134,"in":true}; options [["Mathebula & Partners Trust Account · ••••6789 | General | Primary",622,1129,false],["Obs B Trust · ••••2222 | General",622,1129,false],["Obs S Section 86 · ••••8686 | Section 86",622,1129,false],["Obs X Closed · ••••7777 | General | Closed",622,1129,false]]
+PASS [22 light1280 list] dropdown inside the viewport, no option overflows :: [true,false]
+PASS [22 light1280 contrast] >= 4.5 for every measured text :: {"chip":10.35,"notice":7.57,"label":17.79,"trigger":17.79,"toggle":17.79,"optHighlighted":4.5,"optBadge":6.76}
+PASS [22 light1280 investments all] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  light1280 register {"table":918,"frame":"fits","sticky":"sticky","lastRight":1223,"cols":[["CLIENT",305,398],["FUNDING ACCOUNT",398,523],["INVESTMENT ACCOUNT",523,635],["RATE",635,738],["TERM",738,805],["PRINCIPAL",805,946],["BALANCE",946,1029],["STATUS",1029,1126],["ACTIONS",1126,1223]]}
+PASS [22 light1280 investments closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 light1280 home] widget: nothing outside the card :: false
+  widget height 282
+PASS [22 light1280 home contrast] chip and line >= 4.5 :: [10.35,7.57]
+== dark1280
+PASS [22 dark1280 dashboard] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 dark1280 dashboard notice] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 dark1280 notice contrast] warning notice >= 4.5 :: 10.37
+PASS [22 dark1280 dashboard closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  dark1280 contrast {"chip":12.92,"notice":6.74,"label":20.03,"trigger":18.78,"toggle":20.03,"optHighlighted":6.46,"optBadge":5.84}; listbox {"x":617,"right":1134,"in":true}; options [["Mathebula & Partners Trust Account · ••••6789 | General | Primary",622,1129,false],["Obs B Trust · ••••2222 | General",622,1129,false],["Obs S Section 86 · ••••8686 | Section 86",622,1129,false],["Obs X Closed · ••••7777 | General | Closed",622,1129,false]]
+PASS [22 dark1280 list] dropdown inside the viewport, no option overflows :: [true,false]
+PASS [22 dark1280 contrast] >= 4.5 for every measured text :: {"chip":12.92,"notice":6.74,"label":20.03,"trigger":18.78,"toggle":20.03,"optHighlighted":6.46,"optBadge":5.84}
+PASS [22 dark1280 investments all] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  dark1280 register {"table":926,"frame":"fits","sticky":"sticky","lastRight":1231,"cols":[["CLIENT",305,399],["FUNDING ACCOUNT",399,526],["INVESTMENT ACCOUNT",526,638],["RATE",638,742],["TERM",742,809],["PRINCIPAL",809,953],["BALANCE",953,1037],["STATUS",1037,1134],["ACTIONS",1134,1231]]}
+PASS [22 dark1280 investments closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 dark1280 home] widget: nothing outside the card :: false
+  widget height 282
+PASS [22 dark1280 home contrast] chip and line >= 4.5 :: [11.58,6.74]
+== light390
+PASS [22 light390 dashboard] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 light390 dashboard notice] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 light390 notice contrast] warning notice >= 4.5 :: 4.85
+PASS [22 light390 dashboard closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  light390 contrast {"chip":10.35,"notice":7.57,"label":17.79,"trigger":17.79,"toggle":17.79,"optHighlighted":4.5,"optBadge":6.76}; listbox {"x":10,"right":380,"in":true}; options [["Mathebula & Partners Trust Account · ••••6789 | General | Primary",15,375,false],["Obs B Trust · ••••2222 | General",15,375,false],["Obs S Section 86 · ••••8686 | Section 86",15,375,false],["Obs X Closed · ••••7777 | General | Closed",15,375,false]]
+PASS [22 light390 list] dropdown inside the viewport, no option overflows :: [true,false]
+PASS [22 light390 contrast] >= 4.5 for every measured text :: {"chip":10.35,"notice":7.57,"label":17.79,"trigger":17.79,"toggle":17.79,"optHighlighted":4.5,"optBadge":6.76}
+PASS [22 light390 investments all] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  light390 register {"table":766,"frame":[308,766],"sticky":"sticky","lastRight":349,"cols":[["CLIENT",41,123],["FUNDING ACCOUNT",123,207],["INVESTMENT ACCOUNT",207,307],["RATE",307,397],["TERM",397,455],["PRINCIPAL",455,539],["BALANCE",539,622],["STATUS",622,710],["ACTIONS",252,349]]}
+PASS [22 light390 investments closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 light390 home] widget: nothing outside the card :: false
+  widget height 318
+PASS [22 light390 home contrast] chip and line >= 4.5 :: [10.35,7.57]
+== dark390
+PASS [22 dark390 dashboard] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 dark390 dashboard notice] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 dark390 notice contrast] warning notice >= 4.5 :: 10.37
+PASS [22 dark390 dashboard closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  dark390 contrast {"chip":12.92,"notice":6.74,"label":20.03,"trigger":18.78,"toggle":20.03,"optHighlighted":6.46,"optBadge":5.84}; listbox {"x":10,"right":380,"in":true}; options [["Mathebula & Partners Trust Account · ••••6789 | General | Primary",15,375,false],["Obs B Trust · ••••2222 | General",15,375,false],["Obs S Section 86 · ••••8686 | Section 86",15,375,false],["Obs X Closed · ••••7777 | General | Closed",15,375,false]]
+PASS [22 dark390 list] dropdown inside the viewport, no option overflows :: [true,false]
+PASS [22 dark390 contrast] >= 4.5 for every measured text :: {"chip":12.92,"notice":6.74,"label":20.03,"trigger":18.78,"toggle":20.03,"optHighlighted":6.46,"optBadge":5.84}
+PASS [22 dark390 investments all] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+  dark390 register {"table":766,"frame":[308,766],"sticky":"sticky","lastRight":349,"cols":[["CLIENT",41,123],["FUNDING ACCOUNT",123,207],["INVESTMENT ACCOUNT",207,307],["RATE",307,397],["TERM",397,455],["PRINCIPAL",455,539],["BALANCE",539,622],["STATUS",622,710],["ACTIONS",252,349]]}
+PASS [22 dark390 investments closed] no horizontal page scroll; switcher inside the viewport :: [true,true,[]]
+PASS [22 dark390 home] widget: nothing outside the card :: false
+  widget height 318
+PASS [22 dark390 home contrast] chip and line >= 4.5 :: [11.58,6.74]
+== long names (organisation obs-empty-679a)
+PASS [22 long 390 ] page does not scroll sideways; trigger inside :: [true,true,[]]
+FAIL [22 long 390  list] dropdown inside the viewport, options inside the dropdown :: {"got":[true,true],"want":[true,false]}
+PASS [22 long 390 /investments] page does not scroll sideways; trigger inside :: [true,true,[]]
+FAIL [22 long 390 /investments list] dropdown inside the viewport, options inside the dropdown :: {"got":[true,true],"want":[true,false]}
+PASS [22 long 390 home] home does not scroll sideways :: [true,[]]
+PASS [22 long 1280 ] page does not scroll sideways; trigger inside :: [true,true,[]]
+PASS [22 long 1280  list] dropdown inside the viewport, options inside the dropdown :: [true,false]
+PASS [22 long 1280 /investments] page does not scroll sideways; trigger inside :: [true,true,[]]
+PASS [22 long 1280 /investments list] dropdown inside the viewport, options inside the dropdown :: [true,false]
+PASS [22 long 1280 home] home does not scroll sideways :: [true,[]]
+PASS [23d] console :: []
+TOTAL 49/51

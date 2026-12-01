@@ -36,7 +36,7 @@ export function MakePrimaryDialog({ account, currentPrimary }: MakePrimaryDialog
   const idempotency = useIdempotencyKey(["makePrimaryTrustAccount", account.id]);
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ title?: string; message: string } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const label = trustAccountLabel(account);
@@ -63,11 +63,11 @@ export function MakePrimaryDialog({ account, currentPrimary }: MakePrimaryDialog
         setOpen(false);
         router.refresh();
       } else {
-        setError(result.error);
+        setError({ title: result.title, message: result.error });
         if (result.code === "PRIMARY_CHANGED") router.refresh();
       }
     } catch {
-      setError("An unexpected error occurred");
+      setError({ message: "An unexpected error occurred" });
     } finally {
       setIsSubmitting(false);
     }
@@ -113,7 +113,8 @@ export function MakePrimaryDialog({ account, currentPrimary }: MakePrimaryDialog
         />
         {error && (
           <p className="text-destructive text-sm" role="alert" data-testid="make-primary-error">
-            {error}
+            {error.title && <span className="block font-medium">{error.title}</span>}{" "}
+            {error.message}
           </p>
         )}
         <AlertDialogFooter>

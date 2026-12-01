@@ -102,7 +102,7 @@ export function CreateTrustAccountDialog({
   const router = useRouter();
   const idempotency = useIdempotencyKey(["createTrustAccount"]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ title?: string; message: string } | null>(null);
   const hasPrimary = accounts.some((a) => a.isPrimary);
 
   const form = useForm<CreateTrustAccountFormData>({
@@ -156,10 +156,10 @@ export function CreateTrustAccountDialog({
         handleOpenChange(false);
         router.refresh();
       } else {
-        setError(result.error);
+        setError({ title: result.title, message: result.error });
       }
     } catch {
-      setError("An unexpected error occurred");
+      setError({ message: "An unexpected error occurred" });
     } finally {
       setIsSubmitting(false);
     }
@@ -436,7 +436,8 @@ export function CreateTrustAccountDialog({
 
             {error && (
               <p className="text-destructive text-sm" role="alert">
-                {error}
+                {error.title && <span className="block font-medium">{error.title}</span>}{" "}
+                {error.message}
               </p>
             )}
 

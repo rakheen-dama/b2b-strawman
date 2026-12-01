@@ -3,6 +3,7 @@
 import { api } from "@/lib/api";
 import { idempotent, unknownOutcome } from "@/lib/idempotency";
 import { trustAccountLabel } from "@/lib/trust/account-label";
+import { primaryRefusalTitle } from "@/lib/trust/primary-refusal";
 import type {
   MakePrimaryRequest,
   ProblemDetail,
@@ -12,10 +13,11 @@ import type {
   UpdateTrustAccountRequest,
 } from "@/lib/types";
 
-/** A refused write: the server's sentence, and its ProblemDetail `code` when it carries one. */
+/** A refused write: the server's sentence (with its title where X3 shows one) and `code`, if any. */
 interface TrustAccountRefusal {
   success: false;
   error: string;
+  title?: string;
   outcomeUnknown?: true;
   code?: string;
 }
@@ -52,6 +54,7 @@ function refusal(error: unknown, fallback: string): TrustAccountRefusal {
     success: false,
     ...unknownOutcome(error),
     error: error instanceof Error && error.message ? error.message : fallback,
+    ...primaryRefusalTitle(error),
     ...(typeof code === "string" ? { code } : {}),
   };
 }

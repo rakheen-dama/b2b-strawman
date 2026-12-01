@@ -197,7 +197,7 @@ describe("MakePrimaryDialog (678A)", () => {
     );
   });
 
-  it("a stale page: the server's sentence stays in the dialog and the list is re-read", async () => {
+  it("a stale page: the server's title and sentence stay in the dialog and the list is re-read", async () => {
     mockPost.mockRejectedValueOnce(
       Object.assign(
         new Error(
@@ -222,8 +222,10 @@ describe("MakePrimaryDialog (678A)", () => {
     await user.click(screen.getByTestId("make-primary-b"));
     await user.click(await screen.findByTestId("make-primary-confirm"));
 
-    expect(await screen.findByTestId("make-primary-error")).toHaveTextContent(
-      "Someone else changed the primary trust account. Reload to see the current primary."
+    const refusal = await screen.findByTestId("make-primary-error");
+    expect(refusal).toHaveAttribute("role", "alert");
+    expect(refusal).toHaveTextContent(
+      /^The primary account has changed Someone else changed the primary trust account\. Reload to see the current primary\.$/
     );
     expect(mockRefresh).toHaveBeenCalled();
 
@@ -245,6 +247,28 @@ describe("MakePrimaryDialog (678A)", () => {
         { expectedPrimaryId: "d" },
         expect.anything()
       )
+    );
+  });
+
+  it("any other refusal shows the server's sentence alone", async () => {
+    mockPost.mockRejectedValueOnce(
+      Object.assign(new Error("A closed account can't be primary."), {
+        status: 400,
+        detail: {
+          status: 400,
+          title: "A closed account can't be primary",
+          detail: "A closed account can't be primary.",
+        },
+      })
+    );
+    const user = userEvent.setup();
+    render(<TrustAccountsList accounts={[A, B]} canManage />);
+
+    await user.click(screen.getByTestId("make-primary-b"));
+    await user.click(await screen.findByTestId("make-primary-confirm"));
+
+    expect(await screen.findByTestId("make-primary-error")).toHaveTextContent(
+      /^A closed account can't be primary\.$/
     );
   });
 

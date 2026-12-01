@@ -7,7 +7,9 @@ import userEvent from "@testing-library/user-event";
 
 vi.mock("server-only", () => ({}));
 
-const { mockCreate } = vi.hoisted(() => ({ mockCreate: vi.fn() }));
+const { mockCreate, mockPost } = vi.hoisted(() => ({ mockCreate: vi.fn(), mockPost: vi.fn() }));
+
+vi.mock("@/lib/api", () => ({ api: { post: (...args: unknown[]) => mockPost(...args) } }));
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
   createTrustAccount: (...args: unknown[]) => mockCreate(...args),
@@ -57,6 +59,7 @@ async function chooseType(user: ReturnType<typeof userEvent.setup>, name: string
 
 beforeEach(() => {
   mockCreate.mockReset();
+  mockPost.mockReset();
   mockCreate.mockResolvedValue({ success: true, account: { id: "new" } });
   window.sessionStorage.clear();
 });
@@ -120,6 +123,32 @@ describe("Create trust account: the primary tick (678A)", () => {
     await chooseType(user, "Investment");
     await chooseType(user, "Section 86 Trust Account");
     expect(primaryBox()).toBeChecked();
+  });
+
+  it("a duplicate primary is refused with the server's title and sentence", async () => {
+    const { createTrustAccount } = await vi.importActual<
+      typeof import("@/app/(app)/org/[slug]/trust-accounting/actions")
+    >("@/app/(app)/org/[slug]/trust-accounting/actions");
+    mockCreate.mockImplementation(createTrustAccount);
+    const detail = 'Create the account without "Set as primary", then use Make primary on it.';
+    mockPost.mockRejectedValueOnce(
+      Object.assign(new Error(detail), {
+        status: 409,
+        detail: {
+          status: 409,
+          title: "This firm already has a primary trust account",
+          detail,
+          code: "PRIMARY_EXISTS",
+        },
+      })
+    );
+    const { user } = await openForm([]);
+    await fill(user, "Trust N", "5550002222");
+    await user.click(screen.getByRole("button", { name: "Create Account" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^This firm already has a primary trust account Create the account without "Set as primary", then use Make primary on it\.$/
+    );
   });
 
   it("after the first account is created the next form starts unticked", async () => {

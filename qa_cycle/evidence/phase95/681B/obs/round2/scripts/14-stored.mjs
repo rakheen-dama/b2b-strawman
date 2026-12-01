@@ -1,0 +1,6 @@
+// stored SoAs of the two-account client: sha of the bytes (M's stored before the upgrade, again on S; on S also generated = stored, read twice)
+import { createHash } from "node:crypto"; import fs from "node:fs"; import { note, ok, sql, S, openLog, state } from "./lib.mjs"; import * as D from "./docs.mjs"; const t = process.argv[2]; openLog(`14-stored-${t}.txt`); const st = state.get(); const sha = (b) => createHash("sha256").update(b).digest("hex");
+let s = st.mStored; if (t === "M") { const r = await D.soa("alice", st.dl.m, "2026-11-01", "2026-11-30"); s = { id: r.id, sha: sha(r.pdf) }; state.put({ ...st, mStored: s }); }
+for (let i = 0; i < 2; i++) { const p = await D.pdfOf("alice", `/api/generated-documents/${s.id}/download`); note(`stored on M ${s.id.slice(0, 8)} read ${i + 1}: ${p.status} ${sha(p.bytes) === s.sha ? "SAME bytes" : "DIFFERENT"} ${s.sha.slice(0, 16)}`); }
+if (t !== "M") { const r = await D.soa("alice", st.dl.m, "2026-11-01", "2026-11-30"); const h = sha(r.pdf); const p = await D.pdfOf("alice", `/api/generated-documents/${r.id}/download`); note(`stored on S: ${p.status} ${sha(p.bytes) === h ? "SAME bytes" : "DIFFERENT"} ${h.slice(0, 16)} ${r.pdf.length}`); fs.writeFileSync("UI/stored-soa-dl.pdf", r.pdf); }
+process.exit(0);

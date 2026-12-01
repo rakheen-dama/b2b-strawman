@@ -1,0 +1,12 @@
+== tenant_7d218705360b
+DOCUMENT_TEMPLATE|legal-za|17
+[{"packId": "common", "version": 4, "appliedAt": "2026-12-01T23:16:47.586344721Z"}, {"packId": "compliance-za", "version": 1, "appliedAt": "2026-12-01T23:16:47.607492096Z"}, {"packId": "legal-za", "version": 17, "appliedAt": "2026-12-01T23:20:23.421452959Z"}]
+client-trust-statement|PLATFORM|680b172c0c764eb32f75fd777ef05857730ccd31203da2b76378200d2b3bfd87|bac85ed5ae1ceb6035cf92f56b5d3c3d|t|2026-12-01 23:20:23.225367+00
+client-trust-statement-custom|ORG_CUSTOM||e3aa68fd0e1b76dd01e0cee1ca5f8cc7|f|2026-12-01 23:18:36.106939+00
+statement-of-account|PLATFORM|bf1de726b9585256bcfb671998a2ac5b75ab9d890f792dba0abe103392789045|08f4dc4b914c56ecf66874c111ddda33|t|2026-12-01 23:20:23.247046+00
+statement-of-account-custom|ORG_CUSTOM||5c77b88f11822c15354b86d387be018c|f|2026-12-01 23:18:29.481803+00
+== tenant_5342b93caf39
+DOCUMENT_TEMPLATE|legal-za|17
+[{"packId": "common", "version": 4, "appliedAt": "2026-12-01T23:18:43.592481802Z"}, {"packId": "compliance-za", "version": 1, "appliedAt": "2026-12-01T23:18:43.601881635Z"}, {"packId": "legal-za", "version": 17, "appliedAt": "2026-12-01T23:20:23.714034418Z"}]
+client-trust-statement|PLATFORM|680b172c0c764eb32f75fd777ef05857730ccd31203da2b76378200d2b3bfd87|bac85ed5ae1ceb6035cf92f56b5d3c3d|t|2026-12-01 23:20:23.580976+00
+statement-of-account|PLATFORM|bf1de726b9585256bcfb671998a2ac5b75ab9d890f792dba0abe103392789045|08f4dc4b914c56ecf66874c111ddda33|t|2026-12-01 23:20:23.591874+00

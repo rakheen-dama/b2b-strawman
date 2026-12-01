@@ -1,0 +1,8 @@
+PUT 200 3 wrap columns
+PASS [clone17-cts-dl] wrap tables, the edit :: ["<table class=\"wrap-table\">","<table class=\"wrap-table\">"]
+PASS [clone17-cts-dl] one account: no wrap table
+PASS [clone17-cts-dl] right edge inside the page :: 526.85595
+PUT 200 4 wrap columns
+PASS [clone17-soa-dl] wrap tables, the edit :: ["<table>","<table>","<table class=\"wrap-table\">","<table class=\"wrap-table\">","<table class=\"wrap-table\">"]
+PASS [clone17-soa-dl] one account: no wrap table
+PASS [clone17-soa-dl] right edge inside the page :: 516.40155

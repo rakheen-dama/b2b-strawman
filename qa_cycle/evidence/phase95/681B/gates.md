@@ -14,7 +14,9 @@
 | Head of the Tier 2 runs | pack commit before the rebase on f9ebf3b63 (docs only); the backend tree is byte-identical after it |
 | Full backend verify | not run by the builder: orchestrator |
 | E2E-LEGAL, FE-GATE | not required (M-6; no frontend file) |
-| OBS, reviews | pending: orchestrator |
+| OBS | round 1 at 45fca44ff: figures, R-7, clones, upgrade, withheld, closure PASS; PDF layout FAIL (F-1, F-2), fixed in the fix round (`obs/README.md`). Round 2 at b9d61e156: PASS (`obs/round2/README.md`: 28 one-account documents identical to main, 154 PDFs with 0 clipped, 282 of 282 figures, upgrade, `trust_accounting` off for the CTS). DEFERRED: a posting during generation (tests only), the SoA with the module off (not reachable in the product), the portal in round 2 (passed in round 1) |
+| Reviews | two Opus reviews APPROVE at 45fca44ff; CodeRabbit round 1 addressed; delta reviews at the final head in the PR body |
+| Full verify, Backend CI | orchestrator, on the final head |
 | HB-3 | `git diff origin/main --stat` on `TrustPostingService`, `TrustTransactionType`, `TrustLedgerQueryRepository`: empty |
 | HB-8 | golden, above |
 | HB-9 | `everyRowEqualsItsAccountsLedger_andTheTotalsAreTheRows` (7 documents) |

@@ -1,0 +1,38 @@
+== 6 withheld
+PASS [6] stored two-account SoA marked containsTrustData
+   assign 200
+   caps {"capabilities":["PROJECT_MANAGEMENT","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","TEAM_OVERSIGHT","CUSTOMER_MANAGEMENT"],"role":"Obs No Trust 681B","isAdmin":false,"isOwner":false,"memberId":"3e6f6cff-273a-49c4-af03-29eee70498a7"}
+   carol SoA 201 {"totalFees":0,"totalDisbursements":0,"previousBalanceOwing":0,"paymentsReceived":0,"closingBalanceOwing":0,"trustBalanceHeld":null,"trustWithheld":true} pdf 200 trust false
+PASS [6 SoA] withheld text, no label, no amount, no table :: Trust details are not available.
+PASS [6 SoA] no Trust balance held line, summary withheld :: {"totalFees":0,"totalDisbursements":0,"previousBalanceOwing":0,"paymentsReceived":0,"closingBalanceOwing":0,"trustBalanceHeld":null,"trustWithheld":true}
+   carol CTS 200 pdf 200
+PASS [6 CTS] no label, no amount :: E2E Test Organization
+Client Trust Statement
+Client: Dlamini Client
+Statement Date: 2 December 2026
+Trust Account: E2E Test Organization &mdash; Section 86(2) trust account
+Transaction Summary
+Current Balance
+Trust details are not available.
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal Practice Council.
+Yours faithfully,
+E2E Test Organization
+PASS [6 stored] download of the stored two-account SoA refused :: 403
+   {"detail":"This document contains trust account details, which your role cannot view.","instance":"/api/generated-documents/cbf7448b-9882-46fa-a7a2-df5d1fa89424/download","status":403,"title":"Trust details are not available"}
+   GET statement by id 200 html null pdfUrl /api/generated-documents/cbf7448b-9882-46fa-a7a2-df5d1fa89424/download
+PASS [6 stored] GET by id gives no label or amount :: 200
+   row: 2 Dec 2026	R 0,00	Withheld | Download
+PASS [6 UI] listed, Download disabled (locked) :: [1,true]
+PASS [6 UI] Carol's own preview withheld
+   assign 200
+== stored = generated; Documents tab download in the browser
+PASS [7 stored] stored document, read twice: same bytes :: 6770f36d382fbc8d
+PASS [7 documents tab] browser download 200 pdf :: [200,true]
+== 7 closure
+   gates [["TRUST_BALANCE_ZERO",true],["ALL_DISBURSEMENTS_APPROVED",true],["ALL_DISBURSEMENTS_SETTLED",true],["FINAL_BILL_ISSUED",false],["NO_OPEN_COURT_DATES",true],["NO_OPEN_PRESCRIPTIONS",true],["ALL_TASKS_RESOLVED",true],["ALL_INFO_REQUESTS_CLOSED",true],["ALL_ACCEPTANCE_REQUESTS_FINAL",true]]
+== 8 second firm (isolation)
+PASS [8 foreign] another firm: SoA of our matter 404 :: 404
+   foreign CTS preview 404
+PASS [8 foreign] another firm: CTS of our client not shown :: 404
+console ["[Alice (Owner)] error MockAuthContextProvider: failed to fetch userinfo TypeError: Failed to fetch @ http://localhost:3001/org/e2e-test-org/dashboard"]
+TOTAL 12/12

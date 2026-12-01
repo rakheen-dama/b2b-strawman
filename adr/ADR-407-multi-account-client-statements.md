@@ -20,7 +20,7 @@ The renderer limits how the fix can be built. `TiptapRenderer` has `loopTable`, 
    - Pros: The most natural template ("for each account: heading, table, totals").
    - Cons: Five files across both layers: `TiptapRenderer`, `TemplateVariableAnalyzer`, the frontend `client-renderer.ts`, `DocumentEditor` and a new editor extension. Golden risk for every template, not just these two. A new node every tenant's editor has to understand.
 4. **A shared inclusion rule plus a flattened context over existing `loopTable` and `conditionalBlock` (chosen).**
-   - Pros: No renderer or editor change. The document for a client with one included account is byte-identical to today. Multi-account output is one summary table and merged movement tables with an Account column (FD-10).
+   - Pros: No new node and no editor change (one renderer opt-in, see Consequences). The document for a client with one included account is byte-identical to today. Multi-account output is one summary table and merged movement tables with an Account column (FD-10).
    - Cons: The shipped templates carry both layouts behind conditionals. A tenant-edited template does not gain the summary table.
 
 **Decision**: An account is printed when, as at the statement date, the client's general or s86(4) invested balance on it is non-zero, or the client has a posted entry on it in the period (the CTS period is all history — recommended, FD-16 ruled (a) 2026-11-29). When nothing qualifies among several accounts, the most recently used one is printed and the primary tie-break is deleted. The context keeps today's keys for one account. For two or more it adds `trust.multi_account`, `trust.accounts[]` summary rows and merged movement rows carrying `accountLabel`, and puts firm-wide totals in the legacy keys. The shipped templates select the layout with `conditionalBlock` on `trust.multi_account`.
@@ -38,7 +38,7 @@ The renderer limits how the fix can be built. `TiptapRenderer` has `loopTable`, 
 - Positive:
   - A client with money on two accounts sees both, a per-account summary and one firm-wide total (FD-2: "Total held in trust" = general + s86(4) invested, ADR-379 L7).
   - Documents for a client with one included account do not change by a byte, which is proven by a golden test, not asserted.
-  - No renderer, analyzer or editor change, so other templates carry no risk.
+  - No new node, and no analyzer or editor change. **Amended 2026-12-02 (681B, D-182):** one opt-in in the renderer. A `loopTable` column with `"wrap": true` (the Account columns of the several-accounts layout) puts the table in `table.wrap-table`, additive CSS that keeps every figure inside the page (without it the seven-column CTS lost digits at the right edge of the PDF). A table without such a column renders exactly as before, so other templates carry no risk.
   - `statementAccountId`, `heldOn`, the primary-GENERAL tie-break and the `log.warn` are deleted; nobody loses anything.
 - Negative:
   - A tenant-edited SoA/CTS is not reconciled. For a multi-account client it prints the legacy keys with firm-wide totals and every account's lines, but no per-account summary table, until the firm adopts the new body.

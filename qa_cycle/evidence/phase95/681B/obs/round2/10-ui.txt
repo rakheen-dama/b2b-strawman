@@ -1,0 +1,59 @@
+PASS [dl trust tab tab] Dlamini Client: headline = psql sum :: R 149 500,00
+PASS [dl trust tab rows] Dlamini Client: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 42 000,00","Invested (section 86(4))":"R 100 000,00","Total held in trust":"R 142 000,00","closed":false},{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 7 500,00","Total held in trust":"R 7 500,00","closed":false}]
+PASS [dl trust tab api] API = psql :: [149500,49500,100000,2,[["1871b1b6-9ce4-4982-8429-f02980fb1877",42000,100000],["e2a250a3-8816-4b32-9b1b-577f669efcaf",7500,0]]]
+PASS [dl ledger card] Mathebula & Partners Trust Account · ••••6789: general R 42 000,00 :: Mathebula & Partners Trust Account · ••••6789
+PASS [dl ledger card] Obs B Trust · ••••2222: general R 7 500,00 :: Obs B Trust · ••••2222
+PASS [old trust tab tab] Old Client: headline = psql sum :: R 10 000,00
+PASS [old trust tab rows] Old Client: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 10 000,00","Total held in trust":"R 10 000,00","closed":false},{"label":"Old Emptied Trust · ••••3131","client":null,"General balance":"R 0,00","Total held in trust":"R 0,00","closed":false},{"label":"Closed Since Trust · ••••7777","client":null,"General balance":"R 0,00","Total held in trust":"R 0,00","closed":true}]
+PASS [old trust tab api] API = psql :: [10000,10000,0,1,[["1871b1b6-9ce4-4982-8429-f02980fb1877",10000,0],["18c5bc24-2620-4bdb-b223-00c948de9164",0,0],["73c8ad7a-5df9-4ba7-8307-16c994b1f41c",0,0]]]
+PASS [old ledger card] Mathebula & Partners Trust Account · ••••6789: general R 10 000,00 :: Mathebula & Partners Trust Account · ••••6789
+PASS [old ledger card] Old Emptied Trust · ••••3131: general R 0,00 :: Old Emptied Trust · ••••3131
+PASS [old ledger card] Closed Since Trust · ••••7777: general R 0,00 :: Closed Since Trust · ••••7777 | Closed
+PASS [two trust tab tab] TwoInvest Client: headline = psql sum :: R 50 181,76
+PASS [two trust tab rows] TwoInvest Client: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 15 200,00","Invested (section 86(4))":"R 5 047,50","Total held in trust":"R 20 247,50","closed":false},{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 22 800,00","Invested (section 86(4))":"R 7 134,26","Total held in trust":"R 29 934,26","closed":false}]
+PASS [two trust tab api] API = psql :: [50181.76,38000,12181.76,2,[["1871b1b6-9ce4-4982-8429-f02980fb1877",15200,5047.5],["e2a250a3-8816-4b32-9b1b-577f669efcaf",22800,7134.26]]]
+PASS [two ledger card] Mathebula & Partners Trust Account · ••••6789: general R 15 200,00 :: Mathebula & Partners Trust Account · ••••6789
+PASS [two ledger card] Obs B Trust · ••••2222: general R 22 800,00 :: Obs B Trust · ••••2222
+PASS [esc trust tab tab] Escape Client: headline = psql sum :: R 33,50
+PASS [esc trust tab rows] Escape Client: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 11,00","Total held in trust":"R 11,00","closed":false},{"label":"Tom & Jerry <b>Bold</b> O'Brien \"Q\" · ••••1212","client":null,"General balance":"R 22,50","Total held in trust":"R 22,50","closed":false}]
+PASS [esc trust tab api] API = psql :: [33.5,33.5,0,2,[["1871b1b6-9ce4-4982-8429-f02980fb1877",11,0],["fec6b220-8172-4689-8be2-0245cd28cb0a",22.5,0]]]
+PASS [esc ledger card] Mathebula & Partners Trust Account · ••••6789: general R 11,00 :: Mathebula & Partners Trust Account · ••••6789
+PASS [esc ledger card] Tom & Jerry <b>Bold</b> O'Brien "Q" · ••••1212: general R 22,50 :: Tom & Jerry <b>Bold</b> O'Brien "Q" · ••••1212
+PASS [long trust tab tab] Long Client: headline = psql sum :: R 223 506 283,94
+PASS [long trust tab rows] Long Client: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 98 765 432,10","Total held in trust":"R 98 765 432,10","closed":false},{"label":"The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","client":null,"General balance":"R 2 345 678,90","Invested (section 86(4))":"R 11 172 839,50","Total held in trust":"R 13 518 518,40","closed":false},{"label":"Vandermerwe-Mahlangu-Nkosi Conveyancingdepartment Trust · ••••4321","client":null,"General balance":"R 111 222 333,44","Total held in trust":"R 111 222 333,44","closed":false}]
+PASS [long trust tab api] API = psql :: [223506283.94,212333444.44,11172839.5,3,[["1871b1b6-9ce4-4982-8429-f02980fb1877",98765432.1,0],["f71b9ef6-2138-4273-b7d7-a367e02d8604",2345678.9,11172839.5],["7d6e18c1-f541-4ff8-ae01-6bac6888510e",111222333.44,0]]]
+PASS [long ledger card] Mathebula & Partners Trust Account · ••••6789: general R 98 765 432,10 :: Mathebula & Partners Trust Account · ••••6789
+PASS [long ledger card] The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656: general R 2 345 678,90 :: The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656
+PASS [long ledger card] Vandermerwe-Mahlangu-Nkosi Conveyancingdepartment Trust · ••••4321: general R 111 222 333,44 :: Vandermerwe-Mahlangu-Nkosi Conveyancingdepartment Trust · ••••4321
+PASS [solo trust tab tab] Solo Client: headline = psql sum :: R 49 034,50
+PASS [solo trust tab rows] Solo Client: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 49 034,50","Total held in trust":"R 49 034,50","closed":false}]
+PASS [solo trust tab api] API = psql :: [49034.5,49034.5,0,1,[["1871b1b6-9ce4-4982-8429-f02980fb1877",49034.5,0]]]
+PASS [solo ledger card] Mathebula & Partners Trust Account · ••••6789: general R 49 034,50 :: Mathebula & Partners Trust Account · ••••6789
+PASS [oneB trust tab tab] OneB Client: headline = psql sum :: R 3 179,75
+PASS [oneB trust tab rows] OneB Client: rows = psql per account, order, Closed badge :: [{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 3 179,75","Total held in trust":"R 3 179,75","closed":false}]
+PASS [oneB trust tab api] API = psql :: [3179.75,3179.75,0,1,[["e2a250a3-8816-4b32-9b1b-577f669efcaf",3179.75,0]]]
+PASS [oneB ledger card] Obs B Trust · ••••2222: general R 3 179,75 :: Obs B Trust · ••••2222
+PASS [rv2 trust tab tab] ReversedTwo Client: headline = psql sum :: R 955,00
+PASS [rv2 trust tab rows] ReversedTwo Client: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 900,00","Total held in trust":"R 900,00","closed":false},{"label":"Obs B Trust · ••••2222","client":null,"General balance":"R 55,00","Total held in trust":"R 55,00","closed":false}]
+PASS [rv2 trust tab api] API = psql :: [955,955,0,2,[["1871b1b6-9ce4-4982-8429-f02980fb1877",900,0],["e2a250a3-8816-4b32-9b1b-577f669efcaf",55,0]]]
+PASS [rv2 ledger card] Mathebula & Partners Trust Account · ••••6789: general R 900,00 :: Mathebula & Partners Trust Account · ••••6789
+PASS [rv2 ledger card] Obs B Trust · ••••2222: general R 55,00 :: Obs B Trust · ••••2222
+   soa dl-Alice download none
+PASS [Alice SoA] preview shows the table, total, held :: Trust accounts Account Opening balance General balance Invested (section 86(4)) Total held in trust Mathebula & Partners Trust Account · ••••6789 R0,00 R42 000,00 R100 000,00 R142 000,00 Obs B Trust · ••••2222 R0,00 R7 500,00 R0,00 R7 500,00 Total held in trust, all accounts: R149 500,00 Trust Activity Deposits A
+PASS [Alice SoA] preview = API HTML :: 6374/6374
+PASS [Alice CTS] preview = API HTML :: 5592/5592
+PASS [Alice CTS] downloaded PDF text = API PDF text
+PASS [clone] clone from the menu = API HTML :: 4617/4617
+   soa solo download none
+PASS [solo UI] one-account SoA preview = M
+PASS [solo UI] one-account CTS preview = M
+PASS [mask] no full account number in the preview
+PASS [mask] no full account number in the preview
+PASS [mask] no full account number in the preview
+   soa dl-Bob download none
+PASS [Bob SoA] preview shows the table, total, held :: Trust accounts Account Opening balance General balance Invested (section 86(4)) Total held in trust Mathebula & Partners Trust Account · ••••6789 R0,00 R42 000,00 R100 000,00 R142 000,00 Obs B Trust · ••••2222 R0,00 R7 500,00 R0,00 R7 500,00 Total held in trust, all accounts: R149 500,00 Trust Activity Deposits A
+PASS [Bob SoA] preview = API HTML :: 6374/6374
+PASS [Bob CTS] preview = API HTML :: 5592/5592
+PASS [Bob CTS] downloaded PDF text = API PDF text
+console ["[Alice (Owner)] warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3001/org/e2e-test-org/clients/3a297142-7d93-4a98-8514-8592f7743419","[Alice (Owner)] warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3001/org/e2e-test-org/clients/3a297142-7d93-4a98-8514-8592f7743419","[Alice (Owner)] warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3001/org/e2e-test-org/clients/2c08c932-98eb-42b3-813a-c6e5873667b7","[Bob (Admin)] warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3001/org/e2e-test-org/clients/3a297142-7d93-4a98-8514-8592f7743419"]
+TOTAL 54/54

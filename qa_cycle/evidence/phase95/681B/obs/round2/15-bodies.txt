@@ -1,0 +1,4 @@
+tenant_7d218705360b client-trust-statement: EQUAL to the branch JSON; file keys ['type', 'content']; wrap columns 3
+tenant_7d218705360b statement-of-account: EQUAL to the branch JSON; file keys ['type', 'content']; wrap columns 4
+tenant_5342b93caf39 client-trust-statement: EQUAL to the branch JSON; file keys ['type', 'content']; wrap columns 3
+tenant_5342b93caf39 statement-of-account: EQUAL to the branch JSON; file keys ['type', 'content']; wrap columns 4

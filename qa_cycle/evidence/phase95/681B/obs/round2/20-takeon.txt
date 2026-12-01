@@ -1,0 +1,109 @@
+InvAlone-1|InvAlone Matter
+validated VALIDATED{"total":2,"valid":2,"error":0,"duplicate":0,"blocks":0,"created":0,"skipped":0,"failed":0}
+[["VALIDATED",[],[]],["VALIDATED",[],[]]]
+{"flags":[],"blocks":[],"equation":{"eq1":{"holds":true,"cashbook":"0.00","difference":"0.00","bankBalance":"0.00","adjustedBank":"0.00","lessOutstandingPayments":"0.00","plusOutstandingDeposits":"0.00"},"eq2":{"holds":true,"cashbook":"0.00","creditors":"0.00","difference":"0.00","fundLedger":"0.00","unidentified":"0.00","clientLedgers":"0.00","placedInSection86_3":"0.00"},"deficit":{"inDeficit":false,"moneyHeld":"12000.00","difference":"0.00","trustCreditors":"12000.00"},"itemsTie":{"holds":true,"difference":"0.00","listedDeposits":"0.00","listedPayments":"0.00","outstandingDeposits":"0.00","outstandingPayments":"0.00"},"investments":{"holds":true,"listed":"12000.00","difference":"0.00","perConfirmations":"12000.00"}},"warnings":[],"accountErrors":[]}
+batch COMPLETED
+InvAlone Client | Obs I9 Invest | CLIENT_INVESTMENT | TAKEON_INVESTMENT | 2026-08-31 | 5000.00
+InvPair Client | Obs I9 Invest | CLIENT_INVESTMENT | TAKEON_INVESTMENT | 2026-08-31 | 7000.00
+InvPair Client | Obs B Trust | CLIENT | DEPOSIT | 2026-11-03 | 3000.00
+io SoA:
+Total disbursements: R0,00
+Trust Activity
+Opening balance: R0,00
+Deposits
+Date | Type | Reference | Description | Amount | 
+Payments
+Date | Type | Reference | Description | Amount | 
+Closing balance: R0,00
+Section 86(4) investment
+Opening balance: R5 000,00
+Placed in section 86(4) investment: R0,00
+Gross interest: R0,00
+Fund share of section 86(4) interest (5%): R0,00
+Net interest: R0,00
+Investment returned to trust: R0,00
+Invested on your instruction (section 86(4)): R5 000,00
+Summary
+Fees billed in period: R0,00
+Disbursements billed in period: R0,00
+Previous balance owing: R0,00
+Payments received: R0,00
+Closing balance owing: R0,00
+Trust balance held: R0,00
+Unbilled work in progress (not yet billed): R0,00
+io CTS:
+ion 86(2) trust account
+Transaction Summary
+The following is a statement of all trust account transactions held on behalf of InvAlone Client, from the first transaction to the date of this statement.
+Account: Obs T3 Taken on
+Opening balance: R0,00
+Date | Type | Reference | Description | Amount | Balance | 
+Closing balance: R0,00
+Section 86(4) investment
+Placed in section 86(4) investment: R5 000,00
+Gross interest: R0,00
+Fund share of section 86(4) interest (5%): R0,00
+Net interest: R0,00
+Investment returned to trust: R0,00
+Invested on your instruction (section 86(4)): R5 000,00
+Current Balance
+In the firm&#39;s trust account: R0,00
+Invested on your instruction (section 86(4)): R5 000,00
+Held in trust: R5 000,00
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal Practice Council.
+Yours faithfully,
+E2E Test Organization
+API [5000,[["Obs T3 Taken on",0,5000]]]
+ip SoA:
+Total disbursements: R0,00
+Trust accounts
+Account | Opening balance | General balance | Invested (section 86(4)) | Total held in trust | 
+Obs B Trust · &bull;&bull;&bull;&bull;2222 | R0,00 | R3 000,00 | R0,00 | R3 000,00 | 
+Obs T3 Taken on · &bull;&bull;&bull;&bull;7801 | R0,00 | R0,00 | R7 000,00 | R7 000,00 | 
+Total held in trust, all accounts: R10 000,00
+Trust Activity
+Deposits
+Account | Date | Type | Reference | Description | Amount | 
+Obs B Trust · &bull;&bull;&bull;&bull;2222 | 3 November 2026 | Deposit | IP-B1 | obs | R3 000,00 | 
+Payments
+Account | Date | Type | Reference | Description | Amount | 
+Section 86(4) investment
+Opening balance: R7 000,00
+Placed in section 86(4) investment: R0,00
+Gross interest: R0,00
+Fund share of section 86(4) interest (5%): R0,00
+Net interest: R0,00
+Investment returned to trust: R0,00
+Invested on your instruction (section 86(4)): R7 000,00
+Summary
+Fees billed in period: R0,00
+Disbursements billed in period: R0,00
+Previous balance owing: R0,00
+Payments received: R0,00
+Closing balance owing: R0,00
+Trust balance held: R3 000,00
+Unbilled work in progress (not yet billed): R0,00
+ip CTS:
+on 86(2) trust account
+Transaction Summary
+The following is a statement of all trust account transactions held on behalf of InvPair Client, from the first transaction to the date of this statement.
+Trust accounts
+Account | Opening balance | General balance | Invested (section 86(4)) | Total held in trust | 
+Obs B Trust · &bull;&bull;&bull;&bull;2222 | R0,00 | R3 000,00 | R0,00 | R3 000,00 | 
+Obs T3 Taken on · &bull;&bull;&bull;&bull;7801 | R0,00 | R0,00 | R7 000,00 | R7 000,00 | 
+Total held in trust, all accounts: R10 000,00
+Account | Date | Type | Reference | Description | Amount | Balance | 
+Obs B Trust · &bull;&bull;&bull;&bull;2222 | 3 November 2026 | Deposit | IP-B1 | obs | R3 000,00 | R3 000,00 | 
+Section 86(4) investment
+Placed in section 86(4) investment: R7 000,00
+Gross interest: R0,00
+Fund share of section 86(4) interest (5%): R0,00
+Net interest: R0,00
+Investment returned to trust: R0,00
+Invested on your instruction (section 86(4)): R7 000,00
+Current Balance
+The current balance held in trust on your behalf is R10 000,00.
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal Practice Council.
+Yours faithfully,
+E2E Test Organization
+API [10000,[["Obs B Trust",3000,0],["Obs T3 Taken on",0,7000]]]

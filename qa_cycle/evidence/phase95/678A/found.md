@@ -9,6 +9,9 @@
 | F-678A-5 | CodeRabbit: use SWR for the close check instead of the effect fetch | `frontend/components/trust/CloseTrustAccountDialog.tsx` | nitpick (deferred) |
 | F-678A-6 | CodeRabbit: split the persistence assertions (JDBC reads) out of the HTTP tests | 678A integration tests | nitpick (deferred) |
 | F-678A-7 | The `MANAGE_TRUST` operand of `canManage` is dead: the tab returns early unless the user is admin or owner | `frontend/app/(app)/org/[slug]/settings/fees/_tabs/trust-accounting.tsx:22,33` | nitpick (deferred) |
+| F-678A-8 | Create dialog: on opening at 1280x720 its footer is at y 730–766 of a 720 viewport; reachable by scrolling the dialog (OBS F-3). Same classes and fields on `main`, so pre-existing (by diff; main not rendered) | `frontend/components/trust/CreateTrustAccountDialog.tsx` (`DialogContent`) | LOW (pre-existing) |
+| F-678A-9 | OBS O-2: two investments in one account at the same institution read the same in the close blocker ("Standard Bank · ••••4444, Standard Bank · ••••4444"); an investment has no reference (D-5) | `TrustAccountCloseGuard` (`INVESTMENTS_HELD` sample) | LOW (observation) |
+| F-678A-10 | OBS O-6: at 1280 the action column wraps under a long account name, so rows differ in layout | `frontend/components/trust/TrustAccountsList.tsx` | LOW (observation) |
 
 ## Review findings judged false positives
 

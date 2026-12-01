@@ -66,8 +66,8 @@ const SUB = "text-muted-foreground block text-xs";
  * K-91: the Actions column sticks to the right edge of the register's scroll frame, so Record
  * interest / Interest entries / Withdraw stay in view while the wider columns scroll under it.
  * Opaque card background, above the scrolled cells, with a left rule. A local copy of
- * `STICKY_ACTIONS_CLASS` in `trust-transactions-table.tsx` (667A, K-90); `pr-0` as the column always
- * had, so the sticky column clears Balance at 1024.
+ * `STICKY_ACTIONS_CLASS` in `trust-cells.tsx` (667A, K-90); `pr-0` as the column always had, so the
+ * sticky column clears Balance at 1024.
  */
 const STICKY_ACTIONS_CLASS =
   "sticky right-0 z-[1] bg-card pr-0 shadow-[inset_1px_0_0_var(--border)]";

@@ -7,11 +7,13 @@ import type { TrustTransaction, TrustTransactionStatus } from "@/lib/types";
 
 /**
  * Cells and column metas shared by the trust transaction tables on `DataTable` — the dashboard's
- * "Recent Transactions" and the Trust › Transactions register (`TrustTransactionsTable`) and a
- * client's ledger history (`ClientHistoryDataTable`). No hooks, so both client modules import it.
+ * "Recent Transactions" and the Trust › Transactions register (`TrustTransactionsTable`), a client's
+ * ledger history (`ClientHistoryDataTable`) and what awaits approval (`PendingApprovalsTable`). No
+ * hooks, so each client module imports it.
  */
 
-type TrustColumnMeta = ColumnMeta<TrustTransaction, unknown>;
+/** Nothing row-typed in it, so a table of any row takes the metas below. */
+type TrustColumnMeta = ColumnMeta<unknown, unknown>;
 
 export function statusBadgeVariant(
   status: TrustTransactionStatus
@@ -36,12 +38,12 @@ export function statusBadgeVariant(
  * K-10) keeps the column readable when the frame is over-full, so only tokens wider than it break.
  * 6rem, not wider: at 1024 the register's sticky Actions column must leave Amount in view (F-667A-A4).
  */
-export function referenceMeta(floor: boolean): TrustColumnMeta {
+export function referenceMeta(floor: boolean) {
   return {
     label: "Reference",
     cellClassName: "whitespace-normal [overflow-wrap:anywhere]",
     ...(floor ? { minWidth: "6rem" } : {}),
-  };
+  } satisfies TrustColumnMeta;
 }
 
 /** Capped so a short-column layout keeps room for Type, Amount and Status. */
@@ -50,11 +52,11 @@ export function TrustReference({ reference }: { reference: string }) {
 }
 
 /** K-90: long registry labels wrap inside the badge over a 10rem column floor. */
-export const REGISTER_TYPE_META: TrustColumnMeta = {
+export const REGISTER_TYPE_META = {
   label: "Type",
   cellClassName: "whitespace-normal",
   minWidth: "10rem",
-};
+} satisfies TrustColumnMeta;
 
 /**
  * 647D OBS h / K-90: long registry labels ("Unidentified deposit paid to the Fund") wrap inside the
@@ -67,6 +69,46 @@ export function RegisterTypeBadge({ label, testId }: { label: string; testId?: s
     </Badge>
   );
 }
+
+/**
+ * Rows whose description names where the money goes, so the approver can judge them: the
+ * unidentified-deposit resolutions (647D) and the investment placements (648A — "Placed in section
+ * 86(4) investment at … (account)").
+ */
+const DESCRIBED_TYPES: ReadonlySet<string> = new Set([
+  "UNIDENT_ALLOC_OUT",
+  "UNIDENT_FUND_PAY",
+  "INV_PLACE",
+  "FIRM_INV_PLACE",
+]);
+
+/** A row's type, and for `DESCRIBED_TYPES` its description (no other row's is shown). */
+export function RegisterType({ transaction }: { transaction: TrustTransaction }) {
+  return (
+    <>
+      <RegisterTypeBadge
+        label={transaction.typeLabel}
+        testId={`transaction-type-${transaction.id}`}
+      />
+      {DESCRIBED_TYPES.has(transaction.transactionType) && transaction.description && (
+        <span
+          className="text-muted-foreground mt-1 block max-w-xs text-xs whitespace-normal"
+          data-testid={`transaction-description-${transaction.id}`}
+        >
+          {transaction.description}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * The Actions column sticks to the right edge of the table's scroll frame (K-90), so its buttons
+ * stay in view while the wider columns scroll under it. Opaque card background, above the scrolled
+ * cells, with a left rule.
+ */
+export const STICKY_ACTIONS_CLASS =
+  "sticky right-0 z-[1] bg-card shadow-[inset_1px_0_0_var(--border)]";
 
 /**
  * The amount styled from the row's direction (Phase 92 646E F8): money in = success token +

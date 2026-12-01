@@ -155,6 +155,19 @@ public interface TrustTransactionRepository extends JpaRepository<TrustTransacti
   List<TrustTransaction> findByStatusAndTrustAccountId(String status, UUID trustAccountId);
 
   /**
+   * Every transaction awaiting approval, on any account, oldest first (680A, §20.3.5). The status
+   * is a literal so the partial index {@code idx_trust_txn_status} serves the page and its count;
+   * the id makes the order total. Callers pass a sort-free {@link Pageable}.
+   */
+  @Query(
+      """
+      SELECT t FROM TrustTransaction t
+      WHERE t.status = 'AWAITING_APPROVAL'
+      ORDER BY t.transactionDate ASC, t.createdAt ASC, t.id ASC
+      """)
+  Page<TrustTransaction> findPendingApprovals(Pageable pageable);
+
+  /**
    * Every trust transaction of a matter (project) in ascending transaction date / created order, as
    * {@link TrustTransactionHistoryRow} projections. Used by the portal trust sync service to walk a
    * matter's history forward and assign a progressive running balance per row (Epic 495A). A

@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction;
 import io.b2mash.b2b.b2bstrawman.audit.AuditDetails;
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
 import io.b2mash.b2b.b2bstrawman.audit.AuditService;
+import io.b2mash.b2b.b2bstrawman.customer.Customer;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
 import io.b2mash.b2b.b2bstrawman.exception.EntityNoun;
 import io.b2mash.b2b.b2bstrawman.exception.ForbiddenException;
@@ -15,16 +16,21 @@ import io.b2mash.b2b.b2bstrawman.invoice.InvoiceStatus;
 import io.b2mash.b2b.b2bstrawman.invoice.PaymentEventRepository;
 import io.b2mash.b2b.b2bstrawman.invoice.PaymentEventStatus;
 import io.b2mash.b2b.b2bstrawman.invoice.PaymentPosting;
+import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.project.Project;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.template.VariableFormatter;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustApprovalMode;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.event.TrustTransactionApprovalEvent;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.event.TrustTransactionRecordedEvent;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.BankStatementLineRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.dto.PendingApprovalResponse;
 import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -39,15 +45,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -56,6 +68,9 @@ public class TrustTransactionService {
   private static final Logger log = LoggerFactory.getLogger(TrustTransactionService.class);
 
   private static final String MODULE_ID = "trust_accounting";
+
+  /** The most rows one page of the firm's pending approvals holds (680A, §20.3.7). */
+  private static final int MAX_PENDING_PAGE = 100;
 
   /** Trust money is rand: refusal messages use the house en-ZA format (G89-F40). */
   private static final Locale TRUST_LOCALE = VariableFormatter.resolveLocale("ZAR");
@@ -104,6 +119,7 @@ public class TrustTransactionService {
   private final TrustLedgerQueryRepository ledgerQueries;
   private final TrustAccountRepository trustAccountRepository;
   private final CustomerRepository customerRepository;
+  private final MemberNameResolver memberNameResolver;
   private final TrustClientMatterRule clientMatterRule;
   private final UnidentifiedResolutionHooks unidentifiedResolutionHooks;
   private final InvestmentPlacementHooks investmentPlacementHooks;
@@ -124,6 +140,7 @@ public class TrustTransactionService {
       TrustLedgerQueryRepository ledgerQueries,
       TrustAccountRepository trustAccountRepository,
       CustomerRepository customerRepository,
+      MemberNameResolver memberNameResolver,
       TrustClientMatterRule clientMatterRule,
       UnidentifiedResolutionHooks unidentifiedResolutionHooks,
       InvestmentPlacementHooks investmentPlacementHooks,
@@ -142,6 +159,7 @@ public class TrustTransactionService {
     this.ledgerQueries = ledgerQueries;
     this.trustAccountRepository = trustAccountRepository;
     this.customerRepository = customerRepository;
+    this.memberNameResolver = memberNameResolver;
     this.clientMatterRule = clientMatterRule;
     this.unidentifiedResolutionHooks = unidentifiedResolutionHooks;
     this.investmentPlacementHooks = investmentPlacementHooks;
@@ -398,6 +416,86 @@ public class TrustTransactionService {
 
     return toResponses(
         transactionRepository.findByStatusAndTrustAccountId("AWAITING_APPROVAL", trustAccountId));
+  }
+
+  /**
+   * What awaits approval on any account, oldest first (680A, §20.3.5). The page, its count and its
+   * names are one snapshot: {@code REPEATABLE_READ} holds only while this opens the transaction, so
+   * nothing but the controller calls it. A client sort is ignored.
+   */
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public Page<PendingApprovalResponse> listPendingApprovals(Pageable pageable) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    var page =
+        transactionRepository.findPendingApprovals(
+            PageRequest.of(
+                pageable.getPageNumber(), Math.min(pageable.getPageSize(), MAX_PENDING_PAGE)));
+    return new PageImpl<>(
+        toPendingApprovals(page.getContent()), page.getPageable(), page.getTotalElements());
+  }
+
+  /** Accounts, clients, matters and members are each read once for the page, never per row. */
+  private List<PendingApprovalResponse> toPendingApprovals(List<TrustTransaction> rows) {
+    if (rows.isEmpty()) {
+      return List.of();
+    }
+    var responses = toResponses(rows);
+    Map<UUID, TrustAccount> accounts =
+        trustAccountRepository
+            .findAllById(idsOf(rows, TrustTransaction::getTrustAccountId))
+            .stream()
+            .collect(Collectors.toMap(TrustAccount::getId, Function.identity()));
+    var clientIds = idsOf(rows, TrustTransaction::getCustomerId);
+    Map<UUID, String> clientNames =
+        clientIds.isEmpty()
+            ? Map.of()
+            : customerRepository.findByIdIn(clientIds).stream()
+                .collect(Collectors.toMap(Customer::getId, Customer::getName));
+    var matterIds = idsOf(rows, TrustTransaction::getProjectId);
+    Map<UUID, String> matterNames =
+        matterIds.isEmpty()
+            ? Map.of()
+            : projectRepository.findByIdIn(matterIds).stream()
+                .collect(Collectors.toMap(Project::getId, Project::getName));
+    var memberIds = idsOf(rows, TrustTransaction::getRecordedBy);
+    memberIds.addAll(idsOf(rows, TrustTransaction::getApprovedBy));
+    var memberNames = memberNameResolver.resolveNames(memberIds);
+
+    return IntStream.range(0, rows.size())
+        .mapToObj(
+            i -> {
+              var row = rows.get(i);
+              var account = accounts.get(row.getTrustAccountId());
+              return new PendingApprovalResponse(
+                  responses.get(i),
+                  new PendingApprovalResponse.PendingApprovalAccount(
+                      account.getId(),
+                      account.getAccountName(),
+                      TrustAccountLabels.maskedLast4(account.getAccountNumber()),
+                      account.getAccountType(),
+                      account.getStatus(),
+                      account.isPrimary()),
+                  nameOf(clientNames, row.getCustomerId()),
+                  nameOf(matterNames, row.getProjectId()),
+                  nameOf(memberNames, row.getRecordedBy()),
+                  account.approvalModeFor(row.getAmount()),
+                  row.getApprovedBy(),
+                  nameOf(memberNames, row.getApprovedBy()));
+            })
+        .toList();
+  }
+
+  /** The distinct non-null ids {@code id} reads off the rows. */
+  private static Set<UUID> idsOf(List<TrustTransaction> rows, Function<TrustTransaction, UUID> id) {
+    return rows.stream()
+        .map(id)
+        .filter(Objects::nonNull)
+        .collect(Collectors.toCollection(HashSet::new));
+  }
+
+  private static String nameOf(Map<UUID, String> names, UUID id) {
+    return id == null ? null : names.get(id);
   }
 
   @Transactional
@@ -965,12 +1063,7 @@ public class TrustTransactionService {
                     new ResourceNotFoundException("TrustAccount", transaction.getTrustAccountId()));
 
     // Determine if dual approval is required (441.7 + 441.8)
-    boolean dualRequired =
-        account.getRequireDualApproval()
-            && (account.getPaymentApprovalThreshold() == null
-                || transaction.getAmount().compareTo(account.getPaymentApprovalThreshold()) >= 0);
-
-    if (dualRequired) {
+    if (account.approvalModeFor(transaction.getAmount()) == TrustApprovalMode.DUAL) {
       return approveDualMode(transaction, approverId);
     } else {
       return approveSingleMode(transaction, approverId);

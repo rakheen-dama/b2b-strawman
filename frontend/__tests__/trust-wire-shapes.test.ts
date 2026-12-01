@@ -33,6 +33,8 @@ import type {
   MonthlyListAdjustmentEntry,
   MonthlyListAdjustments,
   MonthlyListSummary,
+  PendingApproval,
+  PendingApprovalAccount,
   RecordFromLineRequest,
   RecordFromLineResponse,
   RecordInvestmentInterestRequest,
@@ -48,6 +50,7 @@ import type {
   TrustAccountSection,
   TrustAccountStatus,
   TrustAccountType,
+  TrustApprovalMode,
   TrustCreditorBreakdown,
   TrustIntegrityReport,
   TrustLedger,
@@ -93,6 +96,11 @@ const TS_UNIONS: Record<keyof typeof enums, string[]> = {
     UNIDENTIFIED_DEPOSIT: true,
     INVESTMENT_INTEREST: true,
   } satisfies Record<StatementLineClassification, true>),
+  // 680A: how many members must approve
+  TrustApprovalMode: Object.keys({
+    SINGLE: true,
+    DUAL: true,
+  } satisfies Record<TrustApprovalMode, true>),
   // 648C: the trust account response's enums
   InvestmentBasis: Object.keys({
     FIRM_DISCRETION: true,
@@ -180,6 +188,8 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "MonthlyListResponse",
       "MonthlyListSummary",
       "PayToFundRequest",
+      "PendingApprovalAccount",
+      "PendingApprovalResponse",
       "PlaceInvestmentRequest",
       "RecordFromLineRequest",
       "RecordFromLineResponse",
@@ -959,6 +969,32 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       expectedBankStatementId: "",
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.ExpectedStatementRequest));
+  });
+
+  it("PendingApproval ↔ transaction.dto.PendingApprovalResponse (680A)", () => {
+    const literal: Required<PendingApproval> = {
+      transaction: {} as TrustTransaction,
+      account: {} as PendingApprovalAccount,
+      clientName: null,
+      matterName: null,
+      recordedByName: null,
+      approvalMode: "SINGLE",
+      firstApprovedBy: null,
+      firstApprovedByName: null,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.PendingApprovalResponse));
+  });
+
+  it("PendingApprovalAccount ↔ PendingApprovalResponse.PendingApprovalAccount (680A)", () => {
+    const literal: Required<PendingApprovalAccount> = {
+      id: "",
+      accountName: "",
+      accountNumberLast4: null,
+      accountType: "GENERAL",
+      status: "ACTIVE",
+      isPrimary: false,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.PendingApprovalAccount));
   });
 
   it("pins exactly the enums the trust records carry", () => {

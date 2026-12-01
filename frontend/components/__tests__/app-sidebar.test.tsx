@@ -580,7 +580,7 @@ describe("AppSidebar — K-05 density keeps the IA (FD-9, ADR-339)", () => {
 
     await expandCollapsedZones(user);
     expect(navLinkLabels()).toEqual(ALL_ITEM_LABELS);
-    expect(ALL_ITEM_LABELS).toHaveLength(28);
+    expect(ALL_ITEM_LABELS).toHaveLength(29);
   });
 
   it("holds the same ordered link list inside the mobile Sheet", async () => {

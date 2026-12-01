@@ -1,0 +1,25 @@
+// Check 1/9: fresh firm, nothing pending: page, panel, home, nav, breadcrumb, palette, three roles; capabilities.
+import fs from "node:fs"; import path from "node:path";
+import { call, ok, sql, S, note, openLog, check, eq, results, DIR, FE, state } from "./lib.mjs";
+import { launch, login, shot, txt, consoleLog } from "./browser.mjs";
+import { T, go, settle, one, mainText, apRows, panel, panelSub, homeCount, pend, buttons } from "./common.mjs";
+openLog("01-empty.log"); const q = { quiet: true }; await launch();
+state.put({ A: (await ok("alice", "GET", "/api/trust-accounts", undefined, q))[0] });
+eq("1 db", "nothing pending in psql", pend(), "0");
+const r = await call("alice", "GET", "/api/trust-pending-approvals"); eq("1 api", "empty page shape", [r.status, r.data?.content?.length, r.data?.page], [200, 0, { size: 20, number: 0, totalElements: 0, totalPages: 0 }]);
+for (const [u, l] of [["alice", "Alice (Owner)"], ["bob", "Bob (Admin)"], ["carol", "Carol (Member)"]]) {
+  const c = (await call(u, "GET", "/api/me/capabilities", undefined, q)).data; note(`   ${u} role ${c.role} owner ${c.isOwner} admin ${c.isAdmin} memberId ${!!c.memberId} trust caps ${JSON.stringify((c.capabilities ?? []).filter((x) => /TRUST/.test(x)))}`);
+  const p = await login(l); await go(p, "approvals"); note("   main: " + (await mainText(p)));
+  eq(`1 ${u} empty`, "empty text on the page", await p.locator("main").getByText("Nothing is awaiting approval.", { exact: true }).count(), 1);
+  eq(`1 ${u} h1`, "title", await txt(p.locator("h1").first()), "Awaiting approval");
+  const bc = p.locator('nav[aria-label*="readcrumb" i]'); eq(`9 ${u} breadcrumb`, "last crumb", (await txt(bc.first())).split(/\n/).map((x) => x.trim()).filter(Boolean).slice(-1)[0], "Awaiting approval"); note("   crumbs " + JSON.stringify(await txt(bc.first())));
+  const links = await p.locator('a[href*="/trust-accounting"]').evaluateAll((els) => els.filter((e) => !e.closest("main") && !e.closest('nav[aria-label*="readcrumb" i]') && e.offsetParent).map((e) => [e.innerText.trim(), e.getAttribute("href").replace(/.*trust-accounting/, ""), e.getAttribute("aria-current"), e.getAttribute("data-active")])); note("   nav " + JSON.stringify(links));
+  const i = links.findIndex((x) => x[0] === "Awaiting approval"); eq(`9 ${u} nav pos`, "directly after Transactions", links[i - 1]?.[0], "Transactions"); eq(`9 ${u} nav active`, "the only active trust entry on the page", links.filter((x) => x[2] === "page" || x[3] === "true").map((x) => x[0]), ["Awaiting approval"]);
+  await go(p, "transactions"); const act = await p.locator('a[href*="/trust-accounting"]').evaluateAll((els) => els.filter((e) => !e.closest("main") && !e.closest('nav[aria-label*="readcrumb" i]') && e.offsetParent && (e.getAttribute("aria-current") === "page" || e.getAttribute("data-active") === "true")).map((e) => e.innerText.trim())); eq(`9 ${u} nav on transactions`, "approvals entry not active on Transactions", act, ["Transactions"]);
+  await p.keyboard.press("Meta+k"); const dl = p.getByRole("dialog"); if (!(await dl.count())) await p.keyboard.press("Control+k"); await dl.first().waitFor({ timeout: 10000 }); await p.keyboard.type("approvals"); await p.waitForTimeout(500); const opts = await p.getByRole("option").allInnerTexts(); eq(`9 ${u} palette`, "'approvals' finds the entry first", opts[0]?.trim(), "Awaiting approval"); note("   palette " + JSON.stringify(opts)); await p.keyboard.press("Enter"); await p.waitForURL(/trust-accounting\/approvals/, { timeout: 20000 }); check(`9 ${u} palette go`, "Enter opens the page", true, p.url());
+  await go(p, ""); eq(`1 ${u} panel`, "panel: empty text, no subtitle", [await panel(p).count(), await panel(p).getByText("Nothing is awaiting approval.").count(), await panelSub(p)], [1, 1, null]); eq(`1 ${u} panel link`, "View all -> the page", await panel(p).getByRole("link", { name: "View all awaiting approval" }).getAttribute("href"), "/org/e2e-test-org/trust-accounting/approvals"); eq(`1 ${u} alert`, "the old alert section is gone", await p.getByTestId("alerts-section").count(), 0);
+  if (u === "alice") { await shot(p, "01-dashboard-empty.png"); await go(p, "approvals"); await shot(p, "01-page-empty.png"); }
+  try { const h = await homeCount(p); note("   home " + JSON.stringify(h)); eq(`8 ${u} home`, "0 and the link", [h.n, h.href], ["0", "/org/e2e-test-org/trust-accounting/approvals"]); } catch (e) { note(`   ${u} home: no widget (${e.message.slice(0, 80)}) widgets ${JSON.stringify(await p.locator("[data-testid$=-widget]").evaluateAll((e) => e.map((x) => x.dataset.testid)))}`); }
+  for (const s of ["?page=99", "?page=abc", "?page=-3", "?page=1&page=2"]) { await go(p, "approvals" + s); eq(`1 ${u} ${s}`, "empty text, no error", await p.locator("main").getByText("Nothing is awaiting approval.", { exact: true }).count(), 1); }
+}
+fs.writeFileSync(path.join(DIR, "01-console.log"), consoleLog.join("\n") + "\n"); note("console " + JSON.stringify(consoleLog)); note(`TOTAL ${results.filter((r) => r.pass).length}/${results.length}`); process.exit(0);

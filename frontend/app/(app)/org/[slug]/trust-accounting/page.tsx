@@ -8,9 +8,9 @@ import {
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  Info,
   ArrowUpRight,
 } from "lucide-react";
+import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { getOrgSettings } from "@/lib/api/settings";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
 import { Badge } from "@b2mash/ui/badge";
@@ -19,6 +19,7 @@ import { StatCard } from "@b2mash/ui/stat-card";
 import { AccountNotice } from "@/components/trust/AccountNotice";
 import { AddTrustAccountButton } from "@/components/trust/AddTrustAccountButton";
 import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
+import { PendingApprovalsPanel } from "@/components/trust/PendingApprovalsPanel";
 import { TrustIntegrityCard, TrustIntegrityTiles } from "@/components/trust/TrustIntegrityCard";
 import { TrustBalanceTrendChart } from "@/components/trust/trust-balance-trend-chart";
 import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
@@ -32,42 +33,14 @@ import type { TrustBalanceTrendResponse, TrustPositionResponse } from "@/lib/das
 import {
   fetchTrustAccounts,
   fetchDashboardData,
+  fetchFirmPendingApprovals,
   fetchTrustPosition,
   fetchTrustBalanceTrend,
   fetchTrustIntegrity,
 } from "./actions";
-import type {
-  FirmIntegrityReport,
-  TrustAccount,
-  TrustAlertSeverity,
-  TrustDashboardData,
-} from "@/lib/types";
+import type { FirmIntegrityReport, TrustAccount, TrustDashboardData } from "@/lib/types";
 
 // ── Helpers ────────────────────────────────────────────────────────
-
-function alertSeverityColor(severity: TrustAlertSeverity): string {
-  switch (severity) {
-    case "error":
-      return "text-danger-foreground";
-    case "warning":
-      return "text-warning-foreground";
-    case "info":
-    default:
-      return "text-info-foreground";
-  }
-}
-
-function AlertIcon({ severity }: { severity: TrustAlertSeverity }) {
-  switch (severity) {
-    case "error":
-      return <XCircle aria-hidden="true" className="size-4" />;
-    case "warning":
-      return <AlertTriangle aria-hidden="true" className="size-4" />;
-    case "info":
-    default:
-      return <Info aria-hidden="true" className="size-4" />;
-  }
-}
 
 /** Half a cent either way is a rounding artefact, not a difference (Home widget rule). */
 function isBalanced(difference: number): boolean {
@@ -173,15 +146,22 @@ export default async function TrustAccountingPage({
   }
 
   const currency = settings.defaultCurrency;
-  let accounts: TrustAccount[] = [];
-  let fetchError = false;
-  try {
+  const [accountsRead, approvals, caps] = await Promise.all([
     // Closed accounts too: the account in view may be one, and the integrity card names them
-    accounts = await fetchTrustAccounts({ includeClosed: true });
-  } catch (error) {
-    console.error("Failed to fetch trust accounts:", error);
-    fetchError = true;
-  }
+    fetchTrustAccounts({ includeClosed: true }).catch((error: unknown) => {
+      console.error("Failed to fetch trust accounts:", error);
+      return null;
+    }),
+    // What awaits approval on every account, whichever is in view (680A); 100 = the API's largest
+    // page, so the panel can count the accounts. Without the capabilities it has no buttons.
+    fetchFirmPendingApprovals({ size: 100 }),
+    fetchMyCapabilities().catch(() => null),
+  ]);
+  const accounts: TrustAccount[] = accountsRead ?? [];
+  let fetchError = accountsRead === null;
+  const canApprove =
+    caps !== null &&
+    (caps.isAdmin || caps.isOwner || caps.capabilities.includes("APPROVE_TRUST_PAYMENT"));
   const resolved = resolveTrustAccount(accounts, search, { kind: "banking" });
   const account = resolved.account;
 
@@ -191,7 +171,7 @@ export default async function TrustAccountingPage({
   let integrity: WidgetResult<FirmIntegrityReport> = { state: "absent" };
   if (account) {
     // The tiles' cashbook / ledger / pending / reconciliation figures come from trust-position
-    // (the Home widget's read, 643A); Active Clients (firm-wide, D-133), alerts and recent
+    // (the Home widget's read, 643A); Active Clients (firm-wide, D-133) and recent
     // transactions from the dashboard aggregation; the firm-wide tiles and the integrity card from
     // the integrity check (649C). The settled reads never throw except to re-login (401).
     [dashboardData, position, trend, integrity] = await Promise.all([
@@ -338,23 +318,18 @@ export default async function TrustAccountingPage({
         currency={currency}
       />
 
+      {/* Firm-wide, so not among what follows the account in view */}
+      <PendingApprovalsPanel
+        slug={slug}
+        result={approvals}
+        currency={currency ?? "ZAR"}
+        canApprove={canApprove}
+        currentMemberId={caps?.memberId ?? ""}
+        accountInView={account !== null}
+      />
+
       {account && dashboardData && (
         <>
-          {/* Alerts Section */}
-          {dashboardData.alerts.length > 0 && (
-            <div className="space-y-2" data-testid="alerts-section">
-              {dashboardData.alerts.map((alert, index) => (
-                <div
-                  key={`${alert.type}-${index}`}
-                  className={`border-border flex items-center gap-3 rounded-lg border px-4 py-3 ${alertSeverityColor(alert.severity)}`}
-                >
-                  <AlertIcon severity={alert.severity} />
-                  <span className="text-sm">{alert.message}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
           {/* Balance trend (below the fold at 1024×768 — loaded client-side, D5) */}
           <TrustBalanceTrendChart
             trend={trend.state === "ok" ? trend.data : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -32,6 +32,9 @@ import { rejectionReasonSchema, type RejectionReasonFormData } from "@/lib/schem
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
+/** Dual mode: why the member who gave the first approval may not give the second (LZKC-016). */
+export const SECOND_APPROVER_REASON = "A different member must give the second approval";
+
 interface ApprovalBadgeProps {
   transactionId: string;
   status: string;
@@ -40,6 +43,15 @@ interface ApprovalBadgeProps {
   /** Current viewer's member id — used to disable Approve for the member
    *  who already gave the first approval (LZKC-016). */
   currentMemberId?: string | null;
+  /**
+   * Approve is refused by the approver rules: the reason, shown and described. Reject stays (680A).
+   */
+  approveDisabledReason?: string;
+  /**
+   * Where a refused Approve is said: under the buttons (default), or in a toast and the list is
+   * read again (680A).
+   */
+  refusals?: "inline" | "toast";
 }
 
 export function ApprovalBadge({
@@ -47,12 +59,15 @@ export function ApprovalBadge({
   status,
   firstApprovedBy,
   currentMemberId,
+  approveDisabledReason,
+  refusals = "inline",
 }: ApprovalBadgeProps) {
   const idempotency = useIdempotencyKey(["approveTransaction", transactionId]);
   const router = useRouter();
   const [isApproving, setIsApproving] = useState(false);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const reasonId = useId();
 
   if (status !== "AWAITING_APPROVAL") {
     return null;
@@ -60,6 +75,16 @@ export function ApprovalBadge({
 
   const alreadyApprovedByViewer =
     !!firstApprovedBy && !!currentMemberId && firstApprovedBy === currentMemberId;
+
+  function refuse(message: string) {
+    if (refusals === "inline") {
+      setError(message);
+      return;
+    }
+    toast.error(message);
+    // The row may be gone, or answered by someone else: the list says
+    router.refresh();
+  }
 
   async function handleApprove() {
     setError(null);
@@ -79,10 +104,10 @@ export function ApprovalBadge({
         }
         router.refresh();
       } else {
-        setError(result.error ?? "Failed to approve");
+        refuse(result.error ?? "Failed to approve");
       }
     } catch {
-      setError("An unexpected error occurred");
+      refuse("An unexpected error occurred");
     } finally {
       setIsApproving(false);
     }
@@ -94,10 +119,11 @@ export function ApprovalBadge({
         variant="outline"
         size="sm"
         onClick={handleApprove}
-        disabled={isApproving || alreadyApprovedByViewer}
+        disabled={isApproving || alreadyApprovedByViewer || !!approveDisabledReason}
         title={
-          alreadyApprovedByViewer ? "A different member must give the second approval" : undefined
+          approveDisabledReason ?? (alreadyApprovedByViewer ? SECOND_APPROVER_REASON : undefined)
         }
+        aria-describedby={approveDisabledReason ? reasonId : undefined}
         data-testid="approve-button"
       >
         {isApproving ? (
@@ -126,6 +152,12 @@ export function ApprovalBadge({
           void handleApprove();
         }}
       />
+      {approveDisabledReason && (
+        // A disabled button's title is out of reach of the keyboard and of touch
+        <span id={reasonId} className="text-muted-foreground w-full text-xs">
+          {approveDisabledReason}
+        </span>
+      )}
       {error && <span className="text-destructive text-xs">{error}</span>}
       <RejectDialog
         transactionId={transactionId}

@@ -20,8 +20,13 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/transactions/actions", () => ({
 }));
 
 const mockFetchTrustAccounts = vi.hoisted(() => vi.fn());
+const pending = vi.hoisted(() => ({
+  fetchPendingApprovals: vi.fn(),
+  fetchFirmPendingApprovals: vi.fn(),
+}));
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
   fetchTrustAccounts: (...args: unknown[]) => mockFetchTrustAccounts(...args),
+  ...pending,
   fetchTrustTransactionTypes: vi.fn().mockResolvedValue(
     [
       ["DEPOSIT", "Deposit", "IN", "NEEDS_APPROVAL"],
@@ -118,6 +123,7 @@ vi.mock("@/components/trust/transaction-actions", async (importOriginal) => {
 });
 
 import TransactionsPage from "@/app/(app)/org/[slug]/trust-accounting/transactions/page";
+import { pendingPage } from "../helpers/pending-approvals";
 import { unserializableProps } from "../helpers/rsc-props";
 import { A, B, I, X } from "../helpers/trust-accounts";
 
@@ -472,5 +478,95 @@ describe("Transactions — the account in view (679B)", () => {
       for (const { accountNumber } of [A, B, I, X]) expect(payload).not.toContain(accountNumber);
     }
     expect(JSON.stringify(clientProps.actions[0])).toContain("2222");
+  });
+});
+
+describe("Transactions — what awaits approval on other accounts (680A)", () => {
+  const line = () => screen.getByTestId("other-accounts-approvals");
+
+  beforeEach(() => {
+    mockFetchTrustAccounts.mockResolvedValue([A, B_LOCKED, I, X]);
+    mockListClients.mockResolvedValue([]);
+    mockApiGet.mockResolvedValue([]);
+    mockCapabilities.mockResolvedValue({ capabilities: [], isAdmin: false, isOwner: true });
+    // The rows on screen are one page of a filter: their total is never the count
+    actions.fetchTransactions.mockResolvedValue({
+      content: ROWS,
+      totalElements: 1,
+      totalPages: 1,
+      pageSize: 20,
+      pageNumber: 0,
+    });
+    pending.fetchPendingApprovals.mockResolvedValue([tx("p1"), tx("p2"), tx("p3")]);
+    pending.fetchFirmPendingApprovals.mockResolvedValue({
+      state: "ok",
+      data: pendingPage([], { totalElements: 5, size: 1 }),
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    for (const props of Object.values(clientProps)) props.length = 0;
+    nav.params = new URLSearchParams();
+  });
+
+  it("the Awaiting Approval filter counts the other accounts' and links to the firm's list", async () => {
+    await renderPage({ account: "acc-b", status: "AWAITING_APPROVAL", type: "REFUND" });
+
+    expect(pending.fetchFirmPendingApprovals.mock.calls).toEqual([[{ size: 1 }]]);
+    expect(pending.fetchPendingApprovals.mock.calls).toEqual([["acc-b"]]);
+    expect(line()).toHaveTextContent(/^2 more awaiting approval on other accounts · View all$/);
+    const link = within(line()).getByRole("link");
+    expect(link).toHaveTextContent(/^View all$/);
+    expect(link).toHaveAttribute("href", "/org/acme/trust-accounting/approvals");
+  });
+
+  it("on a closed account in view too", async () => {
+    pending.fetchPendingApprovals.mockResolvedValue([]);
+    await renderPage({ account: "acc-x", status: "AWAITING_APPROVAL" });
+    expect(line()).toHaveTextContent(/^5 more awaiting approval on other accounts · View all$/);
+  });
+
+  it.each([
+    ["no others", 3],
+    // Two snapshots: never a negative count
+    ["fewer than the account's own", 2],
+  ])("%s: no line", async (_case, totalElements) => {
+    pending.fetchFirmPendingApprovals.mockResolvedValue({
+      state: "ok",
+      data: pendingPage([], { totalElements, size: 1 }),
+    });
+    await renderPage({ account: "acc-b", status: "AWAITING_APPROVAL" });
+    expect(screen.queryByTestId("other-accounts-approvals")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["another status", { account: "acc-b", status: "RECORDED" }],
+    ["no status", { account: "acc-b" }],
+  ])("%s: nothing is read and no line shows", async (_case, search) => {
+    await renderPage(search as Search);
+    expect(pending.fetchFirmPendingApprovals).not.toHaveBeenCalled();
+    expect(pending.fetchPendingApprovals).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("other-accounts-approvals")).not.toBeInTheDocument();
+  });
+
+  it("no account in view: nothing is read", async () => {
+    mockFetchTrustAccounts.mockResolvedValue([I]);
+    await renderPage({ status: "AWAITING_APPROVAL" });
+    expect(pending.fetchFirmPendingApprovals).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the account's read", () => pending.fetchPendingApprovals.mockRejectedValue(new Error())],
+    [
+      "the firm's read",
+      () => pending.fetchFirmPendingApprovals.mockResolvedValue({ state: "error" }),
+    ],
+  ])("%s fails: no line, the rows stay", async (_case, arrange) => {
+    arrange();
+    await renderPage({ account: "acc-b", status: "AWAITING_APPROVAL" });
+    expect(screen.queryByTestId("other-accounts-approvals")).not.toBeInTheDocument();
+    expect(screen.getByText("TX-POSTED")).toBeInTheDocument();
   });
 });

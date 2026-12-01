@@ -315,6 +315,7 @@ describe("Breadcrumbs", () => {
       ["/org/acme/reports/invoice-aging", "Report"],
       ["/org/acme/trust-accounting", "Trust accounting"],
       ["/org/acme/trust-accounting/transactions", "Transactions"],
+      ["/org/acme/trust-accounting/approvals", "Awaiting approval"],
       ["/org/acme/trust-accounting/reconciliation", "Reconciliation"],
       ["/org/acme/trust-accounting/reconciliation/new", "New"],
       ["/org/acme/trust-accounting/investments", "Investments"],

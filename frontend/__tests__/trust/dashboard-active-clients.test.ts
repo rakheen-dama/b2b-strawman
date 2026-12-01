@@ -12,7 +12,11 @@ vi.mock("@/lib/api", () => ({
   api: { get: (...args: unknown[]) => mockGet(...args), post: vi.fn() },
 }));
 
-import { fetchDashboardData } from "@/app/(app)/org/[slug]/trust-accounting/actions";
+import {
+  fetchDashboardData,
+  fetchFirmPendingApprovals,
+} from "@/app/(app)/org/[slug]/trust-accounting/actions";
+import { ApiError } from "@/lib/api/client";
 
 interface FakeLedger {
   clientId: string;
@@ -31,7 +35,8 @@ const holdsMoney = (l: FakeLedger) => l.balance !== 0 || l.investedBalance !== 0
  * A fake of the backend for a firm with several trust accounts: `/client-ledgers` pages and filters
  * one account's ledgers the way `ClientLedgerController` does (nonZeroOnly = general ≠ 0 OR
  * invested ≠ 0, D-126); `/api/trust-active-clients` returns the distinct clients holding money on
- * any account (D-133). Cashbook, approvals and transactions are per account.
+ * any account (D-133). Cashbook and transactions are per account. Any other read fails, as it would
+ * fail the dashboard: nothing is read here that no figure uses (680A).
  */
 function serveFirm(accounts: Record<string, FakeLedger[]>) {
   mockGet.mockImplementation(async (url: string) => {
@@ -53,7 +58,6 @@ function serveFirm(accounts: Record<string, FakeLedger[]>) {
     if (rest === "cashbook-balance") {
       return { balance: ledgers.reduce((sum, l) => sum + l.balance, 0) };
     }
-    if (rest === "pending-approvals") return [];
     if (rest === "transactions") {
       return { content: [], page: { totalElements: 0, totalPages: 0, size: 10, number: 0 } };
     }
@@ -135,15 +139,41 @@ describe("fetchDashboardData — Active Clients across every trust account (D-13
     const data = await fetchDashboardData("acc-1");
 
     expect(data.totalBalance).toBe(1000);
-    expect(data.pendingApprovals).toBe(0);
     expect(data.recentTransactions).toEqual([]);
-    expect(data.alerts).toEqual([]);
-    expect(requestedPaths()).toEqual(
-      expect.arrayContaining([
-        "/api/trust-accounts/acc-1/cashbook-balance",
-        "/api/trust-accounts/acc-1/pending-approvals",
-        "/api/trust-accounts/acc-1/transactions",
-      ])
-    );
+    expect(data).not.toHaveProperty("alerts");
+    // The Pending Approvals tile reads the trust position, so no read of the account's list here
+    expect(data).not.toHaveProperty("pendingApprovals");
+    expect(requestedPaths().sort()).toEqual([
+      "/api/trust-accounts/acc-1/cashbook-balance",
+      "/api/trust-accounts/acc-1/transactions",
+      "/api/trust-active-clients",
+    ]);
+  });
+});
+
+describe("fetchFirmPendingApprovals — every account's (680A)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it.each([
+    [undefined, "/api/trust-pending-approvals?page=0&size=20"],
+    [{ size: 100 }, "/api/trust-pending-approvals?page=0&size=100"],
+    [{ page: 2, size: 20 }, "/api/trust-pending-approvals?page=2&size=20"],
+  ])("%j reads %s", async (options, url) => {
+    const page = { content: [], page: { totalElements: 0, totalPages: 0, size: 20, number: 0 } };
+    mockGet.mockResolvedValue(page);
+    expect(await fetchFirmPendingApprovals(options)).toEqual({ state: "ok", data: page });
+    expect(mockGet.mock.calls).toEqual([[url]]);
+  });
+
+  it.each([
+    [403, "absent"],
+    [404, "absent"],
+    [500, "error"],
+  ])("a %i is %s", async (status, state) => {
+    mockGet.mockRejectedValue(new ApiError(status, "no"));
+    expect(await fetchFirmPendingApprovals()).toEqual({ state });
   });
 });

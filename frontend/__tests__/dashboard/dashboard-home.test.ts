@@ -7,6 +7,7 @@ import {
   rowSpanClass,
   withoutAbsent,
   type HomeCaps,
+  type HomeWidget,
 } from "@/lib/dashboard-home";
 
 // Phase 87 614B — Home widget matrix (arch §12.6.3 / §12.11.2): audiences are capability bundles,
@@ -232,6 +233,12 @@ describe("absentWidgets", () => {
         matterHealth: null,
       })
     ).toEqual(new Set(["kpis", "tasks", "trustPosition"]));
+  });
+
+  it("the trust approvals count is in no row, so its absence drops no widget (680A)", () => {
+    const rows: HomeWidget[][] = [["debtors", "trustPosition"]];
+    const data = { trustPosition: { state: "ok" }, trustApprovals: { state: "absent" } };
+    expect(withoutAbsent(rows, absentWidgets(data))).toEqual(rows);
   });
 });
 

@@ -21,6 +21,7 @@ import {
   Book,
   HandCoins,
   CheckCheck,
+  ClipboardCheck,
   PiggyBank,
   FileBarChart,
   UsersRound,
@@ -68,7 +69,7 @@ export interface NavGroup {
 
 /**
  * The attorney's week in six zones (Phase 87 S6a, ADR-339): Today · Matters · Clients · Fees ·
- * Trust · Firm. One level deep — a zone is the only grouping; ≤ 6 items per zone except Trust (7).
+ * Trust · Firm. One level deep — a zone is the only grouping; ≤ 6 items per zone except Trust (8).
  * Labels are sentence case. AI has no zone: AI intake is "New matter", AI reviews sits in Matters.
  * Firm › Audit trail / Settings point at the Firm settings family (616A, ADR-341).
  * Profitability's single entry is Firm › Reports.
@@ -242,6 +243,15 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: ArrowLeftRight,
         requiredCapability: "VIEW_TRUST",
         requiredModule: "trust_accounting",
+      },
+      {
+        label: "Awaiting approval",
+        href: (slug) => `/org/${slug}/trust-accounting/approvals`,
+        icon: ClipboardCheck,
+        exact: true,
+        requiredCapability: "VIEW_TRUST",
+        requiredModule: "trust_accounting",
+        keywords: ["approvals"],
       },
       {
         label: "Client ledgers",

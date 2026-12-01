@@ -1524,6 +1524,8 @@ class StatementOfAccountContextBuilderTest {
     }
   }
 
+  // ---------- LZKC-030: opening balance must exclude period-start-day transactions ----------
+
   @Test
   void trustOpening_excludesPeriodStartDayTransactions_statementSelfReconciles() {
     // QA Day 61 repro: the matter's FIRST trust deposit (R50 000) lands ON the statement period

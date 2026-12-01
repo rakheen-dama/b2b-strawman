@@ -46,11 +46,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <i>client</i> ledger and the investments placed from it. If the investment account came back as
  * an account of the client, the documents would print it as a second account with R0 and no lines.
  *
- * <p>Setup that turns the coin flip into a guaranteed failure: a primary GENERAL account the
- * investor never uses, the investor's money on a non-primary GENERAL account {@code G}, and an
- * investment account {@code I} whose id sorts before {@code G}'s (Postgres orders uuid bytewise =
- * the canonical lowercase hex string). Both ids are fixed by construction ({@link #rekeyAccount}),
- * so the order never depends on a random draw.
+ * <p>Setup: a primary GENERAL account the investor never uses, the investor's money on a
+ * non-primary GENERAL account {@code G}, and an investment account {@code I} whose id sorts before
+ * {@code G}'s (Postgres orders uuid bytewise = the canonical lowercase hex string). Both ids are
+ * fixed by construction ({@link #rekeyAccount}). Before 681B one account was picked, so this order
+ * decided which; now every included account is printed, and neither the unused primary nor {@code
+ * I} may be among them.
  */
 @SpringBootTest
 @AutoConfigureMockMvc

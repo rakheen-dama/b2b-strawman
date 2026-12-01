@@ -62,7 +62,7 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>A v7 (v8) tenant is simulated by writing each rewritten row's exact v7 (v8) body (test fixture
  * copied from git before the edit) with its install-time hash pinned (pristine), then rewinding
- * {@code pack_install.pack_version} by one. Each test re-runs the simulation, so tests are
+ * {@code pack_install.pack_version} to 7 (8). Each test re-runs the simulation, so tests are
  * order-independent; assertions target this tenant's rows by pack key only (no global counts).
  */
 @SpringBootTest
@@ -1491,18 +1491,19 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   /**
    * Writes the v7 body into every rewritten pack row with its install-time hash pinned (pristine),
-   * applies {@code firmEdits}, then (optionally) rewinds the recorded install version by one.
+   * applies {@code firmEdits}, then (optionally) rewinds the recorded install version to 7.
    */
   private void simulateV7Tenant(Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
-    simulateTenant(LegalZaTemplateReconcileIntegrationTest::v7Body, firmEdits, rewind);
+    simulateTenant("7", LegalZaTemplateReconcileIntegrationTest::v7Body, firmEdits, rewind);
   }
 
   /**
    * A v8 tenant: the three v9-re-edited rows carry their v8 body, every other rewritten row its
-   * shipped body (unchanged since v8); hashes pinned, then (optionally) rewound by one version.
+   * shipped body (unchanged since v8); hashes pinned, then (optionally) rewound to 8.
    */
   private void simulateV8Tenant(Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
     simulateTenant(
+        "8",
         key ->
             V9_EDITED_KEYS.contains(key)
                 ? v8Body(key)
@@ -1691,6 +1692,7 @@ class LegalZaTemplateReconcileIntegrationTest {
   }
 
   private void simulateTenant(
+      String version,
       java.util.function.Function<String, Map<String, Object>> bodyFor,
       Consumer<Map<String, DocumentTemplate>> firmEdits,
       boolean rewind) {
@@ -1708,10 +1710,9 @@ class LegalZaTemplateReconcileIntegrationTest {
           documentTemplateRepository.saveAll(rows.values());
 
           if (rewind) {
-            String current = installedVersion();
-            String previous = String.valueOf(Integer.parseInt(current) - 1);
-            assertThat(packInstallRepository.compareAndSetVersion(PACK_ID, current, previous))
-                .as("rewind %s %s -> %s", PACK_ID, current, previous)
+            assertThat(
+                    packInstallRepository.compareAndSetVersion(PACK_ID, CURRENT_VERSION, version))
+                .as("rewind %s %s -> %s", PACK_ID, CURRENT_VERSION, version)
                 .isEqualTo(1);
           }
           return null;

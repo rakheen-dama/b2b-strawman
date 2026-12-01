@@ -277,7 +277,7 @@ public class ClientTrustStatementContext {
    * StatementOfAccountContextBuilder.FORMAT_HINTS} (statement of account). {@code interest_entries}
    * is present only when non-empty: the renderer's {@code isNotEmpty} reads an empty list ("[]") as
    * non-empty and would print an empty table. {@code total_held} is the client's general balance on
-   * the account plus what is invested — the portal's "Held in trust".
+   * the account (or the included accounts) plus what is invested — the portal's "Held in trust".
    */
   public static Map<String, Object> investedBlock(
       InvestedStatement invested, BigDecimal generalClosing) {

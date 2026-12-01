@@ -67,9 +67,9 @@ import org.springframework.web.util.HtmlUtils;
  *       investment, so client D's <i>general</i> balance is R0 on both {@code P} and {@code R}:
  *       both documents must print {@code R}, whose invested block holds the R8 000, and {@code P}.
  *   <li><b>(c) observation only</b> (§16.14.4: the demo seeder's main account is a primary {@code
- *       SECTION_86} account while the builders look for a primary {@code GENERAL}): client C's only
- *       account is a primary {@code SECTION_86} account holding R7 000. Recorded, not part of the
- *       652D trigger.
+ *       SECTION_86} account, and until 681B the builders looked for a primary {@code GENERAL}):
+ *       client C's only account is a primary {@code SECTION_86} account holding R7 000. Recorded,
+ *       not part of the 652D trigger.
  * </ul>
  *
  * Every posting goes through {@code TrustBooksHarness.assertMoves} (the fixture); the class ends

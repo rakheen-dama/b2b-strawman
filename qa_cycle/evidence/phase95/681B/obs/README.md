@@ -36,3 +36,5 @@ DEFERRED (not observed): a posting during generation (X2; tests only) · a clien
 
 ## Observer mistakes
 10: two FAIL lines (no-break spaces not normalised), redone in 10c · 11: first Documents-tab click took a document made on M (404 from the recreated LocalStack), redone in 12 · `step5` before the upgrade was lost to a shell mistake; "16" is in the settings read at the start and the bodies' md5 in 03 · pages rendered without fonts once, redone.
+
+The `M/` and `S/` folders (354 files: HTML, PDF and text of every document, main and branch) are in `documents-M-S.tar.gz`; unpack it here to follow the paths in this file (kept out of the tree because a pull request over 300 files has no diff on GitHub).

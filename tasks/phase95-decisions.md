@@ -4,6 +4,8 @@ Defaults applied by builders under the standing protocol (no founder stop). The 
 
 **Founder rulings 2026-12-01 (they replace the Status cell of these rows):** D-41 ACCEPTED · D-45 RULED: backend unchanged, closed-account reconciliation screens read-only (679B) · D-46 RULED: add a discard-draft action in its own PR after the phase (FU-95-1); words stay · D-32, D-37, D-43 ACCEPTED as built (D-37 to the LOW backlog). Full text: task-file header.
 
+**Founder rulings 2026-12-01, second set:** D-52, D-53, D-57, D-72, D-77 ACCEPTED as built · D-97 (with FU-95-1, one PR), then D-98, then F-679B-22: follow-up PRs after the phase, in that order. Full text: task-file header.
+
 | # | Slice | Decision | Default applied | Source | Status |
 |---|---|---|---|---|---|
 | D-1 | 678A | `isDefault` on single-account responses (get / create / update / make-primary / close) | true when the id equals `TrustAccountDefaults.defaultBankingAccount()`, read after the write was flushed | B-1 | DEFAULT |

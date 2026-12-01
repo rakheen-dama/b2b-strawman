@@ -1,7 +1,7 @@
 {
-  "commit": "985fa8a4c6caec870dcf3f594da992ab41028261",
-  "command": "cd frontend && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (nvm node 20.11.1, SHELL=/bin/bash NODE_OPTIONS='', worktree worktree-epic-678A)",
+  "commit": "bba53fe5c",
+  "command": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build",
   "exit": 0,
-  "ts": "2026-12-01T09:44:12Z",
-  "summary": "678A PR #1914 @985fa8a4c \u2014 lint 0, typecheck 0, format:check 0, vitest 569 files / 5848 passed + 2 skipped, build ok. e2e fresh stacks: legal-lifecycle 105, depth-ii 40+4 skipped, exit-month 16, take-on 17, portal 34."
+  "ts": "2026-12-01T12:30:30Z",
+  "summary": "576 files / 5959 passed + 2 skipped; lint, typecheck, format:check, build exit 0"
 }

@@ -1,7 +1,7 @@
 {
-  "commit": "985fa8a4c6caec870dcf3f594da992ab41028261",
-  "command": "cd backend && ./mvnw -q clean && bash scripts/verify.sh (./mvnw verify, full suite; worktree worktree-epic-678A, branch phase95/78A-primary-rules)",
+  "commit": "bba53fe5c",
+  "command": "bash scripts/verify.sh -q (./mvnw verify)",
   "exit": 0,
-  "ts": "2026-12-01T10:32:00Z",
-  "summary": "678A PR #1914 @985fa8a4c \u2014 8504 testcases / 0 failed / 55 skipped, 29:49 min (baseline main f8e66c00c: 8407/0/55). Log /tmp/p95/final-be.log"
+  "ts": "2026-12-01T12:30:30Z",
+  "summary": "8521 tests / 0 failures / 0 errors / 55 skipped — 29 min"
 }

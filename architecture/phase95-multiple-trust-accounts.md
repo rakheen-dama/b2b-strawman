@@ -468,11 +468,12 @@ Users: `DashboardService.resolveTrustAccount` (replaces the "primary GENERAL els
 **Dashboard (679A).** `DashboardService.resolveTrustAccount(accountId, accounts)` becomes:
 
 ```java
-private TrustAccountResponse resolveTrustAccount(UUID accountId) {
+private TrustAccountResponse resolveTrustAccount(UUID accountId, List<TrustAccountResponse> accounts) {
   if (accountId != null) {
     return trustAccountService.getTrustAccount(accountId);   // 404 unknown/foreign; CLOSED and INVESTMENT allowed (read-only)
   }
-  return defaults.defaultBankingAccount().map(trustAccountService::toResponse)
+  // as built (679A, D-66): the list already carries the rule (TrustAccountDefaults)
+  return accounts.stream().filter(TrustAccountResponse::isDefault).findFirst()
       .orElseThrow(() -> ResourceNotFoundException.withDetail(
           "No trust account", "No open trust banking account has been configured"));
 }
@@ -1082,11 +1083,13 @@ export type AccountNotice =
   | { kind: "unavailable"; requestedId: string }      // unknown, another tenant's, or wrong type for the screen
   | { kind: "closed" };                                // closed: shown read-only
 export interface ResolvedTrustAccount {
-  account: TrustAccount | null;          // null = "All banking accounts" (investment-funding) or no eligible account
+  account: TrustAccountOption | null;    // as built (679A, D-48): no full account number; null = "All banking accounts" (investment-funding) or no eligible account
   scope: "account" | "all" | "none";
   readOnly: boolean;                     // true for a CLOSED account in view
-  eligible: TrustAccount[];              // what the switcher lists (ACTIVE; + CLOSED when showClosed)
+  eligible: TrustAccountOption[];        // what the switcher lists (ACTIVE; + CLOSED when showClosed)
   notice: AccountNotice | null;
+  hasClosed: boolean;                    // as built (679A, D-47): the kind has a closed account, so the toggle shows
+  showClosed: boolean;
 }
 export function resolveTrustAccount(
   accounts: TrustAccount[],                                  // GET /api/trust-accounts?includeClosed=true
@@ -1284,7 +1287,7 @@ Idempotent as the house requires: the constraints are declared inline, so they a
 | `$C/trust/EditTrustAccountDialog.tsx`, `CloseTrustAccountDialog.tsx` (new) | Edit incl. opened date; close confirm showing `close-check` | 678B |
 | `$C/trust/CreateTrustAccountDialog.tsx` | `isPrimary` default = no primary exists (pre-ticked with help text "This firm has no primary trust account. This account will become the primary."; unticked when a primary exists); hidden for INVESTMENT (fixes F-3) | 678B |
 | `frontend/lib/trust/account-label.ts`, `resolve-trust-account.ts`, `trust-href.ts` (new) | §20.6.2–20.6.3 | 679A |
-| `$C/trust/TrustAccountSwitcher.tsx`, `TrustAccountChip.tsx`, `AccountNotice.tsx` (new) | §20.6.2 | 679A |
+| `$C/trust/TrustAccountSwitcher.tsx`, `TrustAccountChip.tsx`, `AccountNotice.tsx`, `TrustPageHeader.tsx` (chip + switcher, D-68) (new) | §20.6.2 | 679A |
 | `$F/trust-accounting/page.tsx`, `actions.ts` | Resolver; switcher; `accountId` to dashboard endpoints | 679A |
 | `$C/dashboard/trust-position-widget.tsx` | Chip; firm-wide approvals count; "1 of N" link | 679A (count: 680A) |
 | `$F/trust-accounting/transactions/page.tsx`, `client-ledgers/page.tsx`, `client-ledgers/[clientId]/page.tsx`, `other-creditors/page.tsx`, `reconciliation/page.tsx`, `reconciliation/new/page.tsx` (+ their `actions.ts`) | Resolver, switcher, chip, deep links; remove every `isPrimary ?? [0]` | 679B |

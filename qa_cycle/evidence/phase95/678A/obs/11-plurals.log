@@ -1,0 +1,4 @@
+PASS [14e] plural texts and 'and {k} more' :: ["7 clients still hold money on this account: Client 1, Client 2, Client 3, Client 4, Client 5 and 2 more. Each client ledger must be zero.","2 investments placed from or held in this account haven't been withdrawn: Standard Bank · ••••4444, Standard Bank · ••••4444.","2 transactions on this account are awaiting approval. Approve or reject them first.","2 unidentified deposits totalling R100,50 are still open. Allocate them or pay them to the Fund first.","The cashbook still shows R7 100,50. It must be zero before the account closes."]
+PASS [20m] dialog inside 1280x720, footer buttons in the viewport :: dialog y 162..558 scroll/client 396/396 footer [["Cancel",497,533]]
+PASS [20w] console :: []
+TOTAL 3/3

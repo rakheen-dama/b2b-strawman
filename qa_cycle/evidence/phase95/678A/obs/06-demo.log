@@ -1,0 +1,37 @@
+  alice POST /api/platform-admin/demo/provision {"organizationName":"Obs Demo Firm KC","verticalProfile":"legal-za","adminEmail":"demo@obs.test","seedDemoData":true}
+    -> 400 {"detail":"Demo provisioning requires Keycloak Admin to be configured","instance":"/api/platform-admin/demo/provision","status":400,"title":"Keycloak not configured"}
+  demo/provision on this stack: 400 Demo provisioning requires Keycloak Admin to be configured
+  internal/orgs/provision 201 {"schemaName":"tenant_632e2952e933","message":"Tenant provisioned successfully","status":"COMPLETED"}
+  alice PUT /api/platform-admin/billing/tenants/70614c3e-f777-4e8f-b6a3-261fec6e2370/status {"status":"ACTIVE","billingMethod":"PILOT","adminNote":"Demo tenant provisioned by admin obs. Profile: legal-za"}
+    -> 200 {"organizationId":"70614c3e-f777-4e8f-b6a3-261fec6e2370","organizationName":"Obs Demo 678A","verticalProfile":null,"subscriptionStatus":"ACTIVE","billingMethod":"PILOT","trialEndsAt":"2026-12-15T09:33:21.652874Z","currentPeriodEnd":null,"graceEndsAt":null,"createdAt":"2026-12-01T09:33:21.652884Z","memberCount":0,"adminNote":"Demo tenant provisioned by admin obs. Profile: legal-za","isDemoTenant":true}
+  alice POST /api/platform-admin/demo/70614c3e-f777-4e8f-b6a3-261fec6e2370/reseed 
+    -> 200 {"organizationId":"70614c3e-f777-4e8f-b6a3-261fec6e2370","organizationName":"Obs Demo 678A","success":true,"verticalProfile":"legal-za","error":null}
+  after seed 1:
+    Trust Account — Main | SECTION_86 | t | ACTIVE | 2026-08-03
+PASS [22.1a] demo (re)seed 1 :: 200
+PASS [22.1b] exactly one primary, SECTION_86 :: 1 SECTION_86
+  alice POST /api/platform-admin/demo/70614c3e-f777-4e8f-b6a3-261fec6e2370/reseed 
+    -> 200 {"organizationId":"70614c3e-f777-4e8f-b6a3-261fec6e2370","organizationName":"Obs Demo 678A","success":true,"verticalProfile":"legal-za","error":null}
+  after seed 2:
+    Trust Account — Main | SECTION_86 | t | ACTIVE | 2026-08-03
+    Trust Account — Main | SECTION_86 | f | ACTIVE | 2026-08-03
+PASS [22.2a] demo (re)seed 2 :: 200
+PASS [22.2b] exactly one primary, SECTION_86 :: 1 SECTION_86
+PASS [22c] V40 on the second tenant: CHECK + unique index in its own schema :: 1 1
+  alice GET /api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b 
+    -> 404 {"detail":"No trustaccount found with id 7c6b40eb-8029-4b8a-9654-6e842d25247b","instance":"/api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b","status":404,"title":"TrustAccount not found"}
+PASS [22d GET] another tenant's account id -> 404 :: 404
+  alice PUT /api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b {"accountName":"x"}
+    -> 404 {"detail":"No trustaccount found with id 7c6b40eb-8029-4b8a-9654-6e842d25247b","instance":"/api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b","status":404,"title":"TrustAccount not found"}
+PASS [22d PUT] another tenant's account id -> 404 :: 404
+  alice POST /api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b/make-primary {"expectedPrimaryId":null}
+    -> 404 {"detail":"No trustaccount found with id 7c6b40eb-8029-4b8a-9654-6e842d25247b","instance":"/api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b/make-primary","status":404,"title":"TrustAccount not found"}
+PASS [22d POST/make-primary] another tenant's account id -> 404 :: 404
+  alice GET /api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b/close-check 
+    -> 404 {"detail":"No trustaccount found with id 7c6b40eb-8029-4b8a-9654-6e842d25247b","instance":"/api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b/close-check","status":404,"title":"TrustAccount not found"}
+PASS [22d GET/close-check] another tenant's account id -> 404 :: 404
+  alice POST /api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b/close 
+    -> 404 {"detail":"No trustaccount found with id 7c6b40eb-8029-4b8a-9654-6e842d25247b","instance":"/api/trust-accounts/7c6b40eb-8029-4b8a-9654-6e842d25247b/close","status":404,"title":"TrustAccount not found"}
+PASS [22d POST/close] another tenant's account id -> 404 :: 404
+PASS [22e] e2e-test-org untouched :: 1
+TOTAL 11/11

@@ -22,13 +22,13 @@ After its run, dead lines (a comment and an unused query) were removed from `08-
 | 10 | Permissions | Carol 403, no session 401, unknown 404 | 403 / 401 / 404 on make-primary, close-check, close, PUT; Carol create 403; Bob close-check 200; another tenant's id 404 on five routes | PASS | 01 10a–10f, 06 22d |
 | 11 | Closed account | posting refused | 400 "Cannot record deposit" / "Cannot record payment", "Trust account is closed"; edit, close, close-check, make-primary of it 400 with the exact texts | PASS | 05 11a–11f |
 | 12 | Stale tab (Alice + Bob) | refused, list re-read, second confirm works | refused with "Someone else changed the primary trust account. Reload to see the current primary."; the open dialog then names B; second confirm → C primary; DB as expected | PASS (behaviour) | 02, 03 png; 03 log |
-| 12h | Stale message | X3 **title** "The primary account has changed" | **not on screen** (0 occurrences); only the detail is shown | **FAIL F-1** | 03-stale-primary-bob.png |
+| 12h | Stale message | X3 **title** "The primary account has changed" | @ec33ad147: **not on screen** (0 occurrences); only the detail is shown. @b091a2359: title and detail on screen | FAIL F-1 @ec33ad147 → **PASS** re-observed @b091a2359 | 03-stale-primary-bob.png, 24-stale-primary-title.png |
 | 13 | Edit | bounds inline; name persists; FD-12 | three sentences inline (future, first entry, take-on); rename after reload and in DB; duplicate warning (case / spaces ignored), save stays enabled | PASS | 06, 07, 08, 20 png |
 | 14 | Close refused | blockers with names | six texts verbatim, no close button; a deposit landing after the check → refused on confirm and blockers shown; plurals and "and 2 more" verbatim | PASS | 05, 15, 23 png |
 | 15 | Close at zero | body, warning, toast, closed row | body / button / warning exact; toast "Mathebula & Partners Trust Account · ••••6789 is now the primary account."; none when not primary or no other; closed row last, "Closed on 1 Dec 2026", no buttons, toggle off by default and hidden with no closed account | PASS | 13, 14, 16, 17 png |
 | 16 | Successor dialog | X3 title and text | exact, no close button | PASS | 04 png |
 | 17 | Create dialog | unticked / ticked + help / absent | exact; unticking is honoured (no primary); SECTION_86 keeps the box | PASS | 09, 10, 18 png |
-| 17g | Duplicate primary | X3 **title** "This firm already has a primary trust account" | **not on screen** (0 occurrences); only 'Create the account without "Set as primary", then use Make primary on it.' | **FAIL F-2** | 11 png |
+| 17g | Duplicate primary | X3 **title** "This firm already has a primary trust account" | **not on screen** (0 occurrences); only 'Create the account without "Set as primary", then use Make primary on it.' @b091a2359: title and detail on screen | FAIL F-2 @ec33ad147 → **PASS** re-observed @b091a2359 | 11, 25 png |
 | 18 | Carol | no actions | "You don't have access to Trust accounting — showing Rates instead."; no list, no Add, no actions | PASS | 12 png |
 | 19 | X3 strings, verbatim | this screen | all equal except F-1, F-2 (titles only). "Investment accounts can't be primary." and "A closed account can't be primary." have no UI path (API exact). Type badges are not on this screen (§20.6.2 switcher, 679A) | PASS except F-1, F-2 | logs |
 | 20 | Dialogs fit | footer in the viewport | edit, close (all states), make-primary fit. **Create dialog: footer at y 730–766 of 720 on opening**; reachable by scrolling the dialog (20k). Same classes and same fields on `main`, so **pre-existing** by diff (main not rendered) | **FAIL F-3 (pre-existing)** | 09, 21 png |
@@ -46,3 +46,17 @@ After its run, dead lines (a comment and an unused query) were removed from `08-
 - O-5 Help text after unticking still says "This account will become the primary." (D-37) — 09 log.
 - O-6 At 1280 the action column wraps under a long account name (Mathebula row), so rows differ in layout — 14, 17 png.
 - O-7 Each demo reseed adds another demo trust account (F-678A-3, known).
+
+## Re-observation @b091a2359 (2026-12-01)
+
+`e2e-rebuild.sh frontend` from the worktree (exit 0; the frontend container was recreated at 09:40:06Z, backend and data unchanged, so the
+data is the run above's). `12-reobserve.mjs`, Chromium through the Playwright library: 11 of 11 PASS, no console error and no HTTP >= 400
+(`12-reobserve.log`). After the run an unused import line was removed from the script. Two fixture accounts were created through the API.
+
+| # | Check | Observed | Result | Artefact |
+|---|---|---|---|---|
+| 12h (F-1) | Alice moves the primary, Bob's stale tab confirms | alert reads "The primary account has changed" / "Someone else changed the primary trust account. Reload to see the current primary."; `role="alert"`; title once on screen; footer in the viewport; DB unchanged by the refusal | **PASS** | 24-stale-primary-title.png |
+| 12k | Second confirm | dialog names the new primary; confirm closes it; DB primary = Bob's account | **PASS** | 12-reobserve.log R8 |
+| 17g (F-2) | Create with "Set as primary" while a primary exists | alert reads "This firm already has a primary trust account" / 'Create the account without "Set as primary", then use Make primary on it.'; no row created, primary unchanged | **PASS** | 25-create-duplicate-primary-title.png |
+
+19 is then PASS for every X3 string that has a path on this screen. F-3 is unchanged (`found.md` F-678A-8).

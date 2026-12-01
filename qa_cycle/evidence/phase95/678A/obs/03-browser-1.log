@@ -1,0 +1,71 @@
+rows: [
+ "Mathebula & Partners Trust Account · ••••6789 | Primary | Active | Standard Bank · 051001 · 0123456789 | Section 86(2) trust banking account | Edit | Close",
+ "Obs C Section 86 · ••••3333 | Active | Standard Bank · 051001 · 5550003333 | Section 86(2) trust banking account | Edit | Make primary | Close",
+ "Obs E Offset · ••••5555 | Active | Standard Bank · 051001 · 5550005555 | Section 86(2) trust banking account | Edit | Make primary | Close",
+ "Obs B Trust · ••••2222 | Active | Standard Bank · 051001 · 5550002222 | Section 86(2) trust banking account | Edit | Make primary | Close",
+ "Obs I Investment · ••••4444 | Active | Standard Bank · 051001 · 5550004444 | Section 86(4) investment account | Invested on a client's instruction | Edit | Close"
+]
+FAIL [19a] row titles in order (label) :: {"got":["Mathebula & Partners Trust Account · ••••6789","Obs C Section 86 · ••••3333","Obs E Offset · ••••5555","Obs B Trust · ••••2222","Obs I Investment · ••••4444"],"want":["Mathebula & Partners Trust Account · ••••6789","Obs C Section 86 · ••••3333","Obs B Trust · ••••2222","Obs E Offset · ••••5555","Obs I Investment · ••••4444"]}
+PASS [19b] no Make primary on the primary or on the investment account :: [0,0,1]
+PASS [19c] toggle hidden while no account is closed :: 0
+== (12) stale tab
+PASS [12a] confirm title :: Make Obs B Trust · ••••2222 the primary account?
+PASS [12b] confirm body :: Trust screens open on the primary account. This doesn't change where any money is posted. Mathebula & Partners Trust Account · ••••6789 will no longer be primary.
+PASS [12c] button :: Make primary
+PASS [20a] dialog inside 1280x720, footer buttons in the viewport :: dialog y 262..458 scroll/client 196/196 footer [["Cancel",397,433],["Make primary",397,433]]
+PASS [12d] DB primary = B :: 1:Obs B Trust
+PASS [12e] Bob's tab is stale (still shows A primary)
+PASS [12f] Bob's dialog names A as the current primary
+  Bob's dialog text: Make Obs C Section 86 · ••••3333 the primary account? | Trust screens open on the primary account. This doesn't change where any money is posted. Mathebula & Partners Trust Account · ••••6789 will no longer be primary. | Someone else changed the primary trust account. Reload to see the current primary. | Cancel | Make primary
+PASS [12g] message (X3 detail) :: Someone else changed the primary trust account. Reload to see the current primary.
+FAIL [12h] X3 title 'The primary account has changed' on screen :: occurrences 0
+PASS [12i] list re-read behind the dialog; open dialog names B :: Make Obs C Section 86 · ••••3333 the primary account? | Trust screens open on the primary account. This doesn't change where any money is posted. Obs B Trust · ••••2222 will no longer be primary. | Someone else changed the primary trust account. Reload to see the current primary. | Cancel | Make primary
+PASS [20b] dialog inside 1280x720, footer buttons in the viewport :: dialog y 230..490 scroll/client 260/260 footer [["Cancel",429,465],["Make primary",429,465]]
+PASS [12j] DB unchanged by the refusal :: 1:Obs B Trust
+PASS [12k] second confirm works: DB primary = C :: 1:Obs C Section 86
+  audit: {"reason": "user", "actor_name": "Bob Admin", "to_account_id": "2b2aa52e-1f64-428e-9a83-4f56e94ccd48", "from_account_id": "6586b0cd-46d3-4025-984b-283be1d19b95", "to_account_name": "Obs C Section 86", "from_account_name": "Obs B Trust"}
+{"reason": "user", "actor_name": "Alice Owner", "to_account_id": "6586b0cd-46d3-4025-984b-283be1d19b95", "from_account_id": "6738cca0-d426-462b-8d02-0522a00f4c2e", "to_account_name": "Obs B Trust", "from_account_name": "Mathebula & Partners Trust Account"}
+== (16) successor needed
+PASS [16a] title :: Choose a new primary account first
+PASS [16b] text :: This is the primary account and 3 other banking accounts are open. Make one of them primary, then close this one.
+PASS [16c] no close button :: 0
+PASS [20c] dialog inside 1280x720, footer buttons in the viewport :: dialog y 258..462 scroll/client 204/204 footer [["Cancel",401,437]]
+== (14) close refused with names
+PASS [14a] title :: This account can't be closed yet
+PASS [14b] blockers verbatim, in order :: [["close-blocker-CLIENT_BALANCES","3 clients still hold money on this account: Acme Corp, bee Estates, Zed Naidoo. Each client ledger must be zero."],["close-blocker-INVESTMENTS_HELD","1 investment placed from or held in this account hasn't been withdrawn: Standard Bank · ••••4444."],["close-blocker-PENDING_APPROVALS","2 transactions on this account are awaiting approval. Approve or reject them first."],["close-blocker-DRAFT_RECONCILIATION","A reconciliation for 30 September 2026 is in progress. Complete or discard it first."],["close-blocker-UNIDENTIFIED_DEPOSITS","1 unidentified deposit totalling R75,00 is still open. Allocate it or pay it to the Fund first."],["close-blocker-CASHBOOK","The cashbook still shows R1 825,50. It must be zero before the account closes."]]
+PASS [14c] no close button :: 0
+PASS [20d] dialog inside 1280x720, footer buttons in the viewport :: dialog y 138..582 scroll/client 444/444 footer [["Cancel",521,557]]
+== (13) edit
+PASS [13a] title / submit :: ["Edit trust account","Save changes"]
+PASS [20e] dialog inside 1280x720, footer buttons in the viewport :: dialog y 125..595 scroll/client 472/472 footer [["Cancel",534,570],["Save changes",535,571]]
+PASS [13b] future :: The opened date can't be in the future.
+PASS [13c] after first entry :: The account has entries from 10 September 2026. The opened date can't be after the first entry.
+PASS [20f] dialog inside 1280x720, footer buttons in the viewport :: dialog y 96..624 scroll/client 528/528 footer [["Cancel",563,599],["Save changes",563,599]]
+PASS [13d] name edit persists after reload
+PASS [13e] DB :: Obs B Trust Renamed|2026-08-20|5550002222
+  audit: {"bank_name": "Standard Bank", "actor_name": "Alice Owner", "account_name": "Obs B Trust Renamed", "opened_date_to": "2026-08-20", "opened_date_from": "2026-09-01"}
+PASS [13f] FD-12 warning in edit :: Another trust account has this name and the same last four digits.
+PASS [13g] warning never blocks (save enabled) :: true
+PASS [20g] dialog inside 1280x720, footer buttons in the viewport :: dialog y 106..614 scroll/client 508/508 footer [["Cancel",553,589],["Save changes",553,589]]
+== (17) create dialog while a primary exists
+PASS [17a] box unticked when a primary exists :: false
+PASS [17b] existing help text kept
+FAIL [20h] dialog inside 1280x720, footer buttons in the viewport :: dialog y 36..684 scroll/client 648/648 footer [["Cancel",730,766],["Create Account",730,766]]
+PASS [17c] FD-12 warning in create :: Another trust account has this name and the same last four digits.
+PASS [17d] box absent for INVESTMENT :: 0
+PASS [17e] box back, unticked, for SECTION_86 :: false
+== duplicate primary through the dialog
+PASS [17f] 409 duplicate primary on screen (X3 detail) :: Create the account without "Set as primary", then use Make primary on it.
+FAIL [17g] X3 title 'This firm already has a primary trust account' on screen :: occurrences 0
+PASS [17h] no row created :: 5
+== (18) Carol
+  Carol url http://localhost:3001/org/e2e-test-org/settings/fees?tab=trust-accounting text: Firm | Matters | Documents | Fees & Trust | Rates | Connections | Rates | You don't have access to Trust accounting — showing Rates instead. | Rates | You do not have permission to manage rates and currency settings. Only admins and owners can access this page.
+PASS [18] Carol: no list, no actions, no Add :: [0,0]
+console/http entries: 1
+[Carol (Member)] error MockAuthContextProvider: failed to fetch userinfo TypeError: Failed to fetch
+    at http://localhost:3001/_next/static/chunks/1kvf-7k8cibf1.js:1:1582
+    at iw (http://localhost:3001/_next/static/chunks/1vv33_qsr0bfk.js:1:118706)
+    at ug (http://localhost:3001/_next/static/chunks/1vv33_qsr0bfk.js:1:142848)
+    at uh (http://localhost:3001/_next/static/chunks/1vv33_qsr0bfk.js:1:142510)
+    at ug  @ http://localhost:3001/org/e2e-test-org/dashboard
+TOTAL 40/44

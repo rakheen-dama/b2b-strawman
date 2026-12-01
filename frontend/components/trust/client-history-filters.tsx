@@ -7,13 +7,8 @@ import { Input } from "@b2mash/ui/input";
 interface ClientHistoryFiltersProps {
   slug: string;
   customerId: string;
-  search: {
-    status?: string;
-    type?: string;
-    dateFrom?: string;
-    dateTo?: string;
-    page?: string;
-  };
+  /** The page's query: a filter change keeps every param (account and closed too) but `page`. */
+  search: Readonly<Record<string, string | undefined>>;
 }
 
 export function ClientHistoryFilters({ slug, customerId, search }: ClientHistoryFiltersProps) {

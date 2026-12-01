@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { draftReconciliationText } from "@/lib/trust-reconciliation-copy";
+import { isBankingAccount } from "@/lib/trust/resolve-trust-account";
 import { trustHref } from "@/lib/trust/trust-href";
 import { TrustAccountChip } from "@/components/trust/TrustAccountChip";
 import type { TrustPositionResponse } from "@/lib/dashboard-types";
@@ -44,13 +45,16 @@ export function TrustPositionWidget({ slug, data }: TrustPositionWidgetProps) {
   // The default account is always open, so its ref (name and last four) is in the list
   const accountRef = data?.accounts.find((a) => a.id === data.trustAccountId);
   // What the trust dashboard can switch between: the open banking accounts
-  const bankingCount = data?.accounts.filter((a) => a.accountType !== "INVESTMENT").length ?? 0;
+  const bankingCount = data?.accounts.filter(isBankingAccount).length ?? 0;
   return (
     <WidgetCard
       data-testid="trust-position-widget"
       title="Trust position"
       action={
-        <Link href={`/org/${slug}/trust-accounting/reconciliation`} className={WIDGET_LINK_CLASS}>
+        <Link
+          href={trustHref(slug, "reconciliation", data?.trustAccountId ?? null)}
+          className={WIDGET_LINK_CLASS}
+        >
           Open reconciliation
         </Link>
       }

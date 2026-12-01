@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, Users } from "lucide-react";
@@ -6,16 +7,24 @@ import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
 import { Button } from "@b2mash/ui/button";
 import { Input } from "@b2mash/ui/input";
-import { PageHeader } from "@b2mash/ui/page-header";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import {
   fetchClientLedgers,
   type ClientLedgerPage,
 } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
 import { EmptyState } from "@/components/empty-state";
+import { AccountNotice } from "@/components/trust/AccountNotice";
 import { ClientLedgersDataTable } from "@/components/trust/client-ledgers-data-table";
+import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
+import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { cn } from "@/lib/utils";
 import { searchParamsToQuery } from "@/lib/search-params-query";
+import {
+  requestedAccountId,
+  resolveTrustAccount,
+  type AccountSearchParams,
+} from "@/lib/trust/resolve-trust-account";
+import type { TrustAccount } from "@/lib/types/trust";
 
 const PILL_CLASS = "rounded-full px-3 py-1 text-sm transition-colors";
 const PILL_ACTIVE = "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900";
@@ -29,11 +38,13 @@ export default async function ClientLedgersPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{
-    nonZeroOnly?: string;
-    search?: string;
-    page?: string;
-  }>;
+  searchParams: Promise<
+    AccountSearchParams & {
+      nonZeroOnly?: string;
+      search?: string;
+      page?: string;
+    }
+  >;
 }) {
   const { slug } = await params;
   const search = await searchParams;
@@ -59,26 +70,24 @@ export default async function ClientLedgersPage({
     notFound();
   }
 
-  // Fetch primary trust account
-  let accountId: string | null = null;
+  // The account in view (679B)
+  let accounts: TrustAccount[] = [];
   let accountFetchError = false;
   try {
-    const accounts = await fetchTrustAccounts();
-    const primary = accounts.find((a) => a.isPrimary) ?? accounts[0];
-    if (primary) {
-      accountId = primary.id;
-    }
+    accounts = await fetchTrustAccounts({ includeClosed: true });
   } catch {
     accountFetchError = true;
   }
+  const resolved = resolveTrustAccount(accounts, search, { kind: "banking" });
+  const { account } = resolved;
 
   // Fetch client ledgers
   let ledgerPage: ClientLedgerPage | null = null;
   let fetchError = false;
 
-  if (accountId) {
+  if (account) {
     try {
-      ledgerPage = await fetchClientLedgers(accountId, {
+      ledgerPage = await fetchClientLedgers(account.id, {
         page: search.page ? parseInt(search.page, 10) : 0,
         size: 20,
         nonZeroOnly: search.nonZeroOnly === "true",
@@ -91,13 +100,21 @@ export default async function ClientLedgersPage({
 
   const currency = settings.defaultCurrency ?? "ZAR";
   const basePath = `/org/${slug}/trust-accounting/client-ledgers`;
-  // Every string param, in the URL's order: the pager keeps them all and sets `page` (DA-8).
-  const query = searchParamsToQuery(search);
+  // The account in view; the requested one while the accounts cannot be read
+  const linkAccountId =
+    account?.id ?? (accountFetchError ? requestedAccountId(search) : null) ?? "";
+  // Every string param, in the URL's order, that account and the closed toggle as resolved (the URL
+  // may repeat them): the pager keeps them all and sets `page` (DA-8).
+  const query = {
+    ...searchParamsToQuery(search),
+    account: linkAccountId,
+    ...(resolved.showClosed && { closed: "1" }),
+  };
 
   // Build filter URL helper (filter links drop `page`)
   function filterUrl(overrides: Record<string, string | undefined>): string {
     const newParams = new URLSearchParams();
-    const merged = { ...search, ...overrides };
+    const merged = { ...query, ...overrides };
     for (const [key, value] of Object.entries(merged)) {
       if (value && key !== "page") newParams.set(key, value);
     }
@@ -120,6 +137,9 @@ export default async function ClientLedgersPage({
       </Link>
 
       <form action={basePath} method="GET" className="flex items-center gap-2">
+        {/* A GET form replaces the whole query string */}
+        {linkAccountId && <input type="hidden" name="account" value={linkAccountId} />}
+        {resolved.showClosed && <input type="hidden" name="closed" value="1" />}
         {search.nonZeroOnly === "true" && <input type="hidden" name="nonZeroOnly" value="true" />}
         <Input
           type="text"
@@ -138,74 +158,76 @@ export default async function ClientLedgersPage({
 
   return (
     <div className="space-y-8" data-testid="client-ledgers-page">
-      <PageHeader title="Client Ledgers" description="Trust account balances by client" />
+      <TrustPageHeader
+        resolved={resolved}
+        title="Client Ledgers"
+        description="Trust account balances by client"
+      />
+
+      <AccountNotice notice={resolved.notice} account={account} />
 
       {/* No Account State */}
-      {!accountId && !accountFetchError && (
-        <Card>
-          <CardContent>
-            <EmptyState
-              variant="compact"
-              icon={Users}
-              title="No trust account configured. Set up a trust account to view client ledgers."
-              description={null}
-            />
-          </CardContent>
-        </Card>
+      {!accountFetchError && resolved.scope === "none" && (
+        <NoBankingAccountEmptyState slug={slug} />
       )}
 
-      {/* Error State: the filters stay usable */}
-      {(fetchError || accountFetchError) && (
-        <>
-          {filters}
-          <Card>
-            <CardContent>
-              <div data-testid="error-state">
-                <EmptyState
-                  variant="compact"
-                  icon={AlertCircle}
-                  title="Unable to load client ledgers. Please try again later."
-                  description={null}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </>
-      )}
-
-      {/* Client Ledger Table */}
-      {ledgerPage && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Client Balances</CardTitle>
-            <CardDescription>
-              {ledgerPage.totalElements} client
-              {ledgerPage.totalElements !== 1 ? "s" : ""} found
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ClientLedgersDataTable
-              rows={ledgerPage.content}
-              currency={currency}
-              pageIndex={ledgerPage.pageNumber}
-              pageCount={ledgerPage.totalPages}
-              basePath={basePath}
-              query={query}
-              toolbar={{ filters }}
-              empty={
-                <div data-testid="empty-state">
+      {/* Keyed: nothing typed on one account stays under another */}
+      <Fragment key={account?.id}>
+        {/* Error State: the filters stay usable */}
+        {(fetchError || accountFetchError) && (
+          <>
+            {filters}
+            <Card>
+              <CardContent>
+                <div data-testid="error-state">
                   <EmptyState
-                    variant="inline"
-                    icon={Users}
-                    title="No client ledgers match the current filters"
+                    variant="compact"
+                    icon={AlertCircle}
+                    title="Unable to load client ledgers. Please try again later."
                     description={null}
                   />
                 </div>
-              }
-            />
-          </CardContent>
-        </Card>
-      )}
+              </CardContent>
+            </Card>
+          </>
+        )}
+
+        {/* Client Ledger Table */}
+        {account && ledgerPage && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Client Balances</CardTitle>
+              <CardDescription>
+                {ledgerPage.totalElements} client
+                {ledgerPage.totalElements !== 1 ? "s" : ""} found
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ClientLedgersDataTable
+                rows={ledgerPage.content}
+                currency={currency}
+                pageIndex={ledgerPage.pageNumber}
+                pageCount={ledgerPage.totalPages}
+                slug={slug}
+                accountId={account.id}
+                basePath={basePath}
+                query={query}
+                toolbar={{ filters }}
+                empty={
+                  <div data-testid="empty-state">
+                    <EmptyState
+                      variant="inline"
+                      icon={Users}
+                      title="No client ledgers match the current filters"
+                      description={null}
+                    />
+                  </div>
+                }
+              />
+            </CardContent>
+          </Card>
+        )}
+      </Fragment>
     </div>
   );
 }

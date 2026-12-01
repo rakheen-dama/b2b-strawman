@@ -28,6 +28,12 @@ describe("TrustAccountChip (679A)", () => {
     expect(screen.getByTestId("trust-account-chip")).toHaveTextContent("Old Trust · ••••5555");
     expect(screen.getByText("Closed")).toBeInTheDocument();
   });
+
+  // F-679A-14: a 70-character unbroken name wraps, so the last four stay in view at 390 px
+  it("wraps an unbroken name", () => {
+    render(<TrustAccountChip account={{ ...A, accountName: "T".repeat(70) }} />);
+    expect(screen.getByText(/••••7890$/)).toHaveClass("wrap-anywhere", "whitespace-normal");
+  });
 });
 
 describe("AccountNotice (679A)", () => {

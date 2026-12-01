@@ -1,4 +1,4 @@
-import type { TrustAccount } from "@/lib/types/trust";
+import type { TrustAccount, TrustAccountType } from "@/lib/types/trust";
 
 /**
  * Which accounts a screen works on: `banking` and `investment-funding` the GENERAL and SECTION_86
@@ -18,6 +18,23 @@ export type TrustAccountOption = Pick<
   | "isPrimary"
   | "isDefault"
 >;
+
+/** What a posting dialog needs of the account it posts to — never the full account number. */
+export type PostingAccount = Pick<TrustAccountOption, "id" | "accountName" | "accountNumberLast4">;
+
+/** Field by field, not a spread: what crosses to a dialog has no account number. */
+export function toPostingAccount({
+  id,
+  accountName,
+  accountNumberLast4,
+}: PostingAccount): PostingAccount {
+  return { id, accountName, accountNumberLast4 };
+}
+
+/** A trust banking account (GENERAL or SECTION_86), where money is posted; not an investment one. */
+export function isBankingAccount(a: { accountType: TrustAccountType }): boolean {
+  return a.accountType !== "INVESTMENT";
+}
 
 export type AccountNotice =
   /** The requested account is unknown, another tenant's, or the wrong type for the screen. */
@@ -49,8 +66,16 @@ export type AccountSearchParams = {
 const first = (value: string | string[] | undefined): string | undefined =>
   (Array.isArray(value) ? value[0] : value) || undefined;
 
+/**
+ * The account the URL asks for, unchecked: only for links beside an accounts read that failed (there
+ * is nothing to resolve against), so a retry opens it and the resolver checks it then.
+ */
+export function requestedAccountId(searchParams: AccountSearchParams): string | null {
+  return first(searchParams.account) ?? null;
+}
+
 function passes(account: TrustAccount, kind: TrustAccountKind): boolean {
-  return kind === "any" || account.accountType !== "INVESTMENT";
+  return kind === "any" || isBankingAccount(account);
 }
 
 /** Field by field, not a spread: an option crosses to the client, the account number must not. */
@@ -80,7 +105,7 @@ export function resolveTrustAccount(
   searchParams: AccountSearchParams,
   { kind }: { kind: TrustAccountKind }
 ): ResolvedTrustAccount {
-  const requested = first(searchParams.account);
+  const requested = requestedAccountId(searchParams);
   const showClosed = first(searchParams.closed) === "1";
   const ofKind = accounts.filter((a) => passes(a, kind));
   const hasClosed = ofKind.some((a) => a.status === "CLOSED");

@@ -117,6 +117,8 @@ import { RecordInvestmentInterestDialog } from "@/components/trust/RecordInvestm
 import type { InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { todayInSA } from "@b2mash/shared/date";
 
+const MAIN_TRUST = { id: "acc-1", accountName: "Main Trust", accountNumberLast4: "7890" };
+
 // -- Helpers --------------------------------------------------------------
 
 const FIRM_ACCOUNT = "f1f1f1f1-0000-4000-8000-000000000001";
@@ -189,7 +191,7 @@ const INVESTMENT_ACCOUNTS = [
 function renderPlaceDialog() {
   return render(
     <PlaceInvestmentDialog
-      accountId="acc-1"
+      account={MAIN_TRUST}
       investmentAccounts={INVESTMENT_ACCOUNTS}
       open={true}
       onOpenChange={vi.fn()}
@@ -415,6 +417,7 @@ describe("Trust Investments & Reports", () => {
     mockWithdrawInvestment.mockResolvedValue({ success: true, investment: makeInvestment() });
     render(
       <WithdrawInvestmentDialog
+        account={MAIN_TRUST}
         investmentId="inv-1"
         balance={201250}
         depositDate="2026-01-15"
@@ -454,6 +457,7 @@ describe("Trust Investments & Reports", () => {
     const user = userEvent.setup();
     render(
       <WithdrawInvestmentDialog
+        account={MAIN_TRUST}
         investmentId="inv-1"
         balance={201250}
         depositDate="2026-01-15"

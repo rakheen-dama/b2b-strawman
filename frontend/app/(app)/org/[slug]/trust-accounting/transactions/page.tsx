@@ -1,13 +1,13 @@
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, Landmark, Receipt } from "lucide-react";
+import { AlertCircle, Receipt } from "lucide-react";
 import { getOrgSettings } from "@/lib/api/settings";
 import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { api } from "@/lib/api";
 import { listClients } from "@/lib/api/clients";
 import { getCurrentUserEmail } from "@/lib/auth";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
-import { PageHeader } from "@b2mash/ui/page-header";
 import {
   fetchTrustAccounts,
   fetchTrustTransactionTypes,
@@ -17,14 +17,20 @@ import {
   type TransactionPage,
 } from "@/app/(app)/org/[slug]/trust-accounting/transactions/actions";
 import { EmptyState } from "@/components/empty-state";
+import { AccountNotice } from "@/components/trust/AccountNotice";
+import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
 import { TransactionActions } from "@/components/trust/transaction-actions";
 import { TransactionFilters } from "@/components/trust/transaction-filters";
 import { TransactionsDataTable } from "@/components/trust/transactions-data-table";
+import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { cn } from "@/lib/utils";
 import { searchParamsToQuery } from "@/lib/search-params-query";
+import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import { DEFAULT_PARAMS_TO_DROP } from "@/lib/trust/trust-href";
 import {
   offeredTransactionTypes,
   type OrgMember,
+  type TrustAccount,
   type TrustTransactionStatus,
   type TrustTransactionTypeInfo,
 } from "@/lib/types";
@@ -44,6 +50,9 @@ const STATUS_OPTIONS: TrustTransactionStatus[] = [
   "REVERSED",
 ];
 
+/** A switch also drops `highlight`: it names a transaction of the account left behind. */
+const PARAMS_TO_DROP = [...DEFAULT_PARAMS_TO_DROP, "highlight"];
+
 // ── Page ──────────────────────────────────────────────────────────
 
 export default async function TransactionsPage({
@@ -51,15 +60,17 @@ export default async function TransactionsPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{
-    status?: string;
-    type?: string;
-    dateFrom?: string;
-    dateTo?: string;
-    customerId?: string;
-    projectId?: string;
-    page?: string;
-  }>;
+  searchParams: Promise<
+    AccountSearchParams & {
+      status?: string;
+      type?: string;
+      dateFrom?: string;
+      dateTo?: string;
+      customerId?: string;
+      projectId?: string;
+      page?: string;
+    }
+  >;
 }) {
   const { slug } = await params;
   const search = await searchParams;
@@ -85,9 +96,9 @@ export default async function TransactionsPage({
     notFound();
   }
 
-  const canManageTrust =
+  const hasManageTrust =
     capData.isAdmin || capData.isOwner || capData.capabilities.includes("MANAGE_TRUST");
-  const canApproveTrust =
+  const hasApproveTrust =
     capData.isAdmin || capData.isOwner || capData.capabilities.includes("APPROVE_TRUST_PAYMENT");
 
   // The type registry (646E): filter pills and reversal rules. Static, so it is fetched
@@ -101,32 +112,30 @@ export default async function TransactionsPage({
     }
   })();
 
-  // Fetch primary trust account
-  let accountId: string | null = null;
-  // 650D: the account's latest locked list period end — the posting dialogs warn on or before it
-  let lockedThrough: string | null = null;
+  // The account in view (679B): a trust banking account, never an investment account (648A) —
+  // placements are requested and approved on the account the money leaves
+  let accounts: TrustAccount[] = [];
   let accountFetchError = false;
   try {
-    const accounts = await fetchTrustAccounts();
-    // A trust banking account, never an investment account (648A): placements are requested and
-    // approved on the account the money leaves — the same rule as the investments page
-    const banking = accounts.filter((a) => a.accountType !== "INVESTMENT");
-    const primary = banking.find((a) => a.isPrimary) ?? banking[0];
-    if (primary) {
-      accountId = primary.id;
-      lockedThrough = primary.lockedThrough ?? null;
-    }
+    accounts = await fetchTrustAccounts({ includeClosed: true });
   } catch {
     accountFetchError = true;
   }
+  const resolved = resolveTrustAccount(accounts, search, { kind: "banking" });
+  const { account, readOnly } = resolved;
+  // 650D: the account's latest locked list period end — the posting dialogs warn on or before it
+  const lockedThrough = accounts.find((a) => a.id === account?.id)?.lockedThrough ?? null;
+  // Nothing is posted, approved or reversed on a closed account, or without one in view
+  const canManage = hasManageTrust && account !== null && !readOnly;
+  const canApprove = hasApproveTrust && account !== null && !readOnly;
 
   // Fetch transactions
   let transactionPage: TransactionPage | null = null;
   let fetchError = false;
 
-  if (accountId) {
+  if (account) {
     try {
-      transactionPage = await fetchTransactions(accountId, {
+      transactionPage = await fetchTransactions(account.id, {
         dateFrom: search.dateFrom,
         dateTo: search.dateTo,
         type: search.type,
@@ -147,7 +156,7 @@ export default async function TransactionsPage({
   // Refund). Trimmed to {id, name, email} so the prop crosses the
   // server→client boundary cheaply.
   let pickerCustomers: Array<{ id: string; name: string; email: string }> = [];
-  if (canManageTrust) {
+  if (canManage) {
     try {
       const customers = await listClients({ status: "ACTIVE" });
       pickerCustomers = customers.map((c) => ({
@@ -166,7 +175,7 @@ export default async function TransactionsPage({
   // disabled for the member who already gave the first dual-mode approval.
   // Non-fatal — without it the backend still rejects duplicate approvers.
   let currentMemberId = "";
-  if (canApproveTrust) {
+  if (canApprove) {
     try {
       const [email, orgMembers] = await Promise.all([
         getCurrentUserEmail(),
@@ -183,13 +192,18 @@ export default async function TransactionsPage({
 
   const currency = settings.defaultCurrency ?? "ZAR";
   const basePath = `/org/${slug}/trust-accounting/transactions`;
-  // Every string param, in the URL's order: the pager keeps them all and sets `page` (DA-8).
-  const query = searchParamsToQuery(search);
+  // Every string param, in the URL's order, the account in view and the closed toggle as resolved
+  // (the URL may repeat them): the pager keeps them all and sets `page` (DA-8).
+  const query = {
+    ...searchParamsToQuery(search),
+    account: account?.id ?? "",
+    ...(resolved.showClosed && { closed: "1" }),
+  };
 
   // Build filter URL helper (filter links drop `page`)
   function filterUrl(overrides: Record<string, string | undefined>): string {
     const newParams = new URLSearchParams();
-    const merged = { ...search, ...overrides };
+    const merged = { ...query, ...overrides };
     for (const [key, value] of Object.entries(merged)) {
       if (value && key !== "page") newParams.set(key, value);
     }
@@ -243,19 +257,23 @@ export default async function TransactionsPage({
       </div>
 
       {/* Date Range, Client & Matter Filters */}
-      <TransactionFilters slug={slug} search={search} />
+      <TransactionFilters slug={slug} search={query} />
     </div>
   );
 
   return (
     <div className="space-y-8">
-      <PageHeader
+      <TrustPageHeader
+        resolved={resolved}
         title="Transactions"
         description="Trust account transaction history"
+        paramsToDrop={PARAMS_TO_DROP}
         actions={
-          canManageTrust && accountId ? (
+          account && canManage ? (
+            // Keyed: another account in view closes a dialog opened on the one before
             <TransactionActions
-              accountId={accountId}
+              key={account.id}
+              account={account}
               slug={slug}
               customers={pickerCustomers}
               lockedThrough={lockedThrough}
@@ -264,22 +282,7 @@ export default async function TransactionsPage({
         }
       />
 
-      {/* Error State: the filters stay usable */}
-      {fetchError && (
-        <>
-          {filters}
-          <Card>
-            <CardContent>
-              <EmptyState
-                variant="compact"
-                icon={AlertCircle}
-                title="Unable to load transactions. Please try again later."
-                description={null}
-              />
-            </CardContent>
-          </Card>
-        </>
-      )}
+      <AccountNotice notice={resolved.notice} account={account} />
 
       {/* Account Fetch Error State */}
       {accountFetchError && (
@@ -296,53 +299,66 @@ export default async function TransactionsPage({
       )}
 
       {/* No Account State */}
-      {!fetchError && !accountFetchError && !accountId && (
-        <Card>
-          <CardContent>
-            <EmptyState
-              variant="compact"
-              icon={Landmark}
-              title="No trust accounts have been set up yet."
-              description={null}
-            />
-          </CardContent>
-        </Card>
+      {!accountFetchError && resolved.scope === "none" && (
+        <NoBankingAccountEmptyState slug={slug} />
       )}
 
-      {/* Transactions Table */}
-      {transactionPage && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Transaction History</CardTitle>
-            <CardDescription>
-              {transactionPage.totalElements} transaction
-              {transactionPage.totalElements !== 1 ? "s" : ""} found
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <TransactionsDataTable
-              rows={transactionPage.content}
-              currency={currency}
-              pageIndex={transactionPage.pageNumber}
-              pageCount={transactionPage.totalPages}
-              basePath={basePath}
-              query={query}
-              types={types}
-              canApproveTrust={canApproveTrust}
-              canManageTrust={canManageTrust}
-              currentMemberId={currentMemberId}
-              toolbar={{ filters }}
-              empty={
-                <EmptyState
-                  variant="inline"
-                  icon={Receipt}
-                  title="No transactions match the current filters"
-                  description={null}
+      {/* Keyed: nothing open or typed on one account stays under another */}
+      {account && (
+        <Fragment key={account.id}>
+          {/* Error State: the filters stay usable */}
+          {fetchError && (
+            <>
+              {filters}
+              <Card>
+                <CardContent>
+                  <EmptyState
+                    variant="compact"
+                    icon={AlertCircle}
+                    title="Unable to load transactions. Please try again later."
+                    description={null}
+                  />
+                </CardContent>
+              </Card>
+            </>
+          )}
+
+          {/* Transactions Table */}
+          {transactionPage && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Transaction History</CardTitle>
+                <CardDescription>
+                  {transactionPage.totalElements} transaction
+                  {transactionPage.totalElements !== 1 ? "s" : ""} found
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <TransactionsDataTable
+                  rows={transactionPage.content}
+                  currency={currency}
+                  pageIndex={transactionPage.pageNumber}
+                  pageCount={transactionPage.totalPages}
+                  basePath={basePath}
+                  query={query}
+                  types={types}
+                  canApproveTrust={canApprove}
+                  canManageTrust={canManage}
+                  currentMemberId={currentMemberId}
+                  toolbar={{ filters }}
+                  empty={
+                    <EmptyState
+                      variant="inline"
+                      icon={Receipt}
+                      title="No transactions match the current filters"
+                      description={null}
+                    />
+                  }
                 />
-              }
-            />
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          )}
+        </Fragment>
       )}
     </div>
   );

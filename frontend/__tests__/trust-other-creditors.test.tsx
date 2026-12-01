@@ -70,6 +70,8 @@ vi.mock("next/navigation", () => ({
   },
   // DataTable calls useRouter() unconditionally (FundLedgerTable)
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/org/test-org/trust-accounting/other-creditors",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 import OtherTrustCreditorsPage from "@/app/(app)/org/[slug]/trust-accounting/other-creditors/page";
@@ -90,6 +92,11 @@ const PRIMARY_ACCOUNT = {
   notes: null,
   createdAt: "2025-01-01T00:00:00Z",
   updatedAt: "2025-01-01T00:00:00Z",
+  lockedThrough: null,
+  investmentBasis: null,
+  section: "S86_2",
+  accountNumberLast4: "7890",
+  isDefault: true,
 };
 
 function creditorAccounts(fund: { balance: number; inDebit: boolean }): TrustCreditorAccount[] {
@@ -466,7 +473,7 @@ describe("Other trust creditors page", () => {
     expect(message).toHaveTextContent("No entries on this page.");
     expect(within(message).getByRole("link", { name: "Go to the first page" })).toHaveAttribute(
       "href",
-      "/org/test-org/trust-accounting/other-creditors?page=0"
+      "/org/test-org/trust-accounting/other-creditors?account=acc-1&page=0"
     );
     expect(screen.queryByTestId("fund-ledger-empty")).not.toBeInTheDocument();
   });
@@ -648,7 +655,7 @@ describe("Other trust creditors page", () => {
     expect(message).toHaveTextContent("No unidentified deposits on this page.");
     expect(within(message).getByRole("link", { name: "Go to the first page" })).toHaveAttribute(
       "href",
-      `${BASE}?page=0`
+      `${BASE}?account=acc-1&page=0`
     );
     expect(screen.queryByTestId("unidentified-deposits-empty")).not.toBeInTheDocument();
     // The Fund ledger's first page is not out of range.
@@ -662,19 +669,19 @@ describe("Other trust creditors page", () => {
 
     expect(pagerLink("fund-ledger-section", "Previous")).toHaveAttribute(
       "href",
-      `${BASE}?page=0&itemsPage=2`
+      `${BASE}?account=acc-1&page=0&itemsPage=2`
     );
     expect(pagerLink("fund-ledger-section", "Next")).toHaveAttribute(
       "href",
-      `${BASE}?page=2&itemsPage=2`
+      `${BASE}?account=acc-1&page=2&itemsPage=2`
     );
     expect(pagerLink("unidentified-deposits-section", "Previous")).toHaveAttribute(
       "href",
-      `${BASE}?page=1&itemsPage=1`
+      `${BASE}?account=acc-1&page=1&itemsPage=1`
     );
     expect(pagerLink("unidentified-deposits-section", "Next")).toHaveAttribute(
       "href",
-      `${BASE}?page=1&itemsPage=3`
+      `${BASE}?account=acc-1&page=1&itemsPage=3`
     );
   });
 
@@ -683,15 +690,21 @@ describe("Other trust creditors page", () => {
     mockFetchUnidentifiedDeposits.mockResolvedValue(pagedItems(0, 2));
     await renderPage({ page: "1" });
 
-    expect(pagerLink("fund-ledger-section", "Previous")).toHaveAttribute("href", `${BASE}?page=0`);
-    expect(pagerLink("fund-ledger-section", "Next")).toHaveAttribute("href", `${BASE}?page=2`);
+    expect(pagerLink("fund-ledger-section", "Previous")).toHaveAttribute(
+      "href",
+      `${BASE}?account=acc-1&page=0`
+    );
+    expect(pagerLink("fund-ledger-section", "Next")).toHaveAttribute(
+      "href",
+      `${BASE}?account=acc-1&page=2`
+    );
     // The items are on their first page: Previous is a disabled button, Next keeps ?page=1.
     const items = screen.getByTestId("unidentified-deposits-section");
     expect(within(items).queryByRole("link", { name: "Previous" })).not.toBeInTheDocument();
     expect(within(items).getByRole("button", { name: "Previous" })).toBeDisabled();
     expect(pagerLink("unidentified-deposits-section", "Next")).toHaveAttribute(
       "href",
-      `${BASE}?page=1&itemsPage=1`
+      `${BASE}?account=acc-1&page=1&itemsPage=1`
     );
   });
 
@@ -732,7 +745,10 @@ describe("Other trust creditors page", () => {
     const fund = within(screen.getByTestId("fund-ledger-section"));
     expect(screen.getByTestId("fund-ledger-page-out-of-range")).toBeInTheDocument();
     expect(fund.getByText("Page 6 of 3")).toBeInTheDocument();
-    expect(fund.getByRole("link", { name: "Previous" })).toHaveAttribute("href", `${BASE}?page=4`);
+    expect(fund.getByRole("link", { name: "Previous" })).toHaveAttribute(
+      "href",
+      `${BASE}?account=acc-1&page=4`
+    );
     expect(fund.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 
@@ -744,15 +760,15 @@ describe("Other trust creditors page", () => {
 
     expect(pagerLink("unidentified-deposits-section", "Previous")).toHaveAttribute(
       "href",
-      `${BASE}?page=1`
+      `${BASE}?account=acc-1&page=1`
     );
     expect(pagerLink("unidentified-deposits-section", "Next")).toHaveAttribute(
       "href",
-      `${BASE}?page=1&itemsPage=2`
+      `${BASE}?account=acc-1&page=1&itemsPage=2`
     );
     expect(pagerLink("fund-ledger-section", "Previous")).toHaveAttribute(
       "href",
-      `${BASE}?page=0&itemsPage=1`
+      `${BASE}?account=acc-1&page=0&itemsPage=1`
     );
   });
 
@@ -764,12 +780,12 @@ describe("Other trust creditors page", () => {
 
     expect(pagerLink("fund-ledger-section", "Next")).toHaveAttribute(
       "href",
-      `${BASE}?page=1&memoYear=${pastYear}`
+      `${BASE}?account=acc-1&page=1&memoYear=${pastYear}`
     );
     // Equivalent to the old `?page=0&itemsPage=1&memoYear=Y`; only the param order differs.
     expect(pagerLink("unidentified-deposits-section", "Next")).toHaveAttribute(
       "href",
-      `${BASE}?page=0&memoYear=${pastYear}&itemsPage=1`
+      `${BASE}?account=acc-1&page=0&memoYear=${pastYear}&itemsPage=1`
     );
   });
 
@@ -1025,7 +1041,7 @@ describe("Other trust creditors page", () => {
     expect(within(section).getByTestId("interest-memos-next-year")).toBeDisabled();
     expect(within(section).getByTestId("interest-memos-previous-year")).toHaveAttribute(
       "href",
-      `/org/test-org/trust-accounting/other-creditors?page=0&memoYear=${currentYear - 1}`
+      `/org/test-org/trust-accounting/other-creditors?account=acc-1&page=0&memoYear=${currentYear - 1}`
     );
 
     // A failing memo fetch shows its own error; the balances and the Fund ledger still render.

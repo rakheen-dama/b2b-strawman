@@ -30,12 +30,15 @@ import {
   TrustMatterPicker,
   type TrustPickerCustomer,
 } from "./TrustEntityPickers";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { LockedMonthWarning } from "./locked-month-warning";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface RecordPaymentDialogProps {
-  accountId: string;
+  /** The account it posts to, for as long as it is open. */
+  account: PostingAccount;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -63,7 +66,7 @@ function getDefaultValues(defaultCustomerId?: string, defaultProjectId?: string)
 }
 
 export function RecordPaymentDialog({
-  accountId,
+  account,
   open,
   onOpenChange,
   onSuccess,
@@ -72,7 +75,7 @@ export function RecordPaymentDialog({
   defaultProjectId,
   lockedThrough,
 }: RecordPaymentDialogProps) {
-  const idempotency = useIdempotencyKey(["recordPayment", accountId]);
+  const idempotency = useIdempotencyKey(["recordPayment", account.id]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,8 +101,8 @@ export function RecordPaymentDialog({
     setIsSubmitting(true);
 
     try {
-      const result = await idempotency.run(["recordPayment", accountId, data], (idempotencyKey) =>
-        recordPayment(accountId, data, idempotencyKey)
+      const result = await idempotency.run(["recordPayment", account.id, data], (idempotencyKey) =>
+        recordPayment(account.id, data, idempotencyKey)
       );
       if (result.success) {
         onSuccess?.();
@@ -119,6 +122,7 @@ export function RecordPaymentDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Record Payment</DialogTitle>
+          <DialogAccountLine word="From" account={account} />
           <DialogDescription>
             Record a trust payment on behalf of a client. Payments above the approval threshold will
             require approval.

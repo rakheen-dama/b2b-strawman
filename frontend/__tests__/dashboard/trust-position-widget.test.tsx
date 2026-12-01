@@ -86,9 +86,17 @@ describe("TrustPositionWidget", () => {
     expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open reconciliation" })).toHaveAttribute(
       "href",
-      "/org/acme/trust-accounting/reconciliation"
+      `/org/acme/trust-accounting/reconciliation?account=${BALANCED.trustAccountId}`
     );
     expect(screen.queryByText(/1 of/)).not.toBeInTheDocument();
+  });
+
+  it("without its data, Open reconciliation opens on the default account (679B)", () => {
+    render(<TrustPositionWidget slug="acme" data={null} />);
+    expect(screen.getByRole("link", { name: "Open reconciliation" })).toHaveAttribute(
+      "href",
+      "/org/acme/trust-accounting/reconciliation"
+    );
   });
 
   it("difference: 'Difference R x' badge carries the amount", () => {

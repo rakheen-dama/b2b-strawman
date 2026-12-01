@@ -28,11 +28,15 @@ import {
 import { payUnidentifiedDepositToFund } from "@/app/(app)/org/[slug]/trust-accounting/other-creditors/actions";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { payToFundSchema, type PayToFundFormData } from "@/lib/schemas/trust";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import type { UnidentifiedDeposit } from "@/lib/types";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface PayToFundDialogProps {
+  /** The account the deposit is held on, which pays it. */
+  account: PostingAccount;
   /** A held item with no pending allocation or payment. */
   item: UnidentifiedDeposit;
   currency: string;
@@ -54,7 +58,7 @@ function heldFor(days: number) {
  * enforce when an item may be paid over (OL-4). Owns its trigger: a plain button beside "Allocate"
  * (never an adjacent `asChild` trigger — Dialog Trigger Composition).
  */
-export function PayToFundDialog({ item, currency }: PayToFundDialogProps) {
+export function PayToFundDialog({ account, item, currency }: PayToFundDialogProps) {
   const idempotency = useIdempotencyKey(["payUnidentifiedDepositToFund", item.id]);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -129,6 +133,7 @@ export function PayToFundDialog({ item, currency }: PayToFundDialogProps) {
         >
           <DialogHeader>
             <DialogTitle>Pay to the Fidelity Fund</DialogTitle>
+            <DialogAccountLine word="From" account={account} />
             <DialogDescription>
               Received {formatLocalDate(item.receivedDate)} — {item.bankDescription} —{" "}
               {formatCurrency(item.amount, currency)}. Another member must approve the payment.

@@ -11,13 +11,20 @@ import {
 } from "@/app/(app)/org/[slug]/trust-accounting/investments/actions";
 import { EmptyState } from "@/components/empty-state";
 import { AccountNotice } from "@/components/trust/AccountNotice";
-import { InvestmentsDataTable } from "@/components/trust/investments-data-table";
+import {
+  InvestmentsDataTable,
+  type FundingAccount,
+} from "@/components/trust/investments-data-table";
 import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
 import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { buildPageHref } from "@/lib/page-href";
 import { searchParamsToQuery } from "@/lib/search-params-query";
-import { trustAccountLabel } from "@/lib/trust/account-label";
-import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import {
+  isBankingAccount,
+  resolveTrustAccount,
+  toPostingAccount,
+  type AccountSearchParams,
+} from "@/lib/trust/resolve-trust-account";
 import type { InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { InvestmentPageClient } from "./InvestmentPageClient";
 import { InvestmentBasisFilter } from "./InvestmentBasisFilter";
@@ -89,14 +96,12 @@ export default async function InvestmentsPage({
     hasManageTrust &&
     !resolved.readOnly &&
     (allAccounts ? openFundingAccounts.length > 0 : account !== null);
-  // Names the funding account of each row; a closed one's withdrawn investments are listed too
-  const fundingLabels = allAccounts
-    ? Object.fromEntries(
-        accounts
-          .filter((a) => a.accountType !== "INVESTMENT")
-          .map((a) => [a.id, trustAccountLabel(a)])
-      )
-    : undefined;
+  // Names the funding account of each row; a closed one's investments are listed too
+  const fundingAccounts = Object.fromEntries(
+    accounts
+      .filter(isBankingAccount)
+      .map((a): [string, FundingAccount] => [a.id, { ...toPostingAccount(a), status: a.status }])
+  );
 
   // Fetch investments
   let investments: InvestmentPage | null = null;
@@ -140,7 +145,7 @@ export default async function InvestmentsPage({
             // Keyed: another account in view closes a dialog opened on the one before
             <InvestmentPageClient
               key={account?.id ?? "all"}
-              accountId={account?.id ?? null}
+              account={account}
               variant="place"
               investmentAccounts={investmentAccounts}
               fundingAccounts={allAccounts ? openFundingAccounts : undefined}
@@ -186,7 +191,8 @@ export default async function InvestmentsPage({
               pageCount={investments.page.totalPages}
               basePath={basePath}
               query={query}
-              fundingLabels={fundingLabels}
+              fundingAccounts={fundingAccounts}
+              showFundingAccount={allAccounts}
               canManageTrust={hasManageTrust && !resolved.readOnly}
               todayIso={todayInSA()}
               toolbar={{ filters: <InvestmentBasisFilter currentValue={basisFilter} /> }}

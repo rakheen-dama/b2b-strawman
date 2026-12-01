@@ -96,6 +96,7 @@ vi.mock(
 import InvestmentsPage from "@/app/(app)/org/[slug]/trust-accounting/investments/page";
 import { InvestmentPageClient } from "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient";
 import type { TrustInvestment } from "@/lib/types/trust";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { unserializableProps } from "../helpers/rsc-props";
 import { A, B, I, X, trustAccount } from "../helpers/trust-accounts";
 
@@ -261,6 +262,26 @@ describe("Investments — the funding account in view (679A)", () => {
     expect(screen.getByTestId("investment-funding-cell")).toHaveTextContent("Old Trust · ••••5555");
   });
 
+  // HB-4: the money would return to a closed account, which the server refuses
+  it("All banking accounts: Withdraw on an open account's investment, none on a closed one's", async () => {
+    actions.fetchFirmInvestments.mockResolvedValue(
+      pageOf([
+        investment("inv-a", "acc-a"),
+        investment("inv-x", "acc-x"),
+        { ...investment("inv-x4", "acc-x"), investmentBasis: "CLIENT_INSTRUCTION" },
+      ])
+    );
+    await renderPage({ account: "all" });
+    const buttons = (id: string) =>
+      within(screen.getByTestId(`investment-row-${id}`))
+        .queryAllByRole("button")
+        .map((button) => button.textContent);
+    expect(buttons("inv-a")).toEqual(["Withdraw"]);
+    expect(buttons("inv-x")).toEqual([]);
+    // Interest is entered on the investment account, which is open
+    expect(buttons("inv-x4")).toEqual(["Record interest", "Interest entries"]);
+  });
+
   it("counts every page and keeps the account and basis in the pager", async () => {
     actions.fetchFirmInvestments.mockResolvedValue(
       pageOf([investment("inv-a", "acc-a")], { totalElements: 23, totalPages: 2 })
@@ -327,7 +348,15 @@ describe("Investments — the funding account in view (679A)", () => {
         .map((m) => m.textContent)
     ).toEqual(["Main Trust · ••••7890", "Second Trust · ••••2222"]);
     expect(screen.queryByTestId("place-investment-dialog")).not.toBeInTheDocument();
+    // F-679A-15: an unbroken name wraps inside the menu, the last four in view at 390 px
+    expect(menu).toHaveClass("max-w-(--radix-dropdown-menu-content-available-width)");
+    for (const item of within(menu).getAllByRole("menuitem")) {
+      expect(item).toHaveClass("wrap-anywhere");
+    }
     await user.click(within(menu).getByRole("menuitem", { name: /Second Trust/ }));
+    expect(await screen.findByTestId("place-investment-dialog")).toHaveTextContent(
+      "From: Second Trust · ••••2222"
+    );
 
     await fillAndSubmitPlacement(user);
     await waitFor(() => expect(actions.placeInvestment).toHaveBeenCalledTimes(1));
@@ -368,12 +397,15 @@ describe("Investments — the funding account in view (679A)", () => {
   it("the dialog places from the account it was opened on, whatever the account becomes", async () => {
     const user = userEvent.setup();
     actions.placeInvestment.mockResolvedValue({ success: true });
-    const place = (accountId: string) => (
-      <InvestmentPageClient accountId={accountId} variant="place" investmentAccounts={[CALL]} />
+    const place = (account: PostingAccount) => (
+      <InvestmentPageClient account={account} variant="place" investmentAccounts={[CALL]} />
     );
-    const { rerender } = render(place("acc-a"));
+    const { rerender } = render(place(A));
     await user.click(screen.getByRole("button", { name: "Place Investment" }));
-    rerender(place("acc-b"));
+    rerender(place(B));
+    expect(await screen.findByTestId("place-investment-dialog")).toHaveTextContent(
+      "From: Main Trust · ••••7890"
+    );
 
     await fillAndSubmitPlacement(user);
     await waitFor(() => expect(actions.placeInvestment).toHaveBeenCalledTimes(1));
@@ -528,7 +560,7 @@ describe("Investments — the funding account in view (679A)", () => {
     // `investmentAccounts` of the Place dialog carries them since 648A (XC-2)
     for (const payload of [
       JSON.stringify(switcherProps.resolved),
-      JSON.stringify(tableProps.fundingLabels),
+      JSON.stringify(tableProps.fundingAccounts),
       JSON.stringify(placeProps.fundingAccounts),
     ]) {
       expect(payload).toContain("7890");

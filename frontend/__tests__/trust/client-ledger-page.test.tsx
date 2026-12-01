@@ -72,6 +72,10 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
       notes: null,
       createdAt: "2025-01-01T00:00:00Z",
       updatedAt: "2025-01-01T00:00:00Z",
+      investmentBasis: null,
+      section: "S86_2",
+      accountNumberLast4: "7890",
+      isDefault: true,
     },
   ]),
 }));
@@ -103,6 +107,8 @@ vi.mock("next/navigation", () => ({
     forward: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/org/acme/trust-accounting/client-ledgers/cust-1",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // ── Mock next/link ───────────────────────────────────────────────

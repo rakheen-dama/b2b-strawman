@@ -49,6 +49,7 @@ import {
   openClientFeeNotes,
   openFeeNote,
   randPattern,
+  switchTrustAccount,
 } from "../../helpers/legal-lifecycle";
 import {
   bankLine,
@@ -557,7 +558,7 @@ async function reconcile(
 ): Promise<void> {
   await page.goto(`${BASE}/trust-accounting/reconciliation/new`);
   await expect(page.getByTestId("step-select")).toBeVisible({ timeout: 30_000 });
-  await selectNativeOption(page.getByTestId("account-select"), o.account);
+  await switchTrustAccount(page, o.account);
   await page.getByTestId("period-end-input").fill(M.d(31));
   await page.getByTestId("step-next-btn").click();
 
@@ -722,7 +723,7 @@ async function completeAndLock(page: Page, creditorTotal: string): Promise<strin
   await expect(locked).toContainText(randIn(creditorTotal));
   await expect(locked).toContainText("agrees with the cashbook and the adjusted bank balance.");
   const href = await done.getByTestId("view-locked-list").getAttribute("href");
-  const listId = href?.match(/\/reconciliation\/lists\/([0-9a-f-]{36})$/)?.[1];
+  const listId = href?.match(/\/reconciliation\/lists\/([0-9a-f-]{36})(?:\?|$)/)?.[1];
   if (!listId) throw new Error(`no locked-list link on step 5 (href "${href}")`);
   return listId;
 }

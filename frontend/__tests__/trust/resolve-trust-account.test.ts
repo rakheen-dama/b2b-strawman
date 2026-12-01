@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveTrustAccount, type ResolvedTrustAccount } from "@/lib/trust/resolve-trust-account";
+import {
+  isBankingAccount,
+  resolveTrustAccount,
+  type ResolvedTrustAccount,
+} from "@/lib/trust/resolve-trust-account";
 import { A, B, I, S, X, trustAccount } from "../helpers/trust-accounts";
 
 // The server's order: the primary first, banking before investment, closed last
@@ -8,6 +12,17 @@ const UNKNOWN = "00000000-0000-4000-8000-000000000000";
 
 const view = (r: ResolvedTrustAccount) => [r.scope, r.account?.id ?? null, r.readOnly, r.notice];
 const ids = (r: ResolvedTrustAccount) => r.eligible.map((a) => a.id);
+
+describe("isBankingAccount (679B)", () => {
+  it("is every account but an investment one", () => {
+    expect(ACCOUNTS.filter(isBankingAccount).map((a) => a.id)).toEqual([
+      "acc-a",
+      "acc-b",
+      "acc-s",
+      "acc-x",
+    ]);
+  });
+});
 
 describe("resolveTrustAccount (679A, §20.6.2)", () => {
   it.each([["banking"], ["investment-funding"]] as const)(

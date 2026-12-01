@@ -24,6 +24,8 @@ vi.mock("next/navigation", () => ({
 
 import { InvestmentPageClient } from "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient";
 
+const MAIN_TRUST = { id: "acc-1", accountName: "Main Trust", accountNumberLast4: "7890" };
+
 function entry(overrides: Record<string, unknown> = {}) {
   return {
     id: "int-1",
@@ -46,7 +48,7 @@ function renderActions(props: Record<string, unknown> = {}) {
   return render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <InvestmentPageClient
-        accountId="acc-1"
+        account={MAIN_TRUST}
         variant="actions"
         investmentId="inv-1"
         investmentBalance={1000}

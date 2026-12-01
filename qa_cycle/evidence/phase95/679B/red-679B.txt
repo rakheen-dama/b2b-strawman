@@ -1,0 +1,494 @@
+679B — red run on unchanged product code (HEAD c16cadb38; only __tests__ changed)
+The wizard cases of reconciliation-accounts fail with "Invalid hook call": on HEAD `new/page.tsx` is a
+client page, so there is no server page to await. The dialog cases fail on the missing line (the
+dialogs take no `account`); vitest does not type-check.
+Moved after this run: the "item's dialog" refresh case, from other-creditors-accounts to
+dialog-account-line. Corrected after it: one expected href (param order), one heading query, a fresh
+SWR cache per wizard render.
+
+$ pnpm test __tests__/no-primary-fallback.test.ts __tests__/trust/dialog-account-line.test.tsx __tests__/trust/transactions-page-accounts.test.tsx __tests__/trust/client-ledgers-accounts.test.tsx __tests__/trust/other-creditors-accounts.test.tsx __tests__/trust/reconciliation-accounts.test.tsx __tests__/trust-dashboard.test.tsx __tests__/dashboard/trust-position-widget.test.tsx __tests__/trust/trust-account-chip-notice.test.tsx __tests__/trust/trust-account-switcher.test.tsx __tests__/trust/resolve-trust-account.test.ts __tests__/trust-transaction-filters.test.tsx
+
+== failing tests
+ ❯ __tests__/trust/resolve-trust-account.test.ts (22 tests | 1 failed) 12ms
+     × is every account but an investment one 6ms
+ ❯ __tests__/dashboard/trust-position-widget.test.tsx (10 tests | 1 failed) 70ms
+     × balanced: 'Balanced' badge, bank vs trust creditors, last reconciliation, pending approvals 35ms
+ ❯ __tests__/trust-transaction-filters.test.tsx (5 tests | 1 failed) 34ms
+     × a typed id is sent after half a second, and never after the filters are gone (679B) 8ms
+ ❯ __tests__/trust/trust-account-switcher.test.tsx (17 tests | 1 failed) 594ms
+     × hands the switcher confirmSwitch (679B) 61ms
+ ❯ __tests__/trust/trust-account-chip-notice.test.tsx (9 tests | 1 failed) 44ms
+     × wraps an unbroken name 5ms
+ ❯ __tests__/no-primary-fallback.test.ts (13 tests | 1 failed) 10ms
+     × no fallback outside the allow-list 5ms
+ ❯ __tests__/trust/client-ledgers-accounts.test.tsx (26 tests | 22 failed) 552ms
+     × opens on the default account, named 54ms
+     × ?account= reads that account's; the row opens the card on it 19ms
+     × account=foreign opens the default with a notice 13ms
+     × account=acc-i opens the default with a notice 10ms
+     × account=all opens the default with a notice 14ms
+     × a closed account: its ledgers, chip and notice 6ms
+     × the toggle, the pager and the search form keep the account and the closed toggle 13ms
+     × the search form names the account in view when the URL has none 7ms
+     × switching drops the page and keeps the search 60ms
+     × another account in view drops what was typed in the search box 19ms
+     × no open banking account: the empty state, nothing read 66ms
+     × hands the client components plain data and no full account number (HB-10) 9ms
+     × opens on the default account, named 9ms
+     × ?account= reads that account's card and history, and prints its statement 7ms
+     × the back link, the pills, the date filter and the pager keep the account 11ms
+     × account=foreign opens the default with a notice 8ms
+     × account=acc-i opens the default with a notice 9ms
+     × a closed account: its card and notice; Print Statement is a read and stays 11ms
+     × no open banking account: the header, the back link and the empty state, not a 404 86ms
+     × switching drops the page and keeps the filters 72ms
+     × another account in view clears the statement dates typed on the one before 17ms
+     × hands the client components plain data and no full account number (HB-10) 6ms
+ ❯ __tests__/trust/reconciliation-accounts.test.tsx (34 tests | 34 failed) 477ms
+     × opens on the default account, named 74ms
+     × ?account=acc-b reads that account's; every link carries it 21ms
+     × ?account=acc-i reads that account's; every link carries it 25ms
+     × account=foreign opens the default with a notice 26ms
+     × account=all opens the default with a notice 23ms
+     × a closed account: its history and notice, nothing to start (D-45) 18ms
+     × the open statements of every open account, labelled, and of no closed one 19ms
+     × switching drops the page 123ms
+     × no open account at all: the empty state, nothing read 78ms
+     × hands the client components plain data and no full account number (HB-10) 18ms
+     × opens on the default account; the switcher replaces the account select 8ms
+     × ?account=acc-b reconciles that account, from upload to review 1ms
+     × ?account=acc-i reconciles that account, from upload to review 0ms
+     × names the account in the record-from-statement dialog 0ms
+     × the section of the account in view decides whether investments are read 0ms
+     × Back, Done and the locked list carry the account 0ms
+     × step 1 with no statement switches without asking 0ms
+     × step 2 asks before a switch: no keeps it, yes switches 0ms
+     × step 3 asks before a switch: no keeps it, yes switches 0ms
+     × step 4 asks before a switch: no keeps it, yes switches 0ms
+     × back on step 1 with an uploaded statement still asks 0ms
+     × another account in view starts a fresh wizard: nothing of the one before 0ms
+     × a refresh, and the closed toggle, keep the wizard on its step 0ms
+     × account=foreign opens the default with a notice 0ms
+     × account=all opens the default with a notice 0ms
+     × a closed account: the notice and the way back, no wizard (D-45) 0ms
+     × no open account at all: the empty state 0ms
+     × the accounts cannot be read: the error card 0ms
+     × with one account there is nothing to switch to, and the chip still names it 0ms
+     × hands the wizard plain data and no full account number (HB-10) 0ms
+     × names its account and goes back to it, whatever ?account= says; no switcher 9ms
+     × marks a closed account's list 7ms
+     × the accounts cannot be read: the list's own name, the list still shown 6ms
+     × an expired session while reading the accounts goes to the re-login flow 17ms
+ ❯ __tests__/trust-dashboard.test.tsx (58 tests | 2 failed) 1242ms
+     × offers Record Transaction on acc-b, on that account 126ms
+     × wraps the account name in the balance hint 24ms
+ ❯ __tests__/trust/transactions-page-accounts.test.tsx (20 tests | 14 failed) 1219ms
+     × opens on the default account, named 94ms
+     × ?account= reads that account's rows, and its locked month 23ms
+     × account=foreign opens the default with a notice 33ms
+     × account=acc-i opens the default with a notice 26ms
+     × account=all opens the default with a notice 28ms
+     × a repeated account takes the first, and no link carries the list 45ms
+     × a closed account is read-only: its rows, a notice, no write even for an owner 16ms
+     × they name the account in view when the URL has none 43ms
+     × switching drops the page and highlight and keeps the filters 268ms
+     × another account in view drops a filter still being typed on the one before 28ms
+     × another account in view closes a dialog opened on the one before 148ms
+     × no open banking account: the empty state, nothing read, the toggle to closed history 218ms
+     × with one account there is nothing to switch to, and the chip still names it 20ms
+     × hands the client components plain data and no full account number (HB-10) 18ms
+ ❯ __tests__/trust/other-creditors-accounts.test.tsx (21 tests | 19 failed) 807ms
+     × opens on the default account, named 69ms
+     × ?account=acc-b reads that account's, an investment account's too 36ms
+     × ?account=acc-i reads that account's, an investment account's too 19ms
+     × account=foreign opens the default with a notice 31ms
+     × account=all opens the default with a notice 22ms
+     × with no banking account open, the first open account 28ms
+     × a closed account is read-only: no memo, no correction, no allocation, no payment 17ms
+     × empty lists invite a record only where one can be made 10ms
+     × both pagers and the year links carry the account and the closed toggle 30ms
+     × they name the account in view when the URL has none, never a repeated one 25ms
+     × switching drops both pages and keeps the year 118ms
+     × allocate-btn-ud-1's dialog names the account 58ms
+     × pay-to-fund-btn-ud-1's dialog names the account 36ms
+     × another account in view closes the dialog allocate-btn-ud-1 opened 59ms
+     × another account in view closes the dialog pay-to-fund-btn-ud-1 opened 37ms
+     × another account in view closes the dialog record-interest-memo-btn opened 39ms
+     × a refresh of the same account, read as a new object, keeps an item's dialog open 20ms
+     × no open account at all: the empty state, nothing read 108ms
+     × hands the client components plain data and no full account number (HB-10) 10ms
+ ❯ __tests__/trust/dialog-account-line.test.tsx (39 tests | 39 failed) 1169ms
+     × 'RecordDepositDialog' says 'Into' and the label, as text 78ms
+     × 'RecordPaymentDialog' says 'From' and the label, as text 36ms
+     × 'RecordTransferDialog' says 'On' and the label, as text 19ms
+     × 'RecordFeeTransferDialog' says 'From' and the label, as text 18ms
+     × 'RecordRefundDialog' says 'From' and the label, as text 25ms
+     × 'PlaceInvestmentDialog' says 'From' and the label, as text 42ms
+     × 'RecordFromStatementDialog' says 'On' and the label, as text 31ms
+     × 'AllocateUnidentifiedDialog' says 'On' and the label, as text 22ms
+     × 'PayToFundDialog' says 'From' and the label, as text 17ms
+     × 'WithdrawInvestmentDialog' says 'On' and the label, as text 24ms
+     × 'RecordDepositDialog' names the account alone when its number is too short 14ms
+     × 'RecordPaymentDialog' names the account alone when its number is too short 20ms
+     × 'RecordTransferDialog' names the account alone when its number is too short 20ms
+     × 'RecordFeeTransferDialog' names the account alone when its number is too short 14ms
+     × 'RecordRefundDialog' names the account alone when its number is too short 21ms
+     × 'PlaceInvestmentDialog' names the account alone when its number is too short 28ms
+     × 'RecordFromStatementDialog' names the account alone when its number is too short 18ms
+     × 'AllocateUnidentifiedDialog' names the account alone when its number is too short 21ms
+     × 'PayToFundDialog' names the account alone when its number is too short 13ms
+     × 'WithdrawInvestmentDialog' names the account alone when its number is too short 9ms
+     × 'RecordDepositDialog' posts to the account it names 36ms
+     × 'RecordPaymentDialog' posts to the account it names 31ms
+     × 'RecordTransferDialog' posts to the account it names 30ms
+     × 'RecordFeeTransferDialog' posts to the account it names 17ms
+     × 'RecordRefundDialog' posts to the account it names 39ms
+     × PlaceInvestmentDialog places from the account it names 85ms
+     × the ten are all of them: exactly these files render the line 90ms
+     × another account closes it 47ms
+     × a refresh of the same account keeps it open 40ms
+     × Record Payment names the page's account 34ms
+     × Record Transfer names the page's account 35ms
+     × Record Fee Transfer names the page's account 32ms
+     × Record Refund names the page's account 46ms
+     × Record Deposit names it 23ms
+     × Record Payment names it 20ms
+     × Fee Transfer names it 20ms
+     × another account after a revalidation closes an open dialog 19ms
+     × the same account after a revalidation keeps it open 26ms
+     × with no accounts list there is no account to name, so nothing is offered 9ms
+
+== first assertion line of each failure
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > no fallback outside the allow-list
+    AssertionError: expected [ …(12) ] to deeply equal []
+ FAIL  __tests__/trust-dashboard.test.tsx > TrustAccountingPage — the account in view (679A) > offers Record Transaction on acc-b, on that account
+    TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Record Transaction"
+ FAIL  __tests__/trust-dashboard.test.tsx > TrustAccountingPage — the account in view (679A) > wraps the account name in the balance hint
+    Error: expect(element).toHaveClass("wrap-anywhere")
+ FAIL  __tests__/trust-transaction-filters.test.tsx > F-646E-2 transaction filters reach the request > a typed id is sent after half a second, and never after the filters are gone (679B)
+    AssertionError: expected "vi.fn()" to be called 1 times, but got 2 times
+ FAIL  __tests__/dashboard/trust-position-widget.test.tsx > TrustPositionWidget > balanced: 'Balanced' badge, bank vs trust creditors, last reconciliation, pending approvals
+    Error: expect(element).toHaveAttribute("href", "/org/acme/trust-accounting/reconciliation?account=ta1") // element.getAttribute("href") === "/org/acme/trust-accounting/reconciliation?account=ta1"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > opens on the default account, named
+    AssertionError: expected [ [] ] to deeply equal [ [ { includeClosed: true } ] ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > ?account= reads that account's; the row opens the card on it
+    AssertionError: expected [ [ 'acc-a', …(1) ] ] to deeply equal [ [ 'acc-b', …(1) ] ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > account=foreign opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > account=acc-i opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > account=all opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > a closed account: its ledgers, chip and notice
+    AssertionError: expected [ 'acc-a' ] to deeply equal [ 'acc-x' ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > the toggle, the pager and the search form keep the account and the closed toggle
+    AssertionError: expected [ [ 'search', 'Mor' ] ] to deeply equal [ [ 'account', 'acc-b' ], …(2) ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > the search form names the account in view when the URL has none
+    AssertionError: expected [ [ 'nonZeroOnly', 'true' ], …(1) ] to deeply equal [ [ 'account', 'acc-a' ], …(2) ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > switching drops the page and keeps the search
+    TestingLibraryElementError: Unable to find an accessible element with the role "combobox" and name "Trust account"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > another account in view drops what was typed in the search box
+    Error: expect(element).toHaveValue()
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > no open banking account: the empty state, nothing read
+    TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "No open trust banking account"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > hands the client components plain data and no full account number (HB-10)
+    TypeError: Cannot convert undefined or null to object
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > opens on the default account, named
+    AssertionError: expected [ [] ] to deeply equal [ [ { includeClosed: true } ] ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > ?account= reads that account's card and history, and prints its statement
+    AssertionError: expected [ [ 'acc-a', 'cust-1' ] ] to deeply equal [ [ 'acc-b', 'cust-1' ] ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > the back link, the pills, the date filter and the pager keep the account
+    Error: expect(element).toHaveAttribute("href", "/org/acme/trust-accounting/client-ledgers?account=acc-b") // element.getAttribute("href") === "/org/acme/trust-accounting/client-ledgers?account=acc-b"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > account=acc-i opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > a closed account: its card and notice; Print Statement is a read and stays
+    AssertionError: expected [ [ 'acc-a', 'cust-1' ] ] to deeply equal [ [ 'acc-x', 'cust-1' ] ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > no open banking account: the header, the back link and the empty state, not a 404
+    TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Client ledger"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > switching drops the page and keeps the filters
+    TestingLibraryElementError: Unable to find an accessible element with the role "combobox" and name "Trust account"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > another account in view clears the statement dates typed on the one before
+    Error: expect(element).toHaveValue()
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > hands the client components plain data and no full account number (HB-10)
+    TypeError: Cannot convert undefined or null to object
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordDepositDialog' says 'Into' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordPaymentDialog' says 'From' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordTransferDialog' says 'On' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordFeeTransferDialog' says 'From' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordRefundDialog' says 'From' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'PlaceInvestmentDialog' says 'From' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordFromStatementDialog' says 'On' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'AllocateUnidentifiedDialog' says 'On' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'PayToFundDialog' says 'From' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'WithdrawInvestmentDialog' says 'On' and the label, as text
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordDepositDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordPaymentDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordTransferDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordFeeTransferDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordRefundDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'PlaceInvestmentDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordFromStatementDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'AllocateUnidentifiedDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'PayToFundDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'WithdrawInvestmentDialog' names the account alone when its number is too short
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordDepositDialog' posts to the account it names
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordPaymentDialog' posts to the account it names
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordTransferDialog' posts to the account it names
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordFeeTransferDialog' posts to the account it names
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > 'RecordRefundDialog' posts to the account it names
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > PlaceInvestmentDialog places from the account it names
+    AssertionError: expected undefined to be 'acc-b' // Object.is equality
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > every posting dialog names its account (679B, HB-2) > the ten are all of them: exactly these files render the line
+    AssertionError: expected [] to deeply equal [ …(10) ]
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TransactionActions: an open dialog stays on its account (D-69) > another account closes it
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TransactionActions: an open dialog stays on its account (D-69) > a refresh of the same account keeps it open
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TransactionActions: an open dialog stays on its account (D-69) > Record Payment names the page's account
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TransactionActions: an open dialog stays on its account (D-69) > Record Transfer names the page's account
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TransactionActions: an open dialog stays on its account (D-69) > Record Fee Transfer names the page's account
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TransactionActions: an open dialog stays on its account (D-69) > Record Refund names the page's account
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > Record Deposit names it
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > Record Payment names it
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > Fee Transfer names it
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > another account after a revalidation closes an open dialog
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > the same account after a revalidation keeps it open
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/dialog-account-line.test.tsx > TrustBalanceCard: quick actions are the named account's (A-14) > with no accounts list there is no account to name, so nothing is offered
+    Error: expect(element).not.toBeInTheDocument()
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > opens on the default account, named
+    AssertionError: expected [ [] ] to deeply equal [ [ { includeClosed: true } ] ]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > ?account=acc-b reads that account's, an investment account's too
+    AssertionError: expected [ [ 'acc-a' ] ] to deeply equal [ [ 'acc-b' ] ]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > ?account=acc-i reads that account's, an investment account's too
+    AssertionError: expected [ [ 'acc-a' ] ] to deeply equal [ [ 'acc-i' ] ]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > account=foreign opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > account=all opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > with no banking account open, the first open account
+    AssertionError: expected [ [ 'acc-x' ] ] to deeply equal [ [ 'acc-i' ] ]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > a closed account is read-only: no memo, no correction, no allocation, no payment
+    AssertionError: expected [ [ 'acc-a' ] ] to deeply equal [ [ 'acc-x' ] ]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > empty lists invite a record only where one can be made
+    AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > both pagers and the year links carry the account and the closed toggle
+    AssertionError: expected '/org/acme/trust-accounting/other-cred…' to be '/org/acme/trust-accounting/other-cred…' // Object.is equality
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > they name the account in view when the URL has none, never a repeated one
+    AssertionError: expected '/org/acme/trust-accounting/other-cred…' to be '/org/acme/trust-accounting/other-cred…' // Object.is equality
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > switching drops both pages and keeps the year
+    TestingLibraryElementError: Unable to find an accessible element with the role "combobox" and name "Trust account"
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > allocate-btn-ud-1's dialog names the account
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > pay-to-fund-btn-ud-1's dialog names the account
+    TestingLibraryElementError: Unable to find an element by: [data-testid="dialog-account-line"]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > another account in view closes the dialog allocate-btn-ud-1 opened
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-chip"]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > another account in view closes the dialog pay-to-fund-btn-ud-1 opened
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-chip"]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > another account in view closes the dialog record-interest-memo-btn opened
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-chip"]
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > a refresh of the same account, read as a new object, keeps an item's dialog open
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > no open account at all: the empty state, nothing read
+    TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "No open trust banking account"
+ FAIL  __tests__/trust/other-creditors-accounts.test.tsx > Other trust creditors — the account in view (679B) > hands the client components plain data and no full account number (HB-10)
+    TypeError: Cannot convert undefined or null to object
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > opens on the default account, named
+    AssertionError: expected [ [] ] to deeply equal [ [ { includeClosed: true } ] ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > ?account=acc-b reads that account's; every link carries it
+    AssertionError: expected [ 'acc-a' ] to deeply equal [ 'acc-b' ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > ?account=acc-i reads that account's; every link carries it
+    AssertionError: expected [ 'acc-a' ] to deeply equal [ 'acc-i' ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > account=all opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > a closed account: its history and notice, nothing to start (D-45)
+    AssertionError: expected [ 'acc-a' ] to deeply equal [ 'acc-x' ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > the open statements of every open account, labelled, and of no closed one
+    AssertionError: expected [ [ 'acc-a' ], [ 'acc-b' ], …(2) ] to deeply equal [ [ 'acc-a' ], [ 'acc-b' ], …(1) ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > switching drops the page
+    TestingLibraryElementError: Unable to find an accessible element with the role "combobox" and name "Trust account"
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > no open account at all: the empty state, nothing read
+    TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "No open trust banking account"
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Reconciliation history — the account in view (679B) > hands the client components plain data and no full account number (HB-10)
+    TypeError: Cannot convert undefined or null to object
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > opens on the default account; the switcher replaces the account select
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > ?account=acc-i reconciles that account, from upload to review
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > names the account in the record-from-statement dialog
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > the section of the account in view decides whether investments are read
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > Back, Done and the locked list carry the account
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 1 with no statement switches without asking
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 4 asks before a switch: no keeps it, yes switches
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > back on step 1 with an uploaded statement still asks
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > another account in view starts a fresh wizard: nothing of the one before
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > a refresh, and the closed toggle, keep the wizard on its step
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > account=all opens the default with a notice
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > a closed account: the notice and the way back, no wizard (D-45)
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > no open account at all: the empty state
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > the accounts cannot be read: the error card
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > with one account there is nothing to switch to, and the chip still names it
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > hands the wizard plain data and no full account number (HB-10)
+    Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Monthly list — the list's account (679B) > names its account and goes back to it, whatever ?account= says; no switcher
+    AssertionError: expected [] to deeply equal [ [ { includeClosed: true } ] ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Monthly list — the list's account (679B) > marks a closed account's list
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-chip"]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Monthly list — the list's account (679B) > the accounts cannot be read: the list's own name, the list still shown
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-chip"]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > Monthly list — the list's account (679B) > an expired session while reading the accounts goes to the re-login flow
+    AssertionError: promise resolved "{ container: <div>…(1)</div>, …(53) }" instead of rejecting
+ FAIL  __tests__/trust/resolve-trust-account.test.ts > isBankingAccount (679B) > is every account but an investment one
+    TypeError: undefined is not a function
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > opens on the default account, named
+    AssertionError: expected [ [] ] to deeply equal [ [ { includeClosed: true } ] ]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > ?account= reads that account's rows, and its locked month
+    AssertionError: expected [ [ 'acc-a', …(1) ] ] to deeply equal [ [ 'acc-b', ObjectContaining{…} ] ]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > account=foreign opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > account=acc-i opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > account=all opens the default with a notice
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-notice"]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a repeated account takes the first, and no link carries the list
+    AssertionError: expected [ 'acc-a' ] to deeply equal [ 'acc-b' ]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a closed account is read-only: its rows, a notice, no write even for an owner
+    AssertionError: expected [ 'acc-a' ] to deeply equal [ 'acc-x' ]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > they name the account in view when the URL has none
+    AssertionError: expected [ …(10) ] to deeply equal ArrayContaining{…}
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > switching drops the page and highlight and keeps the filters
+    TestingLibraryElementError: Unable to find an accessible element with the role "combobox" and name "Trust account"
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > another account in view drops a filter still being typed on the one before
+    AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > another account in view closes a dialog opened on the one before
+    Error: expect(element).toHaveTextContent()
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > no open banking account: the empty state, nothing read, the toggle to closed history
+    TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "No open trust banking account"
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > with one account there is nothing to switch to, and the chip still names it
+    TestingLibraryElementError: Unable to find an element by: [data-testid="trust-account-chip"]
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > hands the client components plain data and no full account number (HB-10)
+    TypeError: Cannot convert undefined or null to object
+ FAIL  __tests__/trust/trust-account-chip-notice.test.tsx > TrustAccountChip (679A) > wraps an unbroken name
+    Error: expect(element).toHaveClass("wrap-anywhere whitespace-normal")
+ FAIL  __tests__/trust/trust-account-switcher.test.tsx > TrustPageHeader (679A) > hands the switcher confirmSwitch (679B)
+    AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+== the scan
++   "app/(app)/org/[slug]/trust-accounting/client-ledgers/[clientId]/page.tsx:111: ?? accounts[0]",
++   "app/(app)/org/[slug]/trust-accounting/client-ledgers/[clientId]/page.tsx:111: isPrimary) ??",
++   "app/(app)/org/[slug]/trust-accounting/client-ledgers/page.tsx:67: ?? accounts[0]",
++   "app/(app)/org/[slug]/trust-accounting/client-ledgers/page.tsx:67: isPrimary) ??",
++   "app/(app)/org/[slug]/trust-accounting/other-creditors/page.tsx:97: ?? accounts[0]",
++   "app/(app)/org/[slug]/trust-accounting/other-creditors/page.tsx:97: isPrimary) ??",
++   "app/(app)/org/[slug]/trust-accounting/reconciliation/new/page.tsx:276: ?? accts[0]",
++   "app/(app)/org/[slug]/trust-accounting/reconciliation/new/page.tsx:276: isPrimary) ??",
++   "app/(app)/org/[slug]/trust-accounting/reconciliation/page.tsx:67: ?? accounts[0]",
++   "app/(app)/org/[slug]/trust-accounting/reconciliation/page.tsx:67: isPrimary) ??",
++   "app/(app)/org/[slug]/trust-accounting/transactions/page.tsx:114: ?? banking[0]",
++   "app/(app)/org/[slug]/trust-accounting/transactions/page.tsx:114: isPrimary) ??",
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 136 ⎯⎯⎯⎯⎯⎯
+ Test Files  12 failed (12)
+      Tests  136 failed | 138 passed (274)
+
+
+== review / OBS / CodeRabbit fixes (PR #1916): red on 9794c52d3's product code, the new and changed cases only
+$ pnpm test __tests__/no-primary-fallback.test.ts __tests__/trust/dialog-account-line.test.tsx __tests__/trust/client-ledgers-accounts.test.tsx __tests__/trust/reconciliation-accounts.test.tsx __tests__/trust/investments-page-accounts.test.tsx __tests__/trust/investments-data-table.test.tsx __tests__/trust-transaction-filters.test.tsx __tests__/trust/transactions-page-accounts.test.tsx
+exit 1 (the dialog completeness and the two reconciliation assertions of items 10 and 13 are test tightenings, green at once: see the mutations in gates.md)
+⎯⎯⎯⎯⎯⎯ Failed Tests 27 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.id === id) || accounts[0];
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.id === id) ?? accounts.at(0);
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.id === id) ||
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.isPrimary) || accts;
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a =
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.isPrimary)?.id ||
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.filter((x) => x.isPrimary)[0];
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts?.filter((x) => x.isPrimary)?.[0];
+AssertionError: expected [] to not deeply equal []
+ FAIL  __tests__/trust-transaction-filters.test.tsx > F-646E-2 transaction filters reach the request > leaving the field sends what was typed at once, and only once (679B)
+AssertionError: expected [] to deeply equal [ Array(1) ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > the accounts cannot be read: the controls keep the requested account (acc-b)
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > the accounts cannot be read: the controls keep the requested account (acc-b,acc-a)
+Error: expect(element).toHaveAttribute("href", "/org/acme/trust-accounting/client-ledgers?account=acc-b&closed=1&nonZeroOnly=true") // element.getAttribute("href") === "/org/acme/trust-accounting/client-ledgers?account=acc-b&closed=1&nonZeroOnly=true"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > a repeated closed param stays on in every link
+AssertionError: expected [ …(3) ] to deeply equal ArrayContaining{…}
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > a repeated closed param stays on in every link
+AssertionError: expected [ …(10) ] to deeply equal ArrayContaining{…}
+ FAIL  __tests__/trust/investments-page-accounts.test.tsx > Investments — the funding account in view (679A) > All banking accounts: Withdraw on an open account's investment, none on a closed one's
+AssertionError: expected [ 'Withdraw' ] to deeply equal []
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 2 asks before a switch: no keeps it, yes switches
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 3 asks before a switch: no keeps it, yes switches
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 4 asks before a switch: no keeps it, yes switches
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > an upload still running asks too, also from step 1, and no longer once it has failed
+AssertionError: expected [] to deeply equal [ Array(1) ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > the accounts cannot be read: the way back keeps the requested account (acc-b)
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > the accounts cannot be read: the way back keeps the requested account (acc-b,acc-a)
+Error: expect(element).toHaveAttribute("href", "/org/acme/trust-accounting/reconciliation?account=acc-b") // element.getAttribute("href") === "/org/acme/trust-accounting/reconciliation?account=acc-b"
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > an expired session while reading the accounts goes to the re-login flow
+AssertionError: promise resolved "{ container: <div>…(1)</div>, …(53) }" instead of rejecting
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a switch still loading is not undone by a Client ID typed just before it
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a switch still loading is not undone by a Matter ID typed just before it
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > no account in view: the client roster and the members are not read
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > an accounts read that failed: the client roster and the members are not read
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a repeated closed param stays on in every link
+AssertionError: expected [ …(10) ] to deeply equal ArrayContaining{…}
+      Tests  27 failed | 193 passed (220)
+
+## OBS round 2 G-1: four cases red on fe882bb0f's transaction-filters.tsx (2026-12-01)
+     × a switch of account that has started drops what is still being typed (679B) 5ms
+     × both ids typed within half a second are sent, together (679B) 4ms
+     × a date picked right after typing sends both, once (679B) 2ms
+     × a type chosen right after typing keeps the typed id (OBS G-1, 679B) 3ms
+      Tests  4 failed | 5 passed (9)

@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { RecordDepositDialog } from "./RecordDepositDialog";
 import { RecordPaymentDialog } from "./RecordPaymentDialog";
 import { RecordTransferDialog } from "./RecordTransferDialog";
@@ -17,19 +18,23 @@ import { RecordRefundDialog } from "./RecordRefundDialog";
 import type { TrustPickerCustomer } from "./TrustEntityPickers";
 
 interface TransactionActionsProps {
-  accountId: string;
+  /**
+   * The account every dialog here posts to. The page keys the component by it: another account
+   * closes an open dialog, it never re-targets one.
+   */
+  account: PostingAccount;
   slug: string;
   /**
    * Client roster for the embedded picker dialogs (Deposit / Payment /
    * Refund). Server-fetched by the parent page.
    */
   customers: TrustPickerCustomer[];
-  /** TrustAccount.lockedThrough of accountId (650D): the dialogs warn on a date on or before it. */
+  /** TrustAccount.lockedThrough of the account (650D): the dialogs warn on a date on or before it. */
   lockedThrough: string | null;
 }
 
 export function TransactionActions({
-  accountId,
+  account,
   slug,
   customers,
   lockedThrough,
@@ -61,7 +66,7 @@ export function TransactionActions({
       </DropdownMenu>
 
       <RecordDepositDialog
-        accountId={accountId}
+        account={account}
         slug={slug}
         open={depositOpen}
         onOpenChange={setDepositOpen}
@@ -69,26 +74,26 @@ export function TransactionActions({
         customers={customers}
       />
       <RecordPaymentDialog
-        accountId={accountId}
+        account={account}
         open={paymentOpen}
         onOpenChange={setPaymentOpen}
         lockedThrough={lockedThrough}
         customers={customers}
       />
       <RecordTransferDialog
-        accountId={accountId}
+        account={account}
         open={transferOpen}
         onOpenChange={setTransferOpen}
         lockedThrough={lockedThrough}
       />
       <RecordFeeTransferDialog
-        accountId={accountId}
+        account={account}
         open={feeTransferOpen}
         onOpenChange={setFeeTransferOpen}
         lockedThrough={lockedThrough}
       />
       <RecordRefundDialog
-        accountId={accountId}
+        account={account}
         open={refundOpen}
         onOpenChange={setRefundOpen}
         lockedThrough={lockedThrough}

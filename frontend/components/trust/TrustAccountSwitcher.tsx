@@ -17,6 +17,7 @@ import {
   trustAccountLabel,
   trustAccountTypeLabel,
 } from "@/lib/trust/account-label";
+import { announceAccountSwitch } from "@/lib/trust/account-switch-event";
 import type { ResolvedTrustAccount } from "@/lib/trust/resolve-trust-account";
 import {
   accountSwitchHref,
@@ -65,6 +66,7 @@ export function TrustAccountSwitcher({
   function switchTo(value: string) {
     if (!value || value === current) return;
     if (confirmSwitch && !confirmSwitch()) return;
+    announceAccountSwitch();
     router.replace(accountSwitchHref(pathname, searchParams, value, paramsToDrop), {
       scroll: false,
     });

@@ -134,6 +134,10 @@ const MAIN_TRUST_ACCOUNT = {
   createdAt: "2025-01-01T00:00:00Z",
   updatedAt: "2025-01-01T00:00:00Z",
   lockedThrough: null,
+  investmentBasis: null,
+  section: "S86_2",
+  accountNumberLast4: "7890",
+  isDefault: true,
 };
 
 // OBS-1001: dependent matter combobox calls fetchCustomerProjects via SWR.
@@ -172,6 +176,8 @@ vi.mock("next/navigation", () => ({
     forward: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/org/acme/trust-accounting/transactions",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // ── Mock next/link ───────────────────────────────────────────────
@@ -218,6 +224,8 @@ import { ApprovalBadge } from "@/components/trust/approval-badge";
 import { ReversalButton } from "@/components/trust/reversal-button";
 import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { unserializableProps } from "./helpers/rsc-props";
+
+const MAIN_TRUST = { id: "acc-1", accountName: "Main Trust", accountNumberLast4: "7890" };
 
 // ── Helpers ──────────────────────────────────────────────────────
 
@@ -286,6 +294,7 @@ describe("Trust Transactions", () => {
         accountName: "Call Account",
         accountType: "INVESTMENT",
         isPrimary: true,
+        isDefault: false,
       },
       { ...MAIN_TRUST_ACCOUNT, isPrimary: false },
     ]);
@@ -622,7 +631,7 @@ describe("Trust Transactions", () => {
 
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -680,7 +689,7 @@ describe("Trust Transactions", () => {
     mockRecordDeposit.mockClear();
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -718,7 +727,7 @@ describe("Trust Transactions", () => {
     mockRecordTransfer.mockClear();
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -753,7 +762,7 @@ describe("Trust Transactions", () => {
   it("transfer dialog scrolls at short viewport heights", () => {
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -771,7 +780,7 @@ describe("Trust Transactions", () => {
     mockRecordTransfer.mockResolvedValue({ success: true });
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -817,7 +826,7 @@ describe("Trust Transactions", () => {
   it("renders the customer combobox (not raw UUID inputs) (OBS-1001)", () => {
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -851,7 +860,7 @@ describe("Trust Transactions", () => {
   it("disables the matter trigger until a client is selected (OBS-1001)", () => {
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -1190,7 +1199,7 @@ describe("Trust Transactions", () => {
     mockRecordFeeTransfer.mockResolvedValue({ success: true });
     render(
       <RecordFeeTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -1242,7 +1251,7 @@ describe("Trust Transactions", () => {
     mockRecordDeposit.mockResolvedValue({ success: true });
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         slug="acme"
         open={true}
         onOpenChange={vi.fn()}
@@ -1292,7 +1301,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordDepositDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               slug="acme"
               open={true}
               onOpenChange={vi.fn()}
@@ -1307,7 +1316,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordPaymentDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               open={true}
               onOpenChange={vi.fn()}
               customers={[SIPHO]}
@@ -1321,7 +1330,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordRefundDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               open={true}
               onOpenChange={vi.fn()}
               customers={[SIPHO]}
@@ -1335,7 +1344,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordTransferDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               open={true}
               onOpenChange={vi.fn()}
               lockedThrough="2026-03-31"
@@ -1356,7 +1365,7 @@ describe("Trust Transactions", () => {
     // Fee transfer: a blank date means today, which is after the lock — no warning
     const fee = render(
       <RecordFeeTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough="2026-03-31"
@@ -1373,7 +1382,7 @@ describe("Trust Transactions", () => {
     // null: nothing is locked, so even an old date shows no warning
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -1473,7 +1482,7 @@ describe("Trust Transactions — page on PageHeader + server-paged DataTable (66
         pageIndex: 0,
         pageCount: 1,
         basePath: BASE,
-        query: { status: "APPROVED" },
+        query: { status: "APPROVED", account: "acc-1" },
         canApproveTrust: true,
         canManageTrust: true,
       })
@@ -1500,11 +1509,11 @@ describe("Trust Transactions — page on PageHeader + server-paged DataTable (66
     expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      `${BASE}?status=APPROVED&type=DEPOSIT&dateFrom=2026-01-01&page=0`
+      `${BASE}?status=APPROVED&type=DEPOSIT&dateFrom=2026-01-01&page=0&account=acc-1`
     );
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
-      `${BASE}?status=APPROVED&type=DEPOSIT&dateFrom=2026-01-01&page=2`
+      `${BASE}?status=APPROVED&type=DEPOSIT&dateFrom=2026-01-01&page=2&account=acc-1`
     );
     const pills = [
       ...within(screen.getByTestId("status-filters")).getAllByRole("link"),
@@ -1513,7 +1522,10 @@ describe("Trust Transactions — page on PageHeader + server-paged DataTable (66
     for (const pill of pills) expect(pill.getAttribute("href")).not.toContain("page=");
     expect(
       within(screen.getByTestId("status-filters")).getByText("Awaiting Approval")
-    ).toHaveAttribute("href", `${BASE}?status=AWAITING_APPROVAL&type=DEPOSIT&dateFrom=2026-01-01`);
+    ).toHaveAttribute(
+      "href",
+      `${BASE}?status=AWAITING_APPROVAL&type=DEPOSIT&dateFrom=2026-01-01&account=acc-1`
+    );
   });
 
   it("shows a member with view-only access no approval, reversal or record actions", async () => {
@@ -1569,7 +1581,7 @@ describe("Trust Transactions — page on PageHeader + server-paged DataTable (66
     await renderTransactionsPage();
 
     expect(
-      screen.getByRole("heading", { name: "No trust accounts have been set up yet." })
+      screen.getByRole("heading", { name: "No open trust banking account" })
     ).toBeInTheDocument();
     expect(screen.queryByTestId("status-filters")).not.toBeInTheDocument();
     expect(screen.queryByTestId("record-transaction-button")).not.toBeInTheDocument();

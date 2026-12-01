@@ -43,7 +43,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { daysBetween, todayInSA } from "@b2mash/shared/date";
 import { apiOk } from "../../helpers/api";
-import { BASE, openClient, openGroupedTab, selectNativeOption } from "../../helpers/legal-depth-ii";
+import { BASE, openClient, openGroupedTab } from "../../helpers/legal-depth-ii";
+import { switchTrustAccount } from "../../helpers/legal-lifecycle";
 import {
   bankLine,
   ddFor,
@@ -1074,10 +1075,7 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
     const before = await mailpitTotal();
     await alice.goto(`${BASE}/trust-accounting/reconciliation/new`);
     await expect(alice.getByTestId("step-select")).toBeVisible({ timeout: 30_000 });
-    await selectNativeOption(
-      alice.getByTestId("account-select"),
-      `${G.name} (${BANK} - ${G.number})`
-    );
+    await switchTrustAccount(alice, G.name);
     await alice.getByTestId("period-end-input").fill(m.d(31));
     await alice.getByTestId("step-next-btn").click();
     const upload = alice.getByTestId("bank-statement-upload");

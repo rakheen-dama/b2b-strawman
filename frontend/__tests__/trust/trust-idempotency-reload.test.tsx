@@ -22,6 +22,8 @@ import { createIdempotencyKeys, useIdempotencyKey } from "@/hooks/use-idempotenc
 import { RecordPaymentDialog } from "@/components/trust/RecordPaymentDialog";
 import { ReversalButton } from "@/components/trust/reversal-button";
 
+const MAIN_TRUST = { id: "acc-1", accountName: "Main Trust", accountNumberLast4: "7890" };
+
 const PAYMENT = {
   customerId: "client-1",
   projectId: "matter-1",
@@ -277,7 +279,7 @@ describe("the unsettled-submit hint (§1.5)", () => {
     await createIdempotencyKeys(sequentialKeys()).run(REQUEST, unknown);
     render(
       <RecordPaymentDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open
         onOpenChange={() => {}}
         customers={[]}
@@ -290,7 +292,7 @@ describe("the unsettled-submit hint (§1.5)", () => {
   it("shows no hint when nothing is unsettled", async () => {
     render(
       <RecordPaymentDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open
         onOpenChange={() => {}}
         customers={[]}

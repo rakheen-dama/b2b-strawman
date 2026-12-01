@@ -15,16 +15,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { trustAccountLabel } from "@/lib/trust/account-label";
-import type { TrustAccountOption } from "@/lib/trust/resolve-trust-account";
+import type { PostingAccount, TrustAccountOption } from "@/lib/trust/resolve-trust-account";
 import type { TrustAccount } from "@/lib/types/trust";
 
 interface InvestmentPageClientProps {
-  /** The funding trust banking account; null = the register shows all of them. */
-  accountId: string | null;
+  /**
+   * The funding trust banking account; null = the register shows all of them (`place`), or it is
+   * closed and nothing is withdrawn to it (`actions`).
+   */
+  account: PostingAccount | null;
   variant: "place" | "actions";
   /** The firm's investment accounts, for the Place Investment picker (648A). */
   investmentAccounts?: TrustAccount[];
-  /** `place` without an `accountId`: the open banking accounts to choose one from first. */
+  /** `place` without an `account`: the open banking accounts to choose one from first. */
   fundingAccounts?: TrustAccountOption[];
   investmentId?: string;
   /** What a withdrawal would return now (648A). */
@@ -47,7 +50,7 @@ interface InvestmentPageClientProps {
 }
 
 export function InvestmentPageClient({
-  accountId,
+  account,
   variant,
   investmentAccounts,
   fundingAccounts,
@@ -61,7 +64,7 @@ export function InvestmentPageClient({
 }: InvestmentPageClientProps) {
   const router = useRouter();
   // The account the Place dialog was opened on: it stays bound to it whatever the URL does next
-  const [place, setPlace] = useState<{ accountId: string; open: boolean } | null>(null);
+  const [place, setPlace] = useState<{ account: PostingAccount; open: boolean } | null>(null);
   const [interestOpen, setInterestOpen] = useState(false);
   const [entriesOpen, setEntriesOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
@@ -70,31 +73,34 @@ export function InvestmentPageClient({
     router.refresh();
   }
 
-  function openPlace(fundingAccountId: string) {
-    setPlace({ accountId: fundingAccountId, open: true });
+  function openPlace(fundingAccount: PostingAccount) {
+    setPlace({ account: fundingAccount, open: true });
   }
 
   /** Only the dialog that asks: a late answer for one account never closes another's dialog. */
   function setPlaceOpen(fundingAccountId: string, open: boolean) {
     setPlace((current) =>
-      current?.accountId === fundingAccountId ? { ...current, open } : current
+      current?.account.id === fundingAccountId ? { ...current, open } : current
     );
   }
 
   if (variant === "place") {
     return (
       <>
-        {accountId ? (
-          <Button onClick={() => openPlace(accountId)}>Place Investment</Button>
+        {account ? (
+          <Button onClick={() => openPlace(account)}>Place Investment</Button>
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button data-testid="place-investment-menu">Place Investment</Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              className="max-w-(--radix-dropdown-menu-content-available-width)"
+            >
               <DropdownMenuLabel>Trust account</DropdownMenuLabel>
               {(fundingAccounts ?? []).map((a) => (
-                <DropdownMenuItem key={a.id} onClick={() => openPlace(a.id)}>
+                <DropdownMenuItem key={a.id} className="wrap-anywhere" onClick={() => openPlace(a)}>
                   {trustAccountLabel(a)}
                 </DropdownMenuItem>
               ))}
@@ -103,11 +109,11 @@ export function InvestmentPageClient({
         )}
         {place && (
           <PlaceInvestmentDialog
-            key={place.accountId}
-            accountId={place.accountId}
+            key={place.account.id}
+            account={place.account}
             investmentAccounts={investmentAccounts ?? []}
             open={place.open}
-            onOpenChange={(open) => setPlaceOpen(place.accountId, open)}
+            onOpenChange={(open) => setPlaceOpen(place.account.id, open)}
             onSuccess={handleSuccess}
           />
         )}
@@ -129,9 +135,11 @@ export function InvestmentPageClient({
           Interest entries
         </Button>
       )}
-      <Button variant="outline" size="sm" onClick={() => setWithdrawOpen(true)}>
-        Withdraw
-      </Button>
+      {account && (
+        <Button variant="outline" size="sm" onClick={() => setWithdrawOpen(true)}>
+          Withdraw
+        </Button>
+      )}
       {investmentId && (
         <>
           {showInterest && (
@@ -154,15 +162,18 @@ export function InvestmentPageClient({
               onReversed={handleSuccess}
             />
           )}
-          <WithdrawInvestmentDialog
-            investmentId={investmentId}
-            balance={investmentBalance ?? 0}
-            depositDate={investmentDepositDate ?? ""}
-            currency={currency ?? "ZAR"}
-            open={withdrawOpen}
-            onOpenChange={setWithdrawOpen}
-            onSuccess={handleSuccess}
-          />
+          {account && (
+            <WithdrawInvestmentDialog
+              account={account}
+              investmentId={investmentId}
+              balance={investmentBalance ?? 0}
+              depositDate={investmentDepositDate ?? ""}
+              currency={currency ?? "ZAR"}
+              open={withdrawOpen}
+              onOpenChange={setWithdrawOpen}
+              onSuccess={handleSuccess}
+            />
+          )}
         </>
       )}
     </div>

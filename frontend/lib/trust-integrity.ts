@@ -6,6 +6,7 @@ import type {
   IntegritySeverity,
   TrustAccountType,
 } from "@/lib/types";
+import { isBankingAccount } from "@/lib/trust/resolve-trust-account";
 import { trustHref } from "@/lib/trust/trust-href";
 
 /**
@@ -71,7 +72,7 @@ export type FlaggedAccount = { id: string; accountType: TrustAccountType } | nul
 
 /** The flagged account for a screen that shows banking accounts only. */
 function bankingId(flagged: FlaggedAccount): string | null {
-  return flagged && flagged.accountType !== "INVESTMENT" ? flagged.id : null;
+  return flagged && isBankingAccount(flagged) ? flagged.id : null;
 }
 
 /**

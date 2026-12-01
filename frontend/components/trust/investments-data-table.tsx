@@ -9,8 +9,15 @@ import { defineColumns, type DataTableColumn } from "@/components/data-table/def
 import { InvestmentPageClient } from "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { buildPageHref } from "@/lib/page-href";
+import { trustAccountLabel } from "@/lib/trust/account-label";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { cn } from "@/lib/utils";
-import type { InvestmentBasis, TrustInvestment, TrustInvestmentStatus } from "@/lib/types/trust";
+import type {
+  InvestmentBasis,
+  TrustAccountStatus,
+  TrustInvestment,
+  TrustInvestmentStatus,
+} from "@/lib/types/trust";
 
 // -- Badge variant mapping ------------------------------------------------
 
@@ -95,6 +102,9 @@ function isMaturing(maturityDate: string | null, todayIso: string, daysAhead = 3
 
 // -- Table ----------------------------------------------------------------
 
+/** A row's funding account, and whether a withdrawal can still return to it. */
+export type FundingAccount = PostingAccount & { status: TrustAccountStatus };
+
 interface InvestmentsDataTableProps {
   /** The page the server sent (`investments.content`), passed through untouched. */
   rows: TrustInvestment[];
@@ -107,8 +117,10 @@ interface InvestmentsDataTableProps {
   basePath: string;
   /** Every string search param of the page; the pager keeps them all and sets `page`. */
   query: Record<string, string>;
-  /** "All banking accounts" (679A): account id → label; the Funding account column shows. */
-  fundingLabels?: Record<string, string>;
+  /** Account id → the funding account of a row, named in its Withdraw dialog (679B). */
+  fundingAccounts: Record<string, FundingAccount>;
+  /** "All banking accounts" (679A): the Funding account column shows. */
+  showFundingAccount: boolean;
   /** MANAGE_TRUST (or admin/owner): the Actions column shows. */
   canManageTrust: boolean;
   /** South African today (`todayInSA()`), computed once on the server (ADR-396). */
@@ -119,15 +131,36 @@ interface InvestmentsDataTableProps {
   empty: ReactNode;
 }
 
-const NO_LABELS: Readonly<Record<string, string>> = {};
+/** Read by the cells, not by the columns: each refresh sends the accounts in a new object. */
+const FundingAccountsContext = createContext<Readonly<Record<string, FundingAccount>>>({});
 
-/** Read by the cell, not by the columns: each refresh sends the labels in a new object. */
-const FundingLabelsContext = createContext(NO_LABELS);
+/** A row's funding account; its id alone when the accounts do not list it. */
+function useFundingAccount(id: string): PostingAccount & { status?: TrustAccountStatus } {
+  const accounts = useContext(FundingAccountsContext);
+  return accounts[id] ?? { id, accountName: "Trust account", accountNumberLast4: null };
+}
 
 function FundingAccountCell({ trustAccountId }: { trustAccountId: string }) {
-  const labels = useContext(FundingLabelsContext);
+  const account = useFundingAccount(trustAccountId);
+  return <span data-testid="investment-funding-cell">{trustAccountLabel(account)}</span>;
+}
+
+/** A held investment's actions; a withdrawal returns the money to its funding account, if open. */
+function RowActions({ inv, currency }: { inv: TrustInvestment; currency: string }) {
+  const account = useFundingAccount(inv.trustAccountId);
+  if (!WITHDRAWABLE.has(inv.status) || inv.awaitingApproval) return null;
   return (
-    <span data-testid="investment-funding-cell">{labels[trustAccountId] ?? "Trust account"}</span>
+    <InvestmentPageClient
+      account={account.status === "CLOSED" ? null : account}
+      variant="actions"
+      investmentId={inv.id}
+      investmentBalance={inv.balance}
+      investmentDepositDate={inv.depositDate}
+      investmentAccountId={inv.investmentAccountId}
+      canRecordInterest={inv.investmentBasis === "CLIENT_INSTRUCTION" && inv.status === "ACTIVE"}
+      showInterestEntries={inv.investmentBasis === "CLIENT_INSTRUCTION"}
+      currency={currency}
+    />
   );
 }
 
@@ -148,7 +181,8 @@ export function InvestmentsDataTable({
   pageCount,
   basePath,
   query,
-  fundingLabels,
+  fundingAccounts,
+  showFundingAccount,
   canManageTrust,
   todayIso,
   toolbar,
@@ -163,8 +197,6 @@ export function InvestmentsDataTable({
       ),
     [rows, todayIso]
   );
-
-  const showFunding = fundingLabels !== undefined;
 
   // Memoised: flexRender renders each cell function as a component, so a new column array would
   // remount every cell on each re-render.
@@ -186,7 +218,7 @@ export function InvestmentsDataTable({
           </div>
         ),
       },
-      ...(showFunding
+      ...(showFundingAccount
         ? [
             {
               id: "fundingAccount",
@@ -319,31 +351,13 @@ export function InvestmentsDataTable({
           headerClassName: cn(HEAD, STICKY_ACTIONS_CLASS),
           cellClassName: cn(CELL, STICKY_ACTIONS_CLASS, NARROW_ACTION_BUTTONS_CLASS),
         },
-        cell: ({ row }) => {
-          const inv = row.original;
-          if (!WITHDRAWABLE.has(inv.status) || inv.awaitingApproval) return null;
-          return (
-            <InvestmentPageClient
-              accountId={inv.trustAccountId}
-              variant="actions"
-              investmentId={inv.id}
-              investmentBalance={inv.balance}
-              investmentDepositDate={inv.depositDate}
-              investmentAccountId={inv.investmentAccountId}
-              canRecordInterest={
-                inv.investmentBasis === "CLIENT_INSTRUCTION" && inv.status === "ACTIVE"
-              }
-              showInterestEntries={inv.investmentBasis === "CLIENT_INSTRUCTION"}
-              currency={currency}
-            />
-          );
-        },
+        cell: ({ row }) => <RowActions inv={row.original} currency={currency} />,
       },
     ]);
-  }, [showFunding, canManageTrust, currency]);
+  }, [showFundingAccount, canManageTrust, currency]);
 
   return (
-    <FundingLabelsContext value={fundingLabels ?? NO_LABELS}>
+    <FundingAccountsContext value={fundingAccounts}>
       <div data-slot="investments-register" className={MATURITY_TINT_CLASS}>
         <DataTable
           columns={columns}
@@ -366,6 +380,6 @@ export function InvestmentsDataTable({
           tableTestId="investments-table"
         />
       </div>
-    </FundingLabelsContext>
+    </FundingAccountsContext>
   );
 }

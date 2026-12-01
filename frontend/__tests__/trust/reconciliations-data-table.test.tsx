@@ -85,7 +85,10 @@ function renderHistory(rows: TrustReconciliationResponse[], { pageIndex = 0, pag
       currency="ZAR"
       pageIndex={pageIndex}
       pageCount={pageCount}
+      slug="acme"
+      accountId="acc-1"
       basePath={BASE}
+      query={{ account: "acc-1", closed: "1" }}
       empty={<div data-testid="recon-empty">No reconciliations yet.</div>}
     />
   );
@@ -179,7 +182,7 @@ describe("ReconciliationsDataTable", () => {
     const done = screen.getByTestId("reconciliation-row-recon-done");
     expect(within(done).getByText("Balanced").closest("[data-slot=badge]")).toBeInTheDocument();
     const link = within(done).getByTestId("list-locked-recon-done");
-    expect(link).toHaveAttribute("href", `${BASE}/lists/list-1`);
+    expect(link).toHaveAttribute("href", `${BASE}/lists/list-1?account=acc-1`);
     expect(link).toHaveTextContent("List locked");
 
     const draft = screen.getByTestId("reconciliation-row-recon-draft");
@@ -191,27 +194,33 @@ describe("ReconciliationsDataTable", () => {
     expect(cells[6]).toHaveTextContent(/^---$/);
   });
 
-  it("pages with links that write only ?page=N (today's pageUrl)", () => {
+  it("pages with links that keep the query and set the page (679B)", () => {
     renderHistory([recon()], { pageIndex: 1, pageCount: 3 });
 
     expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      `${BASE}?page=0`
+      `${BASE}?account=acc-1&closed=1&page=0`
     );
-    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", `${BASE}?page=2`);
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
+      "href",
+      `${BASE}?account=acc-1&closed=1&page=2`
+    );
   });
 
   it("disables Previous on the first page and Next on the last", () => {
     const { unmount } = renderHistory([recon()], { pageIndex: 0, pageCount: 2 });
     expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
-    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", `${BASE}?page=1`);
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
+      "href",
+      `${BASE}?account=acc-1&closed=1&page=1`
+    );
     unmount();
 
     renderHistory([recon()], { pageIndex: 1, pageCount: 2 });
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      `${BASE}?page=0`
+      `${BASE}?account=acc-1&closed=1&page=0`
     );
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
   });
@@ -230,7 +239,7 @@ describe("ReconciliationsDataTable", () => {
 
 describe("OpenStatementsDataTable", () => {
   const rows: OpenStatementRow[] = [
-    { statement: statement(), accountName: "Mathebula & Partners Trust Account" },
+    { statement: statement(), accountLabel: "Mathebula & Partners Trust Account · ••••6789" },
   ];
 
   it("renders today's columns, the row testid and Discard for MANAGE_TRUST", () => {
@@ -253,7 +262,7 @@ describe("OpenStatementsDataTable", () => {
 
     const row = screen.getByTestId("open-statement-row-stmt-open");
     const cells = row.querySelectorAll("td");
-    expect(cells[0]).toHaveTextContent("Mathebula & Partners Trust Account");
+    expect(cells[0]).toHaveTextContent("Mathebula & Partners Trust Account · ••••6789");
     expect(cells[0].className).toContain("whitespace-normal");
     expect(cells[1]).toHaveTextContent("open-statement-2026-11.csv");
     expect(cells[1].className).toContain("[overflow-wrap:anywhere]");
@@ -285,7 +294,7 @@ describe("OpenStatementsDataTable", () => {
   it("has no pager (every open statement is listed)", () => {
     const many: OpenStatementRow[] = Array.from({ length: 30 }, (_, i) => ({
       statement: statement({ id: `stmt-${i}`, fileName: `file-${i}.csv` }),
-      accountName: "Main Trust",
+      accountLabel: "Main Trust",
     }));
     render(<OpenStatementsDataTable rows={many} canManageTrust={false} />);
 

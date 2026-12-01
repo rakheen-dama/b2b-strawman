@@ -179,9 +179,9 @@ describe("TrustBalanceCard — locked-month warning in its posting dialogs (650D
     expect(screen.getByTestId("locked-month-warning")).toHaveTextContent(LOCKED);
   });
 
-  it("a passed-in trustAccountId still renders the balance when the accounts list fails", () => {
-    // The accounts list only feeds lockedThrough for a named account: its failure must not
-    // blank the card (no warning is the fallback)
+  it("when the accounts list fails, the balance stays and no posting is offered (679B)", () => {
+    // The list names the account a dialog posts to: without it there is nothing to name, and the
+    // failure must not blank the card
     mockSwr([], { accountsFail: true });
 
     render(
@@ -192,8 +192,8 @@ describe("TrustBalanceCard — locked-month warning in its posting dialogs (650D
 
     expect(screen.getByTestId("trust-balance-primary")).toHaveTextContent(/3[\s ,]751[,.]34/);
     expect(screen.queryByText("Unable to load trust balance")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Record Deposit" }));
-    setDate(screen.getByLabelText("Transaction Date"), "2026-03-31");
-    expect(screen.queryByTestId("locked-month-warning")).not.toBeInTheDocument();
+    for (const name of ["Record Deposit", "Record Payment", "Fee Transfer"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
   });
 });

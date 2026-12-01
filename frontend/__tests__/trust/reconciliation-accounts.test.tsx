@@ -1,0 +1,737 @@
+import type React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { SWRConfig } from "swr";
+
+// Phase 95 679B: Trust › Reconciliation (history, wizard, monthly list) on the account in view
+// (kind `any`, FD-15); a closed account's screens are read-only (D-45).
+
+vi.mock("server-only", () => ({}));
+
+const actions = vi.hoisted(() => ({
+  fetchReconciliations: vi.fn(),
+  fetchBankStatements: vi.fn(),
+  fetchBankStatement: vi.fn(),
+  fetchMonthlyList: vi.fn(),
+  uploadBankStatement: vi.fn(),
+  autoMatch: vi.fn(),
+  createReconciliation: vi.fn(),
+  calculateReconciliation: vi.fn(),
+  completeReconciliation: vi.fn(),
+}));
+vi.mock("@/app/(app)/org/[slug]/trust-accounting/reconciliation/actions", () => ({
+  ...actions,
+  manualMatch: vi.fn(),
+  unmatch: vi.fn(),
+  excludeLine: vi.fn(),
+  recordFromStatement: vi.fn(),
+  discardBankStatement: vi.fn(),
+}));
+
+const mockFetchTrustAccounts = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
+  fetchTrustAccounts: (...args: unknown[]) => mockFetchTrustAccounts(...args),
+  fetchTrustTransactionTypes: vi.fn().mockResolvedValue([]),
+}));
+const mockFetchTransactions = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(app)/org/[slug]/trust-accounting/transactions/actions", () => ({
+  fetchTransactions: (...args: unknown[]) => mockFetchTransactions(...args),
+}));
+const mockFetchInvestments = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(app)/org/[slug]/trust-accounting/investments/actions", () => ({
+  fetchInterestEligibleInvestments: (...args: unknown[]) => mockFetchInvestments(...args),
+}));
+
+vi.mock("@/lib/api/settings", () => ({
+  getOrgSettings: vi.fn().mockResolvedValue({
+    enabledModules: ["trust_accounting"],
+    defaultCurrency: "ZAR",
+  }),
+}));
+vi.mock("@/lib/api/capabilities", () => ({
+  fetchMyCapabilities: vi.fn().mockResolvedValue({
+    capabilities: [],
+    isAdmin: false,
+    isOwner: true,
+  }),
+}));
+const mockRethrow = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/auth/expiry-server", () => ({
+  rethrowOnExpiredSession: (...args: unknown[]) => mockRethrow(...args),
+}));
+
+const nav = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+  pathname: "",
+  params: new URLSearchParams(),
+}));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  useRouter: () => ({ push: nav.push, refresh: vi.fn(), replace: nav.replace, prefetch: vi.fn() }),
+  usePathname: () => nav.pathname,
+  useSearchParams: () => nav.params,
+}));
+
+// The client components the server pages feed (RSC boundary): captured, still rendered
+const clientProps = vi.hoisted(() => ({
+  switcher: [] as Record<string, unknown>[],
+  history: [] as Record<string, unknown>[],
+  statements: [] as Record<string, unknown>[],
+  wizard: [] as Record<string, unknown>[],
+}));
+vi.mock("@/components/trust/TrustAccountSwitcher", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/trust/TrustAccountSwitcher")>();
+  return {
+    ...actual,
+    TrustAccountSwitcher: (props: React.ComponentProps<typeof actual.TrustAccountSwitcher>) => {
+      clientProps.switcher.push(props as unknown as Record<string, unknown>);
+      return <actual.TrustAccountSwitcher {...props} />;
+    },
+  };
+});
+vi.mock("@/components/trust/reconciliations-data-table", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/components/trust/reconciliations-data-table")>();
+  return {
+    ...actual,
+    ReconciliationsDataTable: (
+      props: React.ComponentProps<typeof actual.ReconciliationsDataTable>
+    ) => {
+      clientProps.history.push(props as unknown as Record<string, unknown>);
+      return <actual.ReconciliationsDataTable {...props} />;
+    },
+    OpenStatementsDataTable: (
+      props: React.ComponentProps<typeof actual.OpenStatementsDataTable>
+    ) => {
+      clientProps.statements.push(props as unknown as Record<string, unknown>);
+      return <actual.OpenStatementsDataTable {...props} />;
+    },
+  };
+});
+vi.mock(
+  "@/app/(app)/org/[slug]/trust-accounting/reconciliation/new/ReconciliationWizard",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("@/app/(app)/org/[slug]/trust-accounting/reconciliation/new/ReconciliationWizard")
+      >();
+    return {
+      ...actual,
+      ReconciliationWizard: (props: React.ComponentProps<typeof actual.ReconciliationWizard>) => {
+        clientProps.wizard.push(props as unknown as Record<string, unknown>);
+        return <actual.ReconciliationWizard {...props} />;
+      },
+    };
+  }
+);
+
+import ReconciliationListPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/page";
+import NewReconciliationPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/new/page";
+import MonthlyListPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/lists/[listId]/page";
+import { unserializableProps } from "../helpers/rsc-props";
+import { A, B, I, X } from "../helpers/trust-accounts";
+
+const LIST = "/org/acme/trust-accounting/reconciliation";
+const NEW = `${LIST}/new`;
+const FALLBACK = /^That trust account isn't available here\. Showing Main Trust · ••••7890\.$/;
+const CLOSED = /^Old Trust · ••••5555 is closed\. Its history is read-only\.$/;
+const SWITCH_CONFIRMATION =
+  "Switch to another trust account? You leave this reconciliation before it is complete. Anything already imported, matched or recorded stays on its own account.";
+
+const recon = (overrides: Record<string, unknown> = {}) => ({
+  id: "recon-1",
+  trustAccountId: "acc-b",
+  periodEnd: "2026-10-31",
+  bankStatementId: "stmt-1",
+  bankBalance: 100,
+  outstandingDeposits: 0,
+  outstandingPayments: 0,
+  adjustedBankBalance: 100,
+  cashbookBalance: 100,
+  clientLedgerTotal: 100,
+  creditorBreakdown: {
+    clientLedgers: 100,
+    investmentCreditors: 0,
+    fundInterestAndCharges: 0,
+    unidentifiedDeposits: 0,
+    otherNonClient: 0,
+    interAccount: 0,
+    total: 100,
+  },
+  bankToCashbookDifference: 0,
+  cashbookToCreditorsDifference: 0,
+  difference: 0,
+  excludedLinesTotal: 0,
+  unresolvedLineCount: 0,
+  isBalanced: true,
+  integrityFlags: [],
+  status: "COMPLETED",
+  completedBy: "member-1",
+  completedAt: "2026-11-02T14:00:00Z",
+  monthlyListId: "list-1",
+  notes: null,
+  createdAt: "2026-11-01T00:00:00Z",
+  updatedAt: "2026-11-02T14:00:00Z",
+  ...overrides,
+});
+
+const line = (overrides: Record<string, unknown> = {}) => ({
+  id: "line-1",
+  lineNumber: 1,
+  transactionDate: "2026-10-20",
+  description: "BANK CREDIT",
+  reference: "R-1",
+  amount: 100,
+  runningBalance: 100,
+  matchStatus: "UNMATCHED",
+  trustTransactionId: null,
+  matchConfidence: null,
+  classification: null,
+  classificationLabel: null,
+  suggestedClassification: null,
+  createdTransactionIds: [],
+  ...overrides,
+});
+
+const statement = (id: string, overrides: Record<string, unknown> = {}) => ({
+  id,
+  trustAccountId: "acc-a",
+  periodStart: "2026-10-01",
+  periodEnd: "2026-10-31",
+  openingBalance: 0,
+  closingBalance: 100,
+  fileName: `${id}.csv`,
+  format: "CSV",
+  lineCount: 1,
+  matchedCount: 0,
+  status: "IMPORTED",
+  importedBy: "member-1",
+  createdAt: "2026-11-01T00:00:00Z",
+  updatedAt: "2026-11-01T00:00:00Z",
+  lines: [line()],
+  ...overrides,
+});
+
+type Search = Record<string, string | string[]>;
+
+function at(pathname: string, search: Search) {
+  nav.pathname = pathname;
+  nav.params = new URLSearchParams(
+    Object.entries(search).flatMap(([key, value]) => [value].flat().map((v) => [key, v]))
+  );
+  return Promise.resolve(search as Record<string, string>);
+}
+const params = Promise.resolve({ slug: "acme" });
+const listElement = (search: Search = {}) =>
+  ReconciliationListPage({ params, searchParams: at(LIST, search) });
+const newElement = (search: Search = {}) =>
+  NewReconciliationPage({ params, searchParams: at(NEW, search) });
+const renderList = async (search: Search = {}) => render(await listElement(search));
+// Its own SWR cache: another test's answer must not stand in for a read
+const FreshSWR = ({ children }: { children: React.ReactNode }) => (
+  <SWRConfig value={{ provider: () => new Map() }}>{children}</SWRConfig>
+);
+const renderNew = async (search: Search = {}) =>
+  render(await newElement(search), { wrapper: FreshSWR });
+
+const chip = () => screen.getByTestId("trust-account-chip");
+
+async function switchTo(name: RegExp) {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("combobox", { name: "Trust account" }));
+  await user.click(await screen.findByRole("option", { name }));
+}
+
+function expectNoFullNumber(props: unknown) {
+  const payload = JSON.stringify(props);
+  expect(payload).not.toContain('accountNumber"');
+  for (const { accountNumber } of [A, B, I, X]) expect(payload).not.toContain(accountNumber);
+}
+
+beforeEach(() => {
+  mockFetchTrustAccounts.mockResolvedValue([A, B, I, X]);
+  mockFetchTransactions.mockResolvedValue({
+    content: [],
+    totalElements: 0,
+    totalPages: 0,
+    pageSize: 1000,
+    pageNumber: 0,
+  });
+  mockFetchInvestments.mockResolvedValue([]);
+  // Each account has its own reconciliation and locked list
+  actions.fetchReconciliations.mockImplementation(async (id: string) => ({
+    content: [recon({ id: `recon-${id}`, trustAccountId: id, monthlyListId: `list-${id}` })],
+    totalElements: 41,
+    totalPages: 3,
+    pageSize: 20,
+    pageNumber: 0,
+  }));
+  actions.fetchBankStatements.mockImplementation(async (id: string) => [statement(`stmt-${id}`)]);
+  actions.fetchBankStatement.mockResolvedValue(statement("stmt-1"));
+  actions.uploadBankStatement.mockResolvedValue({ success: true, data: statement("stmt-1") });
+  actions.autoMatch.mockResolvedValue({
+    success: true,
+    data: { totalLines: 1, autoMatched: 0, alreadyMatched: 0, unmatched: 1 },
+  });
+  const draft = recon({ status: "DRAFT", isBalanced: false, unresolvedLineCount: 1 });
+  actions.createReconciliation.mockResolvedValue({ success: true, data: draft });
+  actions.calculateReconciliation.mockResolvedValue({ success: true, data: draft });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  mockRethrow.mockReset();
+  for (const props of Object.values(clientProps)) props.length = 0;
+  nav.params = new URLSearchParams();
+});
+
+describe("Reconciliation history — the account in view (679B)", () => {
+  const readAccounts = () => actions.fetchReconciliations.mock.calls.map((call) => call[0]);
+
+  it("opens on the default account, named", async () => {
+    await renderList();
+    expect(mockFetchTrustAccounts.mock.calls).toEqual([[{ includeClosed: true }]]);
+    expect(readAccounts()).toEqual(["acc-a"]);
+    expect(chip()).toHaveTextContent(/^Main Trust · ••••7890$/);
+    expect(screen.getByTestId("new-reconciliation-btn")).toHaveAttribute(
+      "href",
+      `${NEW}?account=acc-a`
+    );
+  });
+
+  it.each([
+    ["acc-b", "Second Trust · ••••2222"],
+    ["acc-i", "Fixed Deposit · ••••4444"],
+  ])("?account=%s reads that account's; every link carries it", async (account, label) => {
+    await renderList({ account, closed: "1" });
+
+    expect(readAccounts()).toEqual([account]);
+    expect(chip().textContent).toBe(label);
+    expect(screen.queryByTestId("trust-account-notice")).not.toBeInTheDocument();
+    expect(screen.getByTestId("new-reconciliation-btn")).toHaveAttribute(
+      "href",
+      `${NEW}?account=${account}`
+    );
+    expect(screen.getByTestId(`list-locked-recon-${account}`)).toHaveAttribute(
+      "href",
+      `${LIST}/lists/list-${account}?account=${account}`
+    );
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
+      "href",
+      `${LIST}?account=${account}&closed=1&page=1`
+    );
+  });
+
+  it.each([["foreign"], ["all"]])("account=%s opens the default with a notice", async (account) => {
+    await renderList({ account });
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(FALLBACK);
+    expect(readAccounts()).toEqual(["acc-a"]);
+  });
+
+  it("a closed account: its history and notice, nothing to start (D-45)", async () => {
+    actions.fetchReconciliations.mockResolvedValue({
+      content: [],
+      totalElements: 0,
+      totalPages: 0,
+      pageSize: 20,
+      pageNumber: 0,
+    });
+    await renderList({ account: "acc-x" });
+
+    expect(readAccounts()).toEqual(["acc-x"]);
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(CLOSED);
+    expect(screen.queryByTestId("new-reconciliation-btn")).not.toBeInTheDocument();
+    expect(screen.getByText("No reconciliations yet.")).toBeInTheDocument();
+  });
+
+  it("the open statements of every open account, labelled, and of no closed one", async () => {
+    await renderList({ account: "acc-b" });
+
+    expect(actions.fetchBankStatements.mock.calls).toEqual([["acc-a"], ["acc-b"], ["acc-i"]]);
+    for (const [id, label] of [
+      ["acc-a", "Main Trust · ••••7890"],
+      ["acc-b", "Second Trust · ••••2222"],
+      ["acc-i", "Fixed Deposit · ••••4444"],
+    ]) {
+      const row = screen.getByTestId(`open-statement-row-stmt-${id}`);
+      expect(within(row).getByText(label)).toBeInTheDocument();
+    }
+    expect(screen.queryByTestId("open-statement-row-stmt-acc-x")).not.toBeInTheDocument();
+  });
+
+  it("switching drops the page", async () => {
+    await renderList({ page: "2", closed: "1" });
+    await switchTo(/Fixed Deposit/);
+    expect(nav.replace.mock.calls).toEqual([[`${LIST}?closed=1&account=acc-i`, { scroll: false }]]);
+  });
+
+  it("no open account at all: the empty state, nothing read", async () => {
+    mockFetchTrustAccounts.mockResolvedValue([X]);
+    await renderList();
+    expect(
+      screen.getByRole("heading", { name: "No open trust banking account" })
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("new-reconciliation-btn")).not.toBeInTheDocument();
+    expect(actions.fetchReconciliations).not.toHaveBeenCalled();
+    expect(actions.fetchBankStatements).not.toHaveBeenCalled();
+  });
+
+  it("hands the client components plain data and no full account number (HB-10)", async () => {
+    await renderList({ account: "acc-b", closed: "1" });
+    for (const props of [
+      clientProps.switcher[0],
+      clientProps.history[0],
+      clientProps.statements[0],
+    ]) {
+      expect(unserializableProps(props, new Set(["empty"]))).toEqual([]);
+      expectNoFullNumber({ ...props, empty: undefined });
+    }
+  });
+});
+
+describe("New Reconciliation — the account in view (679B)", () => {
+  const csv = () => new File(["csv"], "october.csv", { type: "text/csv" });
+
+  async function toUpload() {
+    fireEvent.change(screen.getByTestId("period-end-input"), { target: { value: "2026-10-31" } });
+    fireEvent.click(screen.getByTestId("step-next-btn"));
+    return screen.findByTestId("file-input");
+  }
+
+  async function toAutoMatch() {
+    fireEvent.change(await toUpload(), { target: { files: [csv()] } });
+    await waitFor(() => expect(screen.getByTestId("step-next-btn")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("step-next-btn"));
+    return screen.findByTestId("auto-match-btn");
+  }
+
+  async function toReview() {
+    fireEvent.click(await toAutoMatch());
+    expect(await screen.findByText("Auto-matched 0 lines")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("step-next-btn"));
+    return screen.findByTestId("reconciliation-split-pane");
+  }
+
+  function stubConfirm(answer: boolean) {
+    const confirm = vi.fn(() => answer);
+    vi.stubGlobal("confirm", confirm);
+    return confirm;
+  }
+
+  it("opens on the default account; the switcher replaces the account select", async () => {
+    await renderNew();
+    expect(mockFetchTrustAccounts.mock.calls).toEqual([[{ includeClosed: true }]]);
+    expect(chip()).toHaveTextContent(/^Main Trust · ••••7890$/);
+    expect(screen.queryByTestId("account-select")).not.toBeInTheDocument();
+    expect(screen.getByTestId("trust-account-switcher")).toBeInTheDocument();
+    expect(screen.getByTestId("step-select")).toBeInTheDocument();
+    expect(screen.getByTestId("step-next-btn")).toBeDisabled();
+  });
+
+  it.each([
+    ["acc-b", "Second Trust · ••••2222"],
+    ["acc-i", "Fixed Deposit · ••••4444"],
+  ])("?account=%s reconciles that account, from upload to review", async (account, label) => {
+    await renderNew({ account });
+    expect(chip().textContent).toBe(label);
+    await toReview();
+
+    expect(actions.uploadBankStatement.mock.calls[0][0]).toBe(account);
+    expect(new Set(mockFetchTransactions.mock.calls.map((call) => call[0]))).toEqual(
+      new Set([account])
+    );
+    expect(actions.createReconciliation.mock.calls[0][0]).toBe(account);
+  });
+
+  it("names the account in the record-from-statement dialog", async () => {
+    await renderNew({ account: "acc-b" });
+    await toReview();
+    fireEvent.click(screen.getByTestId("bank-line-line-1"));
+    fireEvent.click(await screen.findByTestId("record-btn-line-1"));
+    const dialog = await screen.findByTestId("record-from-statement-dialog");
+    expect(within(dialog).getByTestId("dialog-account-line").textContent).toBe(
+      "On: Second Trust · ••••2222"
+    );
+  });
+
+  it("the section of the account in view decides whether investments are read", async () => {
+    await renderNew({ account: "acc-i" });
+    await waitFor(() => expect(mockFetchInvestments).toHaveBeenCalledWith("acc-i"));
+    cleanup();
+    mockFetchInvestments.mockClear();
+    await renderNew({ account: "acc-b" });
+    expect(mockFetchInvestments).not.toHaveBeenCalled();
+  });
+
+  it("Back, Done and the locked list carry the account", async () => {
+    const balanced = recon({ status: "DRAFT", isBalanced: true });
+    const matched = statement("stmt-1", {
+      lines: [line({ matchStatus: "AUTO_MATCHED", trustTransactionId: "tx-1" })],
+    });
+    actions.fetchBankStatement.mockResolvedValue(matched);
+    actions.calculateReconciliation.mockResolvedValue({ success: true, data: balanced });
+    actions.completeReconciliation.mockResolvedValue({ success: true, data: recon() });
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByRole("button", { name: "Back to Reconciliation" }));
+    expect(nav.push).toHaveBeenLastCalledWith(`${LIST}?account=acc-b`);
+
+    await toReview();
+    fireEvent.click(screen.getByTestId("complete-reconciliation-btn"));
+    expect(await screen.findByTestId("view-locked-list")).toHaveAttribute(
+      "href",
+      `${LIST}/lists/list-1?account=acc-b`
+    );
+    nav.push.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(nav.push.mock.calls).toEqual([[`${LIST}?account=acc-b`]]);
+
+    // Complete: nothing to lose, so nothing to ask
+    const confirm = stubConfirm(false);
+    await switchTo(/Main Trust/);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(nav.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it("step 1 with no statement switches without asking", async () => {
+    const confirm = stubConfirm(false);
+    await renderNew({ account: "acc-a" });
+    fireEvent.change(screen.getByTestId("period-end-input"), { target: { value: "2026-10-31" } });
+    await switchTo(/Second Trust/);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(nav.replace).toHaveBeenCalledWith(`${NEW}?account=acc-b`, { scroll: false });
+  });
+
+  it.each([
+    ["2", toUpload],
+    ["3", toAutoMatch],
+    ["4", toReview],
+  ])("step %s asks before a switch: no keeps it, yes switches", async (_step, advance) => {
+    await renderNew({ account: "acc-a" });
+    await advance();
+
+    const confirm = stubConfirm(false);
+    await switchTo(/Second Trust/);
+    expect(confirm.mock.calls).toEqual([[SWITCH_CONFIRMATION]]);
+    expect(nav.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole("combobox", { name: "Trust account" })).toHaveTextContent("Main Trust");
+
+    stubConfirm(true);
+    await switchTo(/Second Trust/);
+    expect(nav.replace.mock.calls).toEqual([[`${NEW}?account=acc-b`, { scroll: false }]]);
+  });
+
+  it("back on step 1 with an uploaded statement still asks", async () => {
+    await renderNew({ account: "acc-a" });
+    fireEvent.change(await toUpload(), { target: { files: [csv()] } });
+    await waitFor(() => expect(screen.getByTestId("step-next-btn")).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByTestId("step-select")).toBeInTheDocument();
+    const confirm = stubConfirm(false);
+    await switchTo(/Second Trust/);
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("an upload still running asks too, also from step 1, and no longer once it has failed", async () => {
+    let answer: (result: { success: boolean; error: string }) => void = () => {};
+    actions.uploadBankStatement.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+    );
+    await renderNew({ account: "acc-a" });
+    fireEvent.change(await toUpload(), { target: { files: [csv()] } });
+    await waitFor(() => expect(actions.uploadBankStatement).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByTestId("step-select")).toBeInTheDocument();
+
+    const confirm = stubConfirm(false);
+    await switchTo(/Second Trust/);
+    expect(confirm.mock.calls).toEqual([[SWITCH_CONFIRMATION]]);
+    expect(nav.replace).not.toHaveBeenCalled();
+
+    await act(async () => answer({ success: false, error: "refused" }));
+    await switchTo(/Second Trust/);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(nav.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it("another account in view starts a fresh wizard: nothing of the one before", async () => {
+    const { rerender } = await renderNew({ account: "acc-a" });
+    await toAutoMatch();
+
+    rerender(await newElement({ account: "acc-b" }));
+    expect(chip()).toHaveTextContent("Second Trust");
+    expect(screen.getByTestId("step-select")).toBeInTheDocument();
+    expect(screen.getByTestId("period-end-input")).toHaveValue("");
+
+    fireEvent.change(await toUpload(), { target: { files: [csv()] } });
+    await waitFor(() => expect(actions.uploadBankStatement).toHaveBeenCalledTimes(2));
+    // B's upload names no statement of A as the one it replaces
+    expect(actions.uploadBankStatement.mock.calls[1].slice(0, 1)).toEqual(["acc-b"]);
+    expect(actions.uploadBankStatement.mock.calls[1][2]).toBeUndefined();
+  });
+
+  it("a refresh, and the closed toggle, keep the wizard on its step", async () => {
+    const { rerender } = await renderNew({ account: "acc-a" });
+    await toAutoMatch();
+    rerender(await newElement({ account: "acc-a" }));
+    expect(screen.getByTestId("auto-match-btn")).toBeInTheDocument();
+    rerender(await newElement({ account: "acc-a", closed: "1" }));
+    expect(screen.getByTestId("auto-match-btn")).toBeInTheDocument();
+  });
+
+  it.each([["foreign"], ["all"]])("account=%s opens the default with a notice", async (account) => {
+    await renderNew({ account });
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(FALLBACK);
+    expect(chip()).toHaveTextContent("Main Trust");
+  });
+
+  it("a closed account: the notice and the way back, no wizard (D-45)", async () => {
+    await renderNew({ account: "acc-x" });
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(CLOSED);
+    expect(within(chip()).getByText("Closed")).toBeInTheDocument();
+    expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("step-indicator")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to Reconciliation" })).toHaveAttribute(
+      "href",
+      `${LIST}?account=acc-x`
+    );
+  });
+
+  it("no open account at all: the empty state", async () => {
+    mockFetchTrustAccounts.mockResolvedValue([X]);
+    await renderNew();
+    expect(
+      screen.getByRole("heading", { name: "No open trust banking account" })
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+  });
+
+  it("the accounts cannot be read: the error card", async () => {
+    mockFetchTrustAccounts.mockRejectedValue(new Error("boom"));
+    await renderNew();
+    expect(
+      screen.getByText("Failed to load trust accounts. Please try again.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No open trust banking account")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+  });
+
+  it.each([["acc-b"], [["acc-b", "acc-a"]]])(
+    "the accounts cannot be read: the way back keeps the requested account (%s)",
+    async (account) => {
+      mockFetchTrustAccounts.mockRejectedValue(new Error("boom"));
+      await renderNew({ account });
+      expect(screen.getByRole("link", { name: "Back to Reconciliation" })).toHaveAttribute(
+        "href",
+        `${LIST}?account=acc-b`
+      );
+    }
+  );
+
+  it("an expired session while reading the accounts goes to the re-login flow", async () => {
+    mockFetchTrustAccounts.mockRejectedValue(new Error("401"));
+    mockRethrow.mockRejectedValue(new Error("NEXT_REDIRECT relogin"));
+    await expect(renderNew({ account: "acc-b" })).rejects.toThrow("NEXT_REDIRECT relogin");
+  });
+
+  it("with one account there is nothing to switch to, and the chip still names it", async () => {
+    mockFetchTrustAccounts.mockResolvedValue([A]);
+    await renderNew();
+    expect(chip()).toHaveTextContent("Main Trust · ••••7890");
+    expect(screen.queryByTestId("trust-account-switcher")).not.toBeInTheDocument();
+  });
+
+  it("hands the wizard plain data and no full account number (HB-10)", async () => {
+    await renderNew({ account: "acc-i", closed: "1" });
+    expect(unserializableProps(clientProps.wizard[0], new Set())).toEqual([]);
+    expectNoFullNumber(clientProps.wizard[0]);
+    expect(clientProps.wizard[0]).toMatchObject({
+      account: { id: "acc-i" },
+      accountSection: "S86_4",
+    });
+  });
+});
+
+describe("Monthly list — the list's account (679B)", () => {
+  const LISTED = {
+    id: "list-1",
+    trustAccountId: "acc-b",
+    trustAccountName: "Second Trust",
+    periodEnd: "2026-10-31",
+    reconciliationId: "recon-1",
+    bankBalance: 100,
+    outstandingDeposits: 0,
+    outstandingPayments: 0,
+    adjustedBankBalance: 100,
+    cashbookBalance: 100,
+    clientLedgerTotal: 100,
+    investmentCreditorTotal: 0,
+    fundLedgerBalance: 0,
+    unidentifiedDepositTotal: 0,
+    interAccountBalance: 0,
+    creditorTotal: 100,
+    difference: 0,
+    lines: [],
+    integrityFlags: [],
+    lockedBy: "member-1",
+    lockedByName: "Alice Owner",
+    lockedAt: "2026-11-02T14:00:00Z",
+    adjustmentsSinceLock: {
+      entries: [],
+      cashbook: 0,
+      clientLedgers: 0,
+      investmentCreditors: 0,
+      fundLedger: 0,
+      unidentifiedDeposits: 0,
+      interAccount: 0,
+      liveCreditorTotal: 100,
+      changeInCreditorTotal: 0,
+    },
+  };
+
+  // `?account=` names another account: the list's wins (A-11)
+  async function renderMonthlyList(list: Record<string, unknown> = LISTED) {
+    actions.fetchMonthlyList.mockResolvedValue(list);
+    const props = {
+      params: Promise.resolve({ slug: "acme", listId: "list-1" }),
+      searchParams: at(`${LIST}/lists/list-1`, { account: "acc-a" }),
+    };
+    return render(await MonthlyListPage(props));
+  }
+  const back = () => screen.getByRole("link", { name: "Reconciliation" }).getAttribute("href");
+
+  it("names its account and goes back to it, whatever ?account= says; no switcher", async () => {
+    await renderMonthlyList();
+    expect(mockFetchTrustAccounts.mock.calls).toEqual([[{ includeClosed: true }]]);
+    expect(chip()).toHaveTextContent(/^Second Trust · ••••2222$/);
+    expect(back()).toBe(`${LIST}?account=acc-b`);
+    expect(screen.queryByTestId("trust-account-switcher")).not.toBeInTheDocument();
+  });
+
+  it("marks a closed account's list", async () => {
+    await renderMonthlyList({ ...LISTED, trustAccountId: "acc-x", trustAccountName: "Old Trust" });
+    expect(chip()).toHaveTextContent("Old Trust · ••••5555");
+    expect(within(chip()).getByText("Closed")).toBeInTheDocument();
+  });
+
+  it("the accounts cannot be read: the list's own name, the list still shown", async () => {
+    mockFetchTrustAccounts.mockRejectedValue(new Error("boom"));
+    await renderMonthlyList();
+    expect(chip()).toHaveTextContent(/^Second Trust$/);
+    expect(screen.getByTestId("monthly-list-page")).toBeInTheDocument();
+    expect(back()).toBe(`${LIST}?account=acc-b`);
+  });
+
+  it("an expired session while reading the accounts goes to the re-login flow", async () => {
+    mockFetchTrustAccounts.mockRejectedValue(new Error("401"));
+    mockRethrow.mockRejectedValue(new Error("NEXT_REDIRECT relogin"));
+    await expect(renderMonthlyList()).rejects.toThrow("NEXT_REDIRECT relogin");
+  });
+});

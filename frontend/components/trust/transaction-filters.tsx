@@ -1,48 +1,64 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Input } from "@b2mash/ui/input";
+import { onAccountSwitch } from "@/lib/trust/account-switch-event";
+
+type Query = Readonly<Record<string, string | undefined>>;
 
 interface TransactionFiltersProps {
   slug: string;
-  search: {
-    status?: string;
-    type?: string;
-    dateFrom?: string;
-    dateTo?: string;
-    customerId?: string;
-    projectId?: string;
-    page?: string;
-  };
+  /** The page's query: a filter change keeps every param (account and closed too) but `page`. */
+  search: Query;
 }
 
 export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
   const router = useRouter();
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const searchRef = useRef(search);
+  /** The ids typed and not sent yet, by field. */
+  const pendingRef = useRef<Query>({});
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const navigate = useCallback(
-    (overrides: Record<string, string | undefined>) => {
-      const merged = { ...search, ...overrides };
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(merged)) {
-        if (value && key !== "page") params.set(key, value);
-      }
-      const qs = params.toString();
-      router.push(`/org/${slug}/trust-accounting/transactions${qs ? `?${qs}` : ""}`);
-    },
-    [router, slug, search]
-  );
+  // The timer reads the query of the page on screen when it fires, not when the id was typed
+  useEffect(() => {
+    searchRef.current = search;
+  }, [search]);
+
+  // What is still waiting was typed on one account and goes with it: when a switch starts (these
+  // filters stay until the other account has loaded, and would undo it) and on unmount
+  useEffect(() => {
+    const dropPending = () => {
+      clearTimeout(timerRef.current);
+      pendingRef.current = {};
+    };
+    const stopListening = onAccountSwitch(dropPending);
+    return () => {
+      stopListening();
+      dropPending();
+    };
+  }, []);
+
+  function navigate(overrides: Query) {
+    const merged = { ...searchRef.current, ...pendingRef.current, ...overrides };
+    clearTimeout(timerRef.current);
+    pendingRef.current = {};
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(merged)) {
+      if (value && key !== "page") params.set(key, value);
+    }
+    const qs = params.toString();
+    router.push(`/org/${slug}/trust-accounting/transactions${qs ? `?${qs}` : ""}`);
+  }
 
   function handleDateChange(field: "dateFrom" | "dateTo", value: string) {
     navigate({ [field]: value || undefined });
   }
 
   function handleTextChange(field: "customerId" | "projectId", value: string) {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      navigate({ [field]: value || undefined });
-    }, 500);
+    clearTimeout(timerRef.current);
+    pendingRef.current = { ...pendingRef.current, [field]: value || undefined };
+    timerRef.current = setTimeout(() => navigate({}), 500);
   }
 
   return (

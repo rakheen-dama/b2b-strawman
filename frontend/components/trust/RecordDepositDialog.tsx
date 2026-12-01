@@ -30,12 +30,15 @@ import {
   TrustMatterPicker,
   type TrustPickerCustomer,
 } from "./TrustEntityPickers";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { LockedMonthWarning } from "./locked-month-warning";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface RecordDepositDialogProps {
-  accountId: string;
+  /** The account it posts to, for as long as it is open. */
+  account: PostingAccount;
   slug: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -64,7 +67,7 @@ function getDefaultValues(defaultCustomerId?: string, defaultProjectId?: string)
 }
 
 export function RecordDepositDialog({
-  accountId,
+  account,
   slug,
   open,
   onOpenChange,
@@ -74,7 +77,7 @@ export function RecordDepositDialog({
   defaultProjectId,
   lockedThrough,
 }: RecordDepositDialogProps) {
-  const idempotency = useIdempotencyKey(["recordDeposit", accountId]);
+  const idempotency = useIdempotencyKey(["recordDeposit", account.id]);
   void slug;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,8 +104,8 @@ export function RecordDepositDialog({
     setIsSubmitting(true);
 
     try {
-      const result = await idempotency.run(["recordDeposit", accountId, data], (idempotencyKey) =>
-        recordDeposit(accountId, data, idempotencyKey)
+      const result = await idempotency.run(["recordDeposit", account.id, data], (idempotencyKey) =>
+        recordDeposit(account.id, data, idempotencyKey)
       );
       if (result.success) {
         onSuccess?.();
@@ -122,6 +125,7 @@ export function RecordDepositDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Record Deposit</DialogTitle>
+          <DialogAccountLine word="Into" account={account} />
           <DialogDescription>
             Record a trust deposit from a client into the trust account.
           </DialogDescription>

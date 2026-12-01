@@ -382,6 +382,11 @@ public class ActivityMessageFormatter {
               .formatted(actorName, grossMoney(details));
       case "trust_investment.interest_reversed" ->
           "%s reversed a section 86(4) interest entry%s".formatted(actorName, grossMoney(details));
+      case "trust_account.primary_changed" ->
+          str(details, "to_account_name") == null
+              ? "%s changed the primary trust account".formatted(actorName)
+              : "%s made %s the primary trust account"
+                  .formatted(actorName, str(details, "to_account_name"));
       case "bank_statement_line.recorded" ->
           "%s recorded a statement line%s%s"
               .formatted(

@@ -1,7 +1,9 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting;
 
 import io.b2mash.b2b.b2bstrawman.orgrole.RequiresCapability;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.CloseCheck;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.CreateTrustAccountRequest;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.MakePrimaryRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.TrustAccountResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.UpdateTrustAccountRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.idempotency.IdempotentTrustWrite;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Controller for the trust accounting module. */
@@ -31,8 +34,9 @@ public class TrustAccountingController {
 
   @GetMapping
   @RequiresCapability("VIEW_TRUST")
-  public ResponseEntity<List<TrustAccountResponse>> list() {
-    return ResponseEntity.ok(trustAccountService.listTrustAccounts());
+  public ResponseEntity<List<TrustAccountResponse>> list(
+      @RequestParam(defaultValue = "false") boolean includeClosed) {
+    return ResponseEntity.ok(trustAccountService.listTrustAccounts(includeClosed));
   }
 
   @GetMapping("/{id}")
@@ -56,6 +60,20 @@ public class TrustAccountingController {
   public ResponseEntity<TrustAccountResponse> update(
       @PathVariable UUID id, @Valid @RequestBody UpdateTrustAccountRequest request) {
     return ResponseEntity.ok(trustAccountService.updateTrustAccount(id, request));
+  }
+
+  @PostMapping("/{id}/make-primary")
+  @IdempotentTrustWrite
+  @RequiresCapability("MANAGE_TRUST")
+  public ResponseEntity<TrustAccountResponse> makePrimary(
+      @PathVariable UUID id, @Valid @RequestBody MakePrimaryRequest request) {
+    return ResponseEntity.ok(trustAccountService.makePrimary(id, request));
+  }
+
+  @GetMapping("/{id}/close-check")
+  @RequiresCapability("MANAGE_TRUST")
+  public ResponseEntity<CloseCheck> closeCheck(@PathVariable UUID id) {
+    return ResponseEntity.ok(trustAccountService.closeCheck(id));
   }
 
   @PostMapping("/{id}/close")

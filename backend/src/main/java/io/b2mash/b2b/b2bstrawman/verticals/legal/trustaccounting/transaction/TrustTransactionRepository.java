@@ -503,4 +503,19 @@ public interface TrustTransactionRepository extends JpaRepository<TrustTransacti
                                                AND b.cutover_date = :date))""")
   boolean existsOnOrBeforeOtherThanTakeOnAt(
       @Param("accountId") UUID accountId, @Param("date") LocalDate date);
+
+  // --- Account close and edit checks (Phase 95 678A, §20.3.1.4, §20.3.1.5) ---
+
+  /** How many of the account's rows are in {@code status}. */
+  long countByTrustAccountIdAndStatus(UUID trustAccountId, String status);
+
+  /** The earliest date of the account's rows, in any status (a pending entry is an entry). */
+  @Query(
+      "SELECT MIN(t.transactionDate) FROM TrustTransaction t WHERE t.trustAccountId = :accountId")
+  Optional<LocalDate> findFirstEntryDate(@Param("accountId") UUID accountId);
+
+  /** The latest date of the account's rows, in any status. */
+  @Query(
+      "SELECT MAX(t.transactionDate) FROM TrustTransaction t WHERE t.trustAccountId = :accountId")
+  Optional<LocalDate> findLastEntryDate(@Param("accountId") UUID accountId);
 }

@@ -27,6 +27,7 @@ import type {
   InterestPresentation,
   InvestmentBasis,
   InvestmentInterest,
+  MakePrimaryRequest,
   MonthlyList,
   MonthlyListAdjustmentEntry,
   MonthlyListAdjustments,
@@ -38,6 +39,11 @@ import type {
   StatementLineClassification,
   TotalBalance,
   TrustAccount,
+  TrustAccountCloseBlocker,
+  TrustAccountCloseBlockerKind,
+  TrustAccountCloseCheck,
+  TrustAccountClosePromotion,
+  TrustAccountCloseSuccessor,
   TrustAccountSection,
   TrustAccountStatus,
   TrustAccountType,
@@ -54,6 +60,7 @@ import type {
   TrustInvestment,
   TrustTransactionTypeInfo,
   UnidentifiedDeposit,
+  UpdateTrustAccountRequest,
   WithdrawInvestmentRequest,
 } from "@/lib/types/trust";
 
@@ -104,6 +111,15 @@ const TS_UNIONS: Record<keyof typeof enums, string[]> = {
     INVESTMENT: true,
     SECTION_86: true,
   } satisfies Record<TrustAccountType, true>),
+  // 678A: what stops an account from closing
+  "TrustAccountCloseGuard.CloseBlockerKind": Object.keys({
+    CLIENT_BALANCES: true,
+    INVESTMENTS_HELD: true,
+    PENDING_APPROVALS: true,
+    DRAFT_RECONCILIATION: true,
+    UNIDENTIFIED_DEPOSITS: true,
+    CASHBOOK: true,
+  } satisfies Record<TrustAccountCloseBlockerKind, true>),
   TrustTransactionDirection: Object.keys({
     IN: true,
     OUT: true,
@@ -143,6 +159,10 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "BankStatementLineResponse",
       "BankStatementResponse",
       "ClientLedgerCardResponse",
+      "CloseBlocker",
+      "CloseCheck",
+      "ClosePromotion",
+      "CloseSuccessor",
       "CreateTrustAccountRequest",
       "CreditorBreakdown",
       "CreditorLine",
@@ -154,6 +174,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "IntegritySummary",
       "InterestMemoResponse",
       "InvestmentInterestResponse",
+      "MakePrimaryRequest",
       "MatterBalance",
       "MonthlyListResponse",
       "MonthlyListSummary",
@@ -175,6 +196,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "TrustTransactionResponse",
       "TrustTransactionTypeResponse",
       "UnidentifiedDepositResponse",
+      "UpdateTrustAccountRequest",
       "WithdrawInvestmentRequest",
     ]);
   });
@@ -699,6 +721,8 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       updatedAt: "",
       lockedThrough: null,
       takeOnCutoverDate: null,
+      accountNumberLast4: null,
+      isDefault: false,
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.TrustAccountResponse));
   });
@@ -718,6 +742,52 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       investmentBasis: "FIRM_DISCRETION",
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.CreateTrustAccountRequest));
+  });
+
+  it("UpdateTrustAccountRequest ↔ TrustAccountService.UpdateTrustAccountRequest (678A)", () => {
+    const literal: Required<UpdateTrustAccountRequest> = {
+      accountName: "",
+      bankName: "",
+      branchCode: "",
+      accountNumber: "",
+      requireDualApproval: false,
+      paymentApprovalThreshold: 0,
+      notes: "",
+      investmentBasis: "FIRM_DISCRETION",
+      openedDate: "",
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.UpdateTrustAccountRequest));
+  });
+
+  it("MakePrimaryRequest ↔ TrustAccountService.MakePrimaryRequest (678A)", () => {
+    const literal: Required<MakePrimaryRequest> = { expectedPrimaryId: null };
+    expect(Object.keys(literal)).toEqual(componentNames(records.MakePrimaryRequest));
+  });
+
+  it("the close check ↔ TrustAccountCloseGuard's records (678A)", () => {
+    const blocker: Required<TrustAccountCloseBlocker> = {
+      kind: "CASHBOOK",
+      count: 0,
+      sample: [],
+      message: "",
+    };
+    expect(Object.keys(blocker)).toEqual(componentNames(records.CloseBlocker));
+    const promotes: Required<TrustAccountClosePromotion> = { id: "", label: "" };
+    expect(Object.keys(promotes)).toEqual(componentNames(records.ClosePromotion));
+    const successor: Required<TrustAccountCloseSuccessor> = {
+      required: false,
+      activeBankingAccounts: 0,
+      promotes,
+    };
+    expect(Object.keys(successor)).toEqual(componentNames(records.CloseSuccessor));
+    const check: Required<TrustAccountCloseCheck> = {
+      canClose: true,
+      wasPrimary: false,
+      successor,
+      blockers: [blocker],
+      warnings: [],
+    };
+    expect(Object.keys(check)).toEqual(componentNames(records.CloseCheck));
   });
 
   it("TrustInvestment ↔ TrustInvestmentService.TrustInvestmentResponse (648A)", () => {

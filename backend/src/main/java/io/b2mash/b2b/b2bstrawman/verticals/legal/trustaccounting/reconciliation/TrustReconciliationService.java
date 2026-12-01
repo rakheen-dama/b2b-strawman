@@ -1,5 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation;
 
+import static io.b2mash.b2b.b2bstrawman.exception.ConstraintViolations.violates;
+
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
 import io.b2mash.b2b.b2bstrawman.audit.AuditService;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
@@ -54,7 +56,6 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -1311,16 +1312,6 @@ public class TrustReconciliationService {
         "This trust account was reconciled to "
             + periodEnd.format(PERIOD_END_FORMAT)
             + ". A completed reconciliation cannot be changed; choose a later period end.");
-  }
-
-  private static boolean violates(DataIntegrityViolationException e, String constraint) {
-    for (Throwable t = e; t != null; t = t.getCause()) {
-      if (t instanceof ConstraintViolationException violation
-          && constraint.equalsIgnoreCase(violation.getConstraintName())) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /**

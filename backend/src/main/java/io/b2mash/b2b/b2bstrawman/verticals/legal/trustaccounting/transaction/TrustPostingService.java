@@ -4,6 +4,7 @@ import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerCardRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.OpeningAuthority;
 import java.time.Clock;
@@ -83,6 +84,15 @@ import org.springframework.transaction.annotation.Transactional;
  * that investment takes first, and interest on an investment whose placement is unapproved is
  * refused before it posts. Within one transaction an account row held {@code FOR UPDATE} may be
  * re-taken {@code FOR SHARE} (already held), never the reverse (a lock upgrade).
+ *
+ * <p>Phase 95 (678A, ADR-404), account management: {@code TrustPrimaryLock}, then the account
+ * {@code FOR UPDATE}, then the UPDATE of the other primary (its row locked first); never taken by a
+ * posting. A posting holds at most one banking account row — {@code FOR SHARE}, or {@code FOR
+ * UPDATE} for a cashbook check — then at most an investment account's, and no advisory lock, so no
+ * cycle exists. An account's {@code FOR UPDATE} (Hibernate emits {@code FOR NO KEY UPDATE})
+ * conflicts with the posting lock but does not block the insert of a row that references the
+ * account: a payment raised while its account is being closed is not prevented, and its approval is
+ * refused in {@link #postedNow}.
  *
  * <p>Closed matters (founder ruling 2026-11-29): a CLOSED or ARCHIVED matter takes no trust money
  * until it is reopened — closing needs a zero matter balance ({@code TrustBalanceZeroGate}), and a
@@ -387,6 +397,10 @@ public class TrustPostingService {
     draft.setApprovedBy(authority.signedBy());
     draft.setApprovedAt(authority.signedAt());
     lockForPosting(draft);
+    if (accountIsClosed(draft)) {
+      throw new IllegalStateException(
+          "recordOpening: trust account " + draft.getTrustAccountId() + " is closed");
+    }
     draft.applyPosting(type.effectFor(draft.getAmount()), clock.instant());
     draft.applyClearance(type.clearance());
     return transactionRepository.save(draft);
@@ -512,10 +526,12 @@ public class TrustPostingService {
    * the one place {@code posted_at} is written, after the caller's own locks — the last step of the
    * global lock order (class Javadoc). Under that lock it also refuses a row dated on or before the
    * account's take-on cutover date (657A, {@code DATED_BEFORE_TAKE_ON}) — read after the lock, so a
-   * take-on committed while this posting waited is seen.
+   * take-on committed while this posting waited is seen. And it refuses an account closed since the
+   * operation's own, unlocked status check (678A, FD-14).
    */
   private Instant postedNow(TrustTransaction row) {
     lockForPosting(row);
+    requireOpenAccount(row);
     requireAfterTakeOn(row, takeOnCutoverOf(row));
     return clock.instant();
   }
@@ -523,6 +539,68 @@ public class TrustPostingService {
   /** The posting lock: FOR SHARE on the trust account row, held to commit (650A F-1). */
   private void lockForPosting(TrustTransaction row) {
     trustAccountRepository.findByIdForShare(row.getTrustAccountId());
+  }
+
+  /**
+   * 678A (FD-14, HB-4): no money lands on a closed account. Read after the posting lock, which a
+   * close waits for and is waited for by: a close that committed before it is seen here, one that
+   * comes after sees this posting. 400, in the words of the operation's own closed-account refusal.
+   */
+  private void requireOpenAccount(TrustTransaction row) {
+    if (accountIsClosed(row)) {
+      throw new InvalidStateException(
+          closedAccountTitle(
+              TrustTransactionType.of(row.getTransactionType()),
+              "APPROVED".equals(row.getStatus())),
+          "Trust account is closed");
+    }
+  }
+
+  /** A JPQL scalar read, as {@link #takeOnCutoverOf}: the committed status, never a stale one. */
+  private boolean accountIsClosed(TrustTransaction row) {
+    return trustAccountRepository
+        .findStatus(row.getTrustAccountId())
+        .filter(status -> status == TrustAccountStatus.CLOSED)
+        .isPresent();
+  }
+
+  /**
+   * The title the operation stamping a {@code type} row already uses for its refusals (Phase 95
+   * P-8); {@code onApproval} tells a credit contra posted by its approval from one posted at once.
+   */
+  static String closedAccountTitle(TrustTransactionType type, boolean onApproval) {
+    return switch (type) {
+      case DEPOSIT -> "Cannot record deposit";
+      case TRANSFER_OUT, TRANSFER_IN -> "Cannot record transfer";
+      case PAYMENT,
+          FEE_TRANSFER,
+          REFUND,
+          UNIDENT_ALLOC_OUT,
+          UNIDENT_FUND_PAY,
+          INV_PLACE,
+          FIRM_INV_PLACE ->
+          "Cannot approve transaction";
+      case REVERSAL -> onApproval ? "Cannot approve transaction" : "Cannot reverse transaction";
+      case FUND_INTEREST, FUND_SWEEP, BANK_CHARGE, CHARGE_REFUND, UNIDENTIFIED_DEPOSIT ->
+          "Cannot record statement line";
+      case UNIDENT_ALLOC_IN -> "Cannot allocate deposit";
+      case INV_RECEIVE, FIRM_INV_RECEIVE -> "Cannot place investment";
+      case INV_WITHDRAW, INV_RETURN, FIRM_INV_WITHDRAW, FIRM_INV_RETURN ->
+          "Cannot withdraw investment";
+      case INV_INTEREST, FUND_INV_SHARE -> "Cannot record investment interest";
+      case TAKEON_CLIENT,
+          TAKEON_FUND,
+          TAKEON_FUND_DEBIT,
+          TAKEON_UNIDENTIFIED,
+          TAKEON_INVESTMENT,
+          TAKEON_FIRM_INV_OUT,
+          TAKEON_FIRM_INV_IN,
+          TAKEON_PAY_UNPRES,
+          TAKEON_PAY_OFFSET,
+          TAKEON_DEP_TRANSIT,
+          TAKEON_DEP_OFFSET ->
+          throw new IllegalStateException(type + " posts only through recordOpening");
+    };
   }
 
   /**

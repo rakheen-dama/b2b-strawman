@@ -1,0 +1,88 @@
+678.3 red run — CloseVersusPostingRaceIntegrationTest on unchanged main code
+HEAD and working tree at the run (only the new test file present):
+f8e66c00cc684a754a084e0381518dd8ccb6c4c7
+?? backend/src/test/java/io/b2mash/b2b/b2bstrawman/verticals/legal/trustaccounting/transaction/CloseVersusPostingRaceIntegrationTest.java
+command: ./mvnw test -Dtest=CloseVersusPostingRaceIntegrationTest (backend/target removed first); 2026-12-01T08:26:17Z
+
+(a) aDepositWhoseStatusReadPrecedesACommittedClose…  RED: the deposit posted on the CLOSED account (no exception)
+(b) anApprovalOfAPaymentRaisedBeforeTheClose…        RED: the approval posted on the CLOSED account
+(c) control_theSameGatedDeposit…                     GREEN
+(d) aCloseStartedWhileADepositIsBeingRecorded…       RED for another reason: the close did wait and was refused, but with the former
+    400 'Cannot close trust account' (InvalidStateException); the 409 CLOSE_BLOCKED (AU-3) it expects comes with 678.6
+
+---- surefire console output ----
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 25.23 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.CloseVersusPostingRaceIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.CloseVersusPostingRaceIntegrationTest.aCloseStartedWhileADepositIsBeingRecorded_waits_thenSeesTheMoney -- Time elapsed: 0.110 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException
+but was:
+  io.b2mash.b2b.b2bstrawman.exception.InvalidStateException: 400 BAD_REQUEST, ProblemDetail[type='null', title='Cannot close trust account', status=400, detail='Non-zero client trust balance of R55.00 must be resolved first.', instance='null', properties='null']
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.closeTrustAccount(TrustAccountService.java:354)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	...(17 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.CloseVersusPostingRaceIntegrationTest.aCloseStartedWhileADepositIsBeingRecorded_waits_thenSeesTheMoney(CloseVersusPostingRaceIntegrationTest.java:231)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.CloseVersusPostingRaceIntegrationTest.anApprovalOfAPaymentRaisedBeforeTheClose_isRefused_andCanStillBeRejected -- Time elapsed: 0.164 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture$Tenant.lambda$assertApprovalRefused$1(TrustBooksFixture.java:858)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.assertMoves(TrustBooksHarness.java:781)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture$Tenant.lambda$assertApprovalRefused$0(TrustBooksFixture.java:854)
+	at java.base/jdk.internal.vm.ScopedValueContainer.runWithoutScope(ScopedValueContainer.java:112)
+	at java.base/jdk.internal.vm.ScopedValueContainer.run(ScopedValueContainer.java:98)
+	at java.base/java.lang.ScopedValue$Carrier.run(ScopedValue.java:466)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture$Tenant.as(TrustBooksFixture.java:260)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture$Tenant.assertApprovalRefused(TrustBooksFixture.java:851)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.CloseVersusPostingRaceIntegrationTest.anApprovalOfAPaymentRaisedBeforeTheClose_isRefused_andCanStillBeRejected(CloseVersusPostingRaceIntegrationTest.java:151)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.CloseVersusPostingRaceIntegrationTest.aDepositWhoseStatusReadPrecedesACommittedClose_isRefusedUnderThePostingLock -- Time elapsed: 0.699 s <<< FAILURE!
+java.lang.AssertionError: 
+[the deposit that reached its posting lock after the close] 
+Expecting actual not to be null
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.CloseVersusPostingRaceIntegrationTest.aDepositWhoseStatusReadPrecedesACommittedClose_isRefusedUnderThePostingLock(CloseVersusPostingRaceIntegrationTest.java:122)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   CloseVersusPostingRaceIntegrationTest.aCloseStartedWhileADepositIsBeingRecorded_waits_thenSeesTheMoney:231 
+Expecting actual throwable to be an instance of:
+  io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException
+but was:
+  io.b2mash.b2b.b2bstrawman.exception.InvalidStateException: 400 BAD_REQUEST, ProblemDetail[type='null', title='Cannot close trust account', status=400, detail='Non-zero client trust balance of R55.00 must be resolved first.', instance='null', properties='null']
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.closeTrustAccount(TrustAccountService.java:354)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	...(17 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   CloseVersusPostingRaceIntegrationTest.aDepositWhoseStatusReadPrecedesACommittedClose_isRefusedUnderThePostingLock:122 [the deposit that reached its posting lock after the close] 
+Expecting actual not to be null
+[ERROR]   CloseVersusPostingRaceIntegrationTest.anApprovalOfAPaymentRaisedBeforeTheClose_isRefused_andCanStillBeRejected:151 
+Expecting code to raise a throwable.
+[INFO] 
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  58.886 s
+[INFO] Finished at: 2026-12-01T10:26:08+02:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/worktree-epic-678A/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

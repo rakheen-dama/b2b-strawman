@@ -623,9 +623,10 @@ public class DashboardService {
   /**
    * The trust-position account rule (shared with {@link #getTrustBalanceTrend}): the requested id
    * (404 when unknown), else the primary GENERAL account among the {@code accounts} (the ACTIVE
-   * ones), else the first active one, else 404 "No trust account". The default is picked from the
-   * active list, not {@code getPrimaryAccount()}: closing an account leaves its {@code is_primary}
-   * flag set, and a closed account must neither be the default nor stand in for "no account".
+   * ones), else the first active one (in the list's fixed order: the primary first, banking before
+   * investment), else 404 "No trust account". The default is picked from the active list: a closed
+   * account must neither be the default nor stand in for "no account" (closing an account clears
+   * its {@code is_primary} flag since V40).
    */
   private TrustAccountResponse resolveTrustAccount(
       UUID accountId, List<TrustAccountResponse> accounts) {

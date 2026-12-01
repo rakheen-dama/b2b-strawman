@@ -8,6 +8,7 @@ import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
 import io.b2mash.b2b.b2bstrawman.audit.AuditEvent;
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventRepository;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
+import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.provisioning.TenantProvisioningService;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
@@ -759,14 +760,17 @@ class TrustAccountServiceTest {
                 assertThatThrownBy(() -> trustAccountService.closeTrustAccount(accountId))
                     .as("close with a %s investment", status)
                     .isInstanceOfSatisfying(
-                        InvalidStateException.class,
+                        ResourceConflictException.class,
                         e -> {
+                          assertThat(e.getBody().getStatus()).isEqualTo(409);
                           assertThat(e.getBody().getTitle())
-                              .isEqualTo("Cannot close trust account");
+                              .isEqualTo("This account can't be closed yet");
                           assertThat(e.getBody().getDetail())
                               .isEqualTo(
-                                  "An investment placed from or held in this account has not been"
-                                      + " withdrawn. Withdraw it before closing the account.");
+                                  "1 investment placed from or held in this account hasn't been"
+                                      + " withdrawn: Investec · ••••HELD.");
+                          assertThat(e.getBody().getProperties())
+                              .containsEntry("code", "CLOSE_BLOCKED");
                         }));
         runInTenant(
             () ->

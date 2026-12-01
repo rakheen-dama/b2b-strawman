@@ -1659,6 +1659,16 @@ class ActivityMessageFormatterTest {
         Arguments.of("invoice.custom_fields_updated", "invoice", d(), "Alice updated a fee note"),
         Arguments.of(
             "trust_account.created", "trust_account", d(), "Alice created a trust account"),
+        Arguments.of(
+            "trust_account.primary_changed",
+            "trust_account",
+            d("to_account_name", "Trust Account 2"),
+            "Alice made Trust Account 2 the primary trust account"),
+        Arguments.of(
+            "trust_account.primary_changed",
+            "trust_account",
+            d(),
+            "Alice changed the primary trust account"),
         // Phase 93 656A (D-165): the go-live checklist noun; "acknowledged" has no verb of its own
         Arguments.of(
             "takeon.go_live.acknowledged",
@@ -1994,6 +2004,7 @@ class ActivityMessageFormatterTest {
           new String[] {"trust_transaction.reversed", "trust_transaction"},
           new String[] {"trust_transaction.awaiting_approval", "trust_transaction"},
           new String[] {"trust_account.created", "trust_account"},
+          new String[] {"trust_account.primary_changed", "trust_account"},
           new String[] {"trust_investment.placed", "trust_investment"},
           new String[] {"trust_investment.interest_recorded", "trust_investment"},
           new String[] {"trust_investment.interest_reversed", "trust_investment"},

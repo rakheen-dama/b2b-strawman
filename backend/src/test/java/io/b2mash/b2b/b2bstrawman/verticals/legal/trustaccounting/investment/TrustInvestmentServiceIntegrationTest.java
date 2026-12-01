@@ -7,6 +7,7 @@ import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
 import io.b2mash.b2b.b2bstrawman.audit.AuditEvent;
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventRepository;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
+import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.provisioning.TenantProvisioningService;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
@@ -14,6 +15,8 @@ import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture.Client;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.CloseBlocker;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.CloseBlockerKind;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentService.PlaceInvestmentRequest;
@@ -89,10 +92,6 @@ class TrustInvestmentServiceIntegrationTest {
           + " placement.";
   private static final String INVESTMENT_ROW_NOT_REVERSIBLE =
       "Investment entries cannot be reversed. Withdraw the investment instead.";
-  private static final String INVESTMENT_HELD_ON_CLOSE =
-      "An investment placed from or held in this account has not been withdrawn. Withdraw it"
-          + " before closing the account.";
-
   @Autowired private MockMvc mockMvc;
   @Autowired private TenantProvisioningService provisioningService;
   @Autowired private TrustBooksFixture fixture;
@@ -1010,7 +1009,7 @@ class TrustInvestmentServiceIntegrationTest {
 
     // Pending: nothing has reached the investment account yet, but the placement names it
     var placed = books.requestPlacement(funding, investmentAccount, client, "400.00");
-    assertCloseRefused(investmentAccount, INVESTMENT_HELD_ON_CLOSE);
+    assertCloseRefused(investmentAccount, CloseBlockerKind.INVESTMENTS_HELD);
 
     books.approvePlacement(
         funding,
@@ -1019,7 +1018,8 @@ class TrustInvestmentServiceIntegrationTest {
         Expected.cashbookAndInvestment("400.00"),
         placed.depositTransactionId(),
         approverId);
-    assertCloseRefused(investmentAccount, INVESTMENT_HELD_ON_CLOSE);
+    assertCloseRefused(
+        investmentAccount, CloseBlockerKind.INVESTMENTS_HELD, CloseBlockerKind.CASHBOOK);
 
     // An account closed before the guard existed: the withdrawal is refused, nothing moves
     setAccountStatusDirect(investmentAccount, "CLOSED");
@@ -1051,7 +1051,7 @@ class TrustInvestmentServiceIntegrationTest {
     var account = books.freshAccount(false);
     // Money held for no client (an unidentified deposit): every client ledger is zero
     books.unidentifiedDepositDirect(account, "250.00", TrustBooksFixture.POSTING_DATE);
-    assertCloseRefused(account, "Non-zero cashbook balance of R250.00 must be resolved first.");
+    assertCloseRefused(account, CloseBlockerKind.UNIDENTIFIED_DEPOSITS, CloseBlockerKind.CASHBOOK);
   }
 
   // --- reversal refused on the type (replaces G89-F86) -------------------------------------
@@ -1244,8 +1244,10 @@ class TrustInvestmentServiceIntegrationTest {
                             })));
   }
 
-  /** Closing the account is refused (400 "Cannot close trust account"); it stays active. */
-  private void assertCloseRefused(UUID accountId, String detail) {
+  /**
+   * Closing the account is refused (409 CLOSE_BLOCKED) by exactly {@code kinds}; it stays active.
+   */
+  private void assertCloseRefused(UUID accountId, CloseBlockerKind... kinds) {
     books.as(
         ownerId,
         () ->
@@ -1255,12 +1257,16 @@ class TrustInvestmentServiceIntegrationTest {
                 () ->
                     assertThatThrownBy(() -> trustAccountService.closeTrustAccount(accountId))
                         .isInstanceOfSatisfying(
-                            InvalidStateException.class,
+                            ResourceConflictException.class,
                             e -> {
-                              assertThat(e.getBody().getStatus()).isEqualTo(400);
+                              assertThat(e.getBody().getStatus()).isEqualTo(409);
                               assertThat(e.getBody().getTitle())
-                                  .isEqualTo("Cannot close trust account");
-                              assertThat(e.getBody().getDetail()).isEqualTo(detail);
+                                  .isEqualTo("This account can't be closed yet");
+                              assertThat(e.getBody().getProperties())
+                                  .containsEntry("code", "CLOSE_BLOCKED");
+                              assertThat((List<?>) e.getBody().getProperties().get("blockers"))
+                                  .extracting(blocker -> ((CloseBlocker) blocker).kind())
+                                  .containsExactly(kinds);
                             })));
     assertThat(
             jdbc.queryForObject(

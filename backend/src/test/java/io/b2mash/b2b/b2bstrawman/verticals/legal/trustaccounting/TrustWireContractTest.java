@@ -119,7 +119,15 @@ class TrustWireContractTest {
           TrustReconciliationService.ExpectedStatementRequest.class,
           // 657D: the trust trend over a cutover (takenOnAt); BankStatementResponse gains warnings
           TrustBalanceTrendResponse.class,
-          TrustBalanceTrendPoint.class);
+          TrustBalanceTrendPoint.class,
+          // 678A: the account edit and make-primary requests; the close check and its blockers
+          // (also the 409 CLOSE_BLOCKED body's "blockers")
+          TrustAccountService.UpdateTrustAccountRequest.class,
+          TrustAccountService.MakePrimaryRequest.class,
+          TrustAccountCloseGuard.CloseCheck.class,
+          TrustAccountCloseGuard.CloseBlocker.class,
+          TrustAccountCloseGuard.CloseSuccessor.class,
+          TrustAccountCloseGuard.ClosePromotion.class);
 
   private static final String UPDATE_FLAG = "trust.contract.update";
   private static final Path SNAPSHOT = Path.of("src/test/resources/wire/trust-contract.json");

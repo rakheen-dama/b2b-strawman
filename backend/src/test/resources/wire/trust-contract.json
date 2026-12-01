@@ -4,6 +4,7 @@
     "InterestPresentation" : [ "GROSS", "NET" ],
     "InvestmentBasis" : [ "FIRM_DISCRETION", "CLIENT_INSTRUCTION" ],
     "StatementLineClassification" : [ "FUND_INTEREST", "FUND_SWEEP", "BANK_CHARGE", "CHARGE_REFUND", "UNIDENTIFIED_DEPOSIT", "INVESTMENT_INTEREST" ],
+    "TrustAccountCloseGuard.CloseBlockerKind" : [ "CLIENT_BALANCES", "INVESTMENTS_HELD", "PENDING_APPROVALS", "DRAFT_RECONCILIATION", "UNIDENTIFIED_DEPOSITS", "CASHBOOK" ],
     "TrustAccountSection" : [ "S86_2", "S86_3", "S86_4" ],
     "TrustAccountStatus" : [ "ACTIVE", "CLOSED" ],
     "TrustAccountType" : [ "GENERAL", "INVESTMENT", "SECTION_86" ],
@@ -263,6 +264,52 @@
       "name" : "updatedAt",
       "type" : "java.time.Instant"
     } ],
+    "CloseBlocker" : [ {
+      "name" : "kind",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard$CloseBlockerKind"
+    }, {
+      "name" : "count",
+      "type" : "long"
+    }, {
+      "name" : "sample",
+      "type" : "java.util.List<java.lang.String>"
+    }, {
+      "name" : "message",
+      "type" : "java.lang.String"
+    } ],
+    "CloseCheck" : [ {
+      "name" : "canClose",
+      "type" : "boolean"
+    }, {
+      "name" : "wasPrimary",
+      "type" : "boolean"
+    }, {
+      "name" : "successor",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard$CloseSuccessor"
+    }, {
+      "name" : "blockers",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard$CloseBlocker>"
+    }, {
+      "name" : "warnings",
+      "type" : "java.util.List<java.lang.String>"
+    } ],
+    "ClosePromotion" : [ {
+      "name" : "id",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "label",
+      "type" : "java.lang.String"
+    } ],
+    "CloseSuccessor" : [ {
+      "name" : "required",
+      "type" : "boolean"
+    }, {
+      "name" : "activeBankingAccounts",
+      "type" : "int"
+    }, {
+      "name" : "promotes",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard$ClosePromotion"
+    } ],
     "CreateTrustAccountRequest" : [ {
       "name" : "accountName",
       "type" : "java.lang.String"
@@ -519,6 +566,10 @@
     }, {
       "name" : "clientTaxReference",
       "type" : "java.lang.String"
+    } ],
+    "MakePrimaryRequest" : [ {
+      "name" : "expectedPrimaryId",
+      "type" : "java.util.UUID"
     } ],
     "MatterBalance" : [ {
       "name" : "matterId",
@@ -812,6 +863,12 @@
     }, {
       "name" : "takeOnCutoverDate",
       "type" : "java.time.LocalDate"
+    }, {
+      "name" : "accountNumberLast4",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "isDefault",
+      "type" : "boolean"
     } ],
     "TrustBalanceTrendPoint" : [ {
       "name" : "month",
@@ -1305,6 +1362,34 @@
     }, {
       "name" : "notes",
       "type" : "java.lang.String"
+    } ],
+    "UpdateTrustAccountRequest" : [ {
+      "name" : "accountName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "bankName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "branchCode",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountNumber",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "requireDualApproval",
+      "type" : "java.lang.Boolean"
+    }, {
+      "name" : "paymentApprovalThreshold",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "notes",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "investmentBasis",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis"
+    }, {
+      "name" : "openedDate",
+      "type" : "java.time.LocalDate"
     } ],
     "WithdrawInvestmentRequest" : [ {
       "name" : "withdrawalDate",

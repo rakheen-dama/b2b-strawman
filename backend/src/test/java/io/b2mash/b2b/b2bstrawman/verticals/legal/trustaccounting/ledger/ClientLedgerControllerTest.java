@@ -437,10 +437,19 @@ class ClientLedgerControllerTest {
     // Attempt to close -- should fail
     mockMvc
         .perform(post("/api/trust-accounts/" + closeTestAccountId + "/close").with(ownerJwt))
-        .andExpect(status().isBadRequest())
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status").value(409))
+        .andExpect(jsonPath("$.code").value("CLOSE_BLOCKED"))
+        .andExpect(jsonPath("$.title").value("This account can't be closed yet"))
+        .andExpect(jsonPath("$.blockers.length()").value(2))
+        .andExpect(jsonPath("$.blockers[0].kind").value("CLIENT_BALANCES"))
+        .andExpect(jsonPath("$.blockers[0].count").value(1))
         .andExpect(
-            jsonPath("$.detail")
-                .value("Non-zero client trust balance of R5000.00 must be resolved first."));
+            jsonPath("$.blockers[0].message")
+                .value(
+                    "1 client still holds money on this account: Ledger Test Customer."
+                        + " Each client ledger must be zero."))
+        .andExpect(jsonPath("$.blockers[1].kind").value("CASHBOOK"));
   }
 
   @Test

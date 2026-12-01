@@ -236,8 +236,19 @@ public class TrustAccount {
     return primary;
   }
 
-  public void setPrimary(boolean primary) {
+  /**
+   * Moves the firm's primary flag. Package-private: only {@code TrustAccountService.makePrimary}
+   * and {@code closeTrustAccount} call it, under {@link TrustPrimaryLock} (678A, ADR-404; {@code
+   * TrustPrimaryWritersScanTest}). Clear and flush the old primary before setting the new one —
+   * {@code uq_trust_accounts_one_primary} is checked per statement.
+   */
+  void setPrimary(boolean primary) {
     this.primary = primary;
+  }
+
+  /** A trust banking account (GENERAL or SECTION_86) — the only kind that can be primary. */
+  public boolean isBanking() {
+    return accountType == TrustAccountType.GENERAL || accountType == TrustAccountType.SECTION_86;
   }
 
   public boolean getRequireDualApproval() {
@@ -264,8 +275,31 @@ public class TrustAccount {
     this.status = status;
   }
 
+  /**
+   * Closes the account and clears the primary flag in the same UPDATE, so {@code
+   * chk_trust_account_primary_banking} holds. The close guard is the service's job.
+   */
+  public void close(LocalDate closedDate) {
+    requireOpen();
+    this.status = TrustAccountStatus.CLOSED;
+    this.closedDate = closedDate;
+    this.primary = false;
+  }
+
   public LocalDate getOpenedDate() {
     return openedDate;
+  }
+
+  /** Bounds are the service's job (first entry, take-on cutover); only CLOSED is refused here. */
+  public void setOpenedDate(LocalDate openedDate) {
+    requireOpen();
+    this.openedDate = openedDate;
+  }
+
+  private void requireOpen() {
+    if (status == TrustAccountStatus.CLOSED) {
+      throw new IllegalStateException("Trust account " + id + " is closed");
+    }
   }
 
   public LocalDate getClosedDate() {

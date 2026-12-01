@@ -467,7 +467,7 @@ class MultiAccountStatementIntegrationTest {
         + escaped(label)
         + "</td>"
         + Stream.of(opening, general, invested, held)
-            .map(value -> "<td class=\"num\">" + escaped(currency(value)) + "</td>")
+            .map(value -> "<td class=\"num\">" + currency(value) + "</td>")
             .reduce("", String::concat)
         + "</tr>";
   }

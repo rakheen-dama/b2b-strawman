@@ -51,6 +51,10 @@ export interface TrustAccount {
   lockedThrough: string | null;
   /** 657A: the take-on cutover date (yyyy-MM-dd); null unless the account was taken on. */
   takeOnCutoverDate: string | null;
+  /** 678A: the last four characters of the account number; null when it is too short to mask. */
+  accountNumberLast4: string | null;
+  /** 678A (ADR-405): the account screens open on. At most one account of the firm. */
+  isDefault: boolean;
 }
 
 /**
@@ -69,6 +73,70 @@ export interface CreateTrustAccountRequest {
   openedDate?: string;
   notes?: string;
   investmentBasis?: InvestmentBasis;
+}
+
+/**
+ * Mirrors TrustAccountService.UpdateTrustAccountRequest (pinned: trust-wire-shapes.test.ts). An
+ * absent or null field is left unchanged.
+ */
+export interface UpdateTrustAccountRequest {
+  accountName?: string;
+  bankName?: string;
+  branchCode?: string;
+  accountNumber?: string;
+  requireDualApproval?: boolean;
+  paymentApprovalThreshold?: number;
+  notes?: string;
+  investmentBasis?: InvestmentBasis;
+  openedDate?: string;
+}
+
+/**
+ * Mirrors TrustAccountService.MakePrimaryRequest: the primary the user was looking at; null = there
+ * was none. 409 PRIMARY_CHANGED when the current primary is not exactly that (null with a primary
+ * present included).
+ */
+export interface MakePrimaryRequest {
+  expectedPrimaryId: string | null;
+}
+
+/** What stops an account from closing, in the order the backend returns them (678A). */
+export type TrustAccountCloseBlockerKind =
+  | "CLIENT_BALANCES"
+  | "INVESTMENTS_HELD"
+  | "PENDING_APPROVALS"
+  | "DRAFT_RECONCILIATION"
+  | "UNIDENTIFIED_DEPOSITS"
+  | "CASHBOOK";
+
+/** Mirrors TrustAccountCloseGuard.CloseBlocker; `message` is the sentence the firm reads. */
+export interface TrustAccountCloseBlocker {
+  kind: TrustAccountCloseBlockerKind;
+  count: number;
+  sample: string[];
+  message: string;
+}
+
+/** Mirrors TrustAccountCloseGuard.ClosePromotion. */
+export interface TrustAccountClosePromotion {
+  id: string;
+  label: string;
+}
+
+/** Mirrors TrustAccountCloseGuard.CloseSuccessor. */
+export interface TrustAccountCloseSuccessor {
+  required: boolean;
+  activeBankingAccounts: number;
+  promotes: TrustAccountClosePromotion | null;
+}
+
+/** Mirrors TrustAccountCloseGuard.CloseCheck (GET /api/trust-accounts/{id}/close-check). */
+export interface TrustAccountCloseCheck {
+  canClose: boolean;
+  wasPrimary: boolean;
+  successor: TrustAccountCloseSuccessor;
+  blockers: TrustAccountCloseBlocker[];
+  warnings: string[];
 }
 
 // Trust transaction types

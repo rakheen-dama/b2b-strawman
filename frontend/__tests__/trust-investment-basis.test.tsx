@@ -310,6 +310,10 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
       "Section 86(4) — invested on a client's instruction"
     );
     expect(within(form).getByTestId("trust-account-basis-select")).toBeDisabled();
+    // 678A (ADR-404): only a banking account can be primary
+    expect(
+      within(form).queryByRole("checkbox", { name: "Set as primary trust account" })
+    ).toBeNull();
 
     await user.type(within(form).getByLabelText("Account Name"), "New Section 86(4) Account");
     await user.type(within(form).getByLabelText("Bank Name"), "Investec");
@@ -559,7 +563,12 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
 
     await waitFor(() => expect(mockCreateTrustAccount).toHaveBeenCalledTimes(1));
     expect(mockCreateTrustAccount).toHaveBeenCalledWith(
-      expect.objectContaining({ accountType: "INVESTMENT", investmentBasis: "CLIENT_INSTRUCTION" }),
+      expect.objectContaining({
+        accountType: "INVESTMENT",
+        investmentBasis: "CLIENT_INSTRUCTION",
+        // 678A: ticked by default for a firm with no primary, but never sent for an investment account
+        isPrimary: false,
+      }),
       expect.any(String)
     );
   });

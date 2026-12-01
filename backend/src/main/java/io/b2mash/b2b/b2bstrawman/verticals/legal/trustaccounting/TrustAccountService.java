@@ -1,19 +1,28 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting;
 
+import static io.b2mash.b2b.b2bstrawman.exception.ConstraintViolations.violates;
+
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
 import io.b2mash.b2b.b2bstrawman.audit.AuditService;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
+import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.member.ProjectAccessService;
 import io.b2mash.b2b.b2bstrawman.multitenancy.ActorContext;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsService;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.CloseBlocker;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.CloseCheck;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.ClosePromotion;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.CloseSuccessor;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityMessages;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListRepository.LockedThroughRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.creditor.TrustCreditorLedgerService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.dto.MatterTrustBalanceResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustLedgerQueryRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -23,9 +32,10 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +43,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class TrustAccountService {
 
   private static final String MODULE_ID = "trust_accounting";
+
+  /** V40 (ADR-404): at most one primary; with its CHECK, at most one ACTIVE banking primary. */
+  private static final String ONE_PRIMARY = "uq_trust_accounts_one_primary";
+
+  private static final String UPDATE_REFUSED = "Cannot update trust account";
 
   private final TrustAccountRepository trustAccountRepository;
   private final VerticalModuleGuard moduleGuard;
@@ -44,6 +59,10 @@ public class TrustAccountService {
   private final TrustCreditorLedgerService creditorLedgerService;
   private final TrustInvestmentRepository investmentRepository;
   private final TrustMonthlyListRepository monthlyListRepository;
+  private final TrustTransactionRepository transactionRepository;
+  private final TrustPrimaryLock primaryLock;
+  private final TrustAccountDefaults accountDefaults;
+  private final TrustAccountCloseGuard closeGuard;
 
   public TrustAccountService(
       TrustAccountRepository trustAccountRepository,
@@ -55,7 +74,11 @@ public class TrustAccountService {
       OrgSettingsService orgSettingsService,
       TrustCreditorLedgerService creditorLedgerService,
       TrustInvestmentRepository investmentRepository,
-      TrustMonthlyListRepository monthlyListRepository) {
+      TrustMonthlyListRepository monthlyListRepository,
+      TrustTransactionRepository transactionRepository,
+      TrustPrimaryLock primaryLock,
+      TrustAccountDefaults accountDefaults,
+      TrustAccountCloseGuard closeGuard) {
     this.trustAccountRepository = trustAccountRepository;
     this.moduleGuard = moduleGuard;
     this.auditService = auditService;
@@ -66,6 +89,10 @@ public class TrustAccountService {
     this.creditorLedgerService = creditorLedgerService;
     this.investmentRepository = investmentRepository;
     this.monthlyListRepository = monthlyListRepository;
+    this.transactionRepository = transactionRepository;
+    this.primaryLock = primaryLock;
+    this.accountDefaults = accountDefaults;
+    this.closeGuard = closeGuard;
   }
 
   // --- DTO Records ---
@@ -120,7 +147,39 @@ public class TrustAccountService {
       BigDecimal paymentApprovalThreshold,
       String notes,
       // ADR-379: null = unchanged; set only on an INVESTMENT account, refused otherwise.
-      InvestmentBasis investmentBasis) {}
+      InvestmentBasis investmentBasis,
+      // 678A: null = unchanged; bounded by today, the take-on cutover date and the first entry.
+      LocalDate openedDate) {
+
+    /** An update that leaves the opened date unchanged. */
+    public UpdateTrustAccountRequest(
+        String accountName,
+        String bankName,
+        String branchCode,
+        String accountNumber,
+        Boolean requireDualApproval,
+        BigDecimal paymentApprovalThreshold,
+        String notes,
+        InvestmentBasis investmentBasis) {
+      this(
+          accountName,
+          bankName,
+          branchCode,
+          accountNumber,
+          requireDualApproval,
+          paymentApprovalThreshold,
+          notes,
+          investmentBasis,
+          null);
+    }
+  }
+
+  /**
+   * {@code expectedPrimaryId}: the primary the user was looking at; null (or omitted) = there was
+   * none. When the firm's primary is now another account, or there is one where there was none (or
+   * none where there was one), the request is refused (409 {@code PRIMARY_CHANGED}).
+   */
+  public record MakePrimaryRequest(UUID expectedPrimaryId) {}
 
   public record TrustAccountResponse(
       UUID id,
@@ -147,7 +206,12 @@ public class TrustAccountService {
       LocalDate lockedThrough,
       // Phase 93 (657A): the take-on cutover date; null unless the account was taken on. Posting
       // dialogs may not date an entry on or before it (409 DATED_BEFORE_TAKE_ON).
-      LocalDate takeOnCutoverDate) {}
+      LocalDate takeOnCutoverDate,
+      // 678A (§20.3.1.7): the last four characters of the account number, null when it is too short
+      // to mask — every label shows these, never the full number.
+      String accountNumberLast4,
+      // 678A (ADR-405): the account screens open on ({@link TrustAccountDefaults}); at most one.
+      boolean isDefault) {}
 
   // --- Service Methods ---
 
@@ -172,13 +236,27 @@ public class TrustAccountService {
         orgSettingsService.getDefaultCurrency());
   }
 
+  /** The ACTIVE accounts, in the fixed order of {@link #listTrustAccounts(boolean)}. */
   @Transactional(readOnly = true)
   public List<TrustAccountResponse> listTrustAccounts() {
+    return listTrustAccounts(false);
+  }
+
+  /**
+   * The firm's trust accounts in one fixed order (§20.3.1.7): ACTIVE before CLOSED, the primary
+   * first, banking before investment, then opened date and id. Exactly one row carries {@code
+   * isDefault}, or none when no banking account is open.
+   */
+  @Transactional(readOnly = true)
+  public List<TrustAccountResponse> listTrustAccounts(boolean includeClosed) {
     moduleGuard.requireModule(MODULE_ID);
 
-    var accounts = trustAccountRepository.findByStatus(TrustAccountStatus.ACTIVE);
+    var accounts = trustAccountRepository.findAllOrdered(includeClosed);
     var lockedThrough = lockedThroughByAccount(accounts.stream().map(TrustAccount::getId).toList());
-    return accounts.stream().map(a -> toResponse(a, lockedThrough.get(a.getId()))).toList();
+    var defaultId = defaultAccountId();
+    return accounts.stream()
+        .map(a -> toResponse(a, lockedThrough.get(a.getId()), a.getId().equals(defaultId)))
+        .toList();
   }
 
   @Transactional(readOnly = true)
@@ -193,11 +271,15 @@ public class TrustAccountService {
     return toResponse(account);
   }
 
+  /**
+   * Opens an account. A banking account with {@code isPrimary} null becomes the primary when the
+   * firm has none; {@code true} when there is one is refused (409 {@code PRIMARY_EXISTS}); {@code
+   * false} is honoured. An investment account is never primary (ADR-404).
+   */
   @Transactional
   public TrustAccountResponse createTrustAccount(CreateTrustAccountRequest request) {
     moduleGuard.requireModule(MODULE_ID);
 
-    boolean primary = request.isPrimary() != null ? request.isPrimary() : true;
     boolean dualApproval =
         request.requireDualApproval() != null ? request.requireDualApproval() : false;
     TrustAccountType accountType =
@@ -205,6 +287,24 @@ public class TrustAccountService {
             ? TrustAccountType.valueOf(request.accountType())
             : TrustAccountType.GENERAL;
     requireBasisMatchesType(accountType, request.investmentBasis(), true);
+    boolean primary = false;
+    if (accountType == TrustAccountType.INVESTMENT) {
+      if (Boolean.TRUE.equals(request.isPrimary())) {
+        throw new InvalidStateException(
+            "Investment accounts can't be primary",
+            "Only a trust banking account (general or section 86) can be the primary account.");
+      }
+    } else {
+      primaryLock.acquire();
+      boolean hasPrimary = trustAccountRepository.existsPrimary(); // read after the lock
+      if (Boolean.TRUE.equals(request.isPrimary()) && hasPrimary) {
+        throw new ResourceConflictException(
+            "This firm already has a primary trust account",
+            "Create the account without \"Set as primary\", then use Make primary on it.",
+            Map.of("code", "PRIMARY_EXISTS"));
+      }
+      primary = request.isPrimary() != null ? request.isPrimary() : !hasPrimary;
+    }
 
     var account =
         new TrustAccount(
@@ -220,12 +320,13 @@ public class TrustAccountService {
             request.notes(),
             request.investmentBasis());
 
-    var saved = trustAccountRepository.save(account);
+    var saved = savePrimaryChange(account);
 
     var createdDetails = new LinkedHashMap<String, Object>();
     createdDetails.put("account_name", saved.getAccountName());
     createdDetails.put("bank_name", saved.getBankName());
     createdDetails.put("account_type", saved.getAccountType().name());
+    createdDetails.put("is_primary", saved.isPrimary());
     if (saved.getInvestmentBasis() != null) {
       createdDetails.put("investment_basis", saved.getInvestmentBasis().name());
     }
@@ -267,8 +368,7 @@ public class TrustAccountService {
             .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", id));
 
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
-      throw new InvalidStateException(
-          "Cannot update trust account", "Account is closed and cannot be modified");
+      throw new InvalidStateException(UPDATE_REFUSED, "Account is closed and cannot be modified");
     }
 
     var priorBasis = account.getInvestmentBasis();
@@ -307,6 +407,11 @@ public class TrustAccountService {
     if (request.notes() != null) {
       account.setNotes(request.notes());
     }
+    var priorOpenedDate = account.getOpenedDate();
+    if (request.openedDate() != null && !request.openedDate().equals(priorOpenedDate)) {
+      requireOpenedDateWithinBounds(account, request.openedDate());
+      account.setOpenedDate(request.openedDate());
+    }
 
     var saved = trustAccountRepository.save(account);
 
@@ -320,6 +425,10 @@ public class TrustAccountService {
         updatedDetails.put("investment_basis_from", priorBasis.name());
       }
     }
+    if (!saved.getOpenedDate().equals(priorOpenedDate)) {
+      updatedDetails.put("opened_date_from", priorOpenedDate.toString());
+      updatedDetails.put("opened_date_to", saved.getOpenedDate().toString());
+    }
     auditService.log(
         AuditEventBuilder.builder()
             .eventType("trust_account.updated")
@@ -331,54 +440,113 @@ public class TrustAccountService {
     return toResponse(saved);
   }
 
+  /**
+   * Moves the firm's primary flag to the account (ADR-404). Already primary → 200 with no change
+   * and no audit; a stale page ({@link MakePrimaryRequest}) → 409. The old primary is cleared and
+   * flushed before the new one is set, so {@code uq_trust_accounts_one_primary} never sees two.
+   */
+  @Transactional
+  public TrustAccountResponse makePrimary(UUID id, MakePrimaryRequest request) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    primaryLock.acquire();
+    // The first read of the row in this transaction: a locking read does not refresh an entity
+    // that is already loaded.
+    var target =
+        trustAccountRepository
+            .findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", id));
+    if (!target.isBanking()) {
+      throw new InvalidStateException(
+          "Investment accounts can't be primary", "Investment accounts can't be primary.");
+    }
+    if (TrustAccountStatus.CLOSED == target.getStatus()) {
+      throw new InvalidStateException(
+          "A closed account can't be primary", "A closed account can't be primary.");
+    }
+    if (target.isPrimary()) {
+      return toResponse(target);
+    }
+    // Locked too: clearing the flag rewrites the whole row, so it must be the committed one.
+    var current = trustAccountRepository.findPrimaryForUpdate().orElse(null);
+    // Null = "there was none": refused too when there is one now (§20.4.1, ADR-404)
+    if (!Objects.equals(current == null ? null : current.getId(), request.expectedPrimaryId())) {
+      throw primaryChanged();
+    }
+    if (current != null) {
+      current.setPrimary(false);
+      trustAccountRepository.saveAndFlush(current);
+    }
+    target.setPrimary(true);
+    var saved = savePrimaryChange(target);
+    auditPrimaryChanged(current, saved, "user");
+
+    return toResponse(saved);
+  }
+
+  /** What would stop the account from closing, and who becomes primary; changes nothing. */
+  @Transactional(readOnly = true)
+  public CloseCheck closeCheck(UUID id) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    var account =
+        trustAccountRepository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", id));
+    requireNotAlreadyClosed(account);
+
+    var blockers = closeGuard.check(id);
+    var successor = successorOf(account);
+    return new CloseCheck(
+        blockers.isEmpty() && !successor.required(),
+        account.isPrimary(),
+        successor,
+        blockers,
+        closeGuard.warnings(id));
+  }
+
+  /**
+   * Closes the account when nothing blocks it ({@link TrustAccountCloseGuard}; 409 {@code
+   * CLOSE_BLOCKED} with every blocker). Closing the primary promotes the only other open banking
+   * account, is refused while two or more are open (409 {@code PRIMARY_NEEDS_SUCCESSOR}), and
+   * leaves the firm without a primary when there is none (FD-5).
+   */
   @Transactional
   public TrustAccountResponse closeTrustAccount(UUID id) {
     moduleGuard.requireModule(MODULE_ID);
 
-    // Pessimistic lock to prevent concurrent deposits/approvals during close
+    primaryLock.acquire(); // the primary may move
+    // Waits for every posting in flight on the account (their FOR SHARE lock, held to commit)
     var account =
         trustAccountRepository
             .findByIdForUpdate(id)
             .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", id));
+    requireNotAlreadyClosed(account);
 
-    if (TrustAccountStatus.CLOSED == account.getStatus()) {
-      throw new InvalidStateException("Cannot close trust account", "Account is already closed");
+    var blockers = closeGuard.check(id);
+    if (!blockers.isEmpty()) {
+      throw closeBlocked(blockers);
+    }
+    boolean wasPrimary = account.isPrimary();
+    var successor = successorOf(account);
+    if (successor.required()) {
+      throw primaryNeedsSuccessor(successor.activeBankingAccounts());
     }
 
-    // Closing guard: the (derived) client ledgers on the account must sum to zero
-    BigDecimal totalBalance = ledgerQueries.clientLedgerTotal(id, null);
-    if (totalBalance.compareTo(BigDecimal.ZERO) != 0) {
-      throw new InvalidStateException(
-          "Cannot close trust account",
-          "Non-zero client trust balance of R"
-              + totalBalance.toPlainString()
-              + " must be resolved first.");
-    }
-    // 648A review F-4: an investment's money is on no client ledger (CLIENT_INVESTMENT /
-    // INTER_ACCOUNT), and a pending placement has moved nothing yet — so neither the account an
-    // investment is held in nor the account it was placed from closes while it is held (a later
-    // withdrawal would post on a closed account). Under this account's lock, which a placement
-    // request takes on both accounts.
-    if (investmentRepository.existsByFundingOrInvestmentAccountAndStatusIn(
-        id, List.of("ACTIVE", "MATURED"))) {
-      throw new InvalidStateException(
-          "Cannot close trust account",
-          "An investment placed from or held in this account has not been withdrawn. Withdraw it"
-              + " before closing the account.");
-    }
-    // ... and the bank must hold nothing for it: money held for no client (an unidentified
-    // deposit, the Fund's or the firm's) is on no client ledger either.
-    BigDecimal cashbook = ledgerQueries.cashbook(id, null);
-    if (cashbook.compareTo(BigDecimal.ZERO) != 0) {
-      throw new InvalidStateException(
-          "Cannot close trust account",
-          "Non-zero cashbook balance of R" + cashbook.toPlainString() + " must be resolved first.");
-    }
+    account.close(LocalDate.now(clock));
+    var saved = trustAccountRepository.saveAndFlush(account);
 
-    account.setStatus(TrustAccountStatus.CLOSED);
-    account.setClosedDate(LocalDate.now(clock));
-
-    var saved = trustAccountRepository.save(account);
+    if (successor.promotes() != null) {
+      var promotedId = successor.promotes().id();
+      // Locked, and its first read here: setting the flag rewrites the whole row
+      var promoted =
+          trustAccountRepository
+              .findByIdForUpdate(promotedId)
+              .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", promotedId));
+      promoted.setPrimary(true);
+      savePrimaryChange(promoted);
+      auditPrimaryChanged(saved, promoted, "closed_previous_primary");
+    }
 
     auditService.log(
         AuditEventBuilder.builder()
@@ -388,23 +556,11 @@ public class TrustAccountService {
             .details(
                 Map.of(
                     "account_name", saved.getAccountName(),
-                    "closed_date", saved.getClosedDate().toString()))
+                    "closed_date", saved.getClosedDate().toString(),
+                    "was_primary", wasPrimary))
             .build());
 
     return toResponse(saved);
-  }
-
-  /**
-   * Returns the primary GENERAL trust account, or empty if none has been configured yet. A newly
-   * onboarded tenant may not have a trust account, so Optional is the correct return type here.
-   */
-  @Transactional(readOnly = true)
-  public Optional<TrustAccountResponse> getPrimaryAccount() {
-    moduleGuard.requireModule(MODULE_ID);
-
-    return trustAccountRepository
-        .findByAccountTypeAndPrimaryTrue(TrustAccountType.GENERAL)
-        .map(this::toResponse);
   }
 
   // --- Private Helpers ---
@@ -432,6 +588,128 @@ public class TrustAccountService {
   }
 
   /**
+   * 678A (§20.3.1.4): the opened date may not be in the future, after the take-on cutover date (the
+   * inverse of {@code ACCOUNT_OPENED_AFTER_CUTOVER}), or after the account's first entry in any
+   * status. The cutover comes before the first entry: a taken-on account's first entries are its
+   * opening rows at the cutover date. Read under the account's lock, which waits for postings in
+   * flight.
+   */
+  private void requireOpenedDateWithinBounds(TrustAccount account, LocalDate openedDate) {
+    if (openedDate.isAfter(LocalDate.now(clock))) {
+      throw new InvalidStateException(UPDATE_REFUSED, "The opened date can't be in the future.");
+    }
+    var cutover = account.getTakeOnCutoverDate();
+    if (cutover != null && openedDate.isAfter(cutover)) {
+      throw new InvalidStateException(
+          UPDATE_REFUSED,
+          "The account was taken on at "
+              + IntegrityMessages.date(cutover)
+              + ". The opened date can't be after the take-on date.");
+    }
+    var firstEntry = transactionRepository.findFirstEntryDate(account.getId()).orElse(null);
+    if (firstEntry != null && openedDate.isAfter(firstEntry)) {
+      throw new InvalidStateException(
+          UPDATE_REFUSED,
+          "The account has entries from "
+              + IntegrityMessages.date(firstEntry)
+              + ". The opened date can't be after the first entry.");
+    }
+  }
+
+  private static void requireNotAlreadyClosed(TrustAccount account) {
+    if (TrustAccountStatus.CLOSED == account.getStatus()) {
+      throw new InvalidStateException("Cannot close trust account", "Account is already closed");
+    }
+  }
+
+  /**
+   * What closing {@code account} does to the primary flag (FD-5). Scalars only — the promoted
+   * account's entity is first loaded under its row lock, by the close.
+   */
+  private CloseSuccessor successorOf(TrustAccount account) {
+    var others =
+        trustAccountRepository.findActiveBankingRefs().stream()
+            .filter(ref -> !ref.getId().equals(account.getId()))
+            .toList();
+    if (!account.isPrimary() || others.size() != 1) {
+      return new CloseSuccessor(account.isPrimary() && others.size() >= 2, others.size(), null);
+    }
+    var next = others.getFirst();
+    return new CloseSuccessor(
+        false,
+        1,
+        new ClosePromotion(
+            next.getId(),
+            TrustAccountLabels.label(next.getAccountName(), next.getAccountNumber())));
+  }
+
+  /** 409 {@code CLOSE_BLOCKED}: every blocker, as the close check lists them (AU-3). */
+  private static ResourceConflictException closeBlocked(List<CloseBlocker> blockers) {
+    return new ResourceConflictException(
+        "This account can't be closed yet",
+        blockers.stream().map(CloseBlocker::message).collect(Collectors.joining(" ")),
+        Map.of("code", "CLOSE_BLOCKED", "blockers", blockers));
+  }
+
+  private static ResourceConflictException primaryNeedsSuccessor(int activeBankingAccounts) {
+    return new ResourceConflictException(
+        "Choose a new primary account first",
+        "This is the primary account and "
+            + activeBankingAccounts
+            + " other banking accounts are open. Make one of them primary, then close this one.",
+        Map.of("code", "PRIMARY_NEEDS_SUCCESSOR", "activeBankingAccounts", activeBankingAccounts));
+  }
+
+  private static ResourceConflictException primaryChanged() {
+    return new ResourceConflictException(
+        "The primary account has changed",
+        "Someone else changed the primary trust account. Reload to see the current primary.",
+        Map.of("code", "PRIMARY_CHANGED"));
+  }
+
+  /**
+   * Saves and flushes an account whose primary flag may have been set. A second primary is refused
+   * by {@code uq_trust_accounts_one_primary}: 409 {@code PRIMARY_CHANGED}, never a 500 (the lock
+   * makes this unreachable in practice; the index is the backstop).
+   */
+  private TrustAccount savePrimaryChange(TrustAccount account) {
+    try {
+      return trustAccountRepository.saveAndFlush(account);
+    } catch (DataIntegrityViolationException e) {
+      if (!violates(e, ONE_PRIMARY)) {
+        throw e;
+      }
+      throw primaryChanged();
+    }
+  }
+
+  /**
+   * {@code trust_account.primary_changed} on the new primary; {@code from} null = there was none.
+   */
+  private void auditPrimaryChanged(TrustAccount from, TrustAccount to, String reason) {
+    var details = new LinkedHashMap<String, Object>();
+    if (from != null) {
+      details.put("from_account_id", from.getId().toString());
+      details.put("from_account_name", from.getAccountName());
+    }
+    details.put("to_account_id", to.getId().toString());
+    details.put("to_account_name", to.getAccountName());
+    details.put("reason", reason);
+    auditService.log(
+        AuditEventBuilder.builder()
+            .eventType("trust_account.primary_changed")
+            .entityType("trust_account")
+            .entityId(to.getId())
+            .details(details)
+            .build());
+  }
+
+  /** The default account's id (ADR-405), or null when no banking account is open. */
+  private UUID defaultAccountId() {
+    return accountDefaults.defaultBankingAccount().map(TrustAccount::getId).orElse(null);
+  }
+
+  /**
    * 650D: the latest locked Rule 54.15 list period end of each account (absent = none) — one
    * statement for all of them, none for an empty list.
    */
@@ -445,12 +723,16 @@ public class TrustAccountService {
                 LockedThroughRow::getTrustAccountId, LockedThroughRow::getLockedThrough));
   }
 
-  /** One account's response (get / create / update / close / primary): one extra statement. */
+  /** One account's response (get / create / update / make primary / close). */
   private TrustAccountResponse toResponse(TrustAccount entity) {
-    return toResponse(entity, lockedThroughByAccount(List.of(entity.getId())).get(entity.getId()));
+    return toResponse(
+        entity,
+        lockedThroughByAccount(List.of(entity.getId())).get(entity.getId()),
+        entity.getId().equals(defaultAccountId()));
   }
 
-  private TrustAccountResponse toResponse(TrustAccount entity, LocalDate lockedThrough) {
+  private TrustAccountResponse toResponse(
+      TrustAccount entity, LocalDate lockedThrough, boolean isDefault) {
     return new TrustAccountResponse(
         entity.getId(),
         entity.getAccountName(),
@@ -470,6 +752,8 @@ public class TrustAccountService {
         entity.getCreatedAt(),
         entity.getUpdatedAt(),
         lockedThrough,
-        entity.getTakeOnCutoverDate());
+        entity.getTakeOnCutoverDate(),
+        TrustAccountLabels.maskedLast4(entity.getAccountNumber()),
+        isDefault);
   }
 }

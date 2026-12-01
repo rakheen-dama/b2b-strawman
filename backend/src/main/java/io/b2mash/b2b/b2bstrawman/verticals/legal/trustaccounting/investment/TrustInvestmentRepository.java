@@ -56,17 +56,18 @@ public interface TrustInvestmentRepository extends JpaRepository<TrustInvestment
       UUID investmentAccountId, Collection<String> statuses);
 
   /**
-   * Whether an investment in one of {@code statuses} was placed from, or is held in, the account
-   * (648A review F-4: the account cannot be closed while one is). An investment whose placement
-   * still awaits approval is {@code ACTIVE}, so it counts.
+   * The investments in one of {@code statuses} placed from, or held in, the account (648A review
+   * F-4: the account cannot be closed while one is), oldest deposit first. An investment whose
+   * placement still awaits approval is {@code ACTIVE}, so it is listed.
    */
   @Query(
       """
-      SELECT COUNT(i) > 0 FROM TrustInvestment i
+      SELECT i FROM TrustInvestment i
        WHERE (i.trustAccountId = :accountId OR i.investmentAccountId = :accountId)
          AND i.status IN :statuses
+       ORDER BY i.depositDate ASC, i.createdAt ASC, i.id ASC
       """)
-  boolean existsByFundingOrInvestmentAccountAndStatusIn(
+  List<TrustInvestment> findByFundingOrInvestmentAccountAndStatusIn(
       @Param("accountId") UUID accountId, @Param("statuses") Collection<String> statuses);
 
   List<TrustInvestment> findByStatusAndMaturityDateBetween(

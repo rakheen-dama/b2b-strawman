@@ -204,8 +204,8 @@ class StatementBuilderClosedPrimaryAccountIntegrationTest {
     assertThat(closedOnly.orElseThrow().getStatus()).isEqualTo(TrustAccountStatus.CLOSED);
     assertThat(closedPrimary.orElseThrow().getStatus()).isEqualTo(TrustAccountStatus.CLOSED);
     assertThat(closedPrimary.orElseThrow().isPrimary())
-        .as("closing an account leaves its primary flag set")
-        .isTrue();
+        .as("closing an account clears its primary flag (678A, ADR-404)")
+        .isFalse();
     assertThat(closedPrimary.orElseThrow().getAccountType()).isEqualTo(TrustAccountType.GENERAL);
     assertThat(section86.orElseThrow().getAccountType()).isEqualTo(TrustAccountType.SECTION_86);
     assertThat(section86.orElseThrow().isPrimary()).isTrue();

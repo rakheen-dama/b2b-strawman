@@ -1,0 +1,11 @@
+docker logs e2e-backend (stdout, JSON lines) 648 2026-12-01T09:27:48.121600130Z .. 2026-12-01T09:35:11.009797043Z
+{'INFO': 577, 'WARN': 71} | ERROR or stack trace entries: 0
+WARN 48 org.apache.pdfbox.pdmodel.font.PDType1Font
+WARN 6 org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker
+WARN 5 io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler
+WARN 4 io.b2mash.b2b.b2bstrawman.audit.AuditAuthenticationEntryPoint
+WARN 3 org.apache.pdfbox.pdmodel.font.FileSystemFontProvider
+WARN 2 io.b2mash.b2b.b2bstrawman.invoice.InvoiceCreationService
+WARN 1 org.springframework.aop.framework.CglibAopProxy
+WARN 1 io.b2mash.b2b.b2bstrawman.template.PdfConversionService
+WARN 1 io.b2mash.b2b.b2bstrawman.notification.NotificationService

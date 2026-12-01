@@ -36,6 +36,10 @@ public interface TrustReconciliationRepository extends JpaRepository<TrustReconc
       findFirstByTrustAccountIdAndStatusOrderByPeriodEndDescCompletedAtDesc(
           UUID trustAccountId, ReconciliationStatus status);
 
+  /** The account's reconciliations of {@code status}, latest period end first (678A: drafts). */
+  List<TrustReconciliation> findByTrustAccountIdAndStatusOrderByPeriodEndDesc(
+      UUID trustAccountId, ReconciliationStatus status);
+
   /**
    * The account's reconciliation to {@code periodEnd} (at most one — uq_trust_recon_account_period,
    * V29), row-locked (PESSIMISTIC_WRITE). Must be the first read of the row in the transaction, so

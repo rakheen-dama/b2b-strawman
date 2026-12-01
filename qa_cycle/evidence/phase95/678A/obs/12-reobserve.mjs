@@ -1,0 +1,58 @@
+// Re-observation of F-1 (12h) and F-2 (17g) after the fix. Runs on the dirty stack: fixtures are created with unique numbers.
+import { sql, S, note, openLog, check, eq, ok, acct, primaries, results, DIR } from "./lib.mjs";
+import { launch, login, openTab, shot, fits, txt, consoleLog } from "./browser.mjs";
+openLog("12-reobserve.log");
+const n = String(Date.now()).slice(-6);
+const X = await ok("alice", "POST", "/api/trust-accounts", acct({ accountName: `Obs R One ${n}`, accountNumber: `71${n}11`, isPrimary: false }), { quiet: true });
+const Y = await ok("alice", "POST", "/api/trust-accounts", acct({ accountName: `Obs R Two ${n}`, accountNumber: `72${n}22`, isPrimary: false }), { quiet: true });
+const all = await ok("alice", "GET", "/api/trust-accounts", undefined, { quiet: true });
+const P = all.find((a) => a.isPrimary);
+const L = (a) => `${a.accountName} · ••••${a.accountNumberLast4}`;
+note(`primary ${L(P)}; X ${L(X)}; Y ${L(Y)}`);
+const TITLE = "The primary account has changed", DETAIL = "Someone else changed the primary trust account. Reload to see the current primary.";
+const b = await launch();
+const alice = await login("Alice (Owner)"), bob = await login("Bob (Admin)");
+await openTab(alice); await openTab(bob);
+
+note("== F-1 stale primary (two contexts)");
+await alice.getByRole("button", { name: `Make primary ${L(X)}`, exact: true }).click();
+let d = alice.getByTestId("make-primary-dialog"); await d.waitFor();
+await alice.getByTestId("make-primary-confirm").click(); await d.waitFor({ state: "hidden", timeout: 20000 });
+eq("R1", "Alice: DB primary = X", primaries(), `1:${X.accountName}`);
+check("R2", "Bob's tab is stale (still shows the old primary)", (await bob.getByTestId(`trust-account-row-${P.id}`).getByText("Primary", { exact: true }).count()) === 1);
+await bob.getByRole("button", { name: `Make primary ${L(Y)}`, exact: true }).click();
+d = bob.getByTestId("make-primary-dialog"); await d.waitFor();
+await bob.getByTestId("make-primary-confirm").click();
+const err = bob.getByTestId("make-primary-error"); await err.waitFor({ timeout: 20000 });
+note("  Bob's alert innerText: " + JSON.stringify(await err.innerText()));
+eq("R3", "alert: title line, then detail line", (await err.innerText()).split("\n").map((s) => s.trim()).filter(Boolean), [TITLE, DETAIL]);
+eq("R4", "role=alert, title visible", [await err.getAttribute("role"), await err.getByText(TITLE, { exact: true }).isVisible()], ["alert", true]);
+check("R5 (12h)", "X3 title on screen once", (await bob.getByText(TITLE, { exact: true }).count()) === 1, `occurrences ${await bob.getByText(TITLE, { exact: true }).count()}`);
+await d.getByText(`${L(X)} will no longer be primary.`).waitFor({ timeout: 20000 });
+await fits(bob, "R6", d); await shot(bob, "24-stale-primary-title.png");
+eq("R7", "DB unchanged by the refusal", primaries(), `1:${X.accountName}`);
+await bob.getByTestId("make-primary-confirm").click(); await d.waitFor({ state: "hidden", timeout: 20000 });
+await bob.getByTestId(`trust-account-row-${Y.id}`).getByText("Primary", { exact: true }).waitFor({ timeout: 20000 });
+eq("R8", "second confirm works: DB primary = Y", primaries(), `1:${Y.accountName}`);
+
+note("== F-2 duplicate primary (create dialog)");
+const before = sql(`select count(*) from ${S}.trust_accounts`);
+await openTab(alice);
+await alice.getByTestId("add-trust-account-button").click();
+d = alice.getByTestId("create-trust-account-dialog"); await d.waitFor();
+await d.getByLabel("Account Name", { exact: true }).fill("Obs R Dup"); await d.getByLabel("Account Number", { exact: true }).fill("5550009090");
+await d.getByLabel("Bank Name", { exact: true }).fill("Standard Bank"); await d.getByLabel("Branch Code", { exact: true }).fill("051001");
+await d.getByRole("checkbox", { name: "Set as primary trust account", exact: true }).check();
+await d.getByRole("button", { name: "Create Account", exact: true }).click();
+const ce = d.locator('p.text-destructive[role="alert"]'); await ce.waitFor({ timeout: 20000 });
+note("  Alice's alert innerText: " + JSON.stringify(await ce.innerText()));
+eq("R9 (17g)", "alert: title line, then detail line", (await ce.innerText()).split("\n").map((s) => s.trim()).filter(Boolean),
+  ["This firm already has a primary trust account", 'Create the account without "Set as primary", then use Make primary on it.']);
+await ce.scrollIntoViewIfNeeded();
+check("R10", "title visible", await ce.getByText("This firm already has a primary trust account", { exact: true }).isVisible());
+await shot(alice, "25-create-duplicate-primary-title.png");
+eq("R11", "no row created; primary unchanged", [sql(`select count(*) from ${S}.trust_accounts`), primaries()], [before, `1:${Y.accountName}`]);
+await d.getByRole("button", { name: "Cancel", exact: true }).click();
+note("console/http entries: " + consoleLog.length + "\n" + consoleLog.join("\n"));
+await b.close();
+note(`TOTAL ${results.filter((r) => r.pass).length}/${results.length}`);

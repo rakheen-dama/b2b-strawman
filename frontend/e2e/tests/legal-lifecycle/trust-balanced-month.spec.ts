@@ -404,7 +404,7 @@ async function reverse(
   return rowId(page, o.contraRef, o.reversalDate, o.contraStatus);
 }
 
-/** Creates a section 86(4) investment account from Settings → Trust accounting (primary unticked). */
+/** Creates a section 86(4) investment account from Settings → Trust accounting (no primary tick). */
 async function createInvestmentAccount(page: Page, acct: { name: string; number: string }) {
   await page.goto(`${BASE}/settings/fees?tab=trust-accounting`);
   const section = page.getByTestId("trust-accounts-section");
@@ -425,11 +425,10 @@ async function createInvestmentAccount(page: Page, acct: { name: string; number:
     .filter({ hasText: "Section 86(4) — invested on a client's instruction" })
     .click();
   await dialog.getByLabel("Opened Date", { exact: true }).fill(M.d(1));
-  // A non-preset create defaults to primary (CreateTrustAccountDialog `isPrimary: preset === undefined`)
-  const primary = dialog.getByRole("checkbox", { name: "Set as primary trust account" });
-  await expect(primary).toBeChecked();
-  await primary.click();
-  await expect(primary).not.toBeChecked();
+  // 678A (AC-7): only a banking account can be primary, so the box is hidden for an investment account
+  await expect(dialog.getByRole("checkbox", { name: "Set as primary trust account" })).toHaveCount(
+    0
+  );
   await dialog.getByRole("button", { name: "Create Account" }).click();
   await expect(dialog).toBeHidden({ timeout: 20_000 });
   await page.reload();

@@ -548,7 +548,7 @@ class TrustBalanceTrendIntegrationTest {
     String active = createTrustAccount(owner, "Still Active", "62000000204", false);
     close(owner, closedPrimary);
 
-    // The closed account keeps is_primary = true, but the default resolves among ACTIVE accounts.
+    // Closing the primary promotes the only other open banking account (678A, FD-5): the default.
     mockMvc
         .perform(get(URL).with(owner))
         .andExpect(status().isOk())

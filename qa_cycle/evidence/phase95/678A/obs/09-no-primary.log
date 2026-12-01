@@ -1,0 +1,18 @@
+  alice POST /api/trust-accounts/dc10fc3d-cce2-4b32-8b6b-c182e22cc569/close 
+    -> 200 {"id":"dc10fc3d-cce2-4b32-8b6b-c182e22cc569","accountName":"Obs T Taken on","bankName":"Standard Bank","branchCode":"051001","accountNumber":"5550007788","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"CLOSED","openedDate":"2026-07-15","closedDate":"2026-12-01","notes":null,"createdAt":"2026-12-01T09:33:44.551806Z","updatedAt":"2026-12-01T09:34:29.502890260Z","lockedThrough":null,"takeOnCutoverDate":"2026-08-31","accountNumberLast4":"7788","isDefault":false}
+PASS [6e] taken-on account closes at zero :: 200
+  alice POST /api/trust-accounts/335ca791-dcb1-4423-a80f-94590bb9d2f2/close 
+    -> 200 {"id":"335ca791-dcb1-4423-a80f-94590bb9d2f2","accountName":"Mathebula & Partners Trust Account","bankName":"Standard Bank","branchCode":"051001","accountNumber":"0123456789","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"CLOSED","openedDate":"2026-12-01","closedDate":"2026-12-01","notes":null,"createdAt":"2026-12-01T09:32:40.316266Z","updatedAt":"2026-12-01T09:34:29.587817718Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"6789","isDefault":false}
+PASS [15t] no primary :: 0:
+PASS [17m] ticked :: true
+  help text after unticking: This firm has no primary trust account. This account will become the primary.
+PASS [17n] isPrimary=false honoured: still no primary :: 0:
+PASS [8e] no primary: the first open banking account is the default :: [["Mathebula & Partners Trust Account",false]]
+PASS [12l] body without a current primary :: Trust screens open on the primary account. This doesn't change where any money is posted.
+PASS [20l] dialog inside 1280x720, footer buttons in the viewport :: dialog y 258..462 scroll/client 204/204 footer [["Cancel",401,437],["Make primary",401,437]]
+PASS [12m] expectedPrimaryId null with no primary -> primary :: 1:Mathebula & Partners Trust Account
+  psql> select details::text from tenant_7d218705360b.audit_events where event_type='trust_account.primary_changed' order by occurred_at desc limit 1
+    {"reason": "user", "actor_name": "Alice Owner", "to_account_id": "f1ab23d2-d067-4675-bd01-b8ea52f1883e", "to_account_name": "Mathebula & Partners Trust Account"}
+PASS [12n] audit without from_*
+PASS [20x] console :: []
+TOTAL 10/10

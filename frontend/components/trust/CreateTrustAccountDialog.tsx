@@ -37,6 +37,10 @@ import { createTrustAccountSchema, type CreateTrustAccountFormData } from "@/lib
 import { createTrustAccount } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import type { CreateTrustAccountRequest, InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import {
+  DUPLICATE_TRUST_ACCOUNT_WARNING,
+  isDuplicateTrustAccount,
+} from "@/lib/trust/account-label";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 /** 648A: the Place Investment dialog opens this one to add an investment account of its basis. */
@@ -53,7 +57,14 @@ interface CreateTrustAccountDialogProps {
   preset?: InvestmentAccountPreset;
   /** Called with the created account (648A: the Place Investment dialog selects it). */
   onCreated?: (account: TrustAccount) => void;
+  /**
+   * 678A: the firm's accounts (closed ones included). When one is primary, "Set as primary" starts
+   * unticked; they also drive the duplicate-name warning (FD-12). Default: none.
+   */
+  accounts?: TrustAccount[];
 }
+
+const NO_ACCOUNTS: TrustAccount[] = [];
 
 function getTodayIso(): string {
   const now = new Date();
@@ -61,7 +72,10 @@ function getTodayIso(): string {
   return local.toISOString().slice(0, 10);
 }
 
-function getDefaultValues(preset?: InvestmentAccountPreset): CreateTrustAccountFormData {
+function getDefaultValues(
+  preset: InvestmentAccountPreset | undefined,
+  hasPrimary: boolean
+): CreateTrustAccountFormData {
   return {
     accountName: "",
     bankName: "",
@@ -70,7 +84,7 @@ function getDefaultValues(preset?: InvestmentAccountPreset): CreateTrustAccountF
     accountType: preset?.accountType ?? "GENERAL",
     investmentBasis: preset?.investmentBasis,
     openedDate: getTodayIso(),
-    isPrimary: preset === undefined,
+    isPrimary: preset === undefined && !hasPrimary,
     requireDualApproval: false,
     paymentApprovalThreshold: undefined,
     notes: "",
@@ -83,22 +97,28 @@ export function CreateTrustAccountDialog({
   onSuccess,
   preset,
   onCreated,
+  accounts = NO_ACCOUNTS,
 }: CreateTrustAccountDialogProps) {
   const router = useRouter();
   const idempotency = useIdempotencyKey(["createTrustAccount"]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ title?: string; message: string } | null>(null);
+  const hasPrimary = accounts.some((a) => a.isPrimary);
 
   const form = useForm<CreateTrustAccountFormData>({
     resolver: zodResolver(createTrustAccountSchema),
-    defaultValues: getDefaultValues(preset),
+    defaultValues: getDefaultValues(preset, hasPrimary),
   });
-  const accountType = useWatch({ control: form.control, name: "accountType" });
+  const [accountType, accountName, accountNumber] = useWatch({
+    control: form.control,
+    name: ["accountType", "accountName", "accountNumber"],
+  });
+  const duplicate = isDuplicateTrustAccount(accounts, { accountName, accountNumber });
 
   function handleOpenChange(next: boolean) {
     onOpenChange(next);
     if (!next) {
-      form.reset(getDefaultValues(preset));
+      form.reset(getDefaultValues(preset, hasPrimary));
       setError(null);
     }
   }
@@ -113,7 +133,8 @@ export function CreateTrustAccountDialog({
         branchCode: values.branchCode,
         accountNumber: values.accountNumber,
         accountType: values.accountType,
-        isPrimary: values.isPrimary ?? false,
+        // ADR-404: only a banking account can be primary (the backend refuses it otherwise)
+        isPrimary: values.accountType !== "INVESTMENT" && (values.isPrimary ?? false),
         requireDualApproval: values.requireDualApproval,
         paymentApprovalThreshold:
           values.paymentApprovalThreshold != null && !Number.isNaN(values.paymentApprovalThreshold)
@@ -135,10 +156,10 @@ export function CreateTrustAccountDialog({
         handleOpenChange(false);
         router.refresh();
       } else {
-        setError(result.error);
+        setError({ title: result.title, message: result.error });
       }
     } catch {
-      setError("An unexpected error occurred");
+      setError({ message: "An unexpected error occurred" });
     } finally {
       setIsSubmitting(false);
     }
@@ -222,6 +243,16 @@ export function CreateTrustAccountDialog({
                 </FormItem>
               )}
             />
+
+            {duplicate && (
+              <p
+                className="text-sm text-amber-700 dark:text-amber-300"
+                role="status"
+                data-testid="duplicate-trust-account-warning"
+              >
+                {DUPLICATE_TRUST_ACCOUNT_WARNING}
+              </p>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
@@ -308,28 +339,32 @@ export function CreateTrustAccountDialog({
               />
             )}
 
-            <FormField
-              control={form.control}
-              name="isPrimary"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-start gap-3 space-y-0">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value ?? false}
-                      onCheckedChange={(v) => field.onChange(v === true)}
-                    />
-                  </FormControl>
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-sm font-medium">
-                      Set as primary trust account
-                    </FormLabel>
-                    <p className="text-muted-foreground text-xs">
-                      The primary account is used by default for dashboards and reporting.
-                    </p>
-                  </div>
-                </FormItem>
-              )}
-            />
+            {accountType !== "INVESTMENT" && (
+              <FormField
+                control={form.control}
+                name="isPrimary"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start gap-3 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value ?? false}
+                        onCheckedChange={(v) => field.onChange(v === true)}
+                      />
+                    </FormControl>
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-sm font-medium">
+                        Set as primary trust account
+                      </FormLabel>
+                      <p className="text-muted-foreground text-xs">
+                        {hasPrimary
+                          ? "The primary account is used by default for dashboards and reporting."
+                          : "This firm has no primary trust account. This account will become the primary."}
+                      </p>
+                    </div>
+                  </FormItem>
+                )}
+              />
+            )}
 
             <FormField
               control={form.control}
@@ -401,7 +436,8 @@ export function CreateTrustAccountDialog({
 
             {error && (
               <p className="text-destructive text-sm" role="alert">
-                {error}
+                {error.title && <span className="block font-medium">{error.title}</span>}{" "}
+                {error.message}
               </p>
             )}
 

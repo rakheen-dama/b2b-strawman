@@ -12,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.List;
 import javax.sql.DataSource;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -149,9 +150,82 @@ class TrustAccountingSchemaTest {
         .isInstanceOf(DataIntegrityViolationException.class)
         .hasMessageContaining("chk_trust_account_investment_basis");
 
-    // is_primary false: idx_trust_accounts_primary_general allows one primary GENERAL per tenant
+    // is_primary false: uq_trust_accounts_one_primary allows one primary per tenant (V40)
     assertThat(insertAccount("General No Basis", "GENERAL", null)).isEqualTo(1);
     assertThat(insertAccount("Section 86 No Basis", "SECTION_86", null)).isEqualTo(1);
+  }
+
+  // --- 678A (ADR-404, V40): one primary among ACTIVE banking accounts, in the database ---
+
+  @Test
+  void onlyAnActiveBankingAccountCanBePrimary() {
+    assertThat(
+            jdbcTemplate.queryForObject(
+                """
+                SELECT pg_get_constraintdef(c.oid) FROM pg_constraint c
+                  JOIN pg_namespace n ON n.oid = c.connamespace
+                 WHERE c.conname = 'chk_trust_account_primary_banking' AND n.nspname = ?
+                """,
+                String.class,
+                tenantSchema))
+        .contains("is_primary", "ACTIVE", "GENERAL", "SECTION_86")
+        .doesNotContain("INVESTMENT");
+
+    assertThatThrownBy(() -> insertPrimary("INVESTMENT", "ACTIVE", "FIRM_DISCRETION"))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("chk_trust_account_primary_banking");
+    assertThatThrownBy(() -> insertPrimary("GENERAL", "CLOSED", null))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("chk_trust_account_primary_banking");
+  }
+
+  @Test
+  void atMostOneAccountIsPrimary_andSection86CanBe() {
+    assertThat(indexDefinitions("uq_trust_accounts_one_primary"))
+        .singleElement(InstanceOfAssertFactories.STRING)
+        .startsWith("CREATE UNIQUE INDEX")
+        .contains("(is_primary) WHERE is_primary");
+    assertThat(indexDefinitions("idx_trust_accounts_primary_general")).isEmpty();
+
+    assertThat(insertPrimary("SECTION_86", "ACTIVE", null)).isEqualTo(1);
+    // The former index allowed this pair: a primary GENERAL beside a primary SECTION_86
+    assertThatThrownBy(() -> insertPrimary("GENERAL", "ACTIVE", null))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("uq_trust_accounts_one_primary");
+  }
+
+  @Test
+  void anAccountInsertedWithoutTheFlag_isNotPrimary() {
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "INSERT INTO \""
+                    + tenantSchema
+                    + "\".trust_accounts (account_name, bank_name, branch_code, account_number,"
+                    + " account_type, opened_date) VALUES ('Schema Default', 'Schema Bank',"
+                    + " '250655', '6200000000', 'GENERAL', DATE '2026-01-01') RETURNING is_primary",
+                Boolean.class))
+        .isFalse();
+  }
+
+  private List<String> indexDefinitions(String name) {
+    return jdbcTemplate.queryForList(
+        "SELECT indexdef FROM pg_indexes WHERE schemaname = ? AND indexname = ?",
+        String.class,
+        tenantSchema,
+        name);
+  }
+
+  private int insertPrimary(String accountType, String status, String investmentBasis) {
+    return jdbcTemplate.update(
+        "INSERT INTO \""
+            + tenantSchema
+            + "\".trust_accounts (account_name, bank_name, branch_code, account_number,"
+            + " account_type, status, is_primary, investment_basis, opened_date)"
+            + " VALUES ('Schema Primary', 'Schema Bank', '250655', '6200000000', ?, ?, true, ?,"
+            + " DATE '2026-01-01')",
+        accountType,
+        status,
+        investmentBasis);
   }
 
   private int insertAccount(String name, String accountType, String investmentBasis) {

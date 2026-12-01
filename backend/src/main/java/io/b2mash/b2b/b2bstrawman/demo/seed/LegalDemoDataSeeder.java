@@ -224,7 +224,8 @@ public class LegalDemoDataSeeder extends BaseDemoDataSeeder {
             "051001",
             "0123456789",
             TrustAccountType.SECTION_86,
-            true,
+            // A reseed keeps the tenant's trust accounts: one primary per firm (V40, ADR-404)
+            !trustAccountRepository.existsPrimary(),
             false,
             null,
             daysAgoDate(120),

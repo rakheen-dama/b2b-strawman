@@ -107,6 +107,13 @@ public class AuditEventTypeRegistry {
                 "Trust creditor account opened",
                 AuditSeverity.INFO,
                 AuditEventGroup.FINANCIAL),
+            // FINANCIAL — the firm's primary trust account moved (Phase 95 678A, ADR-404): by a
+            // user or because the previous primary was closed. Additive key (pin 102 → 103).
+            new AuditEventTypeMetadata(
+                "trust_account.primary_changed",
+                "Primary trust account changed",
+                AuditSeverity.INFO,
+                AuditEventGroup.FINANCIAL),
             // FINANCIAL — rows recorded from a bank statement line on the Fund interest-and-charges
             // ledger (Phase 92 647A, ADR-380/381). Explicit labels because the synthesised ones
             // read "Trust fund …", which is not the Fidelity Fund. Additive keys (pin 51 → 55).

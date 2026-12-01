@@ -30,7 +30,7 @@ vi.mock("@/lib/api/collections", () => ({
   getCollectionsSettings: () => h.mockGetCollections(),
 }));
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
-  fetchTrustAccounts: () => h.mockFetchTrustAccounts(),
+  fetchTrustAccounts: (...args: unknown[]) => h.mockFetchTrustAccounts(...args),
   // AddTrustAccountButton → CreateTrustAccountDialog (the settings tab renders it)
   createTrustAccount: vi.fn(),
 }));
@@ -134,6 +134,8 @@ function trustAccount(overrides: Partial<TrustAccount>): TrustAccount {
     updatedAt: "2026-01-01T00:00:00Z",
     lockedThrough: null,
     takeOnCutoverDate: null,
+    accountNumberLast4: null,
+    isDefault: false,
     ...overrides,
   };
 }
@@ -340,7 +342,7 @@ describe("Save models are preserved", () => {
 describe("Trust accounting: titled sections with their testids", () => {
   it("each card is a section with an h2 title; Add Account sits in Trust Accounts", async () => {
     h.mockCaps.mockResolvedValue(OWNER);
-    h.mockFetchTrustAccounts.mockResolvedValue([trustAccount({})]);
+    h.mockFetchTrustAccounts.mockResolvedValue([trustAccount({ accountNumberLast4: "7890" })]);
     render(await renderTrustAccountingTab());
 
     const page = screen.getByTestId("trust-settings-page");
@@ -358,7 +360,9 @@ describe("Trust accounting: titled sections with their testids", () => {
     }
     const accounts = screen.getByTestId("trust-accounts-section");
     expect(within(accounts).getByTestId("add-trust-account-button")).toBeInTheDocument();
-    expect(within(accounts).getByText("Main Trust")).toBeInTheDocument();
+    expect(within(accounts).getByText("Main Trust · ••••7890")).toBeInTheDocument();
+    // 678A: closed accounts are read too (hidden until "Show closed accounts")
+    expect(h.mockFetchTrustAccounts).toHaveBeenCalledWith({ includeClosed: true });
     expect(within(accounts).getByTestId("section-86-6-settings-advisory")).toBeInTheDocument();
   });
 

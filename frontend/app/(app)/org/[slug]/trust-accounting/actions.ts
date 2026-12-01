@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { idempotent, unknownOutcome } from "@/lib/idempotency";
 import { matterPath } from "@/lib/api/matters";
 import { settle } from "@/lib/settle";
+import { primaryRefusalTitle } from "@/lib/trust/primary-refusal";
 import type { WidgetResult } from "@/lib/dashboard-home";
 import type { TrustBalanceTrendResponse, TrustPositionResponse } from "@/lib/dashboard-types";
 import type {
@@ -32,8 +33,13 @@ interface PaginatedResponse<T> {
 
 // ── Trust Account actions ──────────────────────────────────────────
 
-export async function fetchTrustAccounts(): Promise<TrustAccount[]> {
-  return api.get<TrustAccount[]>("/api/trust-accounts");
+/** The firm's open trust accounts; `includeClosed` adds the closed ones after them (678A). */
+export async function fetchTrustAccounts(
+  options: { includeClosed?: boolean } = {}
+): Promise<TrustAccount[]> {
+  return api.get<TrustAccount[]>(
+    options.includeClosed ? "/api/trust-accounts?includeClosed=true" : "/api/trust-accounts"
+  );
 }
 
 /**
@@ -51,7 +57,7 @@ export async function fetchMatterTrustBalance(
 
 export type CreateTrustAccountResult =
   | { success: true; account: TrustAccount }
-  | { success: false; error: string; outcomeUnknown?: boolean };
+  | { success: false; error: string; title?: string; outcomeUnknown?: boolean };
 
 export async function createTrustAccount(
   input: CreateTrustAccountRequest,
@@ -66,7 +72,12 @@ export async function createTrustAccount(
     return { success: true, account };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to create trust account";
-    return { success: false, ...unknownOutcome(err), error: message };
+    return {
+      success: false,
+      ...unknownOutcome(err),
+      error: message,
+      ...primaryRefusalTitle(err),
+    };
   }
 }
 

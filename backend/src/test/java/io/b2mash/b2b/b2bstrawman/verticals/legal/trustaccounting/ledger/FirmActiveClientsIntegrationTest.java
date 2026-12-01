@@ -17,7 +17,6 @@ import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import java.util.HashSet;
 import java.util.List;
@@ -32,6 +31,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -68,7 +68,7 @@ class FirmActiveClientsIntegrationTest {
   @Autowired private MockMvc mockMvc;
   @Autowired private TenantProvisioningService provisioningService;
   @Autowired private TrustBooksFixture fixture;
-  @Autowired private TrustAccountService trustAccountService;
+  @Autowired private JdbcTemplate jdbc;
   @Autowired private TrustAccountRepository trustAccountRepository;
 
   private TrustBooksFixture.Tenant books;
@@ -99,8 +99,8 @@ class FirmActiveClientsIntegrationTest {
   private TrustBooksFixture.Client inDebit;
 
   /**
-   * R100 in credit on an account closed while another client there is R100 in debit (the close
-   * guard checks the account's client total, R0): still holds money on a trust account of the firm.
+   * R100 in credit on an account closed while another client there is R100 in debit (closed before
+   * the 678A close guard, which refuses that): still holds money on a trust account of the firm.
    */
   private TrustBooksFixture.Client closedInCredit;
 
@@ -166,7 +166,13 @@ class FirmActiveClientsIntegrationTest {
     books.deposit(closed, closedInCredit, "100.00");
     closedInDebit = books.newClient("ClosedInDebit");
     books.postDirect(closed, "PAYMENT", "100.00", closedInDebit);
-    books.as(ownerId, () -> trustAccountService.closeTrustAccount(closed));
+    // An account closed before the close guard existed (678A): the service now refuses to close it
+    // while a client holds money on it, so the status is written straight to the (non-primary) row.
+    jdbc.update(
+        "UPDATE \"%s\".trust_accounts SET status = 'CLOSED', closed_date = ? WHERE id = ?"
+            .formatted(schema),
+        books.today(),
+        closed);
 
     // A tenant without the trust module, for the module guard
     provisioningService.provisionTenant(NO_MODULE_ORG_ID, "Firm Active Clients No Module", null);

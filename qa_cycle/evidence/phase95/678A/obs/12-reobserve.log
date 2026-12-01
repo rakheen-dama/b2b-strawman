@@ -1,0 +1,19 @@
+primary Mathebula & Partners Trust Account · ••••6789; X Obs R One 035958 · ••••5811; Y Obs R Two 035958 · ••••5822
+== F-1 stale primary (two contexts)
+PASS [R1] Alice: DB primary = X :: 1:Obs R One 035958
+PASS [R2] Bob's tab is stale (still shows the old primary)
+  Bob's alert innerText: "The primary account has changed\nSomeone else changed the primary trust account. Reload to see the current primary."
+PASS [R3] alert: title line, then detail line :: ["The primary account has changed","Someone else changed the primary trust account. Reload to see the current primary."]
+PASS [R4] role=alert, title visible :: ["alert",true]
+PASS [R5 (12h)] X3 title on screen once :: occurrences 1
+PASS [R6] dialog inside 1280x720, footer buttons in the viewport :: dialog y 210..510 scroll/client 300/300 footer [["Cancel",449,485],["Make primary",449,485]]
+PASS [R7] DB unchanged by the refusal :: 1:Obs R One 035958
+PASS [R8] second confirm works: DB primary = Y :: 1:Obs R Two 035958
+== F-2 duplicate primary (create dialog)
+  Alice's alert innerText: "This firm already has a primary trust account\nCreate the account without \"Set as primary\", then use Make primary on it."
+PASS [R9 (17g)] alert: title line, then detail line :: ["This firm already has a primary trust account","Create the account without \"Set as primary\", then use Make primary on it."]
+PASS [R10] title visible
+PASS [R11] no row created; primary unchanged :: ["12","1:Obs R Two 035958"]
+console/http entries: 0
+
+TOTAL 11/11

@@ -1,0 +1,36 @@
+// All six blockers on B by the product's own flows; the +R/-R offset on E.
+import { call, ok, sql, note, openLog, check, eq, problem, state, S, results } from "./lib.mjs";
+openLog("02-api-blockers.log");
+const st = state.get(); const { B, E, I, P } = st;
+note("== (5h) offset: Bob approves the reversal that would drive Zed negative");
+const revId = sql(`select id from ${S}.trust_transactions where reference='REV-OBS-E1'`);
+const ap = await call("bob", "POST", `/api/trust-transactions/${revId}/approve`);
+const ce = await call("alice", "GET", `/api/trust-accounts/${E.id}/close-check`);
+note("  E blockers: " + JSON.stringify(ce.data.blockers));
+st.offset = { approve: ap.status, blockers: ce.data.blockers };
+note("== unidentified deposit, draft reconciliation (statement for September)");
+const csv = ["Standard Bank Trust Account - Acc 5550002222", "Date,Description,Reference,Amount,Balance", "2026-09-01,Opening Balance,,0.00,0.00",
+  "2026-09-10,OBS-D1,OBS-D1,1000.00,1000.00", "2026-09-12,OBS-D2,OBS-D2,500.00,1500.00", "2026-09-12,OBS-D3,OBS-D3,250.50,1750.50", "2026-09-15,CASH DEPOSIT BRANCH 0045,,75.00,1825.50"].join("\n") + "\n";
+const f = new FormData(); f.append("file", new Blob([csv], { type: "text/csv" }), "b-sept.csv");
+const stm = await ok("alice", "POST", `/api/trust-accounts/${B.id}/bank-statements`, undefined, { form: f });
+await ok("alice", "POST", `/api/bank-statements/${stm.id}/auto-match`);
+const s2 = await ok("alice", "GET", `/api/bank-statements/${stm.id}`);
+const un = s2.lines.find((l) => Number(l.amount) === 75);
+await ok("alice", "POST", `/api/bank-statement-lines/${un.id}/record`, { classification: "UNIDENTIFIED_DEPOSIT", notes: "obs" });
+const rec = await ok("alice", "POST", `/api/trust-accounts/${B.id}/reconciliations`, { periodEnd: "2026-09-30", bankStatementId: stm.id });
+note("== investment placed from B into I");
+const inv = await ok("alice", "POST", `/api/trust-accounts/${B.id}/investments`, { investmentAccountId: I.id, clientId: P.acme.id, matterId: P.acme.m, institution: "Standard Bank", accountNumber: "5550004444", principal: 300, interestRate: 0.07, depositDate: "2026-10-05", investmentBasis: "CLIENT_INSTRUCTION", notes: "obs" });
+const c = await call("alice", "GET", `/api/trust-accounts/${B.id}/close-check`);
+eq("5i", "all six blocker kinds in the fixed order", c.data.blockers.map((b) => b.kind), ["CLIENT_BALANCES", "INVESTMENTS_HELD", "PENDING_APPROVALS", "DRAFT_RECONCILIATION", "UNIDENTIFIED_DEPOSITS", "CASHBOOK"]);
+const m = Object.fromEntries((c.data.blockers ?? []).map((b) => [b.kind, b.message]));
+eq("5j", "INVESTMENTS_HELD text", m.INVESTMENTS_HELD, "1 investment placed from or held in this account hasn't been withdrawn: Standard Bank · ••••4444.");
+eq("5k", "PENDING_APPROVALS plural text", m.PENDING_APPROVALS, "2 transactions on this account are awaiting approval. Approve or reject them first.");
+eq("5l", "DRAFT_RECONCILIATION text", m.DRAFT_RECONCILIATION, "A reconciliation for 30 September 2026 is in progress. Complete or discard it first.");
+eq("5m", "UNIDENTIFIED_DEPOSITS text (singular)", m.UNIDENTIFIED_DEPOSITS, "1 unidentified deposit totalling R75,00 is still open. Allocate it or pay it to the Fund first.");
+eq("5n", "CASHBOOK text", m.CASHBOOK.replace(/[  ]/g, " "), "The cashbook still shows R1 825,50. It must be zero before the account closes.");
+eq("5o", "I (investment account) also blocked by the held investment", (await call("alice", "GET", `/api/trust-accounts/${I.id}/close-check`)).data.blockers.map((b) => b.kind), ["INVESTMENTS_HELD"]);
+note("== is the draft discardable? (the text says 'Complete or discard it')");
+const dis = await call("alice", "POST", `/api/bank-statements/${stm.id}/discard`, { reason: "obs: would it discard the draft?" });
+st.discard = { status: dis.status, detail: dis.data?.detail };
+Object.assign(st, { stm: stm.id, rec: rec.id, inv: inv.id, un: un.id, blockersB: c.data.blockers }); state.put(st);
+note(`TOTAL ${results.filter((r) => r.pass).length}/${results.length}`);

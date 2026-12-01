@@ -1,0 +1,12 @@
+== (13) take-on bound inline
+PASS [13h] after the take-on date :: The account was taken on at 31 August 2026. The opened date can't be after the take-on date.
+PASS [20j] dialog inside 1280x720, footer buttons in the viewport :: dialog y 96..624 scroll/client 528/528 footer [["Cancel",563,599],["Save changes",563,599]]
+== create dialog at 1280x720: is the footer reachable by scrolling the dialog?
+PASS [20k] footer reachable after wheel-scrolling the dialog :: {"x":736.640625,"y":623,"width":134.359375,"height":36}
+== labels of the audit event and the activity sentence
+  alice GET /api/audit-events?eventType=trust_account.primary_changed&size=1 
+    -> 200 {"content":[{"id":"debc707d-6c0c-4292-963c-54abc7c6176d","eventType":"trust_account.primary_changed","entityType":"trust_account","entityId":"5a432dd3-fdcb-4aef-8d8d-06a4835d4935","actorId":"4268f487-4655-49fd-acc2-f60177e33076","actorType":"USER","source":"API","ipAddress":"192.168.65.1","userAgent":"node","details":{"reason":"closed_previous_primary","actor_name":"Alice Owner","to_account_id":"5a432dd3-fdcb-4aef-8d8d-06a4835d4935","from_account_id":"6738cca0-d426-462b-8d02-0522a00f4c2e","to_account_name":"Obs F General","from_account_name":"Mathebula & Partners Trust Account"},"occurredAt":"2026-12-01T09:32:33.750336Z","label":"Primary trust account changed","severity":"INFO","group":"FINANCIAL","actorDisplayName":"Alice Owner"}],"page":{"size":1,"number":0,"totalElements":6,"totalPages":6}}
+  metadata 200 "eventType":"trust_account.primary_changed","label":"Primary trust account changed","severity":"INFO","group":"FINANCIAL"
+== no-primary firm: Make primary confirm has no 'will no longer be primary'
+PASS [20y] console errors / warnings / http>=400 :: []
+TOTAL 4/4

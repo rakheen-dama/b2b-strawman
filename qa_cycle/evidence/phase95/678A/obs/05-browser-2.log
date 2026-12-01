@@ -1,0 +1,89 @@
+== (15) close at zero, with the warning (B, not primary)
+PASS [15a] title :: Close Obs B Trust Renamed · ••••2222?
+PASS [15b] body :: A closed account can't take new entries. Its history stays available, read-only.
+PASS [15c] warning :: The account's last reconciliation is for 30 September 2026. Reconcile the final month before you close it.
+PASS [15d] button :: Close account
+PASS [20i] dialog inside 1280x720, footer buttons in the viewport :: dialog y 235..485 scroll/client 250/250 footer [["Cancel",424,460],["Close account",424,460]]
+PASS [15e] no promotion toast (B was not primary) :: []
+PASS [15f] toggle off, closed row hidden :: [false,0]
+  closed row: Obs B Trust Renamed · ••••2222 | Closed | Standard Bank · 051001 · 5550002222 | Closed on 1 Dec 2026 | Section 86(2) trust banking account
+PASS [15g] closed row: Closed badge and 'Closed on …' :: Obs B Trust Renamed · ••••2222 | Closed | Standard Bank · 051001 · 5550002222 | Closed on 1 Dec 2026 | Section 86(2) trust banking account
+PASS [15h] read-only: no buttons in the closed row :: 0
+PASS [15i] closed row is last :: true
+PASS [15j] DB :: CLOSED 2026-12-01 false
+  psql> select details::text from tenant_7d218705360b.audit_events where event_type='trust_account.closed' and entity_id='6586b0cd-46d3-4025-984b-283be1d19b95'
+    {"actor_name": "Alice Owner", "closed_date": "2026-12-01", "was_primary": false, "account_name": "Obs B Trust Renamed"}
+PASS [15k] audit trust_account.closed was_primary false
+PASS [15l] closed account absent from Approval Settings :: 0
+== (14d) ready dialog, then money lands, then confirm (E)
+PASS [14d] stale check refused, blockers shown :: ["This account can't be closed yet","1 client still holds money on this account: Zed Naidoo. Each client ledger must be zero."]
+== (6) API close at zero (E, not primary); (11) posting to a closed account
+  alice POST /api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/close 
+    -> 200 {"id":"0fe25b8e-94cd-41cb-bcb5-19841b56d217","accountName":"Obs E Offset","bankName":"Standard Bank","branchCode":"051001","accountNumber":"5550005555","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"CLOSED","openedDate":"2026-09-01","closedDate":"2026-12-01","notes":null,"createdAt":"2026-12-01T09:29:29.701961Z","updatedAt":"2026-12-01T09:32:31.789283470Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"5555","isDefault":false}
+PASS [6c] close E :: [200,"CLOSED","2026-12-01",false]
+  alice POST /api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/transactions/deposit {"clientId":"ad70720f-63ec-4806-9816-ee84af3c5db6","matterId":"8ae1d520-c3d7-409b-86eb-5e86a56d8fed","amount":5,"reference":"OBS-CLOSED","description":"obs","transactionDate":"2026-11-10"}
+    -> 400 {"detail":"Trust account is closed","instance":"/api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/transactions/deposit","status":400,"title":"Cannot record deposit"}
+PASS [11a] deposit to a closed account :: {"status":400,"title":"Cannot record deposit","detail":"Trust account is closed"}
+  alice POST /api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/transactions/payment {"clientId":"ad70720f-63ec-4806-9816-ee84af3c5db6","matterId":"8ae1d520-c3d7-409b-86eb-5e86a56d8fed","amount":5,"reference":"OBS-CLOSED","description":"obs","transactionDate":"2026-11-10"}
+    -> 400 {"detail":"Trust account is closed","instance":"/api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/transactions/payment","status":400,"title":"Cannot record payment"}
+PASS [11b] payment :: {"status":400,"title":"Cannot record payment","detail":"Trust account is closed"}
+  alice PUT /api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217 {"accountName":"x"}
+    -> 400 {"detail":"Account is closed and cannot be modified","instance":"/api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217","status":400,"title":"Cannot update trust account"}
+PASS [11c] edit a closed account :: {"status":400,"title":"Cannot update trust account","detail":"Account is closed and cannot be modified"}
+  alice POST /api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/close 
+    -> 400 {"detail":"Account is already closed","instance":"/api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/close","status":400,"title":"Cannot close trust account"}
+PASS [11d] close again :: {"status":400,"title":"Cannot close trust account","detail":"Account is already closed"}
+  alice GET /api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/close-check 
+    -> 400 {"detail":"Account is already closed","instance":"/api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/close-check","status":400,"title":"Cannot close trust account"}
+PASS [11e] close-check of a closed account :: {"status":400,"title":"Cannot close trust account","detail":"Account is already closed"}
+  alice POST /api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/make-primary {"expectedPrimaryId":"2b2aa52e-1f64-428e-9a83-4f56e94ccd48"}
+    -> 400 {"detail":"A closed account can't be primary.","instance":"/api/trust-accounts/0fe25b8e-94cd-41cb-bcb5-19841b56d217/make-primary","status":400,"title":"A closed account can't be primary"}
+PASS [11f] make-primary a closed account :: {"status":400,"title":"A closed account can't be primary","detail":"A closed account can't be primary."}
+== (8) list
+  default [["Obs C Section 86","ACTIVE","SECTION_86",true,true,"3333"],["Mathebula & Partners Trust Account","ACTIVE","GENERAL",false,false,"6789"],["Obs I Investment","ACTIVE","INVESTMENT",false,false,"4444"]]
+  includeClosed [["Obs C Section 86","ACTIVE","SECTION_86",true,true,"3333"],["Mathebula & Partners Trust Account","ACTIVE","GENERAL",false,false,"6789"],["Obs I Investment","ACTIVE","INVESTMENT",false,false,"4444"],["Obs B Trust Renamed","CLOSED","GENERAL",false,false,"2222"],["Obs E Offset","CLOSED","GENERAL",false,false,"5555"]]
+PASS [8a] default list: ACTIVE only; primary, banking by opened date, investment :: [["Obs C Section 86","ACTIVE","SECTION_86",true,true,"3333"],["Mathebula & Partners Trust Account","ACTIVE","GENERAL",false,false,"6789"],["Obs I Investment","ACTIVE","INVESTMENT",false,false,"4444"]]
+PASS [8b] includeClosed: same, then CLOSED by opened date :: [["Obs B Trust Renamed","CLOSED",false],["Obs E Offset","CLOSED",false]]
+PASS [8c] exactly one isDefault in each :: [1,1]
+== (15) close the primary at zero: auto-promotion (C -> A)
+  alice GET /api/trust-accounts/2b2aa52e-1f64-428e-9a83-4f56e94ccd48/close-check 
+    -> 200 {"canClose":true,"wasPrimary":true,"successor":{"required":false,"activeBankingAccounts":1,"promotes":{"id":"6738cca0-d426-462b-8d02-0522a00f4c2e","label":"Mathebula & Partners Trust Account · ••••6789"}},"blockers":[],"warnings":[]}
+PASS [15m] close-check names who becomes primary :: {"required":false,"activeBankingAccounts":1,"promotes":{"id":"6738cca0-d426-462b-8d02-0522a00f4c2e","label":"Mathebula & Partners Trust Account · ••••6789"}}
+PASS [15n] auto-promotion toast :: Mathebula & Partners Trust Account · ••••6789 is now the primary account.
+PASS [15o] DB primary = A; C closed :: ["1:Mathebula & Partners Trust Account","CLOSED false"]
+  psql> select details::text from tenant_7d218705360b.audit_events where event_type='trust_account.closed' and entity_id='2b2aa52e-1f64-428e-9a83-4f56e94ccd48'
+    {"actor_name": "Alice Owner", "closed_date": "2026-12-01", "was_primary": true, "account_name": "Obs C Section 86"}
+PASS [15p] audit closed was_primary true
+  psql> select details::text from tenant_7d218705360b.audit_events where event_type='trust_account.primary_changed' order by occurred_at desc limit 1
+    {"reason": "closed_previous_primary", "actor_name": "Alice Owner", "to_account_id": "6738cca0-d426-462b-8d02-0522a00f4c2e", "from_account_id": "2b2aa52e-1f64-428e-9a83-4f56e94ccd48", "to_account_name": "Mathebula & Partners Trust Account", "from_account_name": "Obs C Section 86"}
+PASS [15q] audit primary_changed closed_previous_primary C -> A
+== (6) API: close at zero promotes (A -> F)
+  alice POST /api/trust-accounts/6738cca0-d426-462b-8d02-0522a00f4c2e/close 
+    -> 200 {"id":"6738cca0-d426-462b-8d02-0522a00f4c2e","accountName":"Mathebula & Partners Trust Account","bankName":"Standard Bank","branchCode":"051001","accountNumber":"0123456789","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"CLOSED","openedDate":"2026-12-01","closedDate":"2026-12-01","notes":null,"createdAt":"2026-12-01T09:28:11.686753Z","updatedAt":"2026-12-01T09:32:33.748387470Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"6789","isDefault":false}
+PASS [6d] close A at zero promotes F :: [200,"1:Obs F General"]
+  psql> select event_type, details::text from tenant_7d218705360b.audit_events where event_type in ('trust_account.closed','trust_account.primary_changed') order by occurred_at desc limit 2
+    trust_account.closed | {"actor_name": "Alice Owner", "closed_date": "2026-12-01", "was_primary": true, "account_name": "Mathebula & Partners Trust Account"}
+    trust_account.primary_changed | {"reason": "closed_previous_primary", "actor_name": "Alice Owner", "to_account_id": "5a432dd3-fdcb-4aef-8d8d-06a4835d4935", "from_account_id": "6738cca0-d426-462b-8d02-0522a00f4c2e", "to_account_name": "Obs F General", "from_account_name": "Mathebula & Partners Trust Account"}
+== (15/17) close the last banking account: no primary, no toast; create dialog ticked with help
+PASS [15r] no toast, no primary :: [[],"0:"]
+PASS [8d] no open banking account: no isDefault :: 0
+PASS [15s /trust-accounting] no open banking account: page renders (not an error page) :: 200 Trust Accounting | LSSA-compliant trust account management for client funds | Client Ledgers | Record Transaction | Trust Balance | R 0,00 | Obs I Investment ca
+PASS [15s /trust-accounting/transactions] no open banking account: page renders (not an error page) :: 200 Transactions | Trust account transaction history | No trust accounts have been set up yet.
+PASS [15s /dashboard] no open banking account: page renders (not an error page) :: 200 Home | What needs you today | Last 30 days | Active matters | 3 | Hours logged | 0,0h | No hours logged in the last 6 weeks. | Billable % | — | Not available | 
+PASS [17i] box ticked when there is no primary :: true
+PASS [17j] help text
+PASS [17k] FD-12 warning against the CLOSED account of that name :: Another trust account has this name and the same last four digits.
+PASS [17l] created as the primary (duplicate warning did not block) :: 1:Mathebula & Partners Trust Account
+rows: [
+ "Mathebula & Partners Trust Account · ••••6789 | Primary | Active | Standard Bank · 051001 · 0123456789 | Section 86(2) trust banking account | Edit | Close",
+ "Obs I Investment · ••••4444 | Active | Standard Bank · 051001 · 5550004444 | Section 86(4) investment account | Invested on a client's instruction | Edit | Close",
+ "Obs C Section 86 · ••••3333 | Closed | Standard Bank · 051001 · 5550003333 | Closed on 1 Dec 2026 | Section 86(2) trust banking account",
+ "Obs B Trust Renamed · ••••2222 | Closed | Standard Bank · 051001 · 5550002222 | Closed on 1 Dec 2026 | Section 86(2) trust banking account",
+ "Obs E Offset · ••••5555 | Closed | Standard Bank · 051001 · 5550005555 | Closed on 1 Dec 2026 | Section 86(2) trust banking account",
+ "Obs F General · ••••6666 | Closed | Standard Bank · 051001 · 5550006666 | Closed on 1 Dec 2026 | Section 86(2) trust banking account",
+ "Mathebula & Partners Trust Account · ••••6789 | Closed | Standard Bank · 051001 · 0123456789 | Closed on 1 Dec 2026 | Section 86(2) trust banking account"
+]
+== (18) Carol again, page settled before leaving the dashboard
+PASS [18b] Carol console/http entries :: []
+PASS [20z] console errors / hydration warnings / http>=400 in this run :: []
+TOTAL 41/41

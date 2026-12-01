@@ -184,3 +184,24 @@ h3 { font-size: 12pt; }
 [ERROR]   TemplatePackReconcileIntegrationTest.reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump:93->runInTenant:476->lambda$reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersi
 [ERROR]   TemplatePackReconcileIntegrationTest.reconcileRefreshesUnmodifiedLegalZaTemplateContent:424->runInTenant:476->lambda$reconcileRefreshesUnmodifiedLegalZaTemplateContent$0:426->lambda$reconcil
 [ERROR]   TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody:203 
+
+--- fix round (OBS F-1, F-2), product code of 45fca44ff: ./mvnw test -Dtest=MultiAccountStatementPdfIntegrationTest
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 14.15 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[ERROR]   MultiAccountStatementPdfIntegrationTest.clientTrustStatement_everyFigureWholeAndInsideThePage:165->assertEverythingInsideThePage:232 [glyphs outside 56.69 to 538.58 pt] 
+[ERROR]   MultiAccountStatementPdfIntegrationTest.statementOfAccount_everyFigureWholeAndInsideThePage:194->assertEverythingInsideThePage:232 [glyphs outside 56.69 to 538.58 pt] 
+Glyph[page=1, baseline=381.4125, left=538.57416, right=544.6832, text=e]
+Glyph[page=1, baseline=381.4125, left=544.6832, right=551.3966, text=n]
+Glyph[page=1, baseline=381.4125, left=551.3966, right=554.4511, text=i]
+Glyph[page=1, baseline=381.4125, left=554.4511, right=561.1645, text=n]
+Glyph[page=1, baseline=381.4125, left=561.1645, right=567.87787, text=g]
+Glyph[page=1, baseline=397.9125, left=536.13495, right=539.18945, text=l]
+Glyph[page=1, baseline=397.9125, left=539.18945, right=545.2985, text=a]
+Glyph[page=1, baseline=397.9125, left=545.2985, right=552.0119, text=n]
+Glyph[page=1, baseline=397.9125, left=552.0119, right=558.121, text=c]
+Glyph[page=1, baseline=397.9125, left=558.121, right=564.23004, text=e]
+Glyph[page=1, baseline=427.7625, left=537.35455, right=540.40906, text=,]
+Glyph[page=1, baseline=427.7625, left=540.40906, right=546.5181, text=0]
+(first 12 of the glyphs of the first failure; 188 different glyphs in the two documents; right edge 538.58)
+--- renderer: ./mvnw test -Dtest=TiptapRendererTest
+[ERROR] Tests run: 49, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.167 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.template.TiptapRendererTest
+[ERROR]   TiptapRendererTest.loop_table_with_a_wrap_column_marks_the_table_and_its_headers:742 

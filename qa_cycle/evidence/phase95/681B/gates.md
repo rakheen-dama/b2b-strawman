@@ -69,3 +69,43 @@ Not observable: the balances read alone outside the snapshot (a posting between 
 | `TrustAccountLabelsTest` | addition only |
 | `TemplatePackSeederReconcileTest`, `TemplatePackReconcileIntegrationTest` | 16 → 17, `V17_EDITED_KEYS` |
 | `LegalZaTemplateReconcileIntegrationTest` | 16 → 17; cases (cc)–(ff) for v16 → v17; the v15 cases stay and land on the v17 heads; `@AfterEach`, snapshot helper and the v15 equal-version case renamed |
+
+# Fix round (2026-12-02): OBS F-1, F-2, CodeRabbit round 1, reviewers' Lows
+
+| Gate | Result |
+|---|---|
+| Red first | `red-681B.txt`, last block, product code of 45fca44ff: `MultiAccountStatementPdfIntegrationTest` 2 of 2 red (CTS 93 and SoA 95 glyphs right of 538.58 pt), `TiptapRendererTest` 1 of 49 red. Green after the fix: 2 of 2, 49 of 49 |
+| Golden | `SingleAccountStatementGoldenTest` 33 of 33; `git log origin/main.. -- backend/src/test/resources/golden '*SingleAccountStatementGoldenTest.java'`: 32cd00945 only |
+| Single-layout documents | the observer's 80 single-layout, withheld and cloned documents (M and S; `obs/*.html`) converted with the old and the new style sheet: glyph positions, sizes and page images identical in 80 of 80 (`pdf-fix/Cmp.java`) |
+| Opt-in only | no existing CSS rule edited (`git diff 45fca44ff -- document-default.css`: additions only); a table without `"wrap": true` renders the same HTML (`loop_table_without_a_wrap_column_is_unchanged`; `false` and `"true"` do not opt in) |
+| Pack | v17, new heads `statement-of-account` sha256:6ffc0054…8525 (8 `to`), `client-trust-statement` sha256:1ecdaaf1…20c8d7 (4 `to`); no version 18; no test pins a hash |
+| Tier 1 | spotless, compile, test-compile: exit 0 |
+| Tier 2 | exit 0, **1008 `<testcase>`** in 116 classes, 0 failures, 0 errors, 0 skipped: template/**, packs/**, legal/statement/**, trustaccounting/ledger/**, architecture/**, `WireVocabularyContractTest`, the touched classes, and every test that uses `TiptapRenderer`, `PdfRenderingService` or reads a PDF. One comment in `TiptapRenderer` changed after it; 119 tests of the touched classes and the golden ran again on the final tree, 0 failures |
+| Full backend verify | not run: orchestrator |
+| Frontend | no file changed |
+
+## PDF acceptance, through the product's PDF path
+
+Content box 56.69 to 538.58 pt. Three accounts: "Mathebula and Partners Conveyancing Trust Account" (49 characters), "Regspraktisynstrustrekening" (27 letters), 60 unbroken letters. Documents in `pdf-fix/`. "Right edge": of the last glyph of the widest place the figure is printed.
+
+| | 45fca44ff | now |
+|---|---|---|
+| CTS, glyphs right of the box | 93 (furthest 577.1) | 0 (furthest 526.9, a paragraph) |
+| SoA, glyphs right of the box | 95 (furthest 577.1) | 0 (furthest 516.4) |
+| (i) R12 345 678,90 | CTS movements: not in the PDF text | 516.4 CTS, 516.4 SoA |
+| (ii) R98 765 432,10 | CTS movements: not in the PDF text | 516.4 CTS, 516.4 SoA |
+| (ii) R111 111 111,00 (running balance, total) | not in the PDF text | 520.8 CTS, 504.5 SoA |
+| Total line R332 716 048,20 | 391.3 / 315.6 | 391.3 / 315.6 |
+| Columns | Type to Balance gone | all seven (CTS), six (SoA), five (accounts), five (interest) |
+| (iii) labels | on one line, pushing the rest out | broken, every letter printed, in every row (counted) |
+| Dates | three lines | two ("28 September / 2025") |
+| Overlap of a figure with a neighbour | — | none (asserted glyph by glyph) |
+| (iv) one account | — | identical, above |
+
+The observer's own documents in the new layout (`pdf-fix/Lab.java` puts the classes the renderer emits into the observer's HTML; `obs-documents-new-layout.txt`): 71 of 71 inside the page, also cts-dl, cts-ConvTwo, cts-TwoTwelveMillion, cts-long, cts-big, soa-long, soa-big, which were the clipped ones. Before: the lab reproduced the observer's numbers on them (541, 547, 570, 574, 554, 574). Page images looked at: CTS 1–2, SoA 1–2, obs-cts-dl, obs-cts-long, obs-cts-big, obs-soa-long.
+
+Mutations of the new CSS: without `word-wrap` 2 red; without the row rule 1 red. Without `table-layout: fixed`, or without the 70 pt of the figure columns, the figures still fit (the test stays green): those two rules keep the text columns from breaking short words ("Referen / ce", looked at in the lab) and the figure columns equal.
+
+## Re-pinned in this round
+
+`MultiAccountStatementIntegrationTest`: the headers of the several-accounts tables carry their classes; amounts are compared to the cent; the first account's name is "Alpha & Co's <Trust>" (escaped in the HTML, literal asserted); the v16 bodies' movement tables are compared row by row with the four postings; the CTS goes through `renderPdf` with the registry's hints; the foreign matter's 404 asserts the ProblemDetail; `assertParity` compares the last running balance per account. `LegalZaTemplateReconcileIntegrationTest`: the v7 and v8 tenants are rewound to 7 and 8.

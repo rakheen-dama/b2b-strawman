@@ -75,7 +75,7 @@ describe("TrustPositionWidget", () => {
   afterEach(() => cleanup());
 
   it("balanced: 'Balanced' badge, bank vs trust creditors, last reconciliation, pending approvals", () => {
-    render(<TrustPositionWidget slug="acme" data={BALANCED} />);
+    render(<TrustPositionWidget slug="acme" approvals={5} data={BALANCED} />);
 
     expect(screen.getByTestId("trust-position-widget")).toBeInTheDocument();
     expect(screen.getByText("Balanced")).toHaveAttribute("data-tone", "success");
@@ -83,7 +83,9 @@ describe("TrustPositionWidget", () => {
     expect(screen.getByText("Bank cashbook")).toBeInTheDocument();
     expect(screen.getByText("Trust creditors")).toBeInTheDocument();
     expect(screen.getByText(/Period to/)).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
+    // Every account's, not the default's (pendingApprovalCount 2)
+    expect(screen.getByText("5")).toBeInTheDocument();
+    expect(screen.queryByText("2")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open reconciliation" })).toHaveAttribute(
       "href",
       `/org/acme/trust-accounting/reconciliation?account=${BALANCED.trustAccountId}`
@@ -92,7 +94,7 @@ describe("TrustPositionWidget", () => {
   });
 
   it("without its data, Open reconciliation opens on the default account (679B)", () => {
-    render(<TrustPositionWidget slug="acme" data={null} />);
+    render(<TrustPositionWidget slug="acme" approvals={5} data={null} />);
     expect(screen.getByRole("link", { name: "Open reconciliation" })).toHaveAttribute(
       "href",
       "/org/acme/trust-accounting/reconciliation"
@@ -103,6 +105,7 @@ describe("TrustPositionWidget", () => {
     render(
       <TrustPositionWidget
         slug="acme"
+        approvals={5}
         data={{
           ...BALANCED,
           clientLedgerTotal: 149000,
@@ -127,6 +130,7 @@ describe("TrustPositionWidget", () => {
     render(
       <TrustPositionWidget
         slug="acme"
+        approvals={5}
         data={{
           ...BALANCED,
           cashbookBalance: 150550,
@@ -151,6 +155,7 @@ describe("TrustPositionWidget", () => {
     render(
       <TrustPositionWidget
         slug="acme"
+        approvals={5}
         data={{
           ...BALANCED,
           lastReconciliationPeriodEnd: null,
@@ -164,7 +169,7 @@ describe("TrustPositionWidget", () => {
   });
 
   it("names its account on a chip, with the bank beside it", () => {
-    render(<TrustPositionWidget slug="acme" data={BALANCED} />);
+    render(<TrustPositionWidget slug="acme" approvals={5} data={BALANCED} />);
     expect(screen.getByTestId("trust-account-chip")).toHaveTextContent(
       /^Trust account · ••••1234$/
     );
@@ -172,7 +177,7 @@ describe("TrustPositionWidget", () => {
   });
 
   it("falls back to the account's name when its ref is missing", () => {
-    render(<TrustPositionWidget slug="acme" data={{ ...BALANCED, accounts: [] }} />);
+    render(<TrustPositionWidget slug="acme" approvals={5} data={{ ...BALANCED, accounts: [] }} />);
     expect(screen.getByTestId("trust-account-chip")).toHaveTextContent(/^Trust account$/);
   });
 
@@ -180,6 +185,7 @@ describe("TrustPositionWidget", () => {
     render(
       <TrustPositionWidget
         slug="acme"
+        approvals={5}
         data={{ ...BALANCED, accounts: [...BALANCED.accounts, SECOND, INVESTMENT] }}
       />
     );
@@ -188,13 +194,29 @@ describe("TrustPositionWidget", () => {
     expect(link.closest("p")).toHaveTextContent(
       /^1 of 2 trust accounts · Open the trust dashboard to switch$/
     );
-    expect(screen.getByText("Awaiting approval")).toBeInTheDocument();
+  });
+
+  it("counts what awaits approval on every account and links to the list (680A, FD-8)", () => {
+    render(<TrustPositionWidget slug="acme" approvals={5} data={BALANCED} />);
+    const link = screen.getByRole("link", { name: "Awaiting approval (all accounts)" });
+    expect(link).toHaveAttribute("href", "/org/acme/trust-accounting/approvals");
+    expect(link.closest("dt")?.nextElementSibling).toHaveTextContent(/^5$/);
+  });
+
+  it.each([
+    [0, "0"],
+    [null, "—"],
+  ])("a count of %s reads %s", (approvals, shown) => {
+    render(<TrustPositionWidget slug="acme" approvals={approvals} data={BALANCED} />);
+    const link = screen.getByRole("link", { name: "Awaiting approval (all accounts)" });
+    expect(link.closest("dt")?.nextElementSibling).toHaveTextContent(shown);
   });
 
   it("one banking account beside an investment account: there is nothing to switch to", () => {
     render(
       <TrustPositionWidget
         slug="acme"
+        approvals={5}
         data={{ ...BALANCED, accounts: [...BALANCED.accounts, INVESTMENT] }}
       />
     );
@@ -205,7 +227,7 @@ describe("TrustPositionWidget", () => {
   });
 
   it("error: quiet error line", () => {
-    render(<TrustPositionWidget slug="acme" data={null} />);
+    render(<TrustPositionWidget slug="acme" approvals={5} data={null} />);
     expect(screen.getByText(/could not be loaded/)).toBeInTheDocument();
   });
 });

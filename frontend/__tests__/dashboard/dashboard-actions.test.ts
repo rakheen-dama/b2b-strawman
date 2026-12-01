@@ -59,6 +59,8 @@ import { buildHomePlan, type HomeCaps } from "@/lib/dashboard-home";
 const TODAY = "2026-10-21";
 /** 640A (B1): the last 30 days including TODAY — from = TODAY − 29 days. */
 const KPIS_URL = "/api/dashboard/kpis?from=2026-09-22&to=2026-10-21";
+/** 680A: the count only, one row read. */
+const APPROVALS_URL = "/api/trust-pending-approvals?size=1";
 const ALL_MODULES = ["trust_accounting", "disbursements", "court_calendar"];
 const MEMBER: HomeCaps = {
   capabilities: ["VIEW_LEGAL", "VIEW_TRUST"],
@@ -114,10 +116,12 @@ describe("fetchHomeWidgets — gate → call matrix", () => {
       ])
     );
     expect(calledUrls()).not.toContain("/api/dashboard/trust-position");
+    expect(calledUrls()).not.toContain(APPROVALS_URL);
     expect(calledUrls()).not.toContain("/api/dashboard/fica-outstanding?limit=5");
     expect(mockGetDebtors).not.toHaveBeenCalled();
     expect(data.tasks.state).toBe("ok");
     expect(data.trustPosition).toEqual({ state: "absent" });
+    expect(data.trustApprovals).toEqual({ state: "absent" });
     expect(data.debtors).toEqual({ state: "absent" });
     expect(data.ficaOutstanding).toEqual({ state: "absent" });
     // B2 — the KPI endpoint is firm-wide, so a fee earner's Home never reads it.
@@ -201,7 +205,36 @@ describe("fetchHomeWidgets — gate → call matrix", () => {
     const data = await fetchHomeWidgets(buildHomePlan(OWNER, ["disbursements"]), TODAY);
 
     expect(calledUrls()).not.toContain("/api/dashboard/trust-position");
+    expect(calledUrls()).not.toContain(APPROVALS_URL);
     expect(data.trustPosition).toEqual({ state: "absent" });
+    expect(data.trustApprovals).toEqual({ state: "absent" });
+  });
+
+  it.each([
+    ["admin", ADMIN],
+    ["owner", OWNER],
+  ])("%s: the count of what awaits approval on every trust account (680A)", async (_role, caps) => {
+    routeGets({ [APPROVALS_URL]: () => ({ content: [{}], page: { totalElements: 7 } }) });
+    const data = await fetchHomeWidgets(buildHomePlan(caps, ALL_MODULES), TODAY);
+    expect(calledUrls().filter((u) => u === APPROVALS_URL)).toHaveLength(1);
+    expect(data.trustApprovals).toEqual({ state: "ok", data: 7 });
+  });
+
+  it("the count: 403 / 404 → absent, 500 → error; the trust position still loads", async () => {
+    for (const [status, state] of [
+      [403, "absent"],
+      [404, "absent"],
+      [500, "error"],
+    ] as const) {
+      routeGets({
+        [APPROVALS_URL]: () => {
+          throw new MockApiError(status, "no");
+        },
+      });
+      const data = await fetchHomeWidgets(buildHomePlan(OWNER, ALL_MODULES), TODAY);
+      expect(data.trustApprovals).toEqual({ state });
+      expect(data.trustPosition.state).toBe("ok");
+    }
   });
 
   it("trust 404 (no trust account) and 403 (module off) → absent, not an error", async () => {

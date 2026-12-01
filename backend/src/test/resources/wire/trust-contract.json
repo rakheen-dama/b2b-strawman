@@ -8,6 +8,7 @@
     "TrustAccountSection" : [ "S86_2", "S86_3", "S86_4" ],
     "TrustAccountStatus" : [ "ACTIVE", "CLOSED" ],
     "TrustAccountType" : [ "GENERAL", "INVESTMENT", "SECTION_86" ],
+    "TrustApprovalMode" : [ "SINGLE", "DUAL" ],
     "TrustLedger" : [ "CLIENT", "CLIENT_INVESTMENT", "NON_CLIENT", "INTER_ACCOUNT" ],
     "TrustTransactionDirection" : [ "IN", "OUT", "NEUTRAL" ],
     "TrustTransactionType.Origin" : [ "FIRM", "BANK", "TAKE_ON" ],
@@ -696,6 +697,50 @@
       "type" : "java.time.LocalDate"
     }, {
       "name" : "notes",
+      "type" : "java.lang.String"
+    } ],
+    "PendingApprovalAccount" : [ {
+      "name" : "id",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "accountName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountNumberLast4",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountType",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType"
+    }, {
+      "name" : "status",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus"
+    }, {
+      "name" : "isPrimary",
+      "type" : "boolean"
+    } ],
+    "PendingApprovalResponse" : [ {
+      "name" : "transaction",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService$TrustTransactionResponse"
+    }, {
+      "name" : "account",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.dto.PendingApprovalResponse$PendingApprovalAccount"
+    }, {
+      "name" : "clientName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "matterName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "recordedByName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "approvalMode",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustApprovalMode"
+    }, {
+      "name" : "firstApprovedBy",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "firstApprovedByName",
       "type" : "java.lang.String"
     } ],
     "PlaceInvestmentRequest" : [ {

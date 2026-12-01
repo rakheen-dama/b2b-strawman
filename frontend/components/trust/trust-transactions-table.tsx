@@ -11,7 +11,8 @@ import {
 } from "@/components/data-table/define-columns";
 import {
   REGISTER_TYPE_META,
-  RegisterTypeBadge,
+  RegisterType,
+  STICKY_ACTIONS_CLASS,
   TrustAmount,
   TrustReference,
   TrustStatusBadge,
@@ -47,25 +48,6 @@ interface TrustTransactionsTableProps {
    */
   variant?: "recent" | "register";
 }
-
-/**
- * Rows whose description names where the money goes, so the approver can judge them: the
- * unidentified-deposit resolutions (647D) and the investment placements (648A — "Placed in section
- * 86(4) investment at … (account)"). Shown in the `"register"` variant only.
- */
-const DESCRIBED_TYPES: ReadonlySet<string> = new Set([
-  "UNIDENT_ALLOC_OUT",
-  "UNIDENT_FUND_PAY",
-  "INV_PLACE",
-  "FIRM_INV_PLACE",
-]);
-
-/**
- * The Actions column sticks to the right edge of the table's scroll frame (K-90), so Approve /
- * Reject / Reverse stay in view while the wider columns scroll under it. Opaque card background,
- * above the scrolled cells, with a left rule.
- */
-const STICKY_ACTIONS_CLASS = "sticky right-0 z-[1] bg-card shadow-[inset_1px_0_0_var(--border)]";
 
 const getTransactionRowId = (row: TrustTransaction) => row.id;
 
@@ -109,23 +91,7 @@ export function TrustTransactionsTable({
         meta: register ? REGISTER_TYPE_META : { label: "Type" },
         cell: ({ row }) =>
           register ? (
-            <>
-              <RegisterTypeBadge
-                label={row.original.typeLabel}
-                testId={`transaction-type-${row.original.id}`}
-              />
-              {/* 647D / 648A: an unidentified deposit's allocation or payment to the Fund, and an
-                  investment placement, say where the money goes so the approver can judge it (no
-                  other row's description is shown here) */}
-              {DESCRIBED_TYPES.has(row.original.transactionType) && row.original.description && (
-                <span
-                  className="text-muted-foreground mt-1 block max-w-xs text-xs whitespace-normal"
-                  data-testid={`transaction-description-${row.original.id}`}
-                >
-                  {row.original.description}
-                </span>
-              )}
-            </>
+            <RegisterType transaction={row.original} />
           ) : (
             <Badge variant="neutral">{row.original.typeLabel}</Badge>
           ),

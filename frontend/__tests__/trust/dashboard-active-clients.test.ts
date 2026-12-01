@@ -12,7 +12,11 @@ vi.mock("@/lib/api", () => ({
   api: { get: (...args: unknown[]) => mockGet(...args), post: vi.fn() },
 }));
 
-import { fetchDashboardData } from "@/app/(app)/org/[slug]/trust-accounting/actions";
+import {
+  fetchDashboardData,
+  fetchFirmPendingApprovals,
+} from "@/app/(app)/org/[slug]/trust-accounting/actions";
+import { ApiError } from "@/lib/api/client";
 
 interface FakeLedger {
   clientId: string;
@@ -137,7 +141,7 @@ describe("fetchDashboardData — Active Clients across every trust account (D-13
     expect(data.totalBalance).toBe(1000);
     expect(data.pendingApprovals).toBe(0);
     expect(data.recentTransactions).toEqual([]);
-    expect(data.alerts).toEqual([]);
+    expect(data).not.toHaveProperty("alerts");
     expect(requestedPaths()).toEqual(
       expect.arrayContaining([
         "/api/trust-accounts/acc-1/cashbook-balance",
@@ -145,5 +149,32 @@ describe("fetchDashboardData — Active Clients across every trust account (D-13
         "/api/trust-accounts/acc-1/transactions",
       ])
     );
+  });
+});
+
+describe("fetchFirmPendingApprovals — every account's (680A)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it.each([
+    [undefined, "/api/trust-pending-approvals?page=0&size=20"],
+    [{ size: 100 }, "/api/trust-pending-approvals?page=0&size=100"],
+    [{ page: 2, size: 20 }, "/api/trust-pending-approvals?page=2&size=20"],
+  ])("%j reads %s", async (options, url) => {
+    const page = { content: [], page: { totalElements: 0, totalPages: 0, size: 20, number: 0 } };
+    mockGet.mockResolvedValue(page);
+    expect(await fetchFirmPendingApprovals(options)).toEqual({ state: "ok", data: page });
+    expect(mockGet.mock.calls).toEqual([[url]]);
+  });
+
+  it.each([
+    [403, "absent"],
+    [404, "absent"],
+    [500, "error"],
+  ])("a %i is %s", async (status, state) => {
+    mockGet.mockRejectedValue(new ApiError(status, "no"));
+    expect(await fetchFirmPendingApprovals()).toEqual({ state });
   });
 });

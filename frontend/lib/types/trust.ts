@@ -847,25 +847,40 @@ export interface MatchResultResponse {
   unmatched: number;
 }
 
-// Dashboard types
+// Pending approvals on any account (Phase 95 680A)
 
-export type TrustAlertType = "MATURING_INVESTMENT" | "OVERDUE_RECONCILIATION" | "AGING_APPROVAL";
+/** `TrustApprovalMode`: one approver, or two different ones (ADR-232). */
+export type TrustApprovalMode = "SINGLE" | "DUAL";
 
-export type TrustAlertSeverity = "info" | "warning" | "error";
-
-export interface TrustAlert {
-  type: TrustAlertType;
-  message: string;
-  severity: TrustAlertSeverity;
-  relatedId?: string;
+/** The account a pending transaction is on: never the full account number. */
+export interface PendingApprovalAccount {
+  id: string;
+  accountName: string;
+  accountNumberLast4: string | null;
+  accountType: TrustAccountType;
+  status: TrustAccountStatus;
+  isPrimary: boolean;
 }
+
+/** `PendingApprovalResponse`: one transaction awaiting approval (`GET /api/trust-pending-approvals`). */
+export interface PendingApproval {
+  transaction: TrustTransaction;
+  account: PendingApprovalAccount;
+  clientName: string | null;
+  matterName: string | null;
+  recordedByName: string | null;
+  approvalMode: TrustApprovalMode;
+  firstApprovedBy: string | null;
+  firstApprovedByName: string | null;
+}
+
+// Dashboard types
 
 export interface TrustDashboardData {
   totalBalance: number;
   activeClients: number;
   pendingApprovals: number;
   recentTransactions: TrustTransaction[];
-  alerts: TrustAlert[];
 }
 
 // Trust investment types

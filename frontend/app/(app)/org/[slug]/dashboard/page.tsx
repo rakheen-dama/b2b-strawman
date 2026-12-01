@@ -170,7 +170,13 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
       case "debtors":
         return <DebtorsWidget slug={slug} data={dataOf(data.debtors)} />;
       case "trustPosition":
-        return <TrustPositionWidget slug={slug} data={dataOf(data.trustPosition)} />;
+        return (
+          <TrustPositionWidget
+            slug={slug}
+            data={dataOf(data.trustPosition)}
+            approvals={dataOf(data.trustApprovals)}
+          />
+        );
       case "ficaOutstanding":
         return <FicaOutstandingWidget slug={slug} data={dataOf(data.ficaOutstanding)} />;
       case "matterHealth":

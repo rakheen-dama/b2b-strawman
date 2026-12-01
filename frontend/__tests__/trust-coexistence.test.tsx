@@ -129,9 +129,9 @@ describe("Trust coexistence -- nav visibility", () => {
       (item) => item.requiredModule === TRUST_MODULE
     );
 
-    // Sanity: there should be 7 trust nav items in the nav definition (646B added "Other trust
-    // creditors"; 651C removed "Interest")
-    expect(trustNavItems.length).toBe(7);
+    // Sanity: there should be 8 trust nav items in the nav definition (646B added "Other trust
+    // creditors"; 651C removed "Interest"; 680A added "Awaiting approval")
+    expect(trustNavItems.length).toBe(8);
 
     const { unmount } = render(
       withTrustEnabled(
@@ -145,7 +145,7 @@ describe("Trust coexistence -- nav visibility", () => {
       )
     );
 
-    // All 7 trust nav items should be visible
+    // All 8 trust nav items should be visible
     for (const item of trustNavItems) {
       expect(screen.getByTestId(`trust-nav-${item.label}`)).toBeInTheDocument();
     }

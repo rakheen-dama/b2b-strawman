@@ -18,6 +18,8 @@ interface TrustPositionWidgetProps {
   slug: string;
   /** `null` = the read failed. (No account / module off / no VIEW_TRUST = widget absent.) */
   data: TrustPositionResponse | null;
+  /** What awaits approval on every trust account (680A); `null` = not read. */
+  approvals: number | null;
 }
 
 /** Half a cent either way is a rounding artefact, not a difference. */
@@ -38,9 +40,10 @@ function lastReconciliationText(data: TrustPositionResponse): string {
  * Trust position (614B, arch §12.3.3): the headline is the difference between the bank cashbook
  * and every trust creditor (client ledgers, investment creditors, Fund interest and charges,
  * unidentified deposits) — EQ-2, §16.3.2 (646D). The firm's default account, named, with no switcher
- * (679A, FD-8): with more than one open banking account it links to the trust dashboard's.
+ * (679A, FD-8): with more than one open banking account it links to the trust dashboard's. What
+ * awaits approval is every account's (680A).
  */
-export function TrustPositionWidget({ slug, data }: TrustPositionWidgetProps) {
+export function TrustPositionWidget({ slug, data, approvals }: TrustPositionWidgetProps) {
   const balanced = data ? isBalanced(data.difference) : false;
   // The default account is always open, so its ref (name and last four) is in the list
   const accountRef = data?.accounts.find((a) => a.id === data.trustAccountId);
@@ -102,9 +105,13 @@ export function TrustPositionWidget({ slug, data }: TrustPositionWidgetProps) {
             </dd>
             <dt className="text-muted-foreground">Last reconciliation</dt>
             <dd className="text-foreground text-right">{lastReconciliationText(data)}</dd>
-            <dt className="text-muted-foreground">Awaiting approval</dt>
+            <dt className="min-w-0">
+              <Link href={trustHref(slug, "approvals", null)} className={WIDGET_LINK_CLASS}>
+                Awaiting approval (all accounts)
+              </Link>
+            </dt>
             <dd className="text-foreground text-right font-mono tabular-nums">
-              {data.pendingApprovalCount}
+              {approvals ?? "—"}
             </dd>
           </dl>
           {bankingCount > 1 && (

@@ -215,6 +215,7 @@ function dataFor(plan: HomePlan): HomeWidgetData {
       ? ok(plan.audience === "feeEarner" ? WIP_REDACTED : WIP_FULL)
       : ABSENT,
     trustPosition: plan.trustPosition ? ok(TRUST) : ABSENT,
+    trustApprovals: plan.trustPosition ? ok(4) : ABSENT,
     ficaOutstanding: plan.ficaOutstanding ? ok(FICA) : ABSENT,
     debtors: plan.debtors ? ok(DEBTORS) : ABSENT,
     activity: [],
@@ -402,6 +403,23 @@ describe("Home widget matrix (614B)", () => {
     expect(cellRows()[2]).toEqual(["unbilledWip", "debtors"]);
     expect(screen.getByTestId("home-cell-debtors")).toHaveClass("lg:col-span-6");
     expect(screen.getByTestId("home-cell-debtors")).not.toHaveClass("2xl:col-span-4");
+  });
+
+  it("the trust card counts what awaits approval on every account (680A)", async () => {
+    mockCaps.mockResolvedValue(ADMIN_CAPS);
+    await renderHome();
+    const count = () =>
+      screen.getByRole("link", { name: "Awaiting approval (all accounts)" }).closest("dt")
+        ?.nextElementSibling;
+    expect(count()).toHaveTextContent(/^4$/);
+    cleanup();
+
+    mockFetchHome.mockImplementation(async (plan: HomePlan) => ({
+      ...dataFor(plan),
+      trustApprovals: { state: "error" as const },
+    }));
+    await renderHome();
+    expect(count()).toHaveTextContent(/^—$/);
   });
 
   it("trust module off: trust is neither fetched nor rendered", async () => {

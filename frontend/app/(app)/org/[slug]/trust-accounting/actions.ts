@@ -16,7 +16,7 @@ import type {
   TrustTransactionTypeInfo,
   CashbookBalance,
   TrustDashboardData,
-  TrustAlert,
+  PendingApproval,
 } from "@/lib/types";
 
 // ── Response types ─────────────────────────────────────────────────
@@ -98,8 +98,24 @@ export async function fetchTrustTransactionTypes(): Promise<TrustTransactionType
   return api.get<TrustTransactionTypeInfo[]>("/api/trust-transaction-types");
 }
 
+/** What awaits approval on one account. */
 export async function fetchPendingApprovals(accountId: string): Promise<TrustTransaction[]> {
   return api.get<TrustTransaction[]>(`/api/trust-accounts/${accountId}/pending-approvals`);
+}
+
+export type PendingApprovalPage = PaginatedResponse<PendingApproval>;
+
+/**
+ * What awaits approval on any trust account, oldest first (680A, ADR-406). 403/404 → absent;
+ * 401 → re-login; anything else → error. A read, not a mutation.
+ */
+export async function fetchFirmPendingApprovals({
+  page = 0,
+  size = 20,
+}: { page?: number; size?: number } = {}): Promise<WidgetResult<PendingApprovalPage>> {
+  return settle(true, "trust pending approvals", () =>
+    api.get<PendingApprovalPage>(`/api/trust-pending-approvals?page=${page}&size=${size}`)
+  );
 }
 
 // ── Balance actions ────────────────────────────────────────────────
@@ -127,24 +143,11 @@ export async function fetchDashboardData(accountId: string): Promise<TrustDashbo
     fetchRecentTransactions(accountId),
   ]);
 
-  const activeClients = active.activeClients;
-
-  // Build alerts from pending approvals aging
-  const alerts: TrustAlert[] = [];
-  if (pendingApprovals.length > 0) {
-    alerts.push({
-      type: "AGING_APPROVAL",
-      message: `${pendingApprovals.length} transaction${pendingApprovals.length === 1 ? "" : "s"} awaiting approval`,
-      severity: "warning",
-    });
-  }
-
   return {
     totalBalance: cashbook.balance,
-    activeClients,
+    activeClients: active.activeClients,
     pendingApprovals: pendingApprovals.length,
     recentTransactions,
-    alerts,
   };
 }
 

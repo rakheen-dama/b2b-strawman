@@ -267,6 +267,19 @@ public class TrustAccount {
     this.paymentApprovalThreshold = paymentApprovalThreshold;
   }
 
+  /**
+   * Who must approve a transaction of {@code amount} on this account (ADR-232): two members when
+   * dual approval is on and the amount is at or above the threshold (no threshold: always), else
+   * one. Read by the approval itself and by the list of what awaits it (680A).
+   */
+  public TrustApprovalMode approvalModeFor(BigDecimal amount) {
+    boolean dual =
+        requireDualApproval
+            && (paymentApprovalThreshold == null
+                || amount.compareTo(paymentApprovalThreshold) >= 0);
+    return dual ? TrustApprovalMode.DUAL : TrustApprovalMode.SINGLE;
+  }
+
   public TrustAccountStatus getStatus() {
     return status;
   }

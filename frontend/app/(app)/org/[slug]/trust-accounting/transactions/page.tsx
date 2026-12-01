@@ -9,6 +9,8 @@ import { listClients } from "@/lib/api/clients";
 import { getCurrentUserEmail } from "@/lib/auth";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
 import {
+  fetchFirmPendingApprovals,
+  fetchPendingApprovals,
   fetchTrustAccounts,
   fetchTrustTransactionTypes,
 } from "@/app/(app)/org/[slug]/trust-accounting/actions";
@@ -26,7 +28,7 @@ import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { cn } from "@/lib/utils";
 import { searchParamsToQuery } from "@/lib/search-params-query";
 import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
-import { DEFAULT_PARAMS_TO_DROP } from "@/lib/trust/trust-href";
+import { DEFAULT_PARAMS_TO_DROP, trustHref } from "@/lib/trust/trust-href";
 import {
   offeredTransactionTypes,
   type OrgMember,
@@ -49,6 +51,19 @@ const STATUS_OPTIONS: TrustTransactionStatus[] = [
   "REJECTED",
   "REVERSED",
 ];
+
+/**
+ * How many transactions await approval on accounts other than this one (680A, FD-9); whatever else
+ * is filtered. Null when either read failed. Two snapshots, so never below zero.
+ */
+async function countPendingElsewhere(accountId: string): Promise<number | null> {
+  const [firm, own] = await Promise.all([
+    fetchFirmPendingApprovals({ size: 1 }),
+    fetchPendingApprovals(accountId).catch(() => null),
+  ]);
+  if (firm.state !== "ok" || own === null) return null;
+  return Math.max(0, firm.data.page.totalElements - own.length);
+}
 
 /** A switch also drops `highlight`: it names a transaction of the account left behind. */
 const PARAMS_TO_DROP = [...DEFAULT_PARAMS_TO_DROP, "highlight"];
@@ -131,11 +146,11 @@ export default async function TransactionsPage({
 
   // Fetch transactions
   let transactionPage: TransactionPage | null = null;
-  let fetchError = false;
+  let pendingElsewhere: number | null = null;
 
   if (account) {
-    try {
-      transactionPage = await fetchTransactions(account.id, {
+    [transactionPage, pendingElsewhere] = await Promise.all([
+      fetchTransactions(account.id, {
         dateFrom: search.dateFrom,
         dateTo: search.dateTo,
         type: search.type,
@@ -144,11 +159,11 @@ export default async function TransactionsPage({
         projectId: search.projectId,
         page: search.page ? parseInt(search.page, 10) : 0,
         size: 20,
-      });
-    } catch {
-      fetchError = true;
-    }
+      }).catch(() => null),
+      search.status === "AWAITING_APPROVAL" ? countPendingElsewhere(account.id) : null,
+    ]);
   }
+  const fetchError = account !== null && transactionPage === null;
 
   const types = await typesPromise;
 
@@ -306,6 +321,18 @@ export default async function TransactionsPage({
       {/* Keyed: nothing open or typed on one account stays under another */}
       {account && (
         <Fragment key={account.id}>
+          {pendingElsewhere !== null && pendingElsewhere > 0 && (
+            <p className="text-muted-foreground text-sm" data-testid="other-accounts-approvals">
+              {pendingElsewhere} more awaiting approval on other accounts ·{" "}
+              <Link
+                href={trustHref(slug, "approvals", null)}
+                className="text-foreground underline underline-offset-2"
+              >
+                View all
+              </Link>
+            </p>
+          )}
+
           {/* Error State: the filters stay usable */}
           {fetchError && (
             <>

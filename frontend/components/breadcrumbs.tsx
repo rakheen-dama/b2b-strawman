@@ -47,6 +47,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   "client-ledgers": "Client ledgers",
   "other-creditors": "Other trust creditors",
   transactions: "Transactions",
+  approvals: "Awaiting approval",
   reconciliation: "Reconciliation",
   // 650A: the locked Rule 54.15 lists (reconciliation/lists/[listId])
   lists: "Monthly lists",

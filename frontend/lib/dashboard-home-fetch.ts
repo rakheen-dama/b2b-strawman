@@ -25,7 +25,9 @@ import type { MyWorkTasksResponse, OrgMember, TakeOnSignOffQueueItem } from "@/l
 
 /**
  * Everything the Home page renders, keyed by `HomeWidget` name — `absentWidgets` (dashboard-home)
- * relies on that to drop every `absent` WidgetResult without a per-widget list.
+ * relies on that to drop every `absent` WidgetResult without a per-widget list. `trustApprovals` is
+ * the one exception: a figure inside the trust widget, in no row of its own, so its absence drops
+ * nothing.
  */
 export interface HomeWidgetData {
   /** Trust take-ons awaiting the caller's sign-off (657C) — never `ok` with an empty list. */
@@ -37,6 +39,8 @@ export interface HomeWidgetData {
   tasks: WidgetResult<MyWorkTasksResponse>;
   unbilledWip: WidgetResult<UnbilledWipResponse>;
   trustPosition: WidgetResult<TrustPositionResponse>;
+  /** What awaits approval on every trust account (680A, FD-8); the trust widget shows it. */
+  trustApprovals: WidgetResult<number>;
   ficaOutstanding: WidgetResult<FicaOutstandingResponse>;
   debtors: WidgetResult<PaginatedDebtorsResponse>;
   /** `null` = could not load (kept widgets keep their error convention). */
@@ -103,6 +107,7 @@ export async function fetchHomeWidgets(plan: HomePlan, today: string): Promise<H
     tasks,
     unbilledWip,
     trustPosition,
+    trustApprovals,
     ficaOutstanding,
     debtors,
     activity,
@@ -122,6 +127,12 @@ export async function fetchHomeWidgets(plan: HomePlan, today: string): Promise<H
     settle(plan.trustPosition, "trust position", () =>
       api.get<TrustPositionResponse>("/api/dashboard/trust-position")
     ),
+    settle(plan.trustPosition, "trust approvals", async () => {
+      const { page } = await api.get<{ page: { totalElements: number } }>(
+        "/api/trust-pending-approvals?size=1"
+      );
+      return page.totalElements;
+    }),
     settle(plan.ficaOutstanding, "FICA outstanding", () =>
       api.get<FicaOutstandingResponse>("/api/dashboard/fica-outstanding?limit=5")
     ),
@@ -134,7 +145,7 @@ export async function fetchHomeWidgets(plan: HomePlan, today: string): Promise<H
     ),
   ]);
 
-  // `satisfies` keeps every key a widget name — `absentWidgets` depends on it.
+  // `satisfies` keeps every key a widget name (but `trustApprovals`) — `absentWidgets` depends on it.
   return {
     takeOnSignOff,
     kpis,
@@ -142,9 +153,10 @@ export async function fetchHomeWidgets(plan: HomePlan, today: string): Promise<H
     tasks,
     unbilledWip,
     trustPosition,
+    trustApprovals,
     ficaOutstanding,
     debtors,
     activity,
     matterHealth: health,
-  } satisfies Partial<Record<HomeWidget, unknown>>;
+  } satisfies Partial<Record<HomeWidget | "trustApprovals", unknown>>;
 }

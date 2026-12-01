@@ -12,6 +12,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.Tru
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService.RejectRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService.ReverseRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService.TrustTransactionResponse;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.dto.PendingApprovalResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
@@ -149,7 +150,14 @@ public class TrustTransactionController {
         .body(trustTransactionService.reverseTransaction(id, request));
   }
 
-  // --- Query Endpoints (under /api/trust-accounts/{accountId}) ---
+  // --- Query Endpoints ---
+
+  /** 680A: what awaits approval on any account. Seeing is not approving (X1). */
+  @GetMapping("/api/trust-pending-approvals")
+  @RequiresCapability("VIEW_TRUST")
+  public ResponseEntity<Page<PendingApprovalResponse>> listPendingApprovals(Pageable pageable) {
+    return ResponseEntity.ok(trustTransactionService.listPendingApprovals(pageable));
+  }
 
   @GetMapping("/api/trust-accounts/{accountId}/pending-approvals")
   @RequiresCapability("VIEW_TRUST")

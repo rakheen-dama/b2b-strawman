@@ -5,6 +5,7 @@ import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { INTEGRITY_FLAG_LABELS } from "@/lib/trust-integrity";
 import type { FirmIntegrityReport, IntegrityFlag, IntegrityFlagCode } from "@/lib/types";
 import { unserializableProps } from "./helpers/rsc-props";
+import { pendingApproval, pendingPage } from "./helpers/pending-approvals";
 import { B, I, X, trustAccount } from "./helpers/trust-accounts";
 
 // Must mock server-only before importing components that use it
@@ -22,6 +23,7 @@ const mockFetchDashboardData = vi.fn();
 const mockFetchTrustPosition = vi.fn();
 const mockFetchTrustBalanceTrend = vi.fn();
 const mockFetchTrustIntegrity = vi.fn();
+const mockFetchFirmPendingApprovals = vi.fn();
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
   fetchTrustAccounts: (...args: unknown[]) => mockFetchTrustAccounts(...args),
@@ -29,7 +31,15 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
   fetchTrustPosition: (...args: unknown[]) => mockFetchTrustPosition(...args),
   fetchTrustBalanceTrend: (...args: unknown[]) => mockFetchTrustBalanceTrend(...args),
   fetchTrustIntegrity: (...args: unknown[]) => mockFetchTrustIntegrity(...args),
+  fetchFirmPendingApprovals: (...args: unknown[]) => mockFetchFirmPendingApprovals(...args),
 }));
+// The approval buttons of the awaiting-approval panel (680A)
+vi.mock("@/app/(app)/org/[slug]/trust-accounting/transactions/actions", () => ({
+  approveTransaction: vi.fn(),
+  rejectTransaction: vi.fn(),
+}));
+const mockCapabilities = vi.fn();
+vi.mock("@/lib/api/capabilities", () => ({ fetchMyCapabilities: () => mockCapabilities() }));
 
 // Mock next/navigation (DataTable calls useRouter; the account switcher all three)
 const mockNotFound = vi.fn();
@@ -76,6 +86,19 @@ vi.mock("@/components/trust/TrustAccountSwitcher", async (importOriginal) => {
     TrustAccountSwitcher: (props: React.ComponentProps<typeof actual.TrustAccountSwitcher>) => {
       switcherProps.push(props as unknown as Record<string, unknown>);
       return <actual.TrustAccountSwitcher {...props} />;
+    },
+  };
+});
+
+// 680A: the same for the awaiting-approval panel's table.
+const approvalsProps = vi.hoisted(() => [] as Record<string, unknown>[]);
+vi.mock("@/components/trust/PendingApprovalsTable", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/trust/PendingApprovalsTable")>();
+  return {
+    ...actual,
+    PendingApprovalsTable: (props: React.ComponentProps<typeof actual.PendingApprovalsTable>) => {
+      approvalsProps.push(props as unknown as Record<string, unknown>);
+      return <actual.PendingApprovalsTable {...props} />;
     },
   };
 });
@@ -187,13 +210,6 @@ function defaultDashboardData() {
         createdAt: "2026-04-02T09:00:00Z",
       },
     ],
-    alerts: [
-      {
-        type: "AGING_APPROVAL" as const,
-        message: "3 transactions awaiting approval",
-        severity: "warning" as const,
-      },
-    ],
   };
 }
 
@@ -303,6 +319,13 @@ function setupDefaultMocks() {
   mockFetchTrustPosition.mockResolvedValue({ state: "ok", data: position() });
   mockFetchTrustBalanceTrend.mockResolvedValue({ state: "ok", data: trend() });
   mockFetchTrustIntegrity.mockResolvedValue({ state: "ok", data: firmReport() });
+  mockFetchFirmPendingApprovals.mockResolvedValue({ state: "ok", data: pendingPage([]) });
+  mockCapabilities.mockResolvedValue({
+    capabilities: [],
+    isAdmin: false,
+    isOwner: true,
+    memberId: "member-alice",
+  });
 }
 
 function summaryCards() {
@@ -694,8 +717,9 @@ describe("TrustAccountingPage", () => {
       (item) => item.requiredModule === "trust_accounting"
     );
 
-    // Trust zone — 7 items (646B added "Other trust creditors"; 651C removed "Interest")
-    expect(trustItems.length).toBe(7);
+    // Trust zone — 8 items (646B added "Other trust creditors"; 651C removed "Interest"; 680A
+    // added "Awaiting approval")
+    expect(trustItems.length).toBe(8);
 
     // All trust items should require VIEW_TRUST capability
     for (const item of trustItems) {
@@ -706,6 +730,7 @@ describe("TrustAccountingPage", () => {
     const labels = trustItems.map((i) => i.label);
     expect(labels).toContain("Overview");
     expect(labels).toContain("Transactions");
+    expect(labels).toContain("Awaiting approval");
     expect(labels).toContain("Client ledgers");
     expect(labels).toContain("Other trust creditors");
     expect(labels).toContain("Reconciliation");
@@ -1321,5 +1346,139 @@ describe("TrustAccountingPage — the account in view (679A)", () => {
     for (const { accountNumber } of [MAIN, B, I, X]) {
       expect(payload).not.toContain(accountNumber);
     }
+  });
+});
+
+// ── Awaiting approval, every account (Phase 95 680A) ───────────────
+
+describe("TrustAccountingPage — awaiting approval on every account (680A)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    tableProps.length = 0;
+    switcherProps.length = 0;
+    chartProps.length = 0;
+  });
+
+  const panel = () => within(screen.getByTestId("pending-approvals-panel"));
+
+  it("an item on B shows while A is the account in view, and is acted on from there", async () => {
+    setupDefaultMocks();
+    mockFetchTrustAccounts.mockResolvedValue([MAIN, B]);
+    mockFetchFirmPendingApprovals.mockResolvedValue({
+      state: "ok",
+      data: pendingPage([
+        pendingApproval("pay-a", { account: MAIN }),
+        pendingApproval("pay-b", { account: B }),
+      ]),
+    });
+    await renderPage({ account: "acc-1" });
+
+    expect(mockFetchFirmPendingApprovals.mock.calls).toEqual([[{ size: 100 }]]);
+    expect(panel().getByText("2 across 2 accounts")).toBeInTheDocument();
+    const row = within(panel().getByTestId("pending-approval-row-pay-b"));
+    expect(row.getByText("Second Trust · ••••2222")).toBeInTheDocument();
+    expect(row.getByRole("button", { name: "Approve" })).toBeEnabled();
+    expect(panel().getByRole("link", { name: "View all awaiting approval" })).toHaveAttribute(
+      "href",
+      "/org/acme/trust-accounting/approvals"
+    );
+    // The tile stays the account in view's, and there is no second notice of it
+    expect(tileValue("Pending Approvals")).toHaveTextContent("3");
+    expect(screen.queryByTestId("alerts-section")).not.toBeInTheDocument();
+    expect(screen.queryByText(/transactions? awaiting approval$/)).not.toBeInTheDocument();
+  });
+
+  it("a member without the capability sees the rows and no buttons", async () => {
+    setupDefaultMocks();
+    mockCapabilities.mockResolvedValue({
+      capabilities: ["VIEW_TRUST"],
+      isAdmin: false,
+      isOwner: false,
+      memberId: "member-carol",
+    });
+    mockFetchFirmPendingApprovals.mockResolvedValue({
+      state: "ok",
+      data: pendingPage([pendingApproval("pay-b")]),
+    });
+    await renderPage();
+
+    expect(panel().getByText("1 across 1 account")).toBeInTheDocument();
+    expect(panel().getByText("PAY-B")).toBeInTheDocument();
+    expect(panel().queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("without the capabilities the rows still show, with no buttons", async () => {
+    setupDefaultMocks();
+    mockCapabilities.mockRejectedValue(new Error("boom"));
+    mockFetchFirmPendingApprovals.mockResolvedValue({
+      state: "ok",
+      data: pendingPage([pendingApproval("pay-b")]),
+    });
+    await renderPage();
+    expect(panel().getByText("PAY-B")).toBeInTheDocument();
+    expect(panel().queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("nothing pending: the empty text, no subtitle", async () => {
+    setupDefaultMocks();
+    await renderPage();
+    expect(panel().getByText("Nothing is awaiting approval.")).toBeInTheDocument();
+    expect(panel().queryByText(/across/)).not.toBeInTheDocument();
+  });
+
+  it("stays when the account's own figures cannot be read", async () => {
+    setupDefaultMocks();
+    mockFetchDashboardData.mockRejectedValue(new Error("boom"));
+    mockFetchFirmPendingApprovals.mockResolvedValue({
+      state: "ok",
+      data: pendingPage([pendingApproval("pay-b")]),
+    });
+    await renderPage();
+    expect(panel().getByText("PAY-B")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["shows what is pending", [pendingApproval("pay-x", { account: X })], true],
+    ["shows no empty panel", [], false],
+  ])("with no account in view it %s", async (_case, rows, shown) => {
+    setupDefaultMocks();
+    mockFetchTrustAccounts.mockResolvedValue([I, X]);
+    mockFetchFirmPendingApprovals.mockResolvedValue({ state: "ok", data: pendingPage(rows) });
+    await renderPage();
+    expect(screen.queryAllByTestId("pending-approvals-panel")).toHaveLength(shown ? 1 : 0);
+    if (shown) expect(panel().getByText("Old Trust · ••••5555")).toBeInTheDocument();
+  });
+
+  it("hands the panel's table five rows, plain data, no account number (OQ #19, HB-10)", async () => {
+    setupDefaultMocks();
+    approvalsProps.length = 0;
+    mockFetchTrustAccounts.mockResolvedValue([MAIN, B]);
+    mockFetchFirmPendingApprovals.mockResolvedValue({
+      state: "ok",
+      data: pendingPage([1, 2, 3, 4, 5, 6, 7].map((n) => pendingApproval(`p${n}`))),
+    });
+    await renderPage();
+
+    expect(approvalsProps[0].rows).toHaveLength(5);
+    expect(approvalsProps[0]).toMatchObject({ canApprove: true, currentMemberId: "member-alice" });
+    expect(unserializableProps(approvalsProps[0], new Set(["empty"]))).toEqual([]);
+    const payload = JSON.stringify({ ...approvalsProps[0], empty: undefined });
+    expect(payload).not.toContain('accountNumber"');
+    expect(payload).not.toContain(B.accountNumber);
+  });
+
+  it("a read that is not allowed leaves no panel; one that fails says so quietly", async () => {
+    setupDefaultMocks();
+    mockFetchFirmPendingApprovals.mockResolvedValue({ state: "absent" });
+    await renderPage();
+    expect(screen.queryByTestId("pending-approvals-panel")).not.toBeInTheDocument();
+    cleanup();
+
+    mockFetchFirmPendingApprovals.mockResolvedValue({ state: "error" });
+    await renderPage();
+    expect(
+      panel().getByText("Awaiting approval could not be loaded. Please try again later.")
+    ).toBeInTheDocument();
   });
 });

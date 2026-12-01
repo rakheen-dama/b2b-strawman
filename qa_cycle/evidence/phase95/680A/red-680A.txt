@@ -1,0 +1,57 @@
+680A red first — HEAD 1aee2fc7098229ed3f61268ef3de9c4f31942282 (origin/main), product code unchanged; 2026-12-01 17:33
+
+== Backend: ./mvnw test -Dtest=PendingApprovalsFirmWideIntegrationTest (exit 1) ==
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.aPaymentRaisedOnB_isListedWithB:101 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.afterTheAccountCloses_listedAsClosed_approveRefused_rejectWorks:452 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.anotherFirmsItems_areNeverListed_andTheirIdsAre404:607->ids:734->body:762 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.approvalModeFollowsTheAccountsOwnRule:299->rowsById:739->body:762 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.approveAndRejectFromTheListedId:387->ids:734->body:762 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.dualMode_theFirstApproverIsListed:345 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.everyProducerType_isListed_andNothingElse:177->rowsById:739->body:762 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.itemOnASinceClosedMatter_listed_approveRefused_rejectWorks:498->ids:734->body:762 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.moduleOff_is403:527 Status expected:<403> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.orderIsDateThenCreated_pagedAndClamped_aClientSortIsIgnored:247->ids:734->body:762 Status expected:<200> but was:<404>
+[ERROR]   PendingApprovalsFirmWideIntegrationTest.withoutViewTrust_is403_andAMemberReadsButMayNotAct:579 Status expected:<403> but was:<404>
+[ERROR] Tests run: 11, Failures: 11, Errors: 0, Skipped: 0
+
+The characterisation inside aPaymentRaisedOnB_isListedWithB is green in the same run: the case fails at line 101 (the new
+endpoint), after the two assertions that the item is in /api/trust-accounts/{B}/pending-approvals and not in A's list. So on
+main an item on B is invisible to any surface that shows A.
+
+== Frontend: vitest run trust-position-widget, trust-dashboard, transactions-page-accounts, nav-items, trust-tabs-settings, breadcrumbs (exit 1) ==
+(for this run only, the dashboard fixture keeps the alerts: [] the old page reads)
+     × has 29 items with the expected per-zone sizes 5ms
+     × Trust: eight items, all VIEW_TRUST + trust_accounting 1ms
+       × /org/acme/trust-accounting/approvals ends in Awaiting approval 11ms
+     × balanced: 'Balanced' badge, bank vs trust creditors, last reconciliation, pending approvals 32ms
+     × counts what awaits approval on every account and links to the list (680A, FD-8) 23ms
+     × a count of 0 reads 0 22ms
+     × a count of null reads — 18ms
+     × has 8 trust items in the trust zone with correct module and capability 6ms
+     × renders trust sub-items in nav with VIEW_TRUST capability 9ms
+     × an item on B shows while A is the account in view, and is acted on from there 13ms
+     × a member without the capability sees the rows and no buttons 15ms
+     × without the capabilities the rows still show, with no buttons 13ms
+     × nothing pending: the empty text, no subtitle 10ms
+     × stays when the account's own figures cannot be read 8ms
+     × with no account in view it shows what is pending 4ms
+     × a read that is not allowed leaves no panel; one that fails says so quietly 19ms
+     × the Awaiting Approval filter counts the other accounts' and links to the firm's list 30ms
+     × on a closed account in view too 17ms
+ Test Files  6 failed (6)
+      Tests  18 failed | 219 passed (237)
+
+First error of each:
+   1 AssertionError: expected 'approvals' to be 'Awaiting approval' // Object.is equality
+   1 AssertionError: expected 7 to be 8 // Object.is equality
+   1 AssertionError: expected [ 'Overview', 'Transactions', …(5) ] to deeply equal [ 'Overview', 'Transactions', …(6) ]
+   1 AssertionError: expected [ { label: 'Overview', …(6) }, …(6) ] to have a length of 8 but got 7
+   1 AssertionError: expected [] to deeply equal [ [ { size: 1 } ] ]
+   1 AssertionError: expected [] to deeply equal [ [ { size: 100 } ] ]
+   1 AssertionError: expected [] to have a length of 1 but got +0
+   1 AssertionError: expected { today: 3, matters: 5, …(4) } to deeply equal { today: 3, matters: 5, …(4) }
+   1 Failed to fetch trust dashboard data: Error: boom
+   2 TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Awaiting approval (all accounts)"
+   1 TestingLibraryElementError: Unable to find an element by: [data-testid="other-accounts-approvals"]
+   5 TestingLibraryElementError: Unable to find an element by: [data-testid="pending-approvals-panel"]
+   1 TestingLibraryElementError: Unable to find an element with the text: 5. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher

@@ -19,6 +19,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLe
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLinePostingService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.dto.PendingApprovalResponse;
 import java.io.IOException;
 import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
@@ -58,7 +59,7 @@ import tools.jackson.databind.json.JsonMapper;
  * trust-creditor list (summary, one list with its creditor lines and the entries made after the
  * lock) and the reconciliation's {@code monthlyListId}; 650B the at-source memo record and its save
  * request; 652C the body of calculate and complete (the statement the wizard reviewed); 679A the
- * dashboard account refs.
+ * dashboard account refs; 680A the pending approval and its account.
  *
  * <p>The actual is always written to {@code target/wire/trust-contract.actual.json}. Regenerate
  * ONLY deliberately with {@code -Dtrust.contract.update=true}; the PR that does so must say why in
@@ -130,7 +131,10 @@ class TrustWireContractTest {
           TrustAccountCloseGuard.CloseSuccessor.class,
           TrustAccountCloseGuard.ClosePromotion.class,
           // 679A: the dashboard's account refs (type, status, last four, default)
-          TrustPositionResponse.TrustAccountRef.class);
+          TrustPositionResponse.TrustAccountRef.class,
+          // 680A: one transaction awaiting approval and the account it is on
+          PendingApprovalResponse.class,
+          PendingApprovalResponse.PendingApprovalAccount.class);
 
   private static final String UPDATE_FLAG = "trust.contract.update";
   private static final Path SNAPSHOT = Path.of("src/test/resources/wire/trust-contract.json");

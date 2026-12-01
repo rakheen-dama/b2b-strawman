@@ -8,6 +8,8 @@ Defaults applied by builders under the standing protocol (no founder stop). The 
 
 **Founder rulings 2026-12-01, third set:** D-105, D-107, D-108, D-116, D-117, D-121 ACCEPTED as built · D-118 to the LOW backlog · D-120 to the backlog. Full text: task-file header.
 
+**Founder rulings 2026-12-01, fourth set:** D-124, D-132, D-133, D-135 ACCEPTED as built · D-130 / F-681A-1: follow-up (4) after the phase, own PR. Full text: task-file header.
+
 | # | Slice | Decision | Default applied | Source | Status |
 |---|---|---|---|---|---|
 | D-1 | 678A | `isDefault` on single-account responses (get / create / update / make-primary / close) | true when the id equals `TrustAccountDefaults.defaultBankingAccount()`, read after the write was flushed | B-1 | DEFAULT |

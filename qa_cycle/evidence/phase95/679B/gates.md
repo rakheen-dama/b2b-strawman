@@ -1,6 +1,6 @@
 # 679B gates (builder, 2026-12-01)
 
-First part: the builder's head 9794c52d3. The last section: after the review, OBS and CodeRabbit fixes (PR #1916).
+First part: the builder's head 9794c52d3. Then: after the review, OBS and CodeRabbit fixes (PR #1916). **The last section, "Final gates", replaces every figure and DEFERRED above it.**
 
 Node v20.11.1, `rm -rf .next` first, each command in full. Run on the code of this branch's head; only `gates.md` was written after it.
 
@@ -13,8 +13,8 @@ Node v20.11.1, `rm -rf .next` first, each command in full. Run on the code of th
 | `pnpm test` (full) | 576 files; 5959 passed, 2 skipped | exit 0; 582 files; 6123 passed, 2 skipped |
 | `pnpm build` | 0 | exit 0 |
 | Backend | — | not run: no backend file in the diff |
-| OBS (679.14) | — | run on 9794c52d3 by the OBS agent: `obs/README.md` (968 of 983 script checks, F-1 to F-8). **The fixes below were not observed in a browser (DEFERRED, orchestrator)** |
-| E2E-LEGAL + take-on | 105 / 40 + 4 / 16 / 17 | **DEFERRED**, orchestrator (selectors changed, specs not run here) |
+| OBS (679.14) | — | run on 9794c52d3 by the OBS agent: `obs/README.md` (968 of 983 script checks, F-1 to F-8). The fixes were observed in round 2 and r11 (see "Final gates") |
+| E2E-LEGAL + take-on | 105 / 40 + 4 / 16 / 17 | not run here; see "Final gates" |
 
 Commits 1 and 2 typecheck on their own. The dialog-line assertions of the `*-accounts` files are green from commit 2 (7 cases red at commit 1), everything from commit 3.
 

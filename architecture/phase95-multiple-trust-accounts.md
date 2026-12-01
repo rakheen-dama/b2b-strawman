@@ -1114,13 +1114,13 @@ Rules, in order:
 | `paramsToDrop` | `string[]` | account-scoped params removed on switch (default `["page", "statementId", "reconciliationId", "investmentId"]`) |
 | `confirmSwitch` | `() => boolean` (optional) | the reconciliation wizard asks before discarding a draft |
 
-Behaviour: a shadcn `Select` labelled "Trust account"; each option shows `trustAccountLabel`, a type badge, "Primary" and, for closed accounts, "Closed"; a "Show closed accounts" toggle adds CLOSED rows (`closed=1` in the URL); hidden when exactly one account is eligible and none is closed-in-view; selection does `router.replace` with the merged search params. `TrustAccountChip` (`$C/trust/TrustAccountChip.tsx`) renders the label, "Closed" when read-only, and sits in every per-account page header whether or not the switcher is visible. `AccountNotice` renders the fallback or read-only notice as an inline `Alert` above the content.
+Behaviour: a shadcn `Select` labelled "Trust account"; each option shows `trustAccountLabel`, a type badge, "Primary" and, for closed accounts, "Closed"; a "Show closed accounts" toggle adds CLOSED rows (`closed=1` in the URL); hidden when exactly one account is eligible and none is closed-in-view; selection does `router.replace` with the merged search params. As built (679B, D-99): before it navigates the switcher announces the switch (`lib/trust/account-switch-event.ts`), so a screen drops anything it still has waiting. `TrustAccountChip` (`$C/trust/TrustAccountChip.tsx`) renders the label, "Closed" when read-only, and sits in every per-account page header whether or not the switcher is visible. `AccountNotice` renders the fallback or read-only notice as an inline `Alert` above the content.
 
 ### 20.6.3 URL, deep-link and ineligible-id rules
 
 1. The parameter is `account` (UUID; `all` on Investments). An absent parameter means "the default"; the URL is not rewritten, the chip says which account it is.
 2. Server components read it (`const sp = await searchParams` — Next 16), fetch `GET /api/trust-accounts?includeClosed=true` once, resolve, and pass `accountId` down. **Server actions never read the URL**: every action takes `accountId` as an argument, so a stale tab cannot post to an account the user no longer sees.
-3. Every link between trust screens carries `?account=` through one helper `trustHref(slug, path, accountId, params?)` (`frontend/lib/trust/trust-href.ts`): ledger list → card, transaction → ledger card, reconciliation row → monthly list, dashboard tiles → pages, integrity flag → the flagged account's page, approvals row → `transactions?account=…&status=AWAITING_APPROVAL`, E6 status strip → `reconciliation?account=…`, Trust tab row → ledger card.
+3. Every link between trust screens carries `?account=` through one helper `trustHref(slug, path, accountId, params?)` (`frontend/lib/trust/trust-href.ts`): ledger list → card, reconciliation row → monthly list, dashboard tiles → pages, integrity flag → the flagged account's page, approvals row → `transactions?account=…&status=AWAITING_APPROVAL`, E6 status strip → `reconciliation?account=…`, Trust tab row → ledger card. (As built, 679B, D-85: a transaction → ledger card link never existed and none was added.)
 4. SWR keys and server-fetch cache tags include the account id, so back/forward and switching never show the previous account's data.
 5. Switching keeps account-independent filters (`dateFrom`, `dateTo`, `type`, `status`, `ledger`, `search`, `clientId`) and drops account-scoped ones (`paramsToDrop`).
 
@@ -1330,6 +1330,8 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
   - `/\?\?\s*[\w.?]+\[0\]/` — `?? accounts[0]`, `?? banking[0]`, `?? accts[0]`, and the multi-line `??\n    accounts?.[0]?.id` in `TrustBalanceCard.tsx:83-84`;
   - `/isPrimary\b[^;\n]*\)(\?\.\w+)?\s*\?\?/` — a `find(… isPrimary …)` (optionally `?.id`) followed by `??`, which catches `TrustBalanceCard.tsx:83` (`…isPrimary && a.status === "ACTIVE")?.id ??`) and `hero-tiles.ts:69`. The closing-paren anchor is deliberate: the looser `/isPrimary\b[^;\n]*\?\?/` also matches the legitimate `isPrimary: values.isPrimary ?? false` in `CreateTrustAccountDialog.tsx:116`;
   - `/primaryAccount\(/`.
+
+  As built (679B, D-70): the second regex leaves out a literal after `??` (two legitimate 678A lines), and the scan also covers `||`, `.at(0)`, `filter(… isPrimary …)[0]` and predicates over several lines; see the test for the exact patterns. `investments/page.tsx` was converted in 679A (M-2) and was never on the allow-list.
 
   At HEAD these match the eleven copies (eight bank-side pages, `reconciliation/new/page.tsx:276`, `TrustBalanceCard.tsx:83-84`, `hero-tiles.ts:68-74`) and nothing else. The scan lands in 679B with an explicit allow-list (file paths, each with the slice that removes it) that shrinks to empty:
 

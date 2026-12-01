@@ -1,7 +1,7 @@
 {
-  "commit": "bba53fe5c",
-  "command": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build",
+  "commit": "fd09cad65",
+  "command": "cd frontend && rm -rf .next && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build",
   "exit": 0,
-  "ts": "2026-12-01T12:30:30Z",
-  "summary": "576 files / 5959 passed + 2 skipped; lint, typecheck, format:check, build exit 0"
+  "ts": "2026-12-01T14:43:00Z",
+  "summary": "PR #1916 (679B): 582 files / 6162 passed / 2 skipped; lint 0 errors, typecheck, format:check, build 0"
 }

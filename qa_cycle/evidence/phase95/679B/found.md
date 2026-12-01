@@ -30,7 +30,9 @@
 | F-679B-26 | OBS R2 G-3: Enter at once (0 ms) after a letter in the open switcher list keeps the account; Radix throws `Cannot read properties of null (reading 'focus')`, also without any filter | `components/ui/select.tsx` (Radix) | note |
 | F-679B-27 | OBS R2 G-4: half an id sent as a filter shows "Unable to load transactions" (the field stays editable) | Transactions | LOW, pre-existing |
 | F-679B-28 | OBS R2 G-5: a failed accounts read makes the client ledger card a 404 (same catch at c16cadb38); after an expired session `returnTo` is `/dashboard` | `client-ledgers/[clientId]/page.tsx` | LOW, pre-existing |
-| F-679B-29 | OBS r11: a type pill clicked within half a second of typing an id, on a slow page, is replaced by the id's request (the type is not applied; URL, pills, field and rows agree). As on main | `transaction-filters.tsx` | LOW, pre-existing |
+| F-679B-29 | OBS r11: a type pill clicked within half a second of typing an id, on a slow page, is replaced by the id's request (the type is not applied; URL, pills, field and rows agree). As on main. "Show closed accounts" switched on a slow page can be undone the same way (no account changes) | `transaction-filters.tsx` | LOW, pre-existing |
+| F-679B-30 | The scan misses a call in the chain after the predicate (`accounts.filter((a) => a.isPrimary).pop() ?? f(accounts)`); no such code today. 681A empties the allow-list: widen the chain to `(?:\s*[?!]?\.\w+(?:\([^;()]*\))?)*` there (delta review L-3) | `__tests__/no-primary-fallback.test.ts` | LOW, note for 681A |
+| F-679B-31 | Investments drops a repeated `closed` (`?closed=1&closed=0`) from its pager and past-the-end redirect; hand-typed URLs only (delta review L-4) | `investments/page.tsx` | LOW, with F-679B-23 |
 
 F-679B-5 (focus after a switch in the wizard) is unchanged: seen again by OBS check 2, kept (D-94).
 

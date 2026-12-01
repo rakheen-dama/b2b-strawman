@@ -324,6 +324,24 @@ export async function openTrustTransactions(page: Page): Promise<void> {
   });
 }
 
+/**
+ * Switches the trust account in view (Phase 95 679B) and waits until the screen is that account's —
+ * the wizard starts again on a switch, so nothing may be typed before the chip names the account.
+ * Choosing the account already in view changes nothing.
+ */
+export async function switchTrustAccount(page: Page, accountName: string): Promise<void> {
+  const option = page.getByRole("option", { name: new RegExp(`^${escapeRegExp(accountName)} · `) });
+  // Before hydration a click opens nothing
+  await expect(async () => {
+    if (!(await option.isVisible())) await page.getByTestId("trust-account-switcher").click();
+    await expect(option).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await option.click();
+  await expect(page.getByTestId("trust-account-chip")).toContainText(accountName, {
+    timeout: 15_000,
+  });
+}
+
 /** The Trust → Transactions row holding `reference`. */
 export function trustTransactionRow(page: Page, reference: string): Locator {
   return page.locator("main tbody tr", { hasText: reference });

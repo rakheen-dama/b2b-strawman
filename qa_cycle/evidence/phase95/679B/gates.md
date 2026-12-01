@@ -1,0 +1,62 @@
+# 679B gates (builder, 2026-12-01)
+
+Node v20.11.1, `rm -rf .next` first, each command in full. Run on the code of this branch's head; only `gates.md` was written after it.
+
+| Gate | Baseline (679A) | 679B |
+|---|---|---|
+| Red first | — | 136 of 274 failed in the 12 new or re-pinned files on c16cadb38 (`red-679B.txt`); the scan red on exactly the six pages |
+| `pnpm lint` | 0 errors, 74 warnings | exit 0; 0 errors, 74 warnings |
+| `pnpm typecheck` | 0 | exit 0 |
+| `pnpm format:check` | 0 | exit 0 |
+| `pnpm test` (full) | 576 files; 5959 passed, 2 skipped | exit 0; 582 files; 6123 passed, 2 skipped |
+| `pnpm build` | 0 | exit 0 |
+| Backend | — | not run: no backend file in the diff |
+| OBS (679.14) | — | **DEFERRED**, orchestrator |
+| E2E-LEGAL + take-on | 105 / 40 + 4 / 16 / 17 | **DEFERRED**, orchestrator (selectors changed, specs not run here) |
+
+Commits 1 and 2 typecheck on their own. The dialog-line assertions of the `*-accounts` files are green from commit 2 (7 cases red at commit 1), everything from commit 3.
+
+## Mutations
+One product line broken at a time, the named file run, the line restored (30 of 30 red).
+
+| Mutation | Result | Failing cases | First |
+|---|---|---|---|
+| M1 TransactionActions not keyed | RED | 1 | another account in view closes a dialog opened on the one before |
+| M2 transactions content not keyed | RED | 1 | another account in view drops a filter still being typed on the one before |
+| M3 TrustBalanceCard quick actions not keyed | RED | 1 | another account after a revalidation closes an open dialog |
+| M4 wizard not keyed | RED | 1 | another account in view starts a fresh wizard: nothing of the one before |
+| M5 other-creditors content not keyed | RED | 1 | another account in view closes the dialog record-interest-memo-btn opened |
+| M6 client-ledgers content not keyed | RED | 1 | another account in view drops what was typed in the search box |
+| M7 PrintStatementButton not keyed | RED | 1 | another account in view clears the statement dates typed on the one before |
+| M8 closed: transactions canManage ignores readOnly | RED | 1 | a closed account is read-only: its rows, a notice, no write even for an owner |
+| M9 closed: transactions canApprove ignores readOnly | RED | 1 | a closed account is read-only: its rows, a notice, no write even for an owner |
+| M10 closed: other-creditors canManage ignores readOnly | RED | 1 | a closed account is read-only: no memo, no correction, no allocation, no payment |
+| M11 closed: New Reconciliation offered | RED | 1 | a closed account: its history and notice, nothing to start (D-45) |
+| M12 closed: wizard opens | RED | 1 | a closed account: the notice and the way back, no wizard (D-45) |
+| M13 open statements of closed accounts listed | RED | 2 | the open statements of every open account, labelled, and of no closed one |
+| M14 scan: stale allow-list entry | RED | 1 | every allow-list entry still matches |
+| M15 scan: a fallback comes back | RED | 1 | no fallback outside the allow-list |
+| M16 URL account ignored on the card | RED | 6 | ?account= reads that account's card and history, and prints its statement |
+| M17 full rows reach TransactionActions (HB-10) | RED | 1 | hands the client components plain data and no full account number (HB-10) |
+| M18 items memo on the account object | RED | 1 | a refresh of the same account, read as a new object, keeps an item's dialog open |
+| M19 filter timer survives unmount | RED | 1 | another account in view drops a filter still being typed on the one before |
+| M20 confirmSwitch never asks | RED | 4 | step 2 asks before a switch: no keeps it, yes switches |
+| M21 confirmSwitch asks after completion | RED | 1 | Back, Done and the locked list carry the account |
+| M22 header drops confirmSwitch | RED | 1 | hands the switcher confirmSwitch (679B) |
+| M23 highlight survives a switch | RED | 1 | switching drops the page and highlight and keeps the filters |
+| M24 itemsPage survives a switch | RED | 1 | switching drops both pages and keeps the year |
+| M25 search form drops the account | RED | 2 | the toggle, the pager and the search form keep the account and the closed toggle |
+| M26 a dialog posts elsewhere | RED | 1 | 'RecordRefundDialog' posts to the account it names |
+| M27 wrong word | RED | 3 | 'RecordTransferDialog' says 'On' and the label, as text |
+| M28 Withdraw names the account in view, not the row's | RED | 2 | a withdrawal names the row's funding account (acc-2) |
+| M29 expired session swallowed on the monthly list | RED | 1 | an expired session while reading the accounts goes to the re-login flow |
+| M30 dashboard gate back | RED | 1 | offers Record Transaction on acc-b, on that account |
+
+## Re-pinned, not weakened
+- `trust-transactions`, `trust-client-ledgers`, `client-ledger-page`, `trust-other-creditors`, `trust-reconciliation`: the mocked account gained `isDefault`, the last four and the section; pager / filter / row hrefs gained `account=acc-1`; the no-account text is X3's. "never an investment account" holds through `isDefault`.
+- `trust-client-ledgers` "no slug prop" became "slug and accountId" (the row link carries the account).
+- `trust-reconciliation`: eleven Suspense renders became one `renderWizard` (the server page awaited); ten `account-select` waits became the chip. Open statements show the label.
+- `trust-dashboard`: the interim gate case became "offered on every open account".
+- `trust-balance-card-locked-month`, last case: with the accounts list failed the balance stays and no posting is offered (A-14; it asserted an open dialog without a warning).
+- `investments-data-table`, `investments-page-accounts`: `fundingLabels` became `fundingAccounts` + `showFundingAccount`.
+- e2e: the five files of P-15 (`helpers/trust-balanced-month.ts` needed none; `helpers/legal-lifecycle.ts` gained the switch helper).

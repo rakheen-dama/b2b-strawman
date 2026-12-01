@@ -165,13 +165,11 @@ interface InvestmentWire {
   depositTransactionId: string | null;
 }
 
-/** The primary trust banking account's id (the investments' funding account). */
+/** The default trust banking account's id (the investments' funding account). */
 async function fundingAccountId(): Promise<string> {
-  const accounts =
-    await apiOk<{ id: string; accountType: string; isPrimary: boolean }[]>("/api/trust-accounts");
-  const banking = accounts.filter((a) => a.accountType !== "INVESTMENT");
-  const funding = banking.find((a) => a.isPrimary) ?? banking[0];
-  expect(funding, "the trust banking account").toBeDefined();
+  const accounts = await apiOk<{ id: string; isDefault: boolean }[]>("/api/trust-accounts");
+  const funding = accounts.find((a) => a.isDefault);
+  expect(funding, "the default trust banking account").toBeDefined();
   return funding!.id;
 }
 

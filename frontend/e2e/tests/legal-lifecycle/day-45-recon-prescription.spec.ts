@@ -67,11 +67,11 @@ test.describe.serial("Day 45 — Reconciliation & Prescription", () => {
       "The period end is the firm's choice and every figure is calculated as at that date; the bank statement must have no line after the period end."
     );
     await expect(page.getByTestId("period-end-input")).toHaveAttribute("max", isoDate());
-    const account = page.getByTestId("account-select");
-    const option = account.locator("option", { hasText: TRUST_ACCOUNT.name });
-    await expect(option).toBeAttached({ timeout: 15_000 });
-    await expect(option).toContainText(`${TRUST_ACCOUNT.bank} - ${TRUST_ACCOUNT.accountNumber}`);
-    await account.selectOption({ value: (await option.getAttribute("value"))! });
+    // 679B: the firm's one trust account is named, with nothing to switch to
+    await expect(page.getByTestId("trust-account-chip")).toHaveText(
+      `${TRUST_ACCOUNT.name} · ••••${TRUST_ACCOUNT.accountNumber.slice(-4)}`
+    );
+    await expect(page.getByTestId("trust-account-switcher")).toHaveCount(0);
     await page.getByTestId("period-end-input").fill(isoDate());
     await expect(page.getByTestId("step-next-btn")).toBeEnabled();
     await page.getByTestId("step-next-btn").click();

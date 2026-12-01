@@ -2,6 +2,8 @@
 
 Defaults applied by builders under the standing protocol (no founder stop). The orchestrator may overrule any row before the family that uses it is built. Status DEFAULT = applied, not yet ruled. Source = the 678A brief's "Risks and contradictions" (R-n) / "Behaviour the architecture leaves open" (B-n) unless stated.
 
+**Founder rulings 2026-12-01 (they replace the Status cell of these rows):** D-41 ACCEPTED · D-45 RULED: backend unchanged, closed-account reconciliation screens read-only (679B) · D-46 RULED: add a discard-draft action in its own PR after the phase (FU-95-1); words stay · D-32, D-37, D-43 ACCEPTED as built (D-37 to the LOW backlog). Full text: task-file header.
+
 | # | Slice | Decision | Default applied | Source | Status |
 |---|---|---|---|---|---|
 | D-1 | 678A | `isDefault` on single-account responses (get / create / update / make-primary / close) | true when the id equals `TrustAccountDefaults.defaultBankingAccount()`, read after the write was flushed | B-1 | DEFAULT |

@@ -728,6 +728,75 @@ class TiptapRendererTest {
   }
 
   @Test
+  void loop_table_with_a_wrap_column_marks_the_table_and_its_headers() {
+    String html =
+        renderer.render(
+            doc(
+                statementLoop(
+                    Map.<String, Object>of("header", "Account", "key", "label", "wrap", true))),
+            statementRows(),
+            Map.of(),
+            null);
+
+    assertThat(html)
+        .contains(
+            "<table class=\"wrap-table\"><thead><tr><th class=\"wrap\">Account</th>"
+                + "<th class=\"date\">Date</th><th>Reference</th>"
+                + "<th class=\"num\">Amount</th></tr></thead>"
+                + "<tbody><tr><td>Alpha &amp; Co</td><td>8 March 2026</td><td>DEP-1</td>"
+                + "<td class=\"num\">R5&nbsp;500,00</td></tr></tbody></table>");
+  }
+
+  /** Only {@code "wrap": true} opts in: no other table changes by a byte (681B, HB-8). */
+  @Test
+  void loop_table_without_a_wrap_column_is_unchanged() {
+    String expected =
+        "<table><thead><tr><th>Account</th><th>Date</th><th>Reference</th><th>Amount</th></tr>"
+            + "</thead><tbody><tr><td>Alpha &amp; Co</td><td>8 March 2026</td><td>DEP-1</td>"
+            + "<td class=\"num\">R5&nbsp;500,00</td></tr></tbody></table>";
+
+    for (var account :
+        List.of(
+            Map.<String, Object>of("header", "Account", "key", "label"),
+            Map.<String, Object>of("header", "Account", "key", "label", "wrap", false),
+            Map.<String, Object>of("header", "Account", "key", "label", "wrap", "true"))) {
+      assertThat(renderer.render(doc(statementLoop(account)), statementRows(), Map.of(), null))
+          .contains(expected);
+    }
+  }
+
+  private static Map<String, Object> statementLoop(Map<String, Object> accountColumn) {
+    return Map.of(
+        "type",
+        "loopTable",
+        "attrs",
+        Map.of(
+            "dataSource",
+            "lines",
+            "columns",
+            List.of(
+                accountColumn,
+                Map.of("header", "Date", "key", "date", "format", "date"),
+                Map.of("header", "Reference", "key", "reference"),
+                Map.of("header", "Amount", "key", "amount", "format", "currency"))));
+  }
+
+  private static Map<String, Object> statementRows() {
+    return Map.of(
+        "lines",
+        List.of(
+            Map.of(
+                "label",
+                "Alpha & Co",
+                "date",
+                "2026-03-08",
+                "reference",
+                "DEP-1",
+                "amount",
+                "5500.00")));
+  }
+
+  @Test
   void loop_table_with_date_format_formats_date_cells() {
     var context = new HashMap<String, Object>();
     context.put(

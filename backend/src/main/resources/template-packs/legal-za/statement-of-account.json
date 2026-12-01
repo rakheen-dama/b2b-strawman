@@ -443,7 +443,7 @@
               "attrs": {
                 "dataSource": "trust.accounts",
                 "columns": [
-                  { "header": "Account", "key": "account_label" },
+                  { "header": "Account", "key": "account_label", "wrap": true },
                   { "header": "Opening balance", "key": "opening_balance", "format": "currency" },
                   { "header": "General balance", "key": "closing_balance", "format": "currency" },
                   { "header": "Invested (section 86(4))", "key": "invested_balance", "format": "currency" },
@@ -476,7 +476,7 @@
                   "attrs": {
                     "dataSource": "trust.deposits",
                     "columns": [
-                      { "header": "Account", "key": "accountLabel" },
+                      { "header": "Account", "key": "accountLabel", "wrap": true },
                       { "header": "Date", "key": "transactionDate", "format": "date" },
                       { "header": "Type", "key": "transactionTypeLabel" },
                       { "header": "Reference", "key": "reference" },
@@ -500,7 +500,7 @@
                   "attrs": {
                     "dataSource": "trust.payments",
                     "columns": [
-                      { "header": "Account", "key": "accountLabel" },
+                      { "header": "Account", "key": "accountLabel", "wrap": true },
                       { "header": "Date", "key": "transactionDate", "format": "date" },
                       { "header": "Type", "key": "transactionTypeLabel" },
                       { "header": "Reference", "key": "reference" },
@@ -558,7 +558,7 @@
                       "attrs": {
                         "dataSource": "trust.invested.interest_entries",
                         "columns": [
-                          { "header": "Account", "key": "accountLabel" },
+                          { "header": "Account", "key": "accountLabel", "wrap": true },
                           { "header": "Date", "key": "entryDate", "format": "date" },
                           { "header": "Gross interest", "key": "grossAmount", "format": "currency" },
                           {

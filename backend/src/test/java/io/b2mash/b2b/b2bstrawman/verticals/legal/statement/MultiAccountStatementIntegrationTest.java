@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -13,7 +14,11 @@ import io.b2mash.b2b.b2bstrawman.provisioning.TenantProvisioningService;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsService;
 import io.b2mash.b2b.b2bstrawman.template.CustomerContextBuilder;
+import io.b2mash.b2b.b2bstrawman.template.DocumentTemplate;
 import io.b2mash.b2b.b2bstrawman.template.DocumentTemplateRepository;
+import io.b2mash.b2b.b2bstrawman.template.PdfRenderingService;
+import io.b2mash.b2b.b2bstrawman.template.TemplateCategory;
+import io.b2mash.b2b.b2bstrawman.template.TemplateEntityType;
 import io.b2mash.b2b.b2bstrawman.template.TiptapRenderer;
 import io.b2mash.b2b.b2bstrawman.template.VariableFormatter;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
@@ -31,7 +36,10 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLe
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService.AccountActivity;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustStatementContext;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransaction;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
@@ -41,6 +49,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -88,7 +97,11 @@ class MultiAccountStatementIntegrationTest {
   private static final String ALPHA_NUMBER = "62000061111";
   private static final String BETA_NUMBER = "62000062222";
   private static final String GAMMA_NUMBER = "62000063333";
-  private static final String ALPHA = "Alpha Trust · ••••1111";
+
+  /** A name that must be escaped in HTML. */
+  private static final String ALPHA_NAME = "Alpha & Co's <Trust>";
+
+  private static final String ALPHA = ALPHA_NAME + " · ••••1111";
   private static final String BETA = "Beta Trust · ••••2222";
   private static final String GAMMA = "Gamma Trust · ••••3333";
   private static final List<String> NEW_KEYS =
@@ -110,6 +123,8 @@ class MultiAccountStatementIntegrationTest {
   @Autowired private ClientLedgerService clientLedgerService;
   @Autowired private DocumentTemplateRepository documentTemplateRepository;
   @Autowired private TiptapRenderer tiptapRenderer;
+  @Autowired private PdfRenderingService pdfRenderingService;
+  @Autowired private TrustTransactionRepository trustTransactionRepository;
   @Autowired private ObjectMapper objectMapper;
 
   private String schema;
@@ -123,6 +138,11 @@ class MultiAccountStatementIntegrationTest {
 
   /** R142 000 on Alpha of which R100 000 is placed; R7 500 on Beta. */
   private Client two;
+
+  private UUID twoAlphaDeposit;
+  private UUID twoPlacement;
+  private UUID twoBetaDeposit;
+  private UUID twoBetaPayment;
 
   /** Invested from Alpha and from Beta. */
   private Client invested;
@@ -162,16 +182,16 @@ class MultiAccountStatementIntegrationTest {
     setModules(schema, List.of("disbursements", "trust_accounting"));
     books = fixture.tenant(schema, ORG_ID, ownerId);
 
-    alpha = account("Alpha Trust", ALPHA_NUMBER, true, date("2025-12-01"));
+    alpha = account(ALPHA_NAME, ALPHA_NUMBER, true, date("2025-12-01"));
     beta = account("Beta Trust", BETA_NUMBER, false, date("2025-12-02"));
     gamma = account("Gamma Trust", GAMMA_NUMBER, false, date("2025-12-03"));
 
     two = books.newClient("two accounts");
     // Beta's movements are dated before Alpha's: the order is by account, then date
-    books.deposit(beta, two, "8000.00", date("2026-02-20"));
-    payOut(beta, two, "500.00", date("2026-02-25"));
-    books.deposit(alpha, two, "142000.00", date("2026-03-01"));
-    place(alpha, two, "100000.00", date("2026-03-05"));
+    twoBetaDeposit = books.deposit(beta, two, "8000.00", date("2026-02-20"));
+    twoBetaPayment = payOut(beta, two, "500.00", date("2026-02-25"));
+    twoAlphaDeposit = books.deposit(alpha, two, "142000.00", date("2026-03-01"));
+    twoPlacement = place(alpha, two, "100000.00", date("2026-03-05")).fundingRow();
 
     invested = books.newClient("invested twice");
     books.deposit(alpha, invested, "10000.00", date("2026-03-01"));
@@ -241,11 +261,11 @@ class MultiAccountStatementIntegrationTest {
     assertThat(amount(trust, "opening_balance")).isEqualByComparingTo("0");
     assertThat(amount(trust, "closing_balance")).isEqualByComparingTo("49500.00");
     assertThat(rows(trust, "deposits"))
-        .extracting(row -> row.get("accountLabel"), row -> amount(row, "amount").intValue())
-        .containsExactly(tuple(ALPHA, 142000), tuple(BETA, 8000));
+        .extracting(row -> row.get("accountLabel"), row -> cents(row, "amount"))
+        .containsExactly(tuple(ALPHA, cents("142000.00")), tuple(BETA, cents("8000.00")));
     assertThat(rows(trust, "payments"))
-        .extracting(row -> row.get("accountLabel"), row -> amount(row, "amount").intValue())
-        .containsExactly(tuple(ALPHA, 100000), tuple(BETA, 500));
+        .extracting(row -> row.get("accountLabel"), row -> cents(row, "amount"))
+        .containsExactly(tuple(ALPHA, cents("100000.00")), tuple(BETA, cents("500.00")));
     assertThat(rows(trust, "deposits").getFirst().keySet()).last().isEqualTo("accountLabel");
     // the general money held, as the summary always prints it (R-C, 648F)
     var summary = (Map<String, Object>) context.get("summary");
@@ -302,12 +322,12 @@ class MultiAccountStatementIntegrationTest {
         .extracting(
             row -> row.get("accountLabel"),
             row -> row.get("transactionDate"),
-            row -> amount(row, "runningBalance").intValue())
+            row -> cents(row, "runningBalance"))
         .containsExactly(
-            tuple(ALPHA, date("2026-03-01"), 142000),
-            tuple(ALPHA, date("2026-03-05"), 42000),
-            tuple(BETA, date("2026-02-20"), 8000),
-            tuple(BETA, date("2026-02-25"), 7500));
+            tuple(ALPHA, date("2026-03-01"), cents("142000.00")),
+            tuple(ALPHA, date("2026-03-05"), cents("42000.00")),
+            tuple(BETA, date("2026-02-20"), cents("8000.00")),
+            tuple(BETA, date("2026-02-25"), cents("7500.00")));
     assertThat(rows(trust, "lines").getFirst().keySet()).last().isEqualTo("accountLabel");
     assertThat(List.copyOf(trust.keySet()))
         .containsExactly(
@@ -384,6 +404,20 @@ class MultiAccountStatementIntegrationTest {
             .as("opening + deposits - payments on %s", account.get("account_label"))
             .isEqualByComparingTo(amount(account, "closing_balance"));
       }
+      if (trust.containsKey("lines")) {
+        var lines =
+            rows(trust, "lines").stream()
+                .filter(line -> account.get("account_label").equals(line.get("accountLabel")))
+                .toList();
+        assertThat(lines)
+            .as("lines of %s", account.get("account_label"))
+            .hasSameSizeAs(statement.transactions());
+        if (!lines.isEmpty()) {
+          assertThat(amount(lines.getLast(), "runningBalance"))
+              .as("last running balance of %s", account.get("account_label"))
+              .isEqualByComparingTo(amount(account, "closing_balance"));
+        }
+      }
     }
     for (var key : List.of("opening_balance", "closing_balance", "total_held")) {
       assertThat(amount(trust, key)).as(key).isEqualByComparingTo(sum(accounts, key));
@@ -399,8 +433,15 @@ class MultiAccountStatementIntegrationTest {
   // --- 4. both documents over HTTP ------------------------------------------------------------
 
   private static final String ACCOUNTS_HEADER =
-      "<tr><th>Account</th><th>Opening balance</th><th>General balance</th>"
-          + "<th>Invested (section 86(4))</th><th>Total held in trust</th></tr>";
+      "<table class=\"wrap-table\"><thead><tr><th class=\"wrap\">Account</th>"
+          + "<th class=\"num\">Opening balance</th><th class=\"num\">General balance</th>"
+          + "<th class=\"num\">Invested (section 86(4))</th>"
+          + "<th class=\"num\">Total held in trust</th></tr>";
+
+  private static final String MOVEMENTS_HEADER =
+      "<table class=\"wrap-table\"><thead><tr><th class=\"wrap\">Account</th>"
+          + "<th class=\"date\">Date</th><th>Type</th><th>Reference</th><th>Description</th>"
+          + "<th class=\"num\">Amount</th>";
 
   @Test
   void statementOfAccount_html() throws Exception {
@@ -410,9 +451,7 @@ class MultiAccountStatementIntegrationTest {
     assertThat(html)
         .contains("<strong>Total held in trust, all accounts: </strong>" + currency("149500.00"))
         .contains("<h3>Trust Activity</h3><p><strong>Deposits</strong></p>")
-        .contains(
-            "<th>Account</th><th>Date</th><th>Type</th><th>Reference</th><th>Description</th>"
-                + "<th>Amount</th>")
+        .contains(MOVEMENTS_HEADER + "</tr>")
         .contains("<tr><td>" + escaped(ALPHA) + "</td><td>1 March 2026</td><td>Deposit</td>")
         .contains("<tr><td>" + escaped(BETA) + "</td><td>20 February 2026</td><td>Deposit</td>")
         .contains("<tr><td>" + escaped(BETA) + "</td><td>25 February 2026</td><td>Payment</td>")
@@ -430,9 +469,7 @@ class MultiAccountStatementIntegrationTest {
     assertThat(html)
         .contains("The following is a statement of all trust account transactions held on behalf")
         .contains("<strong>Total held in trust, all accounts:</strong> " + currency("149500.00"))
-        .contains(
-            "<th>Account</th><th>Date</th><th>Type</th><th>Reference</th><th>Description</th>"
-                + "<th>Amount</th><th>Balance</th>")
+        .contains(MOVEMENTS_HEADER + "<th class=\"num\">Balance</th></tr>")
         .contains("<tr><td>" + escaped(ALPHA) + "</td><td>1 March 2026</td><td>Deposit</td>")
         .contains("<tr><td>" + escaped(BETA) + "</td><td>25 February 2026</td><td>Payment</td>")
         .contains("<h3>Section 86(4) investment</h3>")
@@ -452,6 +489,9 @@ class MultiAccountStatementIntegrationTest {
         .contains(
             accountRow(ALPHA, "0", "42000.00", "100000.00", "142000.00")
                 + accountRow(BETA, "0", "7500.00", "0", "7500.00"))
+        .contains(
+            "<td>Alpha &amp; Co&#39;s &lt;Trust&gt; &middot; &bull;&bull;&bull;&bull;1111</td>")
+        .doesNotContain(ALPHA_NAME)
         .doesNotContain("multi_account")
         .doesNotContain("Trust details are not available")
         // HB-10: the last four digits only
@@ -493,15 +533,18 @@ class MultiAccountStatementIntegrationTest {
           .extracting(
               row -> row.get("accountLabel"),
               row -> row.get("entryDate"),
-              row -> amount(row, "netAmount").intValue())
+              row -> cents(row, "netAmount"))
           .containsExactly(
-              tuple(ALPHA, date("2026-03-20"), 95), tuple(BETA, date("2026-03-10"), 190));
+              tuple(ALPHA, date("2026-03-20"), cents("95.00")),
+              tuple(BETA, date("2026-03-10"), cents("190.00")));
     }
     for (var html : List.of(soaHtml(invested, "2026-03-01", "2026-03-31"), ctsHtml(invested))) {
       assertThat(html)
           .contains(
-              "<th>Account</th><th>Date</th><th>Gross interest</th>"
-                  + "<th>Fund share of section 86(4) interest (5%)</th><th>Net interest</th>")
+              "<table class=\"wrap-table\"><thead><tr><th class=\"wrap\">Account</th>"
+                  + "<th class=\"date\">Date</th><th class=\"num\">Gross interest</th>"
+                  + "<th class=\"num\">Fund share of section 86(4) interest (5%)</th>"
+                  + "<th class=\"num\">Net interest</th></tr>")
           .contains("<tr><td>" + escaped(BETA) + "</td><td>10 March 2026</td>");
     }
   }
@@ -602,7 +645,7 @@ class MultiAccountStatementIntegrationTest {
     var trust = cts(reversedOnly);
 
     assertThat(trust.get("status")).isEqualTo("available");
-    assertThat(trust.get("account_name")).isEqualTo("Alpha Trust");
+    assertThat(trust.get("account_name")).isEqualTo(ALPHA_NAME);
     assertThat(rows(trust, "lines"))
         .extracting(row -> row.get("transactionType"))
         .containsExactly("DEPOSIT", "REVERSAL");
@@ -614,7 +657,7 @@ class MultiAccountStatementIntegrationTest {
     var trust = cts(takenOn);
 
     assertThat(trust.get("status")).isEqualTo("available");
-    assertThat(trust.get("account_name")).isEqualTo("Alpha Trust");
+    assertThat(trust.get("account_name")).isEqualTo(ALPHA_NAME);
     assertThat(rows(trust, "lines")).isEmpty();
     assertThat(amount(trust, "closing_balance")).isEqualByComparingTo("0");
     assertThat(amount(investedBlock(trust), "closing_balance")).isEqualByComparingTo("200000.00");
@@ -640,30 +683,106 @@ class MultiAccountStatementIntegrationTest {
         .contains(
             "<strong>Invested on your instruction (section 86(4)): </strong>"
                 + currency("100000.00"));
-    assertOldLayout(soa, reference(rows(soaContext, "trust", "deposits")));
+    assertOldLayout(soa);
+    var soaMovements = tables(soa, "Date", "Type", "Reference", "Description", "Amount");
+    assertThat(soaMovements).hasSize(2);
+    assertThat(soaMovements.get(0))
+        .containsExactly(
+            List.of("1 March 2026", "Deposit", alphaIn(), "Deposit", "R142 000,00"),
+            List.of("20 February 2026", "Deposit", betaIn(), "Deposit", "R8 000,00"));
+    assertThat(soaMovements.get(1))
+        .containsExactly(
+            List.of("5 March 2026", PLACED, placement(), placementText(), "R100 000,00"),
+            List.of("25 February 2026", "Payment", betaOut(), "Payment", "R500,00"));
 
     var ctsContext =
         inTenant(TRUST_READER, () -> customerContextBuilder.buildContext(two.id(), ownerId));
+    var ctsTemplate =
+        new DocumentTemplate(
+            TemplateEntityType.CUSTOMER,
+            "Our trust statement",
+            "our-trust-statement",
+            TemplateCategory.REPORT,
+            v16("client-trust-statement"));
+    // the product's own path, with the registry's format hints
     String cts =
-        tiptapRenderer.render(
-            v16("client-trust-statement"),
-            ctsContext,
-            Map.of(),
-            "",
-            Map.of("trust.closing_balance", "currency", "trust.invested.total_held", "currency"));
+        inTenant(
+            TRUST_READER,
+            () ->
+                pdfRenderingService
+                    .renderPdf(ctsTemplate, two.id(), ctsContext, List.of(), Map.of())
+                    .htmlPreview());
     assertThat(cts)
         .contains("<strong>Account:</strong> 2 trust accounts")
         .contains("<strong>Closing balance:</strong> " + currency("49500.00"))
         .contains("<strong>Held in trust:</strong> " + currency("149500.00"));
-    assertOldLayout(cts, reference(rows(ctsContext, "trust", "lines")));
+    assertOldLayout(cts);
+    assertThat(tables(cts, "Date", "Type", "Reference", "Description", "Amount", "Balance"))
+        .containsExactly(
+            List.of(
+                List.of(
+                    "1 March 2026", "Deposit", alphaIn(), "Deposit", "R142 000,00", "R142 000,00"),
+                List.of(
+                    "5 March 2026",
+                    PLACED,
+                    placement(),
+                    placementText(),
+                    "R100 000,00",
+                    "R42 000,00"),
+                List.of(
+                    "20 February 2026", "Deposit", betaIn(), "Deposit", "R8 000,00", "R8 000,00"),
+                List.of(
+                    "25 February 2026", "Payment", betaOut(), "Payment", "R500,00", "R7 500,00")));
   }
 
-  private static void assertOldLayout(String html, List<String> references) {
-    assertThat(references).hasSizeGreaterThan(1);
+  private static final String PLACED = "Placed in section 86(4) investment";
+
+  /** The four postings of {@link #two}, as the fixture made them (id, then its own row). */
+  private String alphaIn() {
+    return posting(twoAlphaDeposit).getReference();
+  }
+
+  private String betaIn() {
+    return posting(twoBetaDeposit).getReference();
+  }
+
+  private String betaOut() {
+    return posting(twoBetaPayment).getReference();
+  }
+
+  private String placement() {
+    return posting(twoPlacement).getReference();
+  }
+
+  private String placementText() {
+    return posting(twoPlacement).getDescription();
+  }
+
+  private TrustTransaction posting(UUID id) {
+    return inTenant(TRUST_READER, () -> trustTransactionRepository.findById(id).orElseThrow());
+  }
+
+  /** The rows of every table with exactly these headers, cell by cell. */
+  private static List<List<List<String>>> tables(String html, String... headers) {
+    return Jsoup.parse(html).select("table").stream()
+        .filter(table -> table.select("th").eachText().equals(List.of(headers)))
+        .map(
+            table ->
+                table.select("tbody tr").stream()
+                    .map(
+                        row ->
+                            row.select("td").stream()
+                                .map(cell -> cell.text().replace('\u00a0', ' '))
+                                .toList())
+                    .toList())
+        .toList();
+  }
+
+  private static void assertOldLayout(String html) {
     assertThat(html)
-        .contains(references)
         .doesNotContain("<h3>Trust accounts</h3>")
-        .doesNotContain("<th>Account</th>")
+        .doesNotContain(">Account</th>")
+        .doesNotContain("<table class")
         .doesNotContain(ALPHA_NUMBER)
         .doesNotContain(BETA_NUMBER);
   }
@@ -691,7 +810,7 @@ class MultiAccountStatementIntegrationTest {
       for (var html : List.of(soaHtml(two, "2026-02-01", "2026-03-31"), ctsHtml(two))) {
         assertThat(html)
             .contains("Trust details are not available.")
-            .doesNotContain("Alpha Trust")
+            .doesNotContain("Alpha &amp; Co")
             .doesNotContain("Beta Trust")
             .doesNotContain("Trust accounts");
       }
@@ -767,7 +886,10 @@ class MultiAccountStatementIntegrationTest {
                     """
                     {"periodStart": "2026-02-01", "periodEnd": "2026-03-31", "templateId": null}
                     """))
-        .andExpect(status().isNotFound());
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("Matter not found"))
+        .andExpect(jsonPath("$.detail").value("No matter found with id " + two.matter()));
   }
 
   // --- fixture --------------------------------------------------------------------------------
@@ -795,9 +917,10 @@ class MultiAccountStatementIntegrationTest {
     return id[0];
   }
 
-  private void payOut(UUID account, Client client, String amount, LocalDate date) {
+  private UUID payOut(UUID account, Client client, String amount, LocalDate date) {
     UUID payment = books.requestPayment(account, client, amount, date);
     books.approve(account, payment, approverId, Expected.cashbookAndClient("-" + amount));
+    return payment;
   }
 
   private void inAndOut(UUID account, Client client, String amount, String in, String out) {
@@ -805,7 +928,7 @@ class MultiAccountStatementIntegrationTest {
     payOut(account, client, amount, date(out));
   }
 
-  private record Placed(UUID investmentAccount, UUID investment) {}
+  private record Placed(UUID investmentAccount, UUID investment, UUID fundingRow) {}
 
   private Placed place(UUID funding, Client client, String principal, LocalDate date) {
     UUID investmentAccount = books.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
@@ -817,7 +940,7 @@ class MultiAccountStatementIntegrationTest {
         Expected.cashbookAndInvestment(principal),
         placed.depositTransactionId(),
         approverId);
-    return new Placed(investmentAccount, placed.id());
+    return new Placed(investmentAccount, placed.id(), placed.depositTransactionId());
   }
 
   private void interest(Placed placed, LocalDate date, String gross, String net) {
@@ -969,20 +1092,10 @@ class MultiAccountStatementIntegrationTest {
     return rows(trust, "accounts").stream().map(row -> row.get("account_label")).toList();
   }
 
-  private static List<String> reference(List<Map<String, Object>> rows) {
-    return rows.stream().map(row -> String.valueOf(row.get("reference"))).toList();
-  }
-
   @SuppressWarnings("unchecked")
   private static List<Map<String, Object>> rows(Map<String, Object> block, String key) {
     assertThat(block).containsKey(key);
     return (List<Map<String, Object>>) block.get(key);
-  }
-
-  @SuppressWarnings("unchecked")
-  private static List<Map<String, Object>> rows(
-      Map<String, Object> context, String block, String key) {
-    return rows((Map<String, Object>) context.get(block), key);
   }
 
   @SuppressWarnings("unchecked")
@@ -993,6 +1106,15 @@ class MultiAccountStatementIntegrationTest {
 
   private static BigDecimal amount(Map<String, Object> block, String key) {
     return new BigDecimal(String.valueOf(block.get(key)));
+  }
+
+  /** The whole amount, to the cent, comparable with {@code equals}. */
+  private static BigDecimal cents(Map<String, Object> row, String key) {
+    return cents(String.valueOf(row.get(key)));
+  }
+
+  private static BigDecimal cents(String amount) {
+    return new BigDecimal(amount).setScale(2, RoundingMode.UNNECESSARY);
   }
 
   private static LocalDate date(String iso) {

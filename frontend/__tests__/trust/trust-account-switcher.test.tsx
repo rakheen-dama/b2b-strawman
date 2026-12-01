@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { TrustAccountSwitcher } from "@/components/trust/TrustAccountSwitcher";
+import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { resolveTrustAccount } from "@/lib/trust/resolve-trust-account";
 import { A, B, I, S, X } from "../helpers/trust-accounts";
 
@@ -53,6 +54,15 @@ describe("TrustAccountSwitcher (679A)", () => {
       "Section Trust · ••••3333Section 86",
       "Old Trust · ••••5555GeneralClosed",
     ]);
+  });
+
+  it("breaks an unbroken account name so its badges stay inside the list (390 px)", async () => {
+    const user = userEvent.setup();
+    render(<TrustAccountSwitcher resolved={banking()} />);
+    await open(user);
+    for (const option of await screen.findAllByRole("option")) {
+      expect(option).toHaveClass("wrap-anywhere");
+    }
   });
 
   it("switches the account, keeps the filters and drops the page", async () => {
@@ -148,5 +158,41 @@ describe("TrustAccountSwitcher (679A)", () => {
     expect(toggle()).not.toBeNull();
     rerender(<TrustAccountSwitcher resolved={banking([X], { closed: "1" })} />);
     expect(select()).toHaveTextContent("Trust account");
+  });
+});
+
+describe("TrustPageHeader (679A)", () => {
+  afterEach(() => {
+    cleanup();
+    nav.replace.mockClear();
+    nav.params = new URLSearchParams();
+  });
+
+  const toolbar = () => document.querySelector("[data-slot=page-header-toolbar]");
+  const chip = () => screen.queryByTestId("trust-account-chip");
+
+  it("names the account in view and hands the switcher its options", async () => {
+    nav.params = new URLSearchParams("page=3&step=2");
+    const user = userEvent.setup();
+    render(
+      <TrustPageHeader title="Trust" resolved={banking()} allOption paramsToDrop={["step"]} />
+    );
+    expect(screen.getByRole("heading", { level: 1, name: "Trust" })).toBeInTheDocument();
+    expect(chip()).toHaveTextContent(/^Main Trust · ••••7890$/);
+    await open(user);
+    expect((await screen.findAllByRole("option"))[0]).toHaveTextContent("All banking accounts");
+    await user.click(screen.getByRole("option", { name: /Second Trust/ }));
+    expect(nav.replace).toHaveBeenCalledWith(`${PATH}?page=3&account=acc-b`, { scroll: false });
+  });
+
+  it("no account in view but a closed one: the toggle without a chip", () => {
+    render(<TrustPageHeader title="Trust" resolved={banking([X])} />);
+    expect(chip()).toBeNull();
+    expect(toggle()).toBeInTheDocument();
+  });
+
+  it("no banking account at all: no toolbar row", () => {
+    render(<TrustPageHeader title="Trust" resolved={banking([I])} />);
+    expect(toolbar()).toBeNull();
   });
 });

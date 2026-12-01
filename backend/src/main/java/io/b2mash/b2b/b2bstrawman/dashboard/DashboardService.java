@@ -556,9 +556,11 @@ public class DashboardService {
    * Replays the posted rows' effects by business date (cashbook_effect and the ledger_effect of
    * every trust creditor — client, investment, non-client and inter-account, 646D; ADR-378); rows
    * dated after today are excluded. The current month is "as of today" ({@code partial}). Not
-   * cached (no invalidation hook on trust writes, like trust-position).
+   * cached (no invalidation hook on trust writes, like trust-position). REPEATABLE_READ as {@link
+   * #getTrustPosition}: the list and its default are two reads, and a primary change between them
+   * would answer a false 404. Only the controller calls it.
    */
-  @Transactional(readOnly = true)
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public TrustBalanceTrendResponse getTrustBalanceTrend(UUID accountId, int months) {
     moduleGuard.requireModule(TRUST_ACCOUNTING_MODULE);
     if (months < MIN_TREND_MONTHS || months > MAX_TREND_MONTHS) {

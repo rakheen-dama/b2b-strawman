@@ -1,6 +1,6 @@
 import type React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // Phase 95 679A: Trust › Investments on one funding account or "All banking accounts".
@@ -37,6 +37,9 @@ vi.mock("@/lib/api/capabilities", () => ({ fetchMyCapabilities: () => mockCapabi
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), params: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
+  redirect: (href: string) => {
+    throw new Error(`NEXT_REDIRECT ${href}`);
+  },
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -45,14 +48,18 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => nav.params,
 }));
 
-// The client component the server page feeds (RSC boundary): captured, still rendered
-const clientProps = vi.hoisted(() => [] as Record<string, unknown>[]);
+// The client components the server page feeds (RSC boundary): captured, still rendered
+const clientProps = vi.hoisted(() => ({
+  switcher: [] as Record<string, unknown>[],
+  table: [] as Record<string, unknown>[],
+  place: [] as Record<string, unknown>[],
+}));
 vi.mock("@/components/trust/TrustAccountSwitcher", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/components/trust/TrustAccountSwitcher")>();
   return {
     ...actual,
     TrustAccountSwitcher: (props: React.ComponentProps<typeof actual.TrustAccountSwitcher>) => {
-      clientProps.push(props as unknown as Record<string, unknown>);
+      clientProps.switcher.push(props as unknown as Record<string, unknown>);
       return <actual.TrustAccountSwitcher {...props} />;
     },
   };
@@ -62,13 +69,32 @@ vi.mock("@/components/trust/investments-data-table", async (importOriginal) => {
   return {
     ...actual,
     InvestmentsDataTable: (props: React.ComponentProps<typeof actual.InvestmentsDataTable>) => {
-      clientProps.push(props as unknown as Record<string, unknown>);
+      clientProps.table.push(props as unknown as Record<string, unknown>);
       return <actual.InvestmentsDataTable {...props} />;
     },
   };
 });
+vi.mock(
+  "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient")
+      >();
+    return {
+      ...actual,
+      InvestmentPageClient: (props: React.ComponentProps<typeof actual.InvestmentPageClient>) => {
+        if (props.variant === "place") {
+          clientProps.place.push(props as unknown as Record<string, unknown>);
+        }
+        return <actual.InvestmentPageClient {...props} />;
+      },
+    };
+  }
+);
 
 import InvestmentsPage from "@/app/(app)/org/[slug]/trust-accounting/investments/page";
+import { InvestmentPageClient } from "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient";
 import type { TrustInvestment } from "@/lib/types/trust";
 import { unserializableProps } from "../helpers/rsc-props";
 import { A, B, I, X, trustAccount } from "../helpers/trust-accounts";
@@ -119,18 +145,24 @@ function pageOf(
 ) {
   return {
     content: rows,
-    page: { totalElements: rows.length, totalPages: 1, size: 20, number: 0, ...page },
+    page: { totalElements: rows.length, totalPages: 1, size: 100, number: 0, ...page },
   };
 }
 
-async function renderPage(search: Record<string, string> = {}) {
-  nav.params = new URLSearchParams(search);
-  render(
-    await InvestmentsPage({
-      params: Promise.resolve({ slug: "acme" }),
-      searchParams: Promise.resolve(search),
-    })
+type Search = Record<string, string | string[]>;
+
+function pageElement(search: Search = {}) {
+  nav.params = new URLSearchParams(
+    Object.entries(search).flatMap(([key, value]) => [value].flat().map((v) => [key, v]))
   );
+  return InvestmentsPage({
+    params: Promise.resolve({ slug: "acme" }),
+    searchParams: Promise.resolve(search as Record<string, string>),
+  });
+}
+
+async function renderPage(search: Search = {}) {
+  return render(await pageElement(search));
 }
 
 /** Fills the open Place dialog (a section 86(3) placement) and submits it. */
@@ -169,7 +201,7 @@ describe("Investments — the funding account in view (679A)", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
-    clientProps.length = 0;
+    for (const props of Object.values(clientProps)) props.length = 0;
     nav.params = new URLSearchParams();
   });
 
@@ -186,6 +218,9 @@ describe("Investments — the funding account in view (679A)", () => {
   });
 
   it("?account= reads that account's, with the basis and the page", async () => {
+    actions.fetchInvestments.mockResolvedValue(
+      pageOf([investment("inv-b", "acc-b")], { totalElements: 201, totalPages: 3 })
+    );
     await renderPage({ account: "acc-b", page: "2", investmentBasis: "FIRM_DISCRETION" });
 
     expect(actions.fetchInvestments.mock.calls).toEqual([
@@ -200,6 +235,12 @@ describe("Investments — the funding account in view (679A)", () => {
   });
 
   it("All banking accounts: one list of the firm's, each row naming its funding account", async () => {
+    actions.fetchFirmInvestments.mockResolvedValue(
+      pageOf([investment("inv-a", "acc-a"), investment("inv-b", "acc-b")], {
+        totalElements: 102,
+        totalPages: 2,
+      })
+    );
     await renderPage({ account: "all", investmentBasis: "FIRM_DISCRETION", page: "1" });
 
     expect(actions.fetchFirmInvestments.mock.calls).toEqual([
@@ -230,6 +271,46 @@ describe("Investments — the funding account in view (679A)", () => {
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toContain(
       "/org/acme/trust-accounting/investments?account=all&investmentBasis=FIRM_DISCRETION&page=1"
     );
+  });
+
+  it("a repeated account keeps the one in view in the pager", async () => {
+    actions.fetchFirmInvestments.mockResolvedValue(
+      pageOf([investment("inv-a", "acc-a")], { totalElements: 123, totalPages: 2 })
+    );
+    await renderPage({ account: ["all", "acc-b"], investmentBasis: "FIRM_DISCRETION" });
+
+    expect(chip()).toHaveTextContent(/^All banking accounts$/);
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toContain(
+      "/org/acme/trust-accounting/investments?investmentBasis=FIRM_DISCRETION&account=all&page=1"
+    );
+  });
+
+  it("the pager names the account in view when the URL does not", async () => {
+    actions.fetchInvestments.mockResolvedValue(
+      pageOf([investment("inv-a", "acc-a")], { totalElements: 123, totalPages: 2 })
+    );
+    await renderPage();
+
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toContain(
+      "/org/acme/trust-accounting/investments?account=acc-a&page=1"
+    );
+  });
+
+  it("a page past the end goes to the last one, keeping the account and the filter", async () => {
+    actions.fetchFirmInvestments.mockResolvedValue(
+      pageOf([], { totalElements: 123, totalPages: 2 })
+    );
+    await expect(
+      pageElement({ account: "all", investmentBasis: "FIRM_DISCRETION", closed: "1", page: "99" })
+    ).rejects.toThrow(
+      "NEXT_REDIRECT /org/acme/trust-accounting/investments?account=all&investmentBasis=FIRM_DISCRETION&closed=1&page=1"
+    );
+  });
+
+  it("a page past an empty register shows the empty state", async () => {
+    actions.fetchInvestments.mockResolvedValue(pageOf([], { totalPages: 0 }));
+    await renderPage({ page: "3" });
+    expect(screen.getByTestId("empty-investments")).toBeInTheDocument();
   });
 
   it("in All, Place asks for an open banking account first and places from it", async () => {
@@ -264,6 +345,62 @@ describe("Investments — the funding account in view (679A)", () => {
     expect(actions.placeInvestment.mock.calls[0][0]).toBe("acc-b");
   });
 
+  it("another account in view closes the Place dialog opened on the one before", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderPage({ account: "acc-a" });
+    await user.click(screen.getByRole("button", { name: "Place Investment" }));
+    expect(await screen.findByTestId("place-investment-dialog")).toBeInTheDocument();
+
+    rerender(await pageElement({ account: "acc-b" }));
+
+    expect(chip()).toHaveTextContent("Second Trust");
+    expect(screen.queryByTestId("place-investment-dialog")).not.toBeInTheDocument();
+  });
+
+  it("a refresh on the same account keeps the Place dialog open", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderPage({ account: "acc-a" });
+    await user.click(screen.getByRole("button", { name: "Place Investment" }));
+    rerender(await pageElement({ account: "acc-a" }));
+    expect(await screen.findByTestId("place-investment-dialog")).toBeInTheDocument();
+  });
+
+  it("the dialog places from the account it was opened on, whatever the account becomes", async () => {
+    const user = userEvent.setup();
+    actions.placeInvestment.mockResolvedValue({ success: true });
+    const place = (accountId: string) => (
+      <InvestmentPageClient accountId={accountId} variant="place" investmentAccounts={[CALL]} />
+    );
+    const { rerender } = render(place("acc-a"));
+    await user.click(screen.getByRole("button", { name: "Place Investment" }));
+    rerender(place("acc-b"));
+
+    await fillAndSubmitPlacement(user);
+    await waitFor(() => expect(actions.placeInvestment).toHaveBeenCalledTimes(1));
+    expect(actions.placeInvestment.mock.calls[0][0]).toBe("acc-a");
+  });
+
+  it("a late answer for one account leaves another account's dialog open", async () => {
+    const user = userEvent.setup();
+    let answer!: (result: { success: boolean }) => void;
+    actions.placeInvestment.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await renderPage({ account: "all" });
+    const choose = async (name: RegExp) => {
+      await user.click(screen.getByTestId("place-investment-menu"));
+      await user.click(await screen.findByRole("menuitem", { name }));
+    };
+    await choose(/Main Trust/);
+    await fillAndSubmitPlacement(user);
+    await waitFor(() => expect(actions.placeInvestment).toHaveBeenCalledTimes(1));
+    await user.keyboard("{Escape}");
+    await choose(/Second Trust/);
+    expect(await screen.findByTestId("place-investment-dialog")).toBeInTheDocument();
+
+    await act(async () => answer({ success: true }));
+
+    expect(screen.getByTestId("place-investment-dialog")).toBeInTheDocument();
+  });
+
   it("an investment account's id opens the default with a notice", async () => {
     await renderPage({ account: "acc-i" });
 
@@ -284,6 +421,18 @@ describe("Investments — the funding account in view (679A)", () => {
     expect(screen.queryByRole("button", { name: "Place Investment" })).not.toBeInTheDocument();
     const row = screen.getByTestId("investment-row-inv-x");
     expect(within(row).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("with nothing to place from, an empty register does not invite a placement", async () => {
+    actions.fetchInvestments.mockResolvedValue(pageOf([], { totalPages: 0 }));
+    await renderPage({ account: "acc-x" });
+    expect(screen.getByTestId("empty-investments")).toHaveTextContent(/^No investments found\.$/);
+    cleanup();
+
+    await renderPage({ account: "acc-a" });
+    expect(screen.getByTestId("empty-investments")).toHaveTextContent(
+      /^No investments yet\. Place one to get started\.$/
+    );
   });
 
   it.each([["acc-b"], ["all"]])(
@@ -339,6 +488,9 @@ describe("Investments — the funding account in view (679A)", () => {
 
   it("the basis filter keeps the account and starts at the first page", async () => {
     const user = userEvent.setup();
+    actions.fetchFirmInvestments.mockResolvedValue(
+      pageOf([investment("inv-a", "acc-a")], { totalElements: 101, totalPages: 2 })
+    );
     await renderPage({ account: "all", page: "1" });
 
     await user.click(screen.getByTestId("investment-basis-filter"));
@@ -350,6 +502,9 @@ describe("Investments — the funding account in view (679A)", () => {
 
   it("switching the account drops the page and keeps the basis", async () => {
     const user = userEvent.setup();
+    actions.fetchFirmInvestments.mockResolvedValue(
+      pageOf([investment("inv-a", "acc-a")], { totalElements: 101, totalPages: 2 })
+    );
     await renderPage({ account: "all", investmentBasis: "FIRM_DISCRETION", page: "1" });
 
     await user.click(switcher());
@@ -363,14 +518,24 @@ describe("Investments — the funding account in view (679A)", () => {
   it("hands the client components plain data, no full account number in the new ones (HB-10)", async () => {
     await renderPage({ account: "all", closed: "1" });
 
-    expect(clientProps).toHaveLength(2);
-    const [first, second] = clientProps;
-    expect(unserializableProps(first, new Set())).toEqual([]);
-    expect(unserializableProps(second, new Set(["toolbar", "empty"]))).toEqual([]);
-    const payload = JSON.stringify([first.resolved, second.fundingLabels]);
-    expect(payload).toContain("7890");
-    for (const { accountNumber } of [A, B, I, CALL, X]) {
-      expect(payload).not.toContain(accountNumber);
+    const [switcherProps] = clientProps.switcher;
+    const [tableProps] = clientProps.table;
+    const [placeProps] = clientProps.place;
+    expect(unserializableProps(switcherProps, new Set())).toEqual([]);
+    expect(unserializableProps(tableProps, new Set(["toolbar", "empty"]))).toEqual([]);
+    expect(unserializableProps(placeProps, new Set())).toEqual([]);
+    expect(placeProps.fundingAccounts).toHaveLength(2);
+    // `investmentAccounts` of the Place dialog carries them since 648A (XC-2)
+    for (const payload of [
+      JSON.stringify(switcherProps.resolved),
+      JSON.stringify(tableProps.fundingLabels),
+      JSON.stringify(placeProps.fundingAccounts),
+    ]) {
+      expect(payload).toContain("7890");
+      expect(payload).not.toContain('accountNumber"');
+      for (const { accountNumber } of [A, B, I, CALL, X]) {
+        expect(payload).not.toContain(accountNumber);
+      }
     }
   });
 });

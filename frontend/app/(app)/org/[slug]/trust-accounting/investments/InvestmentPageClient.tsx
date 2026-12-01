@@ -61,8 +61,7 @@ export function InvestmentPageClient({
 }: InvestmentPageClientProps) {
   const router = useRouter();
   // The account the Place dialog was opened on: it stays bound to it whatever the URL does next
-  const [placeFor, setPlaceFor] = useState<string | null>(null);
-  const [placeOpen, setPlaceOpen] = useState(false);
+  const [place, setPlace] = useState<{ accountId: string; open: boolean } | null>(null);
   const [interestOpen, setInterestOpen] = useState(false);
   const [entriesOpen, setEntriesOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
@@ -71,16 +70,22 @@ export function InvestmentPageClient({
     router.refresh();
   }
 
-  function place(fundingAccountId: string) {
-    setPlaceFor(fundingAccountId);
-    setPlaceOpen(true);
+  function openPlace(fundingAccountId: string) {
+    setPlace({ accountId: fundingAccountId, open: true });
+  }
+
+  /** Only the dialog that asks: a late answer for one account never closes another's dialog. */
+  function setPlaceOpen(fundingAccountId: string, open: boolean) {
+    setPlace((current) =>
+      current?.accountId === fundingAccountId ? { ...current, open } : current
+    );
   }
 
   if (variant === "place") {
     return (
       <>
         {accountId ? (
-          <Button onClick={() => place(accountId)}>Place Investment</Button>
+          <Button onClick={() => openPlace(accountId)}>Place Investment</Button>
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -89,20 +94,20 @@ export function InvestmentPageClient({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Trust account</DropdownMenuLabel>
               {(fundingAccounts ?? []).map((a) => (
-                <DropdownMenuItem key={a.id} onClick={() => place(a.id)}>
+                <DropdownMenuItem key={a.id} onClick={() => openPlace(a.id)}>
                   {trustAccountLabel(a)}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        {placeFor && (
+        {place && (
           <PlaceInvestmentDialog
-            key={placeFor}
-            accountId={placeFor}
+            key={place.accountId}
+            accountId={place.accountId}
             investmentAccounts={investmentAccounts ?? []}
-            open={placeOpen}
-            onOpenChange={setPlaceOpen}
+            open={place.open}
+            onOpenChange={(open) => setPlaceOpen(place.accountId, open)}
             onSuccess={handleSuccess}
           />
         )}

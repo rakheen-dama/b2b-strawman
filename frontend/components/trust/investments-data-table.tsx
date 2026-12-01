@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { Badge } from "@b2mash/ui/badge";
 import { daysBetween } from "@b2mash/shared/date";
 import { DataTable, type DataTableToolbarSlots } from "@/components/data-table/data-table";
@@ -119,6 +119,18 @@ interface InvestmentsDataTableProps {
   empty: ReactNode;
 }
 
+const NO_LABELS: Readonly<Record<string, string>> = {};
+
+/** Read by the cell, not by the columns: each refresh sends the labels in a new object. */
+const FundingLabelsContext = createContext(NO_LABELS);
+
+function FundingAccountCell({ trustAccountId }: { trustAccountId: string }) {
+  const labels = useContext(FundingLabelsContext);
+  return (
+    <span data-testid="investment-funding-cell">{labels[trustAccountId] ?? "Trust account"}</span>
+  );
+}
+
 const getInvestmentRowId = (row: TrustInvestment) => row.id;
 
 /**
@@ -152,6 +164,8 @@ export function InvestmentsDataTable({
     [rows, todayIso]
   );
 
+  const showFunding = fundingLabels !== undefined;
+
   // Memoised: flexRender renders each cell function as a component, so a new column array would
   // remount every cell on each re-render.
   const columns = useMemo(() => {
@@ -172,15 +186,13 @@ export function InvestmentsDataTable({
           </div>
         ),
       },
-      ...(fundingLabels
+      ...(showFunding
         ? [
             {
               id: "fundingAccount",
               meta: { label: "Funding account", headerClassName: HEAD, cellClassName: CELL },
               cell: ({ row }) => (
-                <span data-testid="investment-funding-cell">
-                  {fundingLabels[row.original.trustAccountId] ?? "Trust account"}
-                </span>
+                <FundingAccountCell trustAccountId={row.original.trustAccountId} />
               ),
             } satisfies DataTableColumn<TrustInvestment>,
           ]
@@ -328,30 +340,32 @@ export function InvestmentsDataTable({
         },
       },
     ]);
-  }, [fundingLabels, canManageTrust, currency]);
+  }, [showFunding, canManageTrust, currency]);
 
   return (
-    <div data-slot="investments-register" className={MATURITY_TINT_CLASS}>
-      <DataTable
-        columns={columns}
-        data={rows}
-        getRowId={getInvestmentRowId}
-        rowTestId={(inv) =>
-          maturingIds.has(inv.id) ? "maturity-alert" : `investment-row-${inv.id}`
-        }
-        pagination={{
-          pageIndex,
-          pageCount,
-          hrefFor: (index) => buildPageHref(basePath, query, index),
-        }}
-        toolbar={toolbar}
-        columnVisibility={false}
-        stickyHeader={false}
-        frame={false}
-        empty={empty}
-        caption="Investment Register"
-        tableTestId="investments-table"
-      />
-    </div>
+    <FundingLabelsContext value={fundingLabels ?? NO_LABELS}>
+      <div data-slot="investments-register" className={MATURITY_TINT_CLASS}>
+        <DataTable
+          columns={columns}
+          data={rows}
+          getRowId={getInvestmentRowId}
+          rowTestId={(inv) =>
+            maturingIds.has(inv.id) ? "maturity-alert" : `investment-row-${inv.id}`
+          }
+          pagination={{
+            pageIndex,
+            pageCount,
+            hrefFor: (index) => buildPageHref(basePath, query, index),
+          }}
+          toolbar={toolbar}
+          columnVisibility={false}
+          stickyHeader={false}
+          frame={false}
+          empty={empty}
+          caption="Investment Register"
+          tableTestId="investments-table"
+        />
+      </div>
+    </FundingLabelsContext>
   );
 }

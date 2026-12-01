@@ -1,0 +1,5 @@
+import { note, openLog, state, FE, eq, results } from "./lib.mjs"; import { launch, login, shot, txt, consoleLog } from "./browser.mjs";
+openLog("11-retake.log"); const { A, B } = state.get(); const D = `${FE}/org/e2e-test-org/trust-accounting`; await launch(); const p = await login("Alice (Owner)"); const settle = async () => { await p.waitForLoadState("networkidle"); await p.waitForTimeout(1200); }; await settle();
+await p.goto(`${D}?account=${B.id}`); await p.getByTestId("summary-cards").waitFor(); await settle(); await shot(p, "03-dashboard-b.png");
+await p.goto(`${D}/investments?account=all&account=${B.id}`); await settle(); await p.getByRole("link", { name: /next/i }).click(); await p.waitForURL(/page=1/); await settle();
+note("repeated account param, Next clicked -> " + p.url() + " chip " + (await txt(p.getByTestId("trust-account-chip"))) + " | " + (await p.locator("main").last().innerText()).split("\n").filter((x) => /found|Page|No invest/.test(x)).join(" | ") + " | notice " + (await p.getByTestId("trust-account-notice").count())); note(consoleLog.join("\n")); process.exit(0);

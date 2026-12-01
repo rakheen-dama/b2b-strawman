@@ -96,6 +96,8 @@ export function TrustAccountSwitcher({
                 <SelectItem
                   key={a.id}
                   value={a.id}
+                  // An unbroken name must not push its badges out of the list (390 px)
+                  className="wrap-anywhere"
                   hint={
                     <span className="ml-auto flex flex-wrap items-center justify-end gap-1 pl-3">
                       <Badge variant="neutral">{trustAccountTypeLabel(a)}</Badge>

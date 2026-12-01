@@ -1,9 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AlertCircle, PiggyBank } from "lucide-react";
 import { getOrgSettings } from "@/lib/api/settings";
 import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
-import { PageHeader } from "@b2mash/ui/page-header";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import {
   fetchFirmInvestments,
@@ -14,8 +13,8 @@ import { EmptyState } from "@/components/empty-state";
 import { AccountNotice } from "@/components/trust/AccountNotice";
 import { InvestmentsDataTable } from "@/components/trust/investments-data-table";
 import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
-import { TrustAccountChip } from "@/components/trust/TrustAccountChip";
-import { TrustAccountSwitcher } from "@/components/trust/TrustAccountSwitcher";
+import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
+import { buildPageHref } from "@/lib/page-href";
 import { searchParamsToQuery } from "@/lib/search-params-query";
 import { trustAccountLabel } from "@/lib/trust/account-label";
 import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
@@ -115,16 +114,32 @@ export default async function InvestmentsPage({
     }
   }
 
+  // The pager keeps the account in view, also when the URL repeats `account` or has none
+  const basePath = `/org/${slug}/trust-accounting/investments`;
+  const query = {
+    ...searchParamsToQuery(search),
+    account: allAccounts ? "all" : (account?.id ?? ""),
+  };
+
+  // Past the end (a hand-typed page, or rows gone since): the last page
+  if (investments && investments.page.totalElements > 0 && page >= investments.page.totalPages) {
+    redirect(buildPageHref(basePath, query, investments.page.totalPages - 1));
+  }
+
   const currency = settings.defaultCurrency ?? "ZAR";
 
   return (
     <div className="space-y-8" data-testid="investments-page">
-      <PageHeader
+      <TrustPageHeader
+        resolved={resolved}
+        allOption
         title="Investments"
         description="Trust investment register and maturity tracking"
         actions={
           canPlace ? (
+            // Keyed: another account in view closes a dialog opened on the one before
             <InvestmentPageClient
+              key={account?.id ?? "all"}
               accountId={account?.id ?? null}
               variant="place"
               investmentAccounts={investmentAccounts}
@@ -133,16 +148,7 @@ export default async function InvestmentsPage({
             />
           ) : undefined
         }
-      >
-        {scope !== "none" || resolved.hasClosed ? (
-          <>
-            {scope !== "none" && (
-              <TrustAccountChip account={account} readOnly={resolved.readOnly} />
-            )}
-            <TrustAccountSwitcher resolved={resolved} allOption />
-          </>
-        ) : undefined}
-      </PageHeader>
+      />
 
       <AccountNotice notice={resolved.notice} account={account} />
 
@@ -178,8 +184,8 @@ export default async function InvestmentsPage({
               currency={currency}
               pageIndex={page}
               pageCount={investments.page.totalPages}
-              basePath={`/org/${slug}/trust-accounting/investments`}
-              query={searchParamsToQuery(search)}
+              basePath={basePath}
+              query={query}
               fundingLabels={fundingLabels}
               canManageTrust={hasManageTrust && !resolved.readOnly}
               todayIso={todayInSA()}
@@ -189,7 +195,11 @@ export default async function InvestmentsPage({
                   <EmptyState
                     variant="inline"
                     icon={PiggyBank}
-                    title="No investments yet. Place one to get started."
+                    title={
+                      canPlace
+                        ? "No investments yet. Place one to get started."
+                        : "No investments found."
+                    }
                     description={null}
                   />
                 </div>

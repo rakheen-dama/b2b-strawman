@@ -15,15 +15,13 @@ import { getOrgSettings } from "@/lib/api/settings";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
 import { Badge } from "@b2mash/ui/badge";
 import { Button } from "@b2mash/ui/button";
-import { PageHeader } from "@b2mash/ui/page-header";
 import { StatCard } from "@b2mash/ui/stat-card";
 import { AccountNotice } from "@/components/trust/AccountNotice";
 import { AddTrustAccountButton } from "@/components/trust/AddTrustAccountButton";
 import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
-import { TrustAccountChip } from "@/components/trust/TrustAccountChip";
-import { TrustAccountSwitcher } from "@/components/trust/TrustAccountSwitcher";
 import { TrustIntegrityCard, TrustIntegrityTiles } from "@/components/trust/TrustIntegrityCard";
 import { TrustBalanceTrendChart } from "@/components/trust/trust-balance-trend-chart";
+import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { TrustTransactionsTable } from "@/components/trust/trust-transactions-table";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { draftReconciliationText } from "@/lib/trust-reconciliation-copy";
@@ -217,7 +215,8 @@ export default async function TrustAccountingPage({
 
   return (
     <div className="space-y-8">
-      <PageHeader
+      <TrustPageHeader
+        resolved={resolved}
         title="Trust Accounting"
         description="LSSA-compliant trust account management for client funds"
         actions={
@@ -232,8 +231,9 @@ export default async function TrustAccountingPage({
                   Client Ledgers
                 </Link>
               </Button>
-              {/* Nothing is posted on a closed account */}
-              {!resolved.readOnly && (
+              {/* Nothing is posted on a closed account. 679B removes the isDefault gate: until it
+                  converts the Transactions page, that page posts to the default account. */}
+              {!resolved.readOnly && account.isDefault && (
                 <Button asChild>
                   <Link href={trustHref(slug, "transactions", account.id)}>
                     <ArrowUpRight className="mr-2 size-4" />
@@ -244,14 +244,7 @@ export default async function TrustAccountingPage({
             </>
           ) : undefined
         }
-      >
-        {account || resolved.hasClosed ? (
-          <>
-            {account && <TrustAccountChip account={account} readOnly={resolved.readOnly} />}
-            <TrustAccountSwitcher resolved={resolved} />
-          </>
-        ) : undefined}
-      </PageHeader>
+      />
 
       <AccountNotice notice={resolved.notice} account={account} />
 

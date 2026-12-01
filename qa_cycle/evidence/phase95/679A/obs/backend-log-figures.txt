@@ -1,0 +1,25 @@
+docker logs e2e-backend, whole run (2026-12-01 13:13-13:30 SAST), JSON lines by level:
+ 422 "level":"INFO"
+  54 "level":"WARN"
+ERROR lines: 0
+WARN by logger:
+  32 "logger":"org.apache.pdfbox.pdmodel.font.PDType1Font"
+   7 "logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"
+   6 "logger":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker"
+   3 "logger":"org.apache.pdfbox.pdmodel.font.FileSystemFontProvider"
+   2 "logger":"io.b2mash.b2b.b2bstrawman.invoice.InvoiceCreationService"
+   1 "logger":"org.springframework.aop.framework.CglibAopProxy"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.template.PdfConversionService"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.notification.NotificationService"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.audit.AuditAuthenticationEntryPoint"
+GlobalExceptionHandler / entry point WARN = the 403/404/401 probes of 07 and Carol without VIEW_TRUST:
+"message":"Access denied: path=/api/trust-accounts/8c9f20f8-488e-4f36-bd9c-8121fadb4bdf/investments, method=POST, reason=insufficient_role
+"message":"Access denied: path=/api/trust-accounts, method=GET, reason=insufficient_role
+"message":"Access denied: path=/api/dashboard/trust-position, method=GET, reason=insufficient_role
+"message":"Access denied: path=/api/trust-investments, method=GET, reason=insufficient_role
+"message":"Access denied: path=/api/dashboard/trust-balance-trend, method=GET, reason=insufficient_role
+"message":"Access denied: path=/api/trust-accounts, method=GET, reason=insufficient_role
+"message":"Access denied: path=/api/dashboard/trust-position, method=GET, reason=insufficient_role
+"message":"security.auth_failed: path=/api/trust-investments, method=GET, reason=Full authentication is required to access this resource, remote_addr=192.168.65.1
+docker logs e2e-frontend: one error, the dashboard's caught 403 for Carol without VIEW_TRUST:
+Failed to fetch trust accounts: Error [ApiError]: Insufficient permissions for this operation

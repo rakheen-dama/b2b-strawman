@@ -1,0 +1,17 @@
+// A closed account that once funded an investment: label in All, read-only register on its own.
+import { call, ok, sql, psql, note, openLog, state, FE, eq, results, S, acct } from "./lib.mjs"; import { launch, login, shot, txt, consoleLog } from "./browser.mjs";
+openLog("12-closed-with-rows.log"); const st = state.get(); const { I3, B, P } = st; const q = { quiet: true };
+const Y = await ok("alice", "POST", "/api/trust-accounts", acct({ accountName: "Obs Y Closed", accountNumber: "5550009191", openedDate: "2026-08-01" }), q);
+const body = (amount, ref, d) => ({ clientId: P.c, matterId: P.m, amount, reference: ref, description: "obs", transactionDate: d });
+await ok("alice", "POST", `/api/trust-accounts/${Y.id}/transactions/deposit`, body(500, "OBS-Y-IN", "2026-11-01"), q);
+const inv = await ok("alice", "POST", `/api/trust-accounts/${Y.id}/investments`, { investmentAccountId: I3.id, institution: "Bank Y", accountNumber: "7778889990", principal: 100, interestRate: 0.07, depositDate: "2026-11-30", investmentBasis: "FIRM_DISCRETION", notes: "obs" }, q);
+await ok("bob", "POST", `/api/trust-transactions/${inv.depositTransactionId}/approve`, undefined, q);
+const w = await call("alice", "POST", `/api/trust-investments/${inv.id}/withdraw`, { withdrawalDate: "2026-12-01" });
+if (w.data?.withdrawalTransactionId && sql(`select status from ${S}.trust_transactions where id='${w.data.withdrawalTransactionId}'`) === "AWAITING_APPROVAL") await ok("bob", "POST", `/api/trust-transactions/${w.data.withdrawalTransactionId}/approve`, undefined, q);
+const pay = await ok("alice", "POST", `/api/trust-accounts/${Y.id}/transactions/payment`, body(500, "OBS-Y-OUT", "2026-12-01"), q); if (pay.status === "AWAITING_APPROVAL") await ok("bob", "POST", `/api/trust-transactions/${pay.id}/approve`, undefined, q);
+const c = await call("alice", "POST", `/api/trust-accounts/${Y.id}/close`); eq("y0", "Y closed", c.data?.status, "CLOSED");
+await launch(); const p = await login("Alice (Owner)"); const settle = async () => { await p.waitForLoadState("networkidle"); await p.waitForTimeout(800); }; await settle(); const R = `${FE}/org/e2e-test-org/trust-accounting/investments`;
+await p.goto(`${R}?account=all`); await settle(); const row = p.getByTestId(`investment-row-${inv.id}`); eq("y1", "All lists the closed account's investment under its label", await txt(row.getByTestId("investment-funding-cell")), "Obs Y Closed · ••••9191"); note("  " + (await txt(row)).replace(/\s*\n+\s*/g, " | "));
+await p.goto(`${R}?account=${Y.id}`); await settle(); eq("y2", "Y alone: notice, its one row, no Actions column, no Place", [await txt(p.getByTestId("trust-account-notice")), await p.getByTestId(`investment-row-${inv.id}`).count(), (await p.getByTestId("investments-table").locator("thead th").allInnerTexts()).map((x) => x.toUpperCase()).includes("ACTIONS"), await p.getByRole("button", { name: "Place Investment", exact: true }).count()], ["Obs Y Closed · ••••9191 is closed. Its history is read-only.", 1, false, 0]);
+await p.goto(`${FE}/org/e2e-test-org/trust-accounting?account=${B.id}`); await settle(); const t = (await txt(p.getByTestId("summary-cards"))).split("\n").map((s) => s.trim()).filter(Boolean); eq("y3", "B pending tile = psql (after the extra placements)", t[t.indexOf("Pending Approvals") + 1], sql(`select count(*) from ${S}.trust_transactions where trust_account_id='${B.id}' and status='AWAITING_APPROVAL'`));
+eq("y4", "console", consoleLog, []); note(`TOTAL ${results.filter((r) => r.pass).length}/${results.length}`); process.exit(0);

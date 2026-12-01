@@ -1,0 +1,15 @@
+import { call, ok, sql, psql, S, note, openLog, check, eq, acct, state, results,FE } from "./lib.mjs";
+import { launch, login, openTab, shot, txt, consoleLog } from "./browser.mjs";
+openLog("03-charge-and-look.log"); const st = state.get();
+const s = await ok("alice","GET",`/api/trust-accounts/${st.B.id}/bank-statements`,undefined,{quiet:true});
+const id=(s.content??s).find(x=>x.fileName==="b-nov.csv").id; const full=await ok("alice","GET",`/api/bank-statements/${id}`,undefined,{quiet:true});
+const fee=full.lines.find(l=>Number(l.amount)===-60);
+await call("alice","POST",`/api/bank-statement-lines/${fee.id}/record`,{classification:"BANK_CHARGE",notes:"obs",chargeRecoverable:true,chargeVatAmount:0});
+psql(`select trust_account_id,transaction_type,reference,amount,status,transaction_date,cashbook_effect,ledger_effect from ${S}.trust_transactions order by 1,6 desc limit 60`);
+await launch(); const p=await login("Alice (Owner)"); await p.goto(`${FE}/org/e2e-test-org/trust-accounting?account=${st.B.id}`); await p.getByTestId("summary-cards").waitFor(); await p.waitForLoadState("networkidle");
+note(await txt(p.getByTestId("summary-cards"))); note(await txt(p.getByTestId("trust-integrity-card")));
+note(JSON.stringify(await p.locator('[data-testid="trust-integrity-card"] a').evaluateAll(a=>a.map(x=>[x.innerText,x.getAttribute("href")])),null,1));
+const tr=p.getByTestId("trust-balance-trend"); await tr.scrollIntoViewIfNeeded(); await tr.getByRole("button",{name:/View as table/}).click(); note(await txt(tr));
+note(JSON.stringify(await p.locator("main table").evaluateAll(t=>t.map(x=>x.innerText.slice(0,900)))));
+note(await txt(p.locator("main header").first()).catch(e=>String(e)));
+await shot(p,"/tmp/679A-probe.png"); note(consoleLog.join("\n")); process.exit(0);

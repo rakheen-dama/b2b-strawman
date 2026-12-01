@@ -1220,12 +1220,23 @@ describe("TrustAccountingPage — the account in view (679A)", () => {
     expect(hrefOf("Client Ledgers")).toBe(
       "/org/acme/trust-accounting/client-ledgers?account=acc-b"
     );
-    expect(hrefOf("Record Transaction")).toBe(
-      "/org/acme/trust-accounting/transactions?account=acc-b"
-    );
     expect(hrefOf("View all")).toBe("/org/acme/trust-accounting/transactions?account=acc-b");
     // The integrity check stays firm-wide
     expect(mockFetchTrustIntegrity).toHaveBeenCalledTimes(1);
+  });
+
+  // Interim until 679B: the Transactions page still posts to the default account
+  it("offers Record Transaction on the default account only", async () => {
+    setup();
+    await renderPage({ account: "acc-1" });
+    expect(hrefOf("Record Transaction")).toBe(
+      "/org/acme/trust-accounting/transactions?account=acc-1"
+    );
+    cleanup();
+
+    await renderPage({ account: "acc-b" });
+    expect(screen.getByRole("link", { name: "Client Ledgers" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Record Transaction" })).not.toBeInTheDocument();
   });
 
   it.each([

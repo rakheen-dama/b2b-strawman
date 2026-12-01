@@ -42,6 +42,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -541,6 +543,25 @@ class TrustBalanceTrendIntegrationTest {
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.title").value("No trust account"))
         .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
+  }
+
+  /**
+   * The account list and its default are two reads: without one snapshot, a primary change between
+   * them leaves no row with {@code isDefault} (a false 404). No interleaving to drive from a test.
+   */
+  @Test
+  void bothTrustReads_readOneSnapshot_readOnlyRepeatableRead() throws Exception {
+    for (var method :
+        List.of(
+            DashboardService.class.getMethod("getTrustPosition", UUID.class),
+            DashboardService.class.getMethod("getTrustBalanceTrend", UUID.class, int.class))) {
+      var tx = method.getAnnotation(Transactional.class);
+      assertThat(tx).as(method.getName()).isNotNull();
+      assertThat(tx.readOnly()).as("%s readOnly", method.getName()).isTrue();
+      assertThat(tx.isolation())
+          .as("%s isolation", method.getName())
+          .isEqualTo(Isolation.REPEATABLE_READ);
+    }
   }
 
   @Test

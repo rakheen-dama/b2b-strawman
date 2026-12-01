@@ -1,0 +1,28 @@
+// Fresh stack: one open banking account. Then account B is created in Settings (UI).
+import { call, ok, sql, psql, S, note, openLog, check, eq, state, results, FE } from "./lib.mjs";
+import { launch, login, openTab, shot, txt, consoleLog } from "./browser.mjs";
+openLog("01-single-account.log");
+export const LA = "Mathebula & Partners Trust Account · ••••6789";
+const A = (await ok("alice", "GET", "/api/trust-accounts", undefined, { quiet: true }))[0];
+await launch(); const p = await login("Alice (Owner)");
+const D = `${FE}/org/e2e-test-org/trust-accounting`;
+await p.waitForLoadState("networkidle");
+const w = p.getByTestId("trust-position-widget"); await w.waitFor({ timeout: 60000 });
+eq("0a", "home chip, one account", await txt(w.getByTestId("trust-account-chip")), LA);
+eq("0b", "home: no '1 of N' line with one account", await w.getByText(/trust accounts ·/).count(), 0);
+await p.goto(D); await p.getByTestId("summary-cards").waitFor({ timeout: 60000 }); await p.waitForLoadState("networkidle");
+eq("0c", "dashboard: chip shows A; switcher, toggle, notice absent; URL not rewritten", [await txt(p.getByTestId("trust-account-chip")), await p.getByTestId("trust-account-switcher").count(), await p.getByTestId("trust-account-show-closed").count(), await p.getByTestId("trust-account-notice").count(), p.url()], [LA, 0, 0, 0, D]);
+eq("0d", "h1", await txt(p.getByRole("heading", { level: 1 })), "Trust Accounting");
+await p.goto(D + "/investments"); await p.getByTestId("investments-page").waitFor({ timeout: 60000 }); await p.waitForLoadState("networkidle");
+eq("0e", "investments: chip A, switcher absent, plain Place button", [await txt(p.getByTestId("trust-account-chip")), await p.getByTestId("trust-account-switcher").count(), await p.getByRole("button", { name: "Place Investment", exact: true }).count(), await p.getByTestId("place-investment-menu").count(), await p.getByTestId("empty-investments").count()], [LA, 0, 1, 0, 1]);
+note("== create B in Settings (UI)");
+await openTab(p); await p.getByTestId("add-trust-account-button").click();
+const d = p.getByTestId("create-trust-account-dialog"); await d.waitFor();
+await d.getByLabel("Account Name", { exact: true }).fill("Obs B Trust"); await d.getByLabel("Bank Name", { exact: true }).fill("Nedbank"); await d.getByLabel("Branch Code", { exact: true }).fill("198765"); await d.getByLabel("Account Number", { exact: true }).fill("5550002222"); await d.getByLabel("Opened Date", { exact: true }).fill("2026-07-01");
+const box = d.getByRole("checkbox", { name: "Set as primary trust account", exact: true }); if (await box.count()) eq("1p", "primary box unticked", await box.isChecked(), false);
+await d.getByRole("button", { name: "Create Account", exact: true }).click(); await d.waitFor({ state: "hidden", timeout: 20000 });
+const all = await ok("alice", "GET", "/api/trust-accounts", undefined, { quiet: true }); const B = all.find((a) => a.accountName === "Obs B Trust");
+eq("1a", "B created via UI, GENERAL, not primary", [B.accountType, B.isPrimary, B.accountNumberLast4], ["GENERAL", false, "2222"]);
+await ok("alice", "PUT", `/api/trust-accounts/${A.id}`, { openedDate: "2026-07-01" });
+eq("0z", "console/http", consoleLog, []);
+state.put({ A, B }); note(`TOTAL ${results.filter((r) => r.pass).length}/${results.length}`); process.exit(0);

@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { InvestmentsDataTable } from "@/components/trust/investments-data-table";
 import { formatCurrency } from "@/lib/format";
 import type { TrustInvestment } from "@/lib/types/trust";
@@ -17,8 +18,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/investments/actions", () => ({
   fetchUnmatchedCreditLines: vi.fn(),
   withdrawInvestment: vi.fn(),
   fetchMaturing: vi.fn(),
-  fetchInvestmentInterestEntries: vi.fn(),
-  reverseInvestmentInterestEntry: vi.fn(),
+  fetchInvestmentInterest: vi.fn().mockResolvedValue([]),
+  reverseInvestmentInterest: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -62,14 +63,10 @@ function investment(overrides: Partial<TrustInvestment> = {}): TrustInvestment {
   };
 }
 
-function renderRegister(
-  rows: TrustInvestment[],
-  {
-    canManageTrust = true,
-    ...rest
-  }: Partial<React.ComponentProps<typeof InvestmentsDataTable>> = {}
-) {
-  return render(
+type RegisterProps = Partial<React.ComponentProps<typeof InvestmentsDataTable>>;
+
+function register(rows: TrustInvestment[], { canManageTrust = true, ...rest }: RegisterProps = {}) {
+  return (
     <InvestmentsDataTable
       rows={rows}
       currency="ZAR"
@@ -84,6 +81,10 @@ function renderRegister(
       {...rest}
     />
   );
+}
+
+function renderRegister(rows: TrustInvestment[], props?: RegisterProps) {
+  return render(register(rows, props));
 }
 
 afterEach(() => cleanup());
@@ -271,6 +272,26 @@ describe("InvestmentsDataTable", () => {
     for (const cell of Array.from(table.querySelectorAll("th, td"))) {
       expect(cell.className).not.toContain("whitespace-nowrap");
     }
+  });
+
+  // A reversal refreshes the page and leaves the Interest entries dialog open: the refreshed
+  // payload carries equal labels in a new object
+  it("keeps a row's open dialog through a refresh in All banking accounts (679A)", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderRegister([investment()], {
+      fundingLabels: { "acc-1": "Main Trust" },
+    });
+    await user.click(screen.getByRole("button", { name: "Interest entries" }));
+    expect(await screen.findByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
+
+    rerender(
+      register([investment({ balance: 20000 })], { fundingLabels: { "acc-1": "Main Trust" } })
+    );
+    expect(screen.getByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
+
+    rerender(register([investment()], { fundingLabels: { "acc-1": "Renamed Trust" } }));
+    expect(screen.getByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
+    expect(screen.getByTestId("investment-funding-cell")).toHaveTextContent("Renamed Trust");
   });
 
   it("pages on the server, keeping the account and the basis (679A)", () => {

@@ -1,0 +1,186 @@
+Red run, commit 2, on main's product code (no main file changed): ./mvnw test -Dtest=MultiAccountStatementIntegrationTest
+
+[ERROR] Tests run: 19, Failures: 14, Errors: 0, Skipped: 0
+
+[ERROR] Failures: 
+[ERROR]   MultiAccountStatementIntegrationTest.aDepositAndItsReversalAlone_areEntries:596 
+expected: "available"
+ but was: "none"
+[ERROR]   MultiAccountStatementIntegrationTest.aTakenOnInvestmentAlone_includesTheAccountItWasPlacedFrom:608 
+expected: "available"
+ but was: "none"
+[ERROR]   MultiAccountStatementIntegrationTest.aV16Body_printsTheSumsAndEveryLine_withoutTheTable:630 
+Expecting actual:
+  "<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8"/>
+<style>@page {
+    size: A4;
+    margin: 20mm;
+}
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #333;
+}
+/* Letterhead logo (org.logoUrl rendered via the "image" format hint — LZKC-007) */
+img.letterhead-logo {
+    max-height: 60px;
+    max-width: 240px;
+}
+.header {
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.footer {
+    font-size: 9pt;
+    color: #666;
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #ccc;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+table th {
+    background-color: #f5f5f5;
+    padding: 8px;
+    text-align: left;
+    border-bottom: 2px solid #ddd;
+}
+table td {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+/* Money / quantity cells never wrap mid-number (G88-M8: "R270," / "00") */
+table td.num {
+    white-space: nowrap;
+}
+h1, h2, h3 {
+    color: #1a1a2e;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+h1 { font-size: 18pt; }
+h2 { font-size: 14pt; }
+h3 { font-size: 12pt; }
+h1, h2, h3 { color: #1a1a2e; }
+hr, .rule { border-color: #1a1a2e; }
+hr { border-style: solid; }
+.letterhead { border-bottom: 2px solid #1a1a2e; }
+</style>
+</head><body>
+<h1>Multi Account Attorneys</h1><hr/><h2>Statement of Account</h2><p><strong>Reference: </strong>SOA-21c800f1-20261201</p><p><strong>Period: </strong>1 February 2026 &mdash; 31 March 2026</p><p><stron
+</body></html>"
+to contain:
+  "<strong>Closing balance: </strong>R49&nbsp;500,00" 
+[ERROR]   MultiAccountStatementIntegrationTest.accountEmptiedBeforeThePeriod_isNotOnTheStatementOfAccount_butOnTheTrustStatement:517->labels:949->rows:958 
+Expecting actual:
+  {"account_name"="Beta Trust", "closing_balance"=2000.00, "lines"=[{"amount"=2000.00, "description"="Deposit", "reference"="DEP-TB-16", "runningBalance"=2000.00, "transactionDate"=2026-02-11 (java.ti
+to contain key:
+  "accounts"
+[ERROR]   MultiAccountStatementIntegrationTest.accountEmptiedInThePeriod_isIncludedWithAZeroClosing:524->rows:958 
+Expecting actual:
+  {"closing_balance"=2000.00, "deposits"=[], "opening_balance"=2000.00, "payments"=[], "status"="available"}
+to contain key:
+  "accounts"
+[ERROR]   MultiAccountStatementIntegrationTest.accountsHoldingThroughAnIdlePeriod_areIncluded:541->rows:958 
+Expecting actual:
+  {"closing_balance"=42000.00, "deposits"=[], "invested"={"capital_placed"=0, "closing_balance"=100000.00, "interest_fund_share"=0, "interest_gross"=0, "interest_net"=0, "opening_balance"=100000.00, "
+to contain key:
+  "accounts"
+[ERROR]   MultiAccountStatementIntegrationTest.clientTrustStatement_html:429->assertPrintsTwoAccounts:450 
+Expecting actual:
+  "<h3>Trust accounts</h3>"
+to appear only once in:
+  "<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8"/>
+<style>@page {
+    size: A4;
+    margin: 20mm;
+}
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #333;
+}
+/* Letterhead logo (org.logoUrl rendered via the "image" format hint — LZKC-007) */
+img.letterhead-logo {
+    max-height: 60px;
+    max-width: 240px;
+}
+.header {
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.footer {
+    font-size: 9pt;
+    color: #666;
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #ccc;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+table th {
+    background-color: #f5f5f5;
+    padding: 8px;
+    text-align: left;
+    border-bottom: 2px solid #ddd;
+}
+table td {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+/* Money / quantity cells never wrap mid-number (G88-M8: "R270," / "00") */
+table td.num {
+    white-space: nowrap;
+}
+h1, h2, h3 {
+    color: #1a1a2e;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+h1 { font-size: 18pt; }
+h2 { font-size: 14pt; }
+h3 { font-size: 12pt; }
+
+--- pack test pins (v17), same commit, main's pack (v16): ./mvnw test -Dtest=TemplatePackSeederReconcileTest,LegalZaTemplateReconcileIntegrationTest,TemplatePackReconcileIntegrationTest
+[ERROR] Tests run: 56, Failures: 29, Errors: 0, Skipped: 0
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cloneTaggedWithTheInstall_isNeverATarget:517->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$cloneTaggedWithTheInstall_is
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.clone_survivesByteIdentical_andReconcileDoesNotThrow:361->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$clone_survivesBy
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedRowWithV7Body_getsTheShippedBodyFromTheReconcileBlock_cssKept_notRepinned:273->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedV15StatementOfAccount_getsTheV16BodyFromTheReconcileBlock_cssKept_notRepinned:1228->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenan
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned:1364->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenan
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedV8SoaRow_getsTheV9BodyFromTheReconcileBlock_cssKept:336->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$cssEdite
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedBody_survives_andIsLoggedAtInfo:234->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$firmEditedBody_survives_and
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedOfferToPurchase_requiredContextFieldsLeftAlone_pristineDeedGetsItsList:673->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV12ClientTrustStatement_survives_andIsLoggedAtInfo:857->simulateV12Tenant:1555->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV13StatementOfAccount_survives_andIsLoggedAtInfo:974->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$firmEdited
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV14StatementOfAccount_survives_andIsLoggedAtInfo:1075->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$firmEdite
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV15ClientTrustStatement_survives_andIsLoggedAtInfo:1192->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$firmEdi
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo:1328->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$firmEdi
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV10Tenant_letterheadBodies_andRequiredContextFieldsApplied:591->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$pr
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV12Tenant_reachesTheV13Bodies_andStaysPristine:827->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$pristineV12Ten
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV13Tenant_reachesTheV14StatementOfAccount_andStaysPristine:949->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$pr
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV14Tenant_reachesTheV15StatementOfAccount_andStaysPristine:1050->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$p
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine:1152->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$pris
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine:1290->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$pris
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV7Templates_reachTheShippedBodies_andStayPristine:198->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$pristineV7T
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV8Rows_reachTheV9Bodies:296->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$pristineV8Rows_reachTheV9Bodies$1:302
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV9Tenant_partyBoundBodies_letterOfDemandBecomesAMatterTemplate:561->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambd
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.secondRun_changesNothing:1464->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$secondRun_changesNothing$1:1466 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.twoPackSeededRowsForOneKey_warnAndSkip_onBothPaths_neverThrow:460->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$twoPack
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.v11Tenant_receivesThePaymentReceiptTemplateOnTheBump_equalVersionNoDuplicate:784->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746-
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.versionBumpCreatingAMissingTemplate_neverTagsAClone:402->inTenantTx:1746->lambda$inTenantTx$0:1746->lambda$inTenantTx$1:1746->lambda$versionBumpCreati
+[ERROR]   TemplatePackReconcileIntegrationTest.reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump:93->runInTenant:476->lambda$reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersi
+[ERROR]   TemplatePackReconcileIntegrationTest.reconcileRefreshesUnmodifiedLegalZaTemplateContent:424->runInTenant:476->lambda$reconcileRefreshesUnmodifiedLegalZaTemplateContent$0:426->lambda$reconcil
+[ERROR]   TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody:203 

@@ -1,0 +1,85 @@
+provision 201
+== g1 none
+  none 1280 dashboard {"toolbar":null,"header":56,"gap":32,"doc":true,"actions":null}
+PASS [g none 1280 /dashboard] no toolbar row, no sideways scroll :: none
+  none 1280 /investments {"toolbar":null,"header":56,"gap":32,"doc":true,"actions":null}
+PASS [g none 1280 /investments] no toolbar row, no sideways scroll :: none
+  none 390 dashboard {"toolbar":null,"header":76,"gap":32,"doc":true,"actions":null}
+PASS [g none 390 /dashboard] no toolbar row, no sideways scroll :: none
+  none 390 /investments {"toolbar":null,"header":56,"gap":32,"doc":true,"actions":null}
+PASS [g none 390 /investments] no toolbar row, no sideways scroll :: none
+== g2 one open account (chip only)
+  one 1280 dashboard {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":94,"gap":32,"doc":true,"actions":"Client Ledgers | Record Transaction"}
+PASS [g one 1280 /dashboard] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+  one 1280 /investments {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":94,"gap":32,"doc":true,"actions":"Place Investment"}
+PASS [g one 1280 /investments] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+  one 390 dashboard {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":162,"gap":32,"doc":true,"actions":"Client Ledgers | Record Transaction"}
+PASS [g one 390 /dashboard] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+  one 390 /investments {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":142,"gap":32,"doc":true,"actions":"Place Investment"}
+PASS [g one 390 /investments] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+== g3 one open + an investment account
+  one + investment 1280 dashboard {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":94,"gap":32,"doc":true,"actions":"Client Ledgers | Record Transaction"}
+PASS [g one + investment 1280 /dashboard] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+  one + investment 1280 /investments {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":94,"gap":32,"doc":true,"actions":"Place Investment"}
+PASS [g one + investment 1280 /investments] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+  one + investment 390 dashboard {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":162,"gap":32,"doc":true,"actions":"Client Ledgers | Record Transaction"}
+PASS [g one + investment 390 /dashboard] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+  one + investment 390 /investments {"toolbar":{"h":22,"kids":[["trust-account-chip",138,22]],"text":"Only Trust · ••••1111"},"header":142,"gap":32,"doc":true,"actions":"Place Investment"}
+PASS [g one + investment 390 /investments] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 (22 px)
+== g4 the account closed: none open, the closed one reachable (toggle only)
+  closed only 1280 dashboard {"toolbar":{"h":18,"kids":[["DIV",188,18]],"text":"Show closed accounts"},"header":90,"gap":32,"doc":true,"actions":null}
+PASS [g closed only 1280 /dashboard] toolbar row with visible children, no sideways scroll :: Show closed accounts (18 px)
+  closed only 1280 /investments {"toolbar":{"h":18,"kids":[["DIV",188,18]],"text":"Show closed accounts"},"header":90,"gap":32,"doc":true,"actions":null}
+PASS [g closed only 1280 /investments] toolbar row with visible children, no sideways scroll :: Show closed accounts (18 px)
+  closed only 390 dashboard {"toolbar":{"h":18,"kids":[["DIV",188,18]],"text":"Show closed accounts"},"header":110,"gap":32,"doc":true,"actions":null}
+PASS [g closed only 390 /dashboard] toolbar row with visible children, no sideways scroll :: Show closed accounts (18 px)
+  closed only 390 /investments {"toolbar":{"h":18,"kids":[["DIV",188,18]],"text":"Show closed accounts"},"header":90,"gap":32,"doc":true,"actions":null}
+PASS [g closed only 390 /investments] toolbar row with visible children, no sideways scroll :: Show closed accounts (18 px)
+  closed only, closed=1 1280 dashboard {"toolbar":{"h":32,"kids":[["DIV",442,32]],"text":"Trust account | Trust account | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":null}
+PASS [g closed only, closed=1 1280 /dashboard] toolbar row with visible children, no sideways scroll :: Trust account | Trust account | Show closed accounts (32 px)
+  closed only, closed=1 1280 /investments {"toolbar":{"h":32,"kids":[["DIV",442,32]],"text":"Trust account | Trust account | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":null}
+PASS [g closed only, closed=1 1280 /investments] toolbar row with visible children, no sideways scroll :: Trust account | Trust account | Show closed accounts (32 px)
+  closed only, closed=1 390 dashboard {"toolbar":{"h":58,"kids":[["DIV",358,58]],"text":"Trust account | Trust account | Show closed accounts"},"header":150,"gap":32,"doc":true,"actions":null}
+PASS [g closed only, closed=1 390 /dashboard] toolbar row with visible children, no sideways scroll :: Trust account | Trust account | Show closed accounts (58 px)
+  closed only, closed=1 390 /investments {"toolbar":{"h":58,"kids":[["DIV",358,58]],"text":"Trust account | Trust account | Show closed accounts"},"header":130,"gap":32,"doc":true,"actions":null}
+PASS [g closed only, closed=1 390 /investments] toolbar row with visible children, no sideways scroll :: Trust account | Trust account | Show closed accounts (58 px)
+  closed only, opened 1280 dashboard {"toolbar":{"h":32,"kids":[["trust-account-chip",206,22],["DIV",482,32]],"text":"Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":"Client Ledgers"}
+PASS [g closed only, opened 1280 /dashboard] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts (32 px)
+  closed only, opened 1280 /investments {"toolbar":{"h":32,"kids":[["trust-account-chip",206,22],["DIV",482,32]],"text":"Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":null}
+PASS [g closed only, opened 1280 /investments] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts (32 px)
+  closed only, opened 390 dashboard {"toolbar":{"h":88,"kids":[["trust-account-chip",206,22],["DIV",358,58]],"text":"Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts"},"header":228,"gap":32,"doc":true,"actions":"Client Ledgers"}
+PASS [g closed only, opened 390 /dashboard] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts (88 px)
+  closed only, opened 390 /investments {"toolbar":{"h":88,"kids":[["trust-account-chip",206,22],["DIV",358,58]],"text":"Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts"},"header":160,"gap":32,"doc":true,"actions":null}
+PASS [g closed only, opened 390 /investments] toolbar row with visible children, no sideways scroll :: Only Trust · ••••1111 | Closed | Trust account | Only Trust · ••••1111 | Show closed accounts (88 px)
+== g5 e2e-test-org: X closed, two or more open
+  X closed 1280 dashboard {"toolbar":{"h":32,"kids":[["trust-account-chip",230,22],["DIV",510,32]],"text":"Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":"Client Ledgers"}
+PASS [g X closed 1280 /dashboard] toolbar row with visible children, no sideways scroll :: Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts (32 px)
+  X closed 1280 /investments {"toolbar":{"h":32,"kids":[["trust-account-chip",230,22],["DIV",510,32]],"text":"Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":null}
+PASS [g X closed 1280 /investments] toolbar row with visible children, no sideways scroll :: Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts (32 px)
+  X closed 390 dashboard {"toolbar":{"h":88,"kids":[["trust-account-chip",230,22],["DIV",358,58]],"text":"Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts"},"header":228,"gap":32,"doc":true,"actions":"Client Ledgers"}
+PASS [g X closed 390 /dashboard] toolbar row with visible children, no sideways scroll :: Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts (88 px)
+  X closed 390 /investments {"toolbar":{"h":88,"kids":[["trust-account-chip",230,22],["DIV",358,58]],"text":"Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts"},"header":160,"gap":32,"doc":true,"actions":null}
+PASS [g X closed 390 /investments] toolbar row with visible children, no sideways scroll :: Obs X Closed · ••••7777 | Closed | Trust account | Obs X Closed · ••••7777 | Show closed accounts (88 px)
+  A, several 1280 dashboard {"toolbar":{"h":32,"kids":[["trust-account-chip",295,22],["DIV",658,32]],"text":"Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":"Client Ledgers | Record Transaction"}
+PASS [g A, several 1280 /dashboard] toolbar row with visible children, no sideways scroll :: Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts (32 px)
+  A, several 1280 /investments {"toolbar":{"h":32,"kids":[["trust-account-chip",295,22],["DIV",658,32]],"text":"Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts"},"header":104,"gap":32,"doc":true,"actions":"Place Investment"}
+PASS [g A, several 1280 /investments] toolbar row with visible children, no sideways scroll :: Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts (32 px)
+  A, several 390 dashboard {"toolbar":{"h":110,"kids":[["trust-account-chip",295,22],["DIV",358,80]],"text":"Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts"},"header":250,"gap":32,"doc":true,"actions":"Client Ledgers | Record Transaction"}
+PASS [g A, several 390 /dashboard] toolbar row with visible children, no sideways scroll :: Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts (110 px)
+  A, several 390 /investments {"toolbar":{"h":110,"kids":[["trust-account-chip",295,22],["DIV",358,80]],"text":"Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts"},"header":230,"gap":32,"doc":true,"actions":"Place Investment"}
+PASS [g A, several 390 /investments] toolbar row with visible children, no sideways scroll :: Mathebula & Partners Trust Account · ••••6789 | Trust account | Mathebula & Partners Trust Account · ••••6789 | Show closed accounts (110 px)
+== f long unbroken name, 390 px (obs-empty-679a, accounts of round 1)
+  390 dashboard trigger 16..374 {"list":[10,380],"win":390,"opts":[{"t":"Attorneys Trust Banking Account for Conveyancing and Propert","w":[15,375],"h":92,"over":false,"badges":[["General",276,343,22,true],["Primary",276,343,22,true]]},{"t":"Second Extraordinarilylongunbrokenaccountnamewithoutanyspace","w":[15,375],"h":92,"over":false,"badges":[["General",276,343,22,true]]}]}
+PASS [f 390 /dashboard] list inside the viewport, nothing outside its option, every badge visible :: [[92,["General","Primary"]],[92,["General"]]]
+  390 /investments trigger 16..374 {"list":[10,380],"win":390,"opts":[{"t":"All banking accounts","w":[15,375],"h":32,"over":false,"badges":[]},{"t":"Attorneys Trust Banking Account for Conveyancing and Propert","w":[15,375],"h":92,"over":false,"badges":[["General",276,343,22,true],["Primary",276,343,22,true]]},{"t":"Second Extraordinarilylongunbrokenaccountnamewithoutanyspace","w":[15,375],"h":92,"over":false,"badges":[["General",276,343,22,true]]}]}
+PASS [f 390 /investments] list inside the viewport, nothing outside its option, every badge visible :: [[32,[]],[92,["General","Primary"]],[92,["General"]]]
+  390 dashboard dark trigger 16..374 {"list":[10,380],"win":390,"opts":[{"t":"Attorneys Trust Banking Account for Conveyancing and Propert","w":[15,375],"h":92,"over":false,"badges":[["General",276,343,22,true],["Primary",276,343,22,true]]},{"t":"Second Extraordinarilylongunbrokenaccountnamewithoutanyspace","w":[15,375],"h":92,"over":false,"badges":[["General",276,343,22,true]]}]}
+PASS [f 390 /dashboard dark] list inside the viewport, nothing outside its option, every badge visible :: [[92,["General","Primary"]],[92,["General"]]]
+  1280 dashboard trigger 379..1155 {"list":[333,1270],"win":1280,"opts":[{"t":"Attorneys Trust Banking Account for Conveyancing and Propert","w":[338,1265],"h":34,"over":false,"badges":[["General",1092,1159,22,true],["Primary",1167,1233,22,true]]},{"t":"Second Extraordinarilylongunbrokenaccountnamewithoutanyspace","w":[338,1265],"h":34,"over":false,"badges":[["General",1166,1233,22,true]]}]}
+PASS [f 1280 /dashboard] list inside the viewport, nothing outside its option, every badge visible :: [[34,["General","Primary"]],[34,["General"]]]
+  1280 /investments trigger 379..1155 {"list":[333,1270],"win":1280,"opts":[{"t":"All banking accounts","w":[338,1265],"h":32,"over":false,"badges":[]},{"t":"Attorneys Trust Banking Account for Conveyancing and Propert","w":[338,1265],"h":34,"over":false,"badges":[["General",1092,1159,22,true],["Primary",1167,1233,22,true]]},{"t":"Second Extraordinarilylongunbrokenaccountnamewithoutanyspace","w":[338,1265],"h":34,"over":false,"badges":[["General",1166,1233,22,true]]}]}
+PASS [f 1280 /investments] list inside the viewport, nothing outside its option, every badge visible :: [[32,[]],[34,["General","Primary"]],[34,["General"]]]
+  1280 dashboard dark trigger 379..1155 {"list":[333,1270],"win":1280,"opts":[{"t":"Attorneys Trust Banking Account for Conveyancing and Propert","w":[338,1265],"h":34,"over":false,"badges":[["General",1092,1159,22,true],["Primary",1167,1233,22,true]]},{"t":"Second Extraordinarilylongunbrokenaccountnamewithoutanyspace","w":[338,1265],"h":34,"over":false,"badges":[["General",1166,1233,22,true]]}]}
+PASS [f 1280 /dashboard dark] list inside the viewport, nothing outside its option, every badge visible :: [[34,["General","Primary"]],[34,["General"]]]
+PASS [console] console :: []
+TOTAL 39/39

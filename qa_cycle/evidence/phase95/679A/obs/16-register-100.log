@@ -1,0 +1,56 @@
+  placed 110; rows: total 156, A 46, B 109; shared deposit dates 20
+PASS [d0] institutions are unique (the row key of these checks) :: 0
+== d1 All
+  156 investments found; Page 1 of 2
+  Page 2 of 2
+PASS [d1a] rows on page 1 and 2 :: [100,56]
+PASS [d1b] both pages in order = psql deposit_date desc, id; no repeats :: 156 rows, distinct 156
+PASS [d1c] every Funding account cell = psql :: 46 A, 109 B, Obs Y Closed · ••••9191
+PASS [d1d] page 2 URL keeps account=all :: {"account":"all","page":"1"}
+PASS [d1e] reload page 2 :: 56
+PASS [d1f] back: page 1 :: /org/e2e-test-org/trust-accounting/investments?account=all
+PASS [d1g] Previous from page 2 :: ["all",100,"?account=all&page=0"]
+== d2 switching drops the page
+PASS [d2a] All page 2 -> B :: [{"account":"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"},"Obs B Trust · ••••2222","109 investments found"]
+== d3 B over two pages
+PASS [d3a] URL keeps B :: {"account":"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","page":"1"}
+PASS [d3b] rows :: [100,9]
+PASS [d3c] order = psql deposit_date desc, created_at desc, id :: 109
+PASS [d3d] B page 2 -> A: page dropped, one page :: [{"account":"054f0813-df20-443a-bdbf-9caad67ccbfb"},"Mathebula & Partners Trust Account · ••••6789",true,0]
+== d4 past the end: redirect to the last page, account and filter kept
+  all: ?account=all&page=99 -> statuses 307,200 ?account=all&page=1 rows 56 Page 2 of 2 notice 0
+PASS [d4 all] last page :: [{"account":"all","page":"1"},56]
+  B: ?account=<B>&page=99 -> statuses 307,200 ?account=<B>&page=1 rows 9 Page 2 of 2 notice 0
+PASS [d4 B] last page :: [{"account":"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","page":"1"},9]
+  B and filter and closed: ?account=<B>&closed=1&investmentBasis=FIRM_DISCRETION&page=99 -> statuses 307,200 ?account=<B>&closed=1&investmentBasis=FIRM_DISCRETION&page=1 rows 7 Page 2 of 2 notice 0
+PASS [d4 B and filter and closed] last page :: [{"account":"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","closed":"1","investmentBasis":"FIRM_DISCRETION","page":"1"},7]
+  B and 86(4), one page: ?account=<B>&investmentBasis=CLIENT_INSTRUCTION&page=99 -> statuses 307,200 ?account=<B>&investmentBasis=CLIENT_INSTRUCTION&page=0 rows 2 no pager notice 0
+PASS [d4 B and 86(4), one page] last page :: [{"account":"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","investmentBasis":"CLIENT_INSTRUCTION"},2]
+  all, page just past: ?account=all&page=2 -> statuses 307,200 ?account=all&page=1 rows 56 Page 2 of 2 notice 0
+PASS [d4 all, page just past] last page :: [{"account":"all","page":"1"},56]
+  A, one page: ?account=<A>&page=99 -> statuses 307,200 ?account=<A>&page=0 rows 46 no pager notice 0
+PASS [d4 A, one page] last page :: [{"account":"054f0813-df20-443a-bdbf-9caad67ccbfb"},46]
+  no account: ?page=5 -> statuses 307,200 ?page=0&account=<A> rows 46 no pager notice 0
+PASS [d4 no account] last page :: [{"account":"054f0813-df20-443a-bdbf-9caad67ccbfb"},46]
+  unavailable account: ?account=zzz&page=99 -> statuses 307,200 ?account=<A>&page=0 rows 46 no pager notice 0
+PASS [d4 unavailable account] last page :: [{"account":"054f0813-df20-443a-bdbf-9caad67ccbfb"},46]
+  chip Mathebula & Partners Trust Account · ••••6789
+  repeated page: ?account=all&page=99&page=0 -> statuses 307,200 ?account=all&page=1 rows 56 Page 2 of 2 notice 0
+== d5 repeated account
+  next ?account=all&page=1
+PASS [d5a] All, then Next: still All, page 2 :: [{"account":"all","page":"1"},"All banking accounts",true]
+PASS [d5b] B first: Next stays on B :: [{"account":"8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","page":"1"},"Obs B Trust · ••••2222",9]
+== d6 filter keeps the account and drops the page
+PASS [d6] All, 86(3), page dropped; Next keeps both :: [{"account":"all","investmentBasis":"FIRM_DISCRETION"},"?account=all&investmentBasis=FIRM_DISCRETION&page=1"]
+== d7 the maturing highlight
+  ?account=all [["R2 B 060","lab(98.6252 -0.635922 8.42309)","20 Dec 2026"]]; plain row rgba(0, 0, 0, 0)
+PASS [d7 ?account=all] highlighted rows = psql maturing within 30 days on this page :: ["R2 B 060"]
+  ?account=all&page=1 [["Absa","lab(98.6252 -0.635922 8.42309)","20 Dec 2026"]]; plain row rgba(0, 0, 0, 0)
+PASS [d7 ?account=all&page=1] highlighted rows = psql maturing within 30 days on this page :: ["Absa"]
+  ?account=<B> [["R2 B 060","lab(98.6252 -0.635922 8.42309)","20 Dec 2026"],["Absa","lab(98.6252 -0.635922 8.42309)","20 Dec 2026"]]; plain row rgba(0, 0, 0, 0)
+PASS [d7 ?account=8c9f20f8-488e] highlighted rows = psql maturing within 30 days on this page :: ["Absa","R2 B 060"]
+== d8 API pages
+  {"size":100,"number":0,"totalElements":156,"totalPages":2} 100
+  default size {"size":20,"number":0,"totalElements":156,"totalPages":8}
+PASS [console] console :: []
+TOTAL 28/28

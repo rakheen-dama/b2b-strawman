@@ -53,3 +53,41 @@ Accounts: A = Mathebula & Partners Trust Account ····6789 (seeded primary) �
 - O-4 Home skeleton 248 px (`dashboard/loading.tsx:31`); the widget with chip and line is 282 px at 1280, 318 px at 390.
 - O-5 Carol (no MANAGE_TRUST) sees Record Transaction on the dashboard, as before.
 - O-6 `reconciliation`, `client-ledgers`, `transactions`, `other-creditors` carry `?account=` and ignore it until 679B (F-679A-2).
+
+# Round 2 (412c1b370)
+
+2026-12-01. Same stack and data; `backend` and `frontend` rebuilt from this worktree at 412c1b370 (`e2e-rebuild.sh`, exit 0, 13:44 SAST). The rebuild kept
+the data (42 investments before and after). Chromium through the Playwright library, node 20.11.1. Fixtures through the UI and public API only, psql
+read-only. Scripts and logs `13` … `18` (reusing `lib.mjs`, `browser.mjs`). Script checks, final runs: 131 of 133 PASS; the two FAIL lines are R2-1 and R2-2.
+Scripts 14 and 15 were each run again after an error in the script (a regex without the no-break space; a locator that matched two dialogs), so their first
+runs left three more reversed interest entries and one more R77 deposit on A in the data.
+
+| # | Check | Observed | Result | Artefact |
+|---|---|---|---|---|
+| a | Place dialog and Back (D-69) | B, sidebar Investments (client navigation, 0 document loads) to A, dialog filled on A, Back: URL and chip B, 0 dialogs, no scroll lock / overlay / aria-hidden left; the form on B is new; row on B (`8c9f20f8…`), the abandoned form posted nothing. Forward: A, closed, row on A. Also All / A both ways | PASS | 13 log, 27 png |
+| a′ | A placement already sent, answer held 4 s, Back meanwhile | B in view, dialog closed, one POST, one row on A, not in B's list; the next Place on B is on B | PASS | 13 a11–a13 |
+| b | Interest entries in All (Absa, 86(4), funded from B) | interest posted through the UI (gross 20, 10, 30). After each reversal the register refreshed (R 60 → 40 → 30) with the same dialog node still open; a second entry reversed without reopening; Close works. B alone: 30 → 0, still open | PASS | 14 log, 28 png |
+| c | Record Transaction (D-65) | A (with and without the param) 1, to `transactions?account=<A>`; B, S (open), X, Y (closed) 0; A → B → A by the switcher 1, 0, 1; from A a deposit of R77 through the UI is on A. Carol: A 1, B and X 0 | PASS | 15 c*, 29 png |
+| d | Register over 100 rows | 110 placed (total 156: A 46, B 109, Y 1; 20 shared dates). All: 100 + 56, order = psql `deposit_date desc, id`, 156 distinct, Funding cell = psql on every row; reload, back, forward, Previous. B: 100 + 9, order = psql | PASS | 16 d1, d3 |
+| d′ | Switch, pager, filter | All page 2 → B and B page 2 → A drop `page`; Next keeps `account=all` / B and the basis; the basis filter drops `page` | PASS | 16 d2, d3d, d6 |
+| d″ | Past the end (D-64) | 307 then 200 to the last page: all (`page=99`, `page=2`) → `page=1`, 56 rows; B → 9; B + closed + 86(3) keeps all three params, 7 rows; B + 86(4) → `page=0`, 2 rows; A, no account → `page=0&account=<A>`, 46 rows | PASS (R2-3) | 16 d4 |
+| d‴ | Repeated account (F-2) | `?account=all&account=<B>`: Next is `?account=all&page=1`, All's page 2. B first: stays on B | PASS | 16 d5 |
+| d⁗ | Maturing highlight | All page 1: `R2 B 060`, page 2: `Absa`; B: both; = psql (ACTIVE, matures within 30 days) on each page; amber row | PASS | 16 d7, 33 png |
+| e | Empty register (D-67) | X closed (also `page=99`), Carol on S and X: "No investments found.", no Place; Alice on S (open, none): "No investments yet. Place one to get started.", one Place | PASS | 15 e*, 30 png |
+| f | 390 px, long unbroken name in the dropdown | list 10–380 in 390, options 15–375, the name wraps in four lines, "General" at 276–343 visible; light, dark, dashboard, Investments; 1280 as well | PASS | 17 f*, 36 png |
+| f2 | The same name in view (outside the dropdown) | dashboard at 390: the page scrolls sideways (483) | FAIL, LOW R2-1 | 18 f2, 37 png |
+| f3 | Place menu at 390, long names | menu 752 px wide in 390 | FAIL, LOW R2-2 | 18 f3, 38 png |
+| g | Header, dashboard and Investments, 1280 + 390 | no account: no toolbar row; one account: chip only (22 px); one + investment account: same; closed only: toggle only (18 px), with `closed=1` select and toggle; closed in view: chip, Closed, select, toggle; several: chip and switcher. No empty row, 32 px to the next block everywhere, no sideways scroll | PASS | 17 g*, 34 png |
+| h | Balance trend | 200 and every month = psql (cashbook and creditors, 12 and 24 months): no id = A (99 426 = 99 426), A, B (38 987 = 38 987), X (0), Y (400 in Nov, 0 in Dec), S, I3; unknown 404; months 0 / 25 400; 24 requests at once all 200; screen table A, B, X = psql | PASS | 15 h* |
+| h′ | Home widget | Alice, Bob: chip A, R 99 426,00 twice, awaiting 9 = psql, "1 of 3 trust accounts · Open the trust dashboard to switch" → `?account=<A>`, no switcher | PASS | 15 h home, 31 png |
+| i | Console / logs | scripts 13–18: no console error or warning, page error, hydration error or HTTP >= 400; backend 0 ERROR (8 WARN, all at start-up); frontend log start-up lines only | PASS | 13–18-console.log, backend-log-figures-r2.txt |
+
+F-1 (in the dropdown), F-2 and F-3 of round 1 are fixed as observed above.
+
+## Defects, round 2
+- **R2-1 LOW** 390 px, a name with a 70-character unbroken word in view: the chip cuts the name and part of the masked last four (`TrustAccountChip.tsx`, the Badge has no `wrap-anywhere`), and the Trust Balance hint "… cashbook balance" runs out of its card, so the dashboard scrolls sideways to 483 px (`trust-accounting/page.tsx:104`; that line is as before 679A). Investments: no sideways scroll.
+- **R2-2 LOW** 390 px, All: the Place menu does not wrap. A label over about 52 characters runs off the screen with its last four (752 px for the 95-character name, ordinary words). Two accounts that share the first 50 characters cannot be told apart there, and the dialog does not name the account (D-54, O-2, 679B). The seeded 45-character label fits (331 px). `InvestmentPageClient.tsx:94` (no max width).
+- **R2-3 LOW** `?account=<unavailable>&page=99`: the redirect writes `account=<A>`, so the "isn't available here" notice is not shown. Hand-typed only. `investments/page.tsx`, the `redirect`.
+
+## Observations, round 2
+- O-7 A basis filter with no rows on an account that has investments says "No investments yet. Place one to get started." (as before 679A).

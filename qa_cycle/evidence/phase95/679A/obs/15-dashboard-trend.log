@@ -1,0 +1,62 @@
+== c the Record Transaction link
+PASS [c no param (A)] chip; Record Transaction links; href :: [1,"/org/e2e-test-org/trust-accounting/transactions?account=054f0813-df20-443a-bdbf-9caad67ccbfb"]
+  Mathebula & Partners Trust Account · ••••6789: ["Client Ledgers","Record Transaction","View all"]; buttons 0
+PASS [c A] chip; Record Transaction links; href :: [1,"/org/e2e-test-org/trust-accounting/transactions?account=054f0813-df20-443a-bdbf-9caad67ccbfb"]
+  Mathebula & Partners Trust Account · ••••6789: ["Client Ledgers","Record Transaction","View all"]; buttons 0
+PASS [c B] chip; Record Transaction links; href :: [0,null]
+  Obs B Trust · ••••2222: ["Client Ledgers","View all"]; buttons 0
+PASS [c S (open, not the default)] chip; Record Transaction links; href :: [0,null]
+  Obs S Section 86 · ••••8686: ["Client Ledgers","View all"]; buttons 0
+PASS [c X closed] chip; Record Transaction links; href :: [0,null]
+  Obs X Closed · ••••7777 | Closed: ["Client Ledgers","View all"]; buttons 0
+PASS [c Y closed] chip; Record Transaction links; href :: [0,null]
+  Obs Y Closed · ••••9191 | Closed: ["Client Ledgers","View all"]; buttons 0
+== c2 A -> B -> A by the switcher
+PASS [c2] present, absent, present :: [1,0,1]
+== c3 A: it works (a deposit through the UI)
+PASS [c3] DB: the deposit is on A :: 054f0813-df20-443a-bdbf-9caad67ccbfb | 77.00
+PASS [c4] Carol: A as before, B and closed none :: [1,0,0]
+== e the empty register
+PASS [e Alice X closed] words; Place buttons :: ["No investments found.",0]
+  /org/e2e-test-org/trust-accounting/investments?account=f68a271a-abaf-4551-9ace-5ca84de66cdd 0 investments found chip Obs X Closed · ••••7777 | Closed
+PASS [e Alice S open, none] words; Place buttons :: ["No investments yet. Place one to get started.",1]
+  /org/e2e-test-org/trust-accounting/investments?account=fc3df531-00e8-42b2-b93b-d2f778aba426 0 investments found chip Obs S Section 86 · ••••8686
+PASS [e Carol S open, none] words; Place buttons :: ["No investments found.",0]
+  /org/e2e-test-org/trust-accounting/investments?account=fc3df531-00e8-42b2-b93b-d2f778aba426 0 investments found chip Obs S Section 86 · ••••8686
+PASS [e Carol X] words; Place buttons :: ["No investments found.",0]
+  /org/e2e-test-org/trust-accounting/investments?account=f68a271a-abaf-4551-9ace-5ca84de66cdd 0 investments found chip Obs X Closed · ••••7777 | Closed
+PASS [e Alice X, page 99] words; Place buttons :: ["No investments found.",0]
+  /org/e2e-test-org/trust-accounting/investments?account=f68a271a-abaf-4551-9ace-5ca84de66cdd&page=99 0 investments found chip Obs X Closed · ••••7777 | Closed
+PASS [e Alice A, basis without rows, page 99] words; Place buttons :: ["No investments yet. Place one to get started.",1]
+  /org/e2e-test-org/trust-accounting/investments?account=054f0813-df20-443a-bdbf-9caad67ccbfb&investmentBasis=CLIENT_INSTRUCTION&page=99 0 investments found chip Mathebula & Partners Trust Account · ••••6789
+== h balance trend
+PASS [h without accountId 12] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]] psql [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]]
+PASS [h without accountId 24] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]] psql [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]]
+PASS [h A 12] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]] psql [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]]
+PASS [h A 24] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]] psql [["2026-10",80000,80000],["2026-11",99426,99426],["2026-12",99426,99426]]
+PASS [h B 12] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",25075,25075],["2026-11",38987,38987],["2026-12",38987,38987]] psql [["2026-10",25075,25075],["2026-11",38987,38987],["2026-12",38987,38987]]
+PASS [h B 24] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",25075,25075],["2026-11",38987,38987],["2026-12",38987,38987]] psql [["2026-10",25075,25075],["2026-11",38987,38987],["2026-12",38987,38987]]
+PASS [h X closed 12] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]] psql [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]]
+PASS [h X closed 24] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]] psql [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]]
+PASS [h Y closed 12] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",400,400],["2026-12",0,0]] psql [["2026-10",0,0],["2026-11",400,400],["2026-12",0,0]]
+PASS [h Y closed 24] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",400,400],["2026-12",0,0]] psql [["2026-10",0,0],["2026-11",400,400],["2026-12",0,0]]
+PASS [h S 12] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]] psql [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]]
+PASS [h S 24] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]] psql [["2026-10",0,0],["2026-11",0,0],["2026-12",0,0]]
+PASS [h I3 investment 12] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",1556,1556],["2026-12",1456,1456]] psql [["2026-10",0,0],["2026-11",1556,1556],["2026-12",1456,1456]]
+PASS [h I3 investment 24] 200, account, every month's cashbook and creditors = psql :: 200 [["2026-10",0,0],["2026-11",1556,1556],["2026-12",1456,1456]] psql [["2026-10",0,0],["2026-11",1556,1556],["2026-12",1456,1456]]
+PASS [h default] no params = months 12 on A :: ["054f0813-df20-443a-bdbf-9caad67ccbfb",12]
+PASS [h unknown] unknown id 404 :: {"status":404,"title":"TrustAccount not found","detail":"No trustaccount found with id 11111111-2222-4333-8444-555555555555"}
+PASS [h bad months] 0 and 25 refused :: [400,400]
+PASS [h parallel] 24 at once: all 200 :: [200]
+== h screen: the dashboard's trend table for A and B = psql
+PASS [h screen A] 12 months :: [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[50000,50000],[80000,80000],[99426,99426],[99426,99426]]
+PASS [h screen B] 12 months :: [[75,75],[75,75],[75,75],[75,75],[75,75],[75,75],[75,75],[75,75],[75,75],[25075,25075],[38987,38987],[38987,38987]]
+PASS [h screen X] 12 months :: [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[700,700],[0,0],[0,0],[0,0],[0,0]]
+== h home widget
+  Trust position | Open reconciliation | R 0,00 | Balanced | Mathebula & Partners Trust Account · ••••6789 | Standard Bank | Bank cashbook | R 99 426,00 | Trust creditors | R 99 426,00 | Last reconciliation | Never reconciled | Awaiting approval | 9 | 1 of 3 trust accounts · Open the trust dashboard to switch
+PASS [h home] chip A, 1 of 3, link, cashbook and awaiting approval = API = psql, no switcher :: ["Mathebula & Partners Trust Account · ••••6789",true,"/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb",true,"9",0]
+  Trust position | Open reconciliation | R 0,00 | Balanced | Mathebula & Partners Trust Account · ••••6789 | Standard Bank | Bank cashbook | R 99 426,00 | Trust creditors | R 99 426,00 | Last reconciliation | Never reconciled | Awaiting approval | 9 | 1 of 3 trust accounts · Open the trust dashboard to switch
+PASS [h home] chip A, 1 of 3, link, cashbook and awaiting approval = API = psql, no switcher :: ["Mathebula & Partners Trust Account · ••••6789",true,"/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb",true,"9",0]
+PASS [h home psql] API cashbook = psql :: 99426
+PASS [console] console :: []
+TOTAL 40/40

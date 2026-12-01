@@ -1,0 +1,22 @@
+Round 2 (412c1b370): docker logs e2e-backend since the rebuilt container started (2026-12-01 13:44 to 13:54 SAST), JSON lines by level:
+ 231 "level":"INFO"
+   8 "level":"WARN"
+ERROR lines: 0
+WARN by logger:
+   6 "logger":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker"
+   1 "logger":"org.springframework.aop.framework.CglibAopProxy"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.template.PdfConversionService"
+docker logs e2e-frontend, all of it:
+▲ Next.js 16.3.8
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+✓ Ready in 0ms
+✓ Running next.config took 1.0ms
+Browser console / pageerror / HTTP >= 400, scripts 13-18 (final runs):
+       1 13-console.log
+       1 14-console.log
+       1 15-console.log
+       1 16-console.log
+       1 17-console.log
+       1 18-console.log
+       6 total

@@ -696,3 +696,71 @@ PASS [u4] one posting (the stored key is replayed) :: 1
 PASS [W list] 21 postings through the dialogs, matter = the client's :: 21
 PASS [W none] refused, dropped or abandoned dialogs posted nothing :: 0
    [["P","trust-balance-client-line","Longnamexxxxxxxxxxxx",499,276,"visible"],["P","trust-balance-client-line","Second yyyyyyyyyyyyy",373,276,"visible"],["SPAN","","Longnamexxxxxxxxxxxx",540,226,"hidden"],["SPAN","","Ob
+== 13-fix-round (46ede5a41; the 6 FAIL lines are the observer's, see README)
+PASS [a0] account name length :: 100
+PASS [a light 390 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+FAIL [a light 390 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: {"got":[true,true,false,[false,false],true,false,false],"want":[true,true,true,[false,false],true,false,false]}
+FAIL [a light 390 short] short label: height = with main's classes = 32, last four inside :: {"got":[50,32,true,true],"want":[32,32,true,true]}
+PASS [a light 1440 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+FAIL [a light 1440 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: {"got":[true,true,false,[false,false],true,false,false],"want":[true,true,true,[false,false],true,false,false]}
+PASS [a light 1440 short] short label: height = with main's classes = 32, last four inside :: [32,32,true,true]
+PASS [a dark 390 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+FAIL [a dark 390 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: {"got":[true,true,false,[false,false],true,false,true],"want":[true,true,true,[false,false],true,false,true]}
+FAIL [a dark 390 short] short label: height = with main's classes = 32, last four inside :: {"got":[50,32,true,true],"want":[32,32,true,true]}
+PASS [a dark 1440 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+FAIL [a dark 1440 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: {"got":[true,true,false,[false,false],true,false,true],"want":[true,true,true,[false,false],true,false,true]}
+PASS [a dark 1440 short] short label: height = with main's classes = 32, last four inside :: [32,32,true,true]
+PASS [b0 tab] Naidoo Family Trust: headline = psql sum :: R 251 235,00
+PASS [b0 rows] Naidoo Family Trust: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 1 234,50","Total held in trust":"R 1 234,50","closed":false},{"label":"Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888","client":null,"General balance":"R 250 000,50","Total held in trust":"R 250 000,50","closed":false}]
+PASS [b0 api] API = psql :: [251235,251235,0,2,[["c7843be8-0462-498b-a649-3f413f81d1ea",1234.5,0],["d98a0750-920c-4e14-a406-cab63bbc7029",250000.5,0]]]
+PASS [b0 buttons] actions before :: ["Record Deposit","Record Payment","Fee Transfer"]
+PASS [b0 stale] a deposit made meanwhile by the API is not on the open tab yet :: R 251 235,00
+PASS [b1] the tab says it cannot load :: 6.4 s
+PASS [b1 state] no figure, no quick action, no chooser :: [false,[],0]
+   backend healthy at 30.3 s, tab recovered at 51.4 s: 21.1 s after healthy, 32.8 s after docker start; reads sent at [6.1,6.2,6.2,11.2,16.2,16.2,26.2,26.2,36.2,51.2] s; navigations []
+PASS [b2] recovered without focus or reload (SWR retry) :: {"recAt":"51.4","upAt":"30.3","started":"18.6","navs":[]}
+   while failing: {"samples":156,"withAction":0,"withFigure":0,"other":[]}
+PASS [b3] while it failed: no quick action, no figure in any sample :: [0,0,true]
+PASS [b4] figure read again (with the deposit made before the outage) :: R 251 245,00
+PASS [b4 tab] Naidoo Family Trust: headline = psql sum :: R 251 245,00
+PASS [b4 rows] Naidoo Family Trust: rows = psql per account, order, Closed badge :: [{"label":"Mathebula & Partners Trust Account · ••••6789","client":null,"General balance":"R 1 244,50","Total held in trust":"R 1 244,50","closed":false},{"label":"Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888","client":null,"General balance":"R 250 000,50","Total held in trust":"R 250 000,50","closed":false}]
+PASS [b4 api] API = psql :: [251245,251245,0,2,[["c7843be8-0462-498b-a649-3f413f81d1ea",1244.5,0],["d98a0750-920c-4e14-a406-cab63bbc7029",250000.5,0]]]
+PASS [b4 buttons] actions back :: ["Record Deposit","Record Payment","Fee Transfer"]
+PASS [b4 chooser] chooser back on the default :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+== 13b-chooser (46ede5a41; "main's classes" = the chooser's classes before the fix)
+PASS [a light 390 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+   {"end":"••••8888","inside":true,"onTop":true,"clipped":[false,false],"h":130,"w":308,"card":358,"pageScroll":false,"dark":false}
+PASS [a light 390 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: [true,true,true,[false,false],true,false,false]
+   height of the long label with the classes of main: 32
+   short {"end":"••••2222","inside":true,"onTop":true,"clipped":[false,false],"h":32,"w":196,"card":358,"pageScroll":false,"dark":false} main's classes {"h":32,"cut":false}
+PASS [a light 390 short] main does not cut it: same height 32, last four inside and on top :: [true,true,[false,false],true]
+PASS [a light 390 short is short] Obs B is whole on main too
+   seeded {"end":"••••6789","inside":true,"onTop":true,"clipped":[false,false],"h":50,"w":308,"card":358,"pageScroll":false,"dark":false} main's classes {"h":32,"cut":true}
+PASS [a light 390 seeded] main cuts it; here whole, last four inside and on top :: [true,true,[false,false],true]
+PASS [a light 1440 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+   {"end":"••••8888","inside":true,"onTop":true,"clipped":[false,false],"h":50,"w":1078,"card":1128,"pageScroll":false,"dark":false}
+PASS [a light 1440 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: [true,true,true,[false,false],true,false,false]
+   height of the long label with the classes of main: 32
+   short {"end":"••••2222","inside":true,"onTop":true,"clipped":[false,false],"h":32,"w":196,"card":1128,"pageScroll":false,"dark":false} main's classes {"h":32,"cut":false}
+PASS [a light 1440 short] main does not cut it: same height 32, last four inside and on top :: [true,true,[false,false],true]
+PASS [a light 1440 short is short] Obs B is whole on main too
+   seeded {"end":"••••6789","inside":true,"onTop":true,"clipped":[false,false],"h":32,"w":355,"card":1128,"pageScroll":false,"dark":false} main's classes {"h":32,"cut":false}
+PASS [a light 1440 seeded] main does not cut it: same height 32, last four inside and on top :: [true,true,[false,false],true]
+PASS [a dark 390 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+   {"end":"••••8888","inside":true,"onTop":true,"clipped":[false,false],"h":130,"w":308,"card":358,"pageScroll":false,"dark":true}
+PASS [a dark 390 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: [true,true,true,[false,false],true,false,true]
+   height of the long label with the classes of main: 32
+   short {"end":"••••2222","inside":true,"onTop":true,"clipped":[false,false],"h":32,"w":196,"card":358,"pageScroll":false,"dark":true} main's classes {"h":32,"cut":false}
+PASS [a dark 390 short] main does not cut it: same height 32, last four inside and on top :: [true,true,[false,false],true]
+PASS [a dark 390 short is short] Obs B is whole on main too
+   seeded {"end":"••••6789","inside":true,"onTop":true,"clipped":[false,false],"h":50,"w":308,"card":358,"pageScroll":false,"dark":true} main's classes {"h":32,"cut":true}
+PASS [a dark 390 seeded] main cuts it; here whole, last four inside and on top :: [true,true,[false,false],true]
+PASS [a dark 1440 label] chooser on L: the whole label :: Obs L WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW Attorneys Trust Account · ••••8888
+   {"end":"••••8888","inside":true,"onTop":true,"clipped":[false,false],"h":50,"w":1086,"card":1136,"pageScroll":false,"dark":true}
+PASS [a dark 1440 last4] last four inside the chooser, on top, not clipped, no sideways scroll, theme :: [true,true,true,[false,false],true,false,true]
+   height of the long label with the classes of main: 32
+   short {"end":"••••2222","inside":true,"onTop":true,"clipped":[false,false],"h":32,"w":196,"card":1136,"pageScroll":false,"dark":true} main's classes {"h":32,"cut":false}
+PASS [a dark 1440 short] main does not cut it: same height 32, last four inside and on top :: [true,true,[false,false],true]
+PASS [a dark 1440 short is short] Obs B is whole on main too
+   seeded {"end":"••••6789","inside":true,"onTop":true,"clipped":[false,false],"h":32,"w":355,"card":1136,"pageScroll":false,"dark":true} main's classes {"h":32,"cut":false}
+PASS [a dark 1440 seeded] main does not cut it: same height 32, last four inside and on top :: [true,true,[false,false],true]

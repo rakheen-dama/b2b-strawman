@@ -773,7 +773,7 @@
 | 678 | Trust Account Management — One Enforced Primary, Close Guard, Closed Accounts, Opened Date (E1) | Backend + Frontend (together) | — | XL | 678A (1 verify) | **Done** (PR #1914) |
 | 679 | Account In View — Switcher Foundation, Bank-Side Screens, Posting Dialogs, Investments (E2 + E3 dialogs) | Backend + Frontend | 678A | XL | 679A, 679B (1 verify) | **Done** (PR #1915, #1916) |
 | 680 | Firm-Wide Approvals — Awaiting Approval Page, Panel and Home Count (E3) | Backend + Frontend (together) | 679A | M | 680A (1 verify) | **Done** (PR #1917) |
-| 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | |
+| 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | 681A done (PR #1918) |
 | 682 | Reports and MCP Across Accounts (E5) | Backend + Frontend; Backend | 678A; 681A for 682B | M | 682A, 682B (2 verifies) | |
 | 683 | Trust Creditors, All Accounts — Monthly View and Stored Firm List (E6) | Backend + Frontend (together) | 678A, 679A | M | 683A, 683B (2 verifies) | |
 | 684 | QA Capstone — A Balanced Month With Two Accounts (E7) | e2e + QA / Docs | every slice merged | L | 684A (0 verifies; +1 per defect-fix PR) | |

@@ -149,3 +149,17 @@ Why each changed; no assertion about a figure, a note, a gate or a name was drop
 | `trust-wire-shapes` | four records |
 | `client-ledgers-actions` | the two new actions |
 | backend `MatterTrustBalanceEndpointTest`, `InvestmentClientLedgerReadSurfacesIntegrationTest`, `TrustWireContractTest` | additions only |
+
+## Final gates (orchestrator, head 46ede5a41, 2026-12-01)
+
+Replaces every "pending: orchestrator" above.
+
+| Gate | Result |
+|---|---|
+| BE-VERIFY (`./mvnw clean`, then `bash scripts/verify.sh -q`) | exit 0: 976 reports, **8556 `<testcase>`, 0 failures, 0 errors, 55 skipped** (680A 8533 + 15 + 8) |
+| FE-GATE (`rm -rf .next` first, node v20.11.1) | lint 0 errors / 74 warnings, typecheck 0, format:check 0, full vitest 589 files / 6334 passed / 2 skipped, build 0 |
+| E2E-LEGAL checkpoint (covers 680A), each suite on its own fresh stack from the branch, one run each, no retry | legal-lifecycle **105**, legal-depth-ii **40 + 4 skipped**, exit-month **16** and portal **34** (production portal on :3002), `test:e2e:navigation` **17** (29 sidebar items). All exit 0, at baseline |
+| OBS of the fix round | `obs/README.md`, "Fix round, observed on 46ede5a41": long-name chooser and recovery of the client tab PASS |
+| Reviews | delta: both APPROVE @46ede5a41 (0 Critical / High / Medium; 7 Low → `found.md` F-681A-21 … -23, texts corrected here) |
+| CodeRabbit | one round @28faffa00: 1 actionable, 1 nitpick, both fixed |
+| CI on the head | Frontend, qodana, Backend pass. Backend's first run ended before any check (the runner could not download Maven: `wget: Failed to fetch … apache-maven-3.9.12-bin.zip`); re-run |

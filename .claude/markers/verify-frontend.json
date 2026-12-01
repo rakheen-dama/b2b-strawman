@@ -1,7 +1,7 @@
 {
-  "commit": "2c20b04a1",
-  "command": "cd frontend && rm -rf .next && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build",
+  "commit": "46ede5a41",
+  "command": "rm -rf .next && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build",
   "exit": 0,
-  "ts": "2026-12-01T18:01:41Z",
-  "summary": "PR #1917 (680A): 584 files / 6245 passed / 2 skipped; lint 0 errors, typecheck, format:check, build 0"
+  "ts": "2026-12-01T21:08:21Z",
+  "summary": "PR #1918 (681A): lint 0 errors (74 warnings), typecheck, format:check, vitest 589 files / 6334 passed / 2 skipped, build 0 (node v20.11.1)"
 }

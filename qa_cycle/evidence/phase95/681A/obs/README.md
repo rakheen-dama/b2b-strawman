@@ -50,3 +50,14 @@ DEFERRED: hero tile "Couldn't load" (vitest); a `Closed` badge with money on a c
 02 duplicate fixture e-mail (→ 02b; 03's first run started without B's id) · 04 wrong tab locator (→ 04b) · 04b undeclared variable (→ 04c) · 04c `r1`, `p1` did not prove the revalidation ran (→ 04d, counted) · 05: gate text expected with a space (2), matter picker read while "Loading matters..." (2),
 `7 refused` was a 400 for my incomplete body (→ 06) and `6 client chooser` compares the options with themselves (the list is in the log) · 06 `10 matter tile`: non-breaking space (→ 07) · 08: first long-name client (extra, → F-4), axe on `Last transaction` (F-3), type-ahead faster than Radix (2; four "reading 'focus'" page errors, none at
 human speed, → 08b) · 09: every request counted twice (3, → 09b) · 10 `15 stopped client`: a tab click on the client page is a server navigation, the route error page is the same for any tab (→ 11) · 11 ended at a submit button outside the window (→ 11b, F-7).
+
+## Fix round, observed on 46ede5a41
+Same observer rules; fresh e2e stack built from the worktree at 46ede5a41 (after the navigation suite, which writes nothing). Scripts `13-fix-round.mjs`, `13b-chooser.mjs`; result lines at the end of `checks.txt`.
+
+| # | Check | Observed | Evidence | Result |
+|---|---|---|---|---|
+| F-2 | Chooser with a 100-character account name, 390 and 1440, light and dark | label wraps, `••••8888` whole inside the trigger and on top (hit test), nothing clipped, no sideways scroll; height 130 at 390, 50 at 1440 (32 and cut before the fix). Short label (`Obs B Trust · ••••2222`): 32, as with the classes before the fix, all four. The seeded 44-character label: 32 at 1440; at 390 it was cut before and now takes two lines (50) | 13b, 13-{light,dark}-{390,1440}-long, 13-light-*-short, 13-light-*-seeded | PASS |
+| F-6 | Client tab, backend really stopped, balances reloaded once, backend started, no focus, no reload | "Unable to load trust balance" 0.3 s after the reload; recovered by itself **21.1 s after the backend was healthy** (32.8 s after `docker start`, 45 s after the first failure); reads at 6.1, 11.2, 16.2, 26.2, 36.2, 51.2 s; no navigation, same document. 156 samples while failing: no quick action, no figure, no other text. After: R 251 245,00 = psql = API, with a R 10,00 deposit made after the tab was opened and before the stop; rows, actions, default account back | 13, 13-outage, 13-recovered | PASS |
+
+Script lines: 13: 22 of 28; 13b: 20 of 20. The 6 FAIL lines of 13 are the observer's, redone in 13b: the hit test ran while the page was still scrolling (4); the seeded label was taken for a short one, at 390 it is not (2).
+Note: SWR's wait between retries doubles, so after a long outage the tab may take minutes to recover by itself; a focus still reads at once.

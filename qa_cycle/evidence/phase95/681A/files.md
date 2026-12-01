@@ -12,7 +12,7 @@ Task file ≈ 38. Brief's recount: 8 backend main, 6 backend test, 7 (8) fronten
 
 The brief's "8 backend main" counts a "(none other)" row: the seven files are its list. Over 37 because of the vitest fixture helpers, which the seven card files share, and the split of the new card tests into three files.
 
-Both new frontend files are kept: the card would be about 550 lines without the rows; it is 467 with them.
+Both new frontend files are kept: the card would be about 550 lines without the rows; it is 467 with them (474 after the fix round).
 
 Not edited, checked: `TrustPostingService`, `TrustTransactionType` (`git diff origin/main --stat`: empty); `TrustLedgerQueryRepository` additions only (`git diff | grep '^-'`: none); `TrustBalanceZeroGate`, `TrustSnapshotReads`, `TrustAccountLabels`, `ClientLedgerService`, `TrustClosedMatterLockIntegrationTest`, `TrustMatterDebitGuardIntegrationTest`, `TrustBalanceZeroGateTest`, `ledger-totals-breakdown` and its test, the ten posting dialogs, `client-header-card.tsx`, `client-page-data.ts` (A-28), `client-ledger-page`, `client-ledgers-accounts`, `trust-client-ledgers`, `legal-wire-bodies` tests, `portal/**`, `qa/testplan/**`, `e2e/**`.
 

@@ -562,11 +562,13 @@ public ClientTrustBalances forClient(UUID clientId, LocalDate asAt, LocalDate ac
 }
 ```
 
-Totals are sums of the returned rows in Java, never a second query, so the headline can never disagree with its breakdown. `accountsHolding` counts rows with a non-zero `totalHeld` (the "across N accounts" figure). The endpoint's `activitySince` defaults to null (all history), so the Trust tab lists every account the client ever used; `asAt` defaults to today (SA calendar).
+Totals are sums of the returned rows in Java, never a second query, so the headline can never disagree with its breakdown. `accountsHolding` counts rows with a non-zero `totalHeld` (the "across N accounts" figure). The endpoint's `activitySince` defaults to null (all history), so the Trust tab lists every account the client ever used; `asAt` omitted is **undated** and echoed as `null` (681A, D-124: the ledger card, the matter balance and the closure gate are undated; "today" would hide a posted future-dated deposit); 681B passes a date. `activityCount` is not on the wire: `read(...)` returns `AccountActivity(AccountBalance, activityCount)` **unfiltered**, and `forClient` applies the inclusion rule (D-125).
 
 A parity test pins the transpose: for each row, `generalBalance` equals `ClientLedgerService.getClientLedger(client, account).balance()` and `investedBalance` equals its `investedBalance()`.
 
 #### 20.3.4.2 Matter Trust tab — `GET /api/matters/{matterId}/trust-balance` extended
+
+*(As built, 681A: `MatterTrustBalanceResponse(matterId, balance, currency, accounts)`, rows with `clientId` and `clientName` (D-123); the rows are named and ordered in Java (primary, opened date, id, client name); the snapshot is opened outside any transaction, so `matterBalance` is no longer `@Transactional` (D-128).)*
 
 The existing response (`MatterTrustBalanceResponse(projectId, balance, currency)`, `TrustAccountService.matterBalance`, `:164-173`, over `TrustLedgerQueryRepository.matterBalance`, `:603-610`) gains `accounts: List<MatterAccountBalance>` — one row per account × client on the matter, from:
 
@@ -632,6 +634,9 @@ Every producer of `AWAITING_APPROVAL` appears: payments, refunds, fee transfers 
 /** The accounts a client document prints (the §20.3.4.1 inclusion rule), in display order. */
 static List<UUID> statementAccounts(UUID clientId, LocalDate periodStart, LocalDate asAt,
                                     ClientTrustBalancesService balances) {
+  // 681A as built: read(...) returns List<AccountActivity>, unfiltered; use AccountActivity.included (general or
+  // invested non-zero, or an entry), not totalHeld. AccountBalance has the last four only: the label needs an overload
+  // in TrustAccountLabels (F-681A-18). A deposit and its reversal count as entries (F-681A-17).
   var rows = balances.read(clientId, asAt, periodStart).accounts();          // already inside the caller's snapshot
   var included = rows.stream().filter(r -> r.totalHeld().signum() != 0 || r.activityCount() > 0).toList();
   if (!included.isEmpty()) return ids(included);
@@ -825,7 +830,7 @@ The 409 ProblemDetail carries `code: "CLOSE_BLOCKED"` and the same `blockers` ar
 { "content": [
     { "transaction": { "id": "9b0e…", "transactionType": "PAYMENT", "transactionDate": "2026-11-27",
                        "amount": 18500.00, "reference": "PAY-0142", "description": "Transfer duty",
-                       "customerId": "c71…", "customerName": "Dlamini Holdings",
+                       "clientId": "c71…", "clientName": "Dlamini Holdings",
                        "projectId": "p55…", "projectName": "Erf 1182 Sandton transfer",
                        "recordedBy": "m12…", "recordedByName": "Bob Pillay", "status": "AWAITING_APPROVAL" },
       "account": { "id": "a42c…", "accountName": "Trust Account 2", "accountNumberLast4": "4821",
@@ -844,7 +849,7 @@ The 409 ProblemDetail carries `code: "CLOSE_BLOCKED"` and the same `blockers` ar
 
 ```json
 // GET /api/clients/c71…/trust-balances
-{ "clientId": "c71…", "asAt": "2026-11-29", "currency": "ZAR",
+{ "clientId": "c71…", "asAt": null, "currency": "ZAR",
   "accounts": [
     { "trustAccountId": "6f1d…", "accountName": "Mathebula & Partners Trust Account", "accountNumberLast4": "0937",
       "accountType": "GENERAL", "status": "ACTIVE", "isPrimary": true,
@@ -857,7 +862,7 @@ The 409 ProblemDetail carries `code: "CLOSE_BLOCKED"` and the same `blockers` ar
   "generalTotal": 49500.00, "investedTotal": 100000.00, "totalHeld": 149500.00, "accountsHolding": 2 }
 
 // GET /api/matters/p55…/trust-balance (additive)
-{ "projectId": "p55…", "balance": 7500.00, "currency": "ZAR",
+{ "matterId": "p55…", "balance": 7500.00, "currency": "ZAR",
   "accounts": [ { "trustAccountId": "a42c…", "accountName": "Trust Account 2", "accountNumberLast4": "4821",
                   "customerId": "c71…", "customerName": "Dlamini Holdings",
                   "generalBalance": 7500.00, "investedBalance": 0.00, "totalHeld": 7500.00 } ] }
@@ -966,7 +971,7 @@ sequenceDiagram
     Tab->>RA: fetchClientTrustBalances(clientId)
     RA->>API: GET /api/clients/{id}/trust-balances
     API-->>RA: 2 accounts, totalHeld R149 500.00 (one snapshot)
-    Tab-->>U: "Total held in trust R149 500.00 · across 2 accounts" + one row per account
+    Tab-->>U: "Total held in trust R149 500.00" + one row per account
     U->>Tab: Record Deposit
     Tab-->>U: Account chooser (2 eligible ACTIVE banking accounts): default = largest holding (Trust Account)
     U->>Tab: Choose "Trust Account 2 · ••••4821"
@@ -1437,7 +1442,7 @@ The audit event registry pin (the test that counts registered event types) moves
 | Home widget firm-wide approvals count | `VIEW_TRUST` (the widget already requires it) | RULED |
 | `GET /api/clients/{clientId}/trust-balances`, client hero tile, client Trust tab | `VIEW_TRUST` + module — same as the per-account ledger card (`ClientLedgerController.java:50-55`). **No client-level visibility check** exists for trust reads today; a `VIEW_TRUST` member who cannot see one of the client's matters still sees the client's total, as they already see the ledger card. Kept, flagged | RULED |
 | Matter Trust tab, `GET /api/matters/{id}/trust-balance` `accounts[]` | `VIEW_TRUST` + matter view access (ADR-346), no module 403 (unchanged: zero and no rows when off). **Stricter than the client read** because it inherits the matter endpoint's gate | RULED |
-| Trust tab quick-action account chooser | Rendered only with `MANAGE_TRUST` (as the quick actions are today) | RULED |
+| Trust tab quick-action account chooser | Rendered only with `MANAGE_TRUST` (as the quick actions are today). *As built (681A, D-132): the actions were gated by the page (`isAdmin` / `canManage`) only; actions and choosers now ask for both* | RULED |
 | Trust creditors, all accounts page and endpoint | `VIEW_TRUST` + module — same as per-account monthly lists | RULED |
 | Firm monthly lists (683B) | `VIEW_TRUST` + module | **RULED** — same gate as the per-account monthly lists and the all-accounts view; a frozen list is no more sensitive than its live view (FD-1 ruled yes, 2026-11-29) |
 | Reports incl. "All banking accounts" R&P and firm-level Section 35 pack | `VIEW_TRUST` + `FINANCIAL_VISIBILITY` (`ReportQuery.requiredCapability`, unchanged) | RULED |
@@ -1513,6 +1518,7 @@ One term per concept. The client's total in trust is **"Total held in trust"** =
 | DB default `is_primary = true` | **Changed** to false | Nobody (the service always sets it) |
 | Dashboard "first ACTIVE of any type" fallback | **Replaced** by the shared rule in 679A | A firm whose only ACTIVE accounts are INVESTMENT gets the empty state instead of an investment account's dashboard (no such firm exists) |
 | `TrustAccountRef(id, name, isPrimary)` | **Extended** (additive) | Nobody; wire pins re-recorded |
+| The totals breakdown (`LedgerTotalsBreakdown`) on the client's Trust tab | **Kept** when the client has exactly one account row; with two or more, "View ledger" leads to it (681A, D-136) | Nobody |
 | Eleven `isPrimary ?? [0]` copies, `hero-tiles.ts primaryAccount()`, `CreateTrustAccountDialog` `isPrimary: preset === undefined` | **Deleted** in 679A–681A; the scan test keeps them out | Nobody |
 | Reconciliation wizard's `<select data-testid="account-select">` | **Replaced** by the switcher in 679B; e2e selectors move to the switcher's test id | Playwright specs using `account-select` are updated in the same slice |
 | `fetchPendingApprovals(accountId)` frontend action (dashboard alert) | **Kept** (as built, 680A, D-110: read by Transactions; the dashboard tile reads the trust position and `fetchDashboardData` no longer calls it); the alert and home widget move to the firm-wide read | Nobody |

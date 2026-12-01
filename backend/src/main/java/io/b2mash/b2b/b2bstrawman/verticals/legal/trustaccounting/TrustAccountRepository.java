@@ -14,8 +14,6 @@ public interface TrustAccountRepository extends JpaRepository<TrustAccount, UUID
 
   List<TrustAccount> findByStatus(TrustAccountStatus status);
 
-  Optional<TrustAccount> findByAccountTypeAndPrimaryTrue(TrustAccountType accountType);
-
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT t FROM TrustAccount t WHERE t.id = :id")
   Optional<TrustAccount> findByIdForUpdate(@Param("id") UUID id);

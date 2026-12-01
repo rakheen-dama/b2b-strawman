@@ -25,10 +25,10 @@ import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture.Client;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementOfAccountContextBuilder;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustSnapshotReads;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityService;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -71,8 +71,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * an investment return, a deposit — runs on another thread and commits before the read goes on. The
  * posting moves money between two of the figures the document reads separately, so a document that
  * read the two on different snapshots disagrees with itself (the placement counted twice in {@code
- * total_held}; an account chosen as holding nothing). The invariants asserted hold on either side
- * of the posting; only a torn read breaks them.
+ * total_held}; an account read as holding nothing). The invariants asserted hold on either side of
+ * the posting; only a torn read breaks them.
  *
  * <p>The three document tests failed before FU-3 (qa_cycle/evidence/phase92-followups/FU-3/
  * red-run.txt). The two report tests passed before it too: every report already runs in one
@@ -108,7 +108,6 @@ class TrustSnapshotReadsIntegrationTest {
   @Autowired private CustomerContextBuilder customerContextBuilder;
   @Autowired private StatementOfAccountContextBuilder statementContextBuilder;
   @Autowired private TrustAccountRepository trustAccountRepository;
-  @Autowired private TrustTransactionRepository trustTransactionRepository;
   @Autowired private TrustSnapshotReads snapshotReads;
   @Autowired private EntityManager entityManager;
 
@@ -165,13 +164,6 @@ class TrustSnapshotReadsIntegrationTest {
             })
         .when(clientLedgerService)
         .getClientInvestedStatement(any(), any(), any(), any());
-    doAnswer(
-            inv -> {
-              fireIfArmed();
-              return inv.callRealMethod();
-            })
-        .when(clientLedgerService)
-        .getClientInvestedBalanceAsOfDate(any(), any(), any());
     // After the position is read, before the creditor lines are (TrustMonthlyListService.liveList)
     doAnswer(
             inv -> {
@@ -310,14 +302,15 @@ class TrustSnapshotReadsIntegrationTest {
   }
 
   /**
-   * 652D account choice (F-652D-CR1): the client's money on A is all invested; A and B both hold
-   * money for it, so the statement prints A (the first id, neither is the primary). An investment
-   * return committing between A's general and invested read must not make A look empty — the choice
-   * would then fall to B. The context is built inside a writing transaction, as generation runs.
+   * 681B (was the 652D account choice, F-652D-CR1): the client's money on A is all invested and B
+   * holds R1 000, so both are printed. An investment return committing between A's general and
+   * invested read must not make A look empty: whichever side of the return the statement is on, A
+   * holds R30 000 and the total is R31 000. The context is built inside a writing transaction, as
+   * generation runs.
    */
   @Test
   @SuppressWarnings("unchecked")
-  void clientTrustStatement_investmentReturnedDuringTheAccountChoice_choosesTheAccountHoldingIt()
+  void clientTrustStatement_investmentReturnedMidDocument_bothAccountsAndOneTotal()
       throws Exception {
     var accounts =
         List.of(books.freshAccount(false), books.freshAccount(false)).stream()
@@ -326,7 +319,7 @@ class TrustSnapshotReadsIntegrationTest {
     UUID a = accounts.get(0);
     UUID b = accounts.get(1);
     UUID investmentAccount = books.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
-    Client client = books.newClient("account choice");
+    Client client = books.newClient("two accounts");
     books.deposit(a, client, "30000.00");
     var placed = books.requestPlacement(a, investmentAccount, client, "30000.00");
     books.approvePlacement(
@@ -337,15 +330,13 @@ class TrustSnapshotReadsIntegrationTest {
         placed.depositTransactionId(),
         approverId);
     books.deposit(b, client, "1000.00");
-    assertThat(
-            inTenant(
-                () ->
-                    trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(
-                        client.id())))
-        .as("candidates in id order: A first")
-        .containsExactly(a, b);
-    String aName =
-        inTenant(() -> trustAccountRepository.findById(a).orElseThrow().getAccountName());
+    var labels =
+        inTenant(
+            () ->
+                accounts.stream()
+                    .map(id -> trustAccountRepository.findById(id).orElseThrow())
+                    .map(TrustAccountLabels::label)
+                    .toList());
 
     armAt(
         anywhere(),
@@ -366,9 +357,17 @@ class TrustSnapshotReadsIntegrationTest {
 
     assertFired();
     var trust = (Map<String, Object>) context.get("trust");
-    assertThat(trust.get("account_name"))
+    var rows = (List<Map<String, Object>>) trust.get("accounts");
+    assertThat(rows).extracting(row -> row.get("account_label")).isEqualTo(labels);
+    assertThat(amount(rows.get(0).get("total_held")))
         .as("A holds R30 000 for the client before and after the return")
-        .isEqualTo(aName);
+        .isEqualByComparingTo("30000.00");
+    assertThat(amount(rows.get(1).get("total_held"))).isEqualByComparingTo("1000.00");
+    assertThat(amount(trust.get("total_held"))).isEqualByComparingTo("31000.00");
+    if (trust.containsKey("invested")) {
+      var invested = (Map<String, Object>) trust.get("invested");
+      assertThat(amount(invested.get("total_held"))).isEqualByComparingTo("31000.00");
+    }
   }
 
   // --- reports -----------------------------------------------------------------------------

@@ -553,6 +553,11 @@ class MultiAccountStatementIntegrationTest {
     assertSingle(onBeta);
     assertThat(amount(onBeta, "closing_balance")).isEqualByComparingTo("0");
     assertThat(rows(onBeta, "deposits")).isEmpty();
+    assertThat(pickedAccounts(lastOnBeta, "2026-04-01", "2026-04-30")).containsExactly(beta);
+    assertThat(pickedAccounts(lastOnAlpha, "2026-04-01", "2026-04-30")).containsExactly(alpha);
+    // as at 2026-02-05 the later entries do not exist yet
+    assertThat(pickedAccounts(lastOnBeta, "2026-02-01", "2026-02-05")).containsExactly(alpha);
+    assertThat(pickedAccounts(lastOnAlpha, "2026-02-01", "2026-02-05")).containsExactly(beta);
   }
 
   @Test
@@ -562,6 +567,9 @@ class MultiAccountStatementIntegrationTest {
     assertSingle(trust);
     assertThat(amount(trust, "opening_balance")).isEqualByComparingTo("0");
     assertThat(amount(trust, "closing_balance")).isEqualByComparingTo("0");
+    // a tie: the greatest id, as text
+    assertThat(pickedAccounts(lastOnBeta, "2025-12-01", "2025-12-31"))
+        .containsExactly(alpha.toString().compareTo(beta.toString()) > 0 ? alpha : beta);
   }
 
   // --- 8. R-7: an old closed account ----------------------------------------------------------
@@ -849,6 +857,18 @@ class MultiAccountStatementIntegrationTest {
   private Map<String, Object> cts(Client client) {
     return inTenant(TRUST_READER, () -> clientTrustStatementContext.buildFor(client.id()))
         .orElseThrow();
+  }
+
+  /** The accounts a Statement of Account prints: the rule both builders call. */
+  private List<UUID> pickedAccounts(Client client, String start, String end) {
+    return inTenant(
+        TRUST_READER,
+        () ->
+            ClientTrustStatementContext.statementAccounts(
+                    client.id(), date(start), date(end), balances)
+                .stream()
+                .map(account -> account.trustAccountId())
+                .toList());
   }
 
   private String soaHtml(Client client, String start, String end) throws Exception {

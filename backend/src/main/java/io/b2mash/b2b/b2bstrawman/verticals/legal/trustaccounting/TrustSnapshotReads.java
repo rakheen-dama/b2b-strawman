@@ -10,14 +10,14 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Runs one client document's trust reads on one database snapshot (Phase 92 FU-3; founder ruling
  * R-1, option a): a new transaction ({@code REQUIRES_NEW}), read-only, at {@code REPEATABLE_READ}.
  *
- * <p>Why a new transaction: a document reads the client's general balance, its section 86(4)
- * invested balance and (with several accounts) the balances that choose the account in separate
- * statements, inside the generate transaction, which writes the generated document and runs at READ
- * COMMITTED. An isolation on an inner {@code @Transactional} method is ignored there (it joins),
- * and the writing transaction's own isolation stays as it is (option b, rejected). A posting
- * committed between two of those statements — a placement approved, an investment returned — then
- * tore the stored document: the placement counted in both balances, or an account chosen as holding
- * nothing (648F R-1, 652D F-652D-CR1).
+ * <p>Why a new transaction: a document reads which accounts it prints and, on each, the client's
+ * general balance and its section 86(4) invested balance in separate statements, inside the
+ * generate transaction, which writes the generated document and runs at READ COMMITTED. An
+ * isolation on an inner {@code @Transactional} method is ignored there (it joins), and the writing
+ * transaction's own isolation stays as it is (option b, rejected). A posting committed between two
+ * of those statements — a placement approved, an investment returned — then tore the stored
+ * document: the placement counted in both balances, or an account read as holding nothing (648F
+ * R-1, 652D F-652D-CR1).
  *
  * <p>Contract for callers:
  *

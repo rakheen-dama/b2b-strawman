@@ -17,7 +17,6 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestTrustInvestmentAccountHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustMatterHelper;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementOfAccountContextBuilder;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -43,10 +42,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 648A review cycle 4 (High): an approved section 86(4) placement posts its receive leg ({@code
  * INV_RECEIVE}) on the investment account with the client's id, on the client's <i>investment</i>
  * ledger. The two client-visible statements — the Statement of Account trust block and the Client
- * Trust Statement — pick the client's trust account from the accounts the client has activity on,
- * then read that account's <i>client</i> ledger. If the investment account counts as "activity",
- * then with a second candidate the builders fall back to the primary GENERAL account (not this
- * client's here) and then to the lowest id — and print the investment account with R0 and no lines.
+ * Trust Statement — print the accounts the balances read gives (681B, ADR-407), each from its
+ * <i>client</i> ledger and the investments placed from it. If the investment account came back as
+ * an account of the client, the documents would print it as a second account with R0 and no lines.
  *
  * <p>Setup that turns the coin flip into a guaranteed failure: a primary GENERAL account the
  * investor never uses, the investor's money on a non-primary GENERAL account {@code G}, and an
@@ -77,7 +75,7 @@ class InvestmentStatementAccountSelectionIntegrationTest {
   @Autowired private ProjectRepository projectRepository;
   @Autowired private TenantProvisioningService provisioningService;
   @Autowired private TransactionTemplate transactionTemplate;
-  @Autowired private TrustTransactionRepository trustTransactionRepository;
+  @Autowired private ClientTrustBalancesService clientTrustBalancesService;
   @Autowired private StatementOfAccountContextBuilder statementContextBuilder;
   @Autowired private ClientTrustStatementContext clientTrustStatementContext;
   @Autowired private Clock clock;
@@ -151,8 +149,9 @@ class InvestmentStatementAccountSelectionIntegrationTest {
   @Test
   void accountCandidates_areTheClientLedgerAccountsOnly_notTheInvestmentAccount() {
     List<UUID> candidates =
-        inTenant(
-            () -> trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(investor));
+        inTenant(() -> clientTrustBalancesService.read(investor, today, LocalDate.EPOCH)).stream()
+            .map(row -> row.balance().trustAccountId())
+            .toList();
 
     assertThat(candidates)
         .as(

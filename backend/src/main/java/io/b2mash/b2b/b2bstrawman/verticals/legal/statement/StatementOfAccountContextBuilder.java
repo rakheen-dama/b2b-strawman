@@ -19,12 +19,12 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.disbursement.dto.DisbursementSt
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.dto.FeeLineDto;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.dto.StatementSummary;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.statement.dto.TrustTxDto;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustDataVisibility;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustSnapshotReads;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustStatementContext;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustStatementContext.AccountSection;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionTypeLabels;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -37,8 +37,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
@@ -57,8 +55,6 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Component
 public class StatementOfAccountContextBuilder {
-
-  private static final Logger log = LoggerFactory.getLogger(StatementOfAccountContextBuilder.class);
 
   private static final BigDecimal MINUTES_PER_HOUR = new BigDecimal("60");
   private static final DateTimeFormatter REFERENCE_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -84,6 +80,13 @@ public class StatementOfAccountContextBuilder {
           Map.entry("disbursements.total", "currency"),
           Map.entry("trust.opening_balance", "currency"),
           Map.entry("trust.closing_balance", "currency"),
+          // 681B (ADR-407): only for a client with more than one account to print
+          Map.entry("trust.account_count", "number"),
+          Map.entry("trust.total_held", "currency"),
+          Map.entry("trust.accounts.opening_balance", "currency"),
+          Map.entry("trust.accounts.closing_balance", "currency"),
+          Map.entry("trust.accounts.invested_balance", "currency"),
+          Map.entry("trust.accounts.total_held", "currency"),
           // 648F: the "Section 86(4) investment" block (ClientTrustStatementContext.investedBlock)
           Map.entry("trust.invested.opening_balance", "currency"),
           Map.entry("trust.invested.capital_placed", "currency"),
@@ -112,14 +115,13 @@ public class StatementOfAccountContextBuilder {
   private final TimeEntryRepository timeEntryRepository;
   private final DisbursementService disbursementService;
   private final ClientLedgerService clientLedgerService;
-  private final TrustAccountRepository trustAccountRepository;
+  private final ClientTrustBalancesService clientTrustBalancesService;
   private final MatterFeeNoteTotals feeNoteTotals;
   private final MemberNameResolver memberNameResolver;
   private final TemplateContextHelper templateContextHelper;
   private final TrustDataVisibility trustDataVisibility;
   private final ObjectMapper objectMapper;
   private final TaxRateRepository taxRateRepository;
-  private final TrustTransactionRepository trustTransactionRepository;
   private final TrustSnapshotReads snapshotReads;
   private final Clock clock;
 
@@ -129,14 +131,13 @@ public class StatementOfAccountContextBuilder {
       TimeEntryRepository timeEntryRepository,
       DisbursementService disbursementService,
       ClientLedgerService clientLedgerService,
-      TrustAccountRepository trustAccountRepository,
+      ClientTrustBalancesService clientTrustBalancesService,
       MatterFeeNoteTotals feeNoteTotals,
       MemberNameResolver memberNameResolver,
       TemplateContextHelper templateContextHelper,
       TrustDataVisibility trustDataVisibility,
       ObjectMapper objectMapper,
       TaxRateRepository taxRateRepository,
-      TrustTransactionRepository trustTransactionRepository,
       TrustSnapshotReads snapshotReads,
       Clock clock) {
     this.projectRepository = projectRepository;
@@ -144,14 +145,13 @@ public class StatementOfAccountContextBuilder {
     this.timeEntryRepository = timeEntryRepository;
     this.disbursementService = disbursementService;
     this.clientLedgerService = clientLedgerService;
-    this.trustAccountRepository = trustAccountRepository;
+    this.clientTrustBalancesService = clientTrustBalancesService;
     this.feeNoteTotals = feeNoteTotals;
     this.memberNameResolver = memberNameResolver;
     this.templateContextHelper = templateContextHelper;
     this.trustDataVisibility = trustDataVisibility;
     this.objectMapper = objectMapper;
     this.taxRateRepository = taxRateRepository;
-    this.trustTransactionRepository = trustTransactionRepository;
     this.snapshotReads = snapshotReads;
     this.clock = clock;
   }
@@ -204,15 +204,16 @@ public class StatementOfAccountContextBuilder {
         Map.of("entries", toMapList(agg.disbursementLines()), "total", agg.disbursementsTotal()));
 
     var trust = new LinkedHashMap<String, Object>();
-    trust.put("opening_balance", agg.trust().openingBalance);
-    trust.put("deposits", toMapList(agg.trust().deposits));
-    trust.put("payments", toMapList(agg.trust().payments));
-    trust.put("closing_balance", agg.trust().closingBalance);
+    trust.put("opening_balance", agg.trust().openingBalance());
+    trust.put("deposits", toTrustRows(agg.trust().deposits));
+    trust.put("payments", toTrustRows(agg.trust().payments));
+    trust.put("closing_balance", agg.trust().closingBalance());
     trust.put("status", agg.trust().withheld ? "withheld" : "available");
+    // 681B: the accounts table and its total, only for a client with several accounts to print
+    trust.putAll(ClientTrustStatementContext.multiAccountKeys(agg.trust().sections));
     // 648F: the section 86(4) investment block, only for a client with something to print
-    if (agg.trust().invested != null) {
-      trust.put("invested", agg.trust().invested);
-    }
+    ClientTrustStatementContext.investedBlock(agg.trust().sections)
+        .ifPresent(invested -> trust.put("invested", invested));
     context.put("trust", trust);
 
     var summary = toSummaryMap(agg.summary());
@@ -266,6 +267,17 @@ public class StatementOfAccountContextBuilder {
   private List<Map<String, Object>> toMapList(List<?> typedRows) {
     if (typedRows == null || typedRows.isEmpty()) return List.of();
     return objectMapper.convertValue(typedRows, new TypeReference<List<Map<String, Object>>>() {});
+  }
+
+  /** The trust movements as {@link #toMapList} rows; a labelled one also names its account. */
+  private List<Map<String, Object>> toTrustRows(List<TrustLine> lines) {
+    var rows = toMapList(lines.stream().map(TrustLine::tx).toList());
+    for (int i = 0; i < rows.size(); i++) {
+      if (lines.get(i).accountLabel() != null) {
+        rows.get(i).put(ClientTrustStatementContext.ACCOUNT_LABEL, lines.get(i).accountLabel());
+      }
+    }
+    return rows;
   }
 
   /**
@@ -332,7 +344,7 @@ public class StatementOfAccountContextBuilder {
             previousBalance,
             paymentsReceived,
             closingBalance,
-            trust.closingBalance);
+            trust.closingBalance());
     if (trust.withheld && trustDataVisibility.withheldFromCurrentMember()) {
       // CodeRabbit #5: the firm keeps trust money but this member may not see it, so nothing was
       // read — record the figure as withheld, not as a zero the Statements table would show
@@ -541,8 +553,8 @@ public class StatementOfAccountContextBuilder {
     if (!trustDataVisibility.visibleToCurrentMember()) {
       return TrustBlock.withheldBlock();
     }
-    // FU-3 (R-1): the account choice, the ledger statement and the invested block on one snapshot
-    // — a placement or return committing mid-build cannot be counted twice, or empty the account
+    // FU-3 (R-1): which accounts print, their ledger statements and invested blocks on one snapshot
+    // — a placement or return committing mid-build cannot be counted twice, or empty an account
     UUID customerId = customer.getId();
     return snapshotReads.read(
         () -> readTrustBlock(customerId, periodStart, periodEnd, withInvested));
@@ -551,92 +563,66 @@ public class StatementOfAccountContextBuilder {
   /** The trust section's reads and values; runs inside {@link TrustSnapshotReads}. */
   private TrustBlock readTrustBlock(
       UUID customerId, LocalDate periodStart, LocalDate periodEnd, boolean withInvested) {
-    // GAP-L-94: prefer the trust account(s) where THIS customer actually has activity. The
-    // previous resolver (`findByAccountTypeAndPrimaryTrue(GENERAL)`) returned a tenant-wide
-    // primary account and silently short-circuited the SoA when the customer's deposits
-    // happened to live on a different account (multi-account tenants, or a tenant where the
-    // primary GENERAL flag was not set). Section 86 / LPC compliance breaks if the SoA's
-    // Trust Activity section is empty for a customer with active funds.
-    //
-    // 652D (D-1/D-2): with several such accounts, print the one holding the customer's money
-    // (general plus section 86(4) invested) as at periodEnd — a closed primary GENERAL holds
-    // nothing after its close and must not hide the money on its replacement — tie-broken by the
-    // primary GENERAL, else the first id. A sole account is used as-is. The rule lives in
-    // ClientTrustStatementContext.statementAccountId,
-    // shared with the Client Trust Statement. Logging is intentional: a customer with activity on
-    // several trust accounts is an unusual operational shape worth surfacing.
-    List<UUID> customerTrustAccountIds =
-        trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId);
-    var selected =
-        ClientTrustStatementContext.statementAccountId(
-            customerId,
-            customerTrustAccountIds,
-            periodEnd,
-            clientLedgerService,
-            trustAccountRepository);
-    if (selected.isEmpty()) {
-      return TrustBlock.empty();
-    }
-    UUID trustAccountId = selected.get();
-    if (customerTrustAccountIds.size() > 1) {
-      log.warn(
-          "Customer {} has activity on {} trust accounts; using {} for SoA Trust Activity section",
-          customerId,
-          customerTrustAccountIds.size(),
-          trustAccountId);
-    }
-    // LZKC-030: take BOTH balances from the ledger statement itself — it computes its opening
-    // as of periodStart.minusDays(1) and its closing as opening + itemised lines, so
-    // opening/deposits/payments/closing are self-reconciling by construction. Recomputing them
-    // via getClientBalanceAsOfDate(periodStart) double-counted period-start-day transactions:
-    // that query is date-INCLUSIVE (`transactionDate <= :asOfDate`), so a deposit dated ON the
-    // period start appeared in the opening balance AND in the itemised Deposits table, breaking
-    // the Section 86 statement's self-reconciliation. Both balances are non-null (the underlying
-    // query COALESCEs to 0).
-    var statement =
-        clientLedgerService.getClientLedgerStatement(
-            customerId, trustAccountId, periodStart, periodEnd);
-    BigDecimal opening = statement.openingBalance();
-    BigDecimal closing = statement.closingBalance();
-    var deposits = new ArrayList<TrustTxDto>();
-    var payments = new ArrayList<TrustTxDto>();
-    for (var line : statement.transactions()) {
-      var dto =
-          new TrustTxDto(
-              line.transactionId(),
-              line.transactionDate(),
-              line.transactionType(),
-              TrustTransactionTypeLabels.label(line.transactionType()),
-              line.amount(),
-              line.reference(),
-              // A REVERSAL line prints "Reversal — <reference>", never the firm's reason
-              TrustTransactionTypeLabels.clientDescription(
-                  line.transactionType(), line.description(), line.reference()));
-      // Deposits or payments by the line's own posted effect on the client ledger (Phase 92,
-      // ADR-378) — the same figure the opening/closing balances sum, so the itemised tables always
-      // reconcile with them. No type-name table to keep in step.
-      int sign = line.ledgerEffect() != null ? line.ledgerEffect().signum() : 0;
-      if (sign > 0) {
-        deposits.add(dto);
-      } else if (sign < 0) {
-        payments.add(dto);
+    // GAP-L-94 / ADR-407: the account(s) where THIS customer holds money as at periodEnd or has an
+    // entry in the period — never a firm-wide primary account. Section 86 / LPC compliance breaks
+    // if the SoA's Trust Activity section is empty for a customer with active funds. The rule lives
+    // in ClientTrustStatementContext.statementAccounts, shared with the Client Trust Statement.
+    var accounts =
+        ClientTrustStatementContext.statementAccounts(
+            customerId, periodStart, periodEnd, clientTrustBalancesService);
+    boolean several = accounts.size() > 1;
+    var sections = new ArrayList<AccountSection>();
+    var deposits = new ArrayList<TrustLine>();
+    var payments = new ArrayList<TrustLine>();
+    for (var account : accounts) {
+      // LZKC-030: take BOTH balances from the ledger statement itself — it computes its opening
+      // as of periodStart.minusDays(1) and its closing as opening + itemised lines, so
+      // opening/deposits/payments/closing are self-reconciling by construction. Recomputing them
+      // via getClientBalanceAsOfDate(periodStart) double-counted period-start-day transactions:
+      // that query is date-INCLUSIVE (`transactionDate <= :asOfDate`), so a deposit dated ON the
+      // period start appeared in the opening balance AND in the itemised Deposits table, breaking
+      // the Section 86 statement's self-reconciliation. Both balances are non-null (the underlying
+      // query COALESCEs to 0).
+      var statement =
+          clientLedgerService.getClientLedgerStatement(
+              customerId, account.trustAccountId(), periodStart, periodEnd);
+      // 648F (§16.6.4, R-B): the client's section 86(4) investments placed from this account — the
+      // same per-client scope as the trust block above — opening as at periodStart − 1, closing as
+      // at periodEnd; interest only from INV_INTEREST
+      var invested =
+          withInvested
+              ? clientLedgerService.getClientInvestedStatement(
+                  customerId, account.trustAccountId(), periodStart, periodEnd)
+              : ClientLedgerService.InvestedStatement.NONE;
+      var section =
+          new AccountSection(
+              account, statement.openingBalance(), statement.closingBalance(), invested);
+      sections.add(section);
+      String accountLabel = several ? section.label() : null;
+      for (var line : statement.transactions()) {
+        var dto =
+            new TrustTxDto(
+                line.transactionId(),
+                line.transactionDate(),
+                line.transactionType(),
+                TrustTransactionTypeLabels.label(line.transactionType()),
+                line.amount(),
+                line.reference(),
+                // A REVERSAL line prints "Reversal — <reference>", never the firm's reason
+                TrustTransactionTypeLabels.clientDescription(
+                    line.transactionType(), line.description(), line.reference()));
+        // Deposits or payments by the line's own posted effect on the client ledger (Phase 92,
+        // ADR-378) — the same figure the opening/closing balances sum, so the itemised tables
+        // always reconcile with them. No type-name table to keep in step.
+        int sign = line.ledgerEffect() != null ? line.ledgerEffect().signum() : 0;
+        if (sign > 0) {
+          deposits.add(new TrustLine(accountLabel, dto));
+        } else if (sign < 0) {
+          payments.add(new TrustLine(accountLabel, dto));
+        }
       }
     }
-    // 648F (§16.6.4, R-B): the client's section 86(4) investments placed from this account — the
-    // same per-client scope as the trust block above — opening as at periodStart − 1, closing as
-    // at periodEnd; interest only from INV_INTEREST
-    var invested =
-        withInvested
-            ? clientLedgerService.getClientInvestedStatement(
-                customerId, trustAccountId, periodStart, periodEnd)
-            : ClientLedgerService.InvestedStatement.NONE;
-    return new TrustBlock(
-        opening,
-        deposits,
-        payments,
-        closing,
-        false,
-        invested.isEmpty() ? null : ClientTrustStatementContext.investedBlock(invested, closing));
+    return new TrustBlock(sections, deposits, payments, false);
   }
 
   private LinkedHashMap<String, Object> toSummaryMap(StatementSummary s) {
@@ -651,34 +637,35 @@ public class StatementOfAccountContextBuilder {
     return map;
   }
 
+  /** A trust movement; {@code accountLabel} only when the statement prints several accounts. */
+  private record TrustLine(String accountLabel, TrustTxDto tx) {}
+
   /**
-   * The trust section; {@code invested} is the "Section 86(4) investment" block (648F), null when
-   * there is nothing to print or the trust money is withheld.
+   * The trust section: the accounts it prints, in order (none: no trust activity, or withheld), and
+   * their movements by account, then date. The balances are the sums of the accounts'.
    */
   private record TrustBlock(
-      BigDecimal openingBalance,
-      List<TrustTxDto> deposits,
-      List<TrustTxDto> payments,
-      BigDecimal closingBalance,
-      boolean withheld,
-      Map<String, Object> invested) {
+      List<AccountSection> sections,
+      List<TrustLine> deposits,
+      List<TrustLine> payments,
+      boolean withheld) {
 
-    TrustBlock(
-        BigDecimal openingBalance,
-        List<TrustTxDto> deposits,
-        List<TrustTxDto> payments,
-        BigDecimal closingBalance) {
-      this(openingBalance, deposits, payments, closingBalance, false, null);
+    BigDecimal openingBalance() {
+      return ClientTrustStatementContext.total(sections, AccountSection::opening);
+    }
+
+    BigDecimal closingBalance() {
+      return ClientTrustStatementContext.total(sections, AccountSection::closing);
     }
 
     /** No trust activity to show (no client, no account): zero, and the section still prints. */
     static TrustBlock empty() {
-      return new TrustBlock(BigDecimal.ZERO, List.of(), List.of(), BigDecimal.ZERO);
+      return new TrustBlock(List.of(), List.of(), List.of(), false);
     }
 
     /** The member may not see trust money: no lines, no amounts, the section is not printed. */
     static TrustBlock withheldBlock() {
-      return new TrustBlock(BigDecimal.ZERO, List.of(), List.of(), BigDecimal.ZERO, true, null);
+      return new TrustBlock(List.of(), List.of(), List.of(), true);
     }
   }
 }

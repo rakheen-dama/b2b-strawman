@@ -1,6 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.dashboard;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -18,6 +19,7 @@ import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsService;
 import io.b2mash.b2b.b2bstrawman.testutil.TestEntityHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
+import io.b2mash.b2b.b2bstrawman.testutil.TestTrustFirm;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustMatterHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import java.math.BigDecimal;
@@ -40,6 +42,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -538,7 +542,26 @@ class TrustBalanceTrendIntegrationTest {
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.title").value("No trust account"))
-        .andExpect(jsonPath("$.detail").value("No trust account has been configured"));
+        .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
+  }
+
+  /**
+   * The account list and its default are two reads: without one snapshot, a primary change between
+   * them leaves no row with {@code isDefault} (a false 404). No interleaving to drive from a test.
+   */
+  @Test
+  void bothTrustReads_readOneSnapshot_readOnlyRepeatableRead() throws Exception {
+    for (var method :
+        List.of(
+            DashboardService.class.getMethod("getTrustPosition", UUID.class),
+            DashboardService.class.getMethod("getTrustBalanceTrend", UUID.class, int.class))) {
+      var tx = method.getAnnotation(Transactional.class);
+      assertThat(tx).as(method.getName()).isNotNull();
+      assertThat(tx.readOnly()).as("%s readOnly", method.getName()).isTrue();
+      assertThat(tx.isolation())
+          .as("%s isolation", method.getName())
+          .isEqualTo(Isolation.REPEATABLE_READ);
+    }
   }
 
   @Test
@@ -564,10 +587,83 @@ class TrustBalanceTrendIntegrationTest {
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.title").value("No trust account"))
-        .andExpect(jsonPath("$.detail").value("No trust account has been configured"));
+        .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
+  }
+
+  // --- 679A: one default, shared with trust-position (ADR-405) ---
+
+  @Test
+  void aSection86Primary_isTheDefaultAccount_andTheRefsNameTheAccounts() throws Exception {
+    var firm = firm("org_dtt_s86");
+    firm.account("Earlier general", "GENERAL", false, "2025-01-01");
+    var primary = firm.account("Section 86", "SECTION_86", true, "2025-06-01");
+    firm.account("Investment", "INVESTMENT", null);
+    mockMvc
+        .perform(get(URL).with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(primary.toString()))
+        .andExpect(
+            jsonPath("$.accounts[?(@.isDefault == true)].id").value(contains(primary.toString())))
+        .andExpect(
+            jsonPath("$.accounts[*].accountType")
+                .value(contains("SECTION_86", "GENERAL", "INVESTMENT")))
+        .andExpect(jsonPath("$.accounts[*].status").value(contains("ACTIVE", "ACTIVE", "ACTIVE")))
+        .andExpect(
+            jsonPath("$.accounts[*].accountNumberLast4").value(contains("4821", "4821", "4821")))
+        .andExpect(jsonPath("$.accounts[*].accountNumber").isEmpty());
+  }
+
+  @Test
+  void aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount() throws Exception {
+    var firm = firm("org_dtt_invonly");
+    var investment = firm.account("Investment", "INVESTMENT", null);
+    mockMvc
+        .perform(get(URL).with(firm.owner()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("No trust account"))
+        .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
+    // Asked for by id it is served
+    mockMvc
+        .perform(get(URL).param("accountId", investment.toString()).with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(investment.toString()));
+  }
+
+  @Test
+  void anExplicitClosedAccount_isServed() throws Exception {
+    var firm = firm("org_dtt_closed");
+    firm.account("Open", "GENERAL", true);
+    var closed = firm.account("Closed", "GENERAL", false);
+    firm.close(closed).andExpect(status().isOk());
+    mockMvc
+        .perform(get(URL).param("accountId", closed.toString()).with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(closed.toString()))
+        .andExpect(jsonPath("$.accounts[*].accountName").value(contains("Open")));
+  }
+
+  /** HB-11: another tenant's account is 404, never data. */
+  @Test
+  void anotherFirmsAccount_isNotFound() throws Exception {
+    var mine = firm("org_dtt_iso_a");
+    var theirs = firm("org_dtt_iso_b");
+    mine.account("Mine", "GENERAL", true);
+    var foreign = theirs.account("Theirs", "GENERAL", true);
+    mockMvc
+        .perform(get(URL).param("accountId", foreign.toString()).with(mine.owner()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("TrustAccount not found"))
+        .andExpect(jsonPath("$.detail").value("No trustaccount found with id " + foreign));
   }
 
   // --- helpers ---
+
+  /** A firm of its own: "the default" is one per firm (679A). */
+  private TestTrustFirm firm(String orgId) throws Exception {
+    return TestTrustFirm.provision(mockMvc, provisioningService, trustBooksFixture, orgId);
+  }
 
   private void close(JwtRequestPostProcessor jwt, String accountId) throws Exception {
     mockMvc

@@ -1,0 +1,22 @@
+== a1 B, then A by the sidebar link (client navigation), dialog on A, browser Back
+PASS [a1] sidebar: no document load, A in view :: [0,"http://localhost:3001/org/e2e-test-org/trust-accounting/investments","Mathebula & Partners Trust Account · ••••6789"]
+PASS [a2] Back to B: no document load, dialog closed, URL and chip B :: [0,"http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222",0,0]
+  body pointer-events, overlays, aria-hidden leftovers: ["",0,0]
+PASS [a3] the page is usable: no scroll lock, overlay or aria-hidden left :: ["",0,0]
+PASS [a4] the dialog on B is a new form :: 
+PASS [a5] DB: the row is funded from B; the abandoned form posted nothing :: ["8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","0"]
+PASS [a6] still on B :: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222"]
+== a7 forward to A: dialog stays closed; place on A
+PASS [a7] A, no dialog :: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments","Mathebula & Partners Trust Account · ••••6789",0]
+PASS [a8] DB: A :: 054f0813-df20-443a-bdbf-9caad67ccbfb
+== a9 All, then A by the sidebar; the dialog on A; Back to All
+PASS [a9] All, dialog closed, menu Place, no leftovers :: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all","All banking accounts",0,1,["",0,0]]
+== a10 All: dialog opened on B from the menu; forward to A
+PASS [a10] A, dialog closed, no leftovers :: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments","Mathebula & Partners Trust Account · ••••6789",0,["",0,0]]
+== a11 a placement on A already sent (answer delayed 4 s), then Back to B
+  1.5 s after Back: ["http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf",0,"Obs B Trust · ••••2222"]
+PASS [a11] after the answer: B in view, dialog closed, row funded from A once :: [1,"http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222",0,"054f0813-df20-443a-bdbf-9caad67ccbfb",["",0,0]]
+PASS [a12] B's list does not show A's row :: 0
+PASS [a13] then Place on B: row on B :: 8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+PASS [a-console] console :: []
+TOTAL 14/14

@@ -1,6 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.dashboard;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -19,6 +20,7 @@ import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsService;
 import io.b2mash.b2b.b2bstrawman.testutil.TestEntityHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
+import io.b2mash.b2b.b2bstrawman.testutil.TestTrustFirm;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustMatterHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import java.math.BigDecimal;
@@ -264,6 +266,17 @@ class TrustPositionIntegrationTest {
             JsonPath.<List<Object>>read(
                 body, "$.accounts[?(@.id == '%s')].isPrimary".formatted(secondAccountId)))
         .containsExactly(false);
+
+    // 679A: each ref's type, status, last four and the one default; never the account number.
+    assertThat(JsonPath.<List<Object>>read(body, "$.accounts[*].accountType"))
+        .containsExactly("GENERAL", "GENERAL");
+    assertThat(JsonPath.<List<Object>>read(body, "$.accounts[*].status"))
+        .containsExactly("ACTIVE", "ACTIVE");
+    assertThat(JsonPath.<List<Object>>read(body, "$.accounts[*].accountNumberLast4"))
+        .containsExactly("0101", "0102");
+    assertThat(JsonPath.<List<Object>>read(body, "$.accounts[?(@.isDefault == true)].id"))
+        .containsExactly(primaryAccountId);
+    assertThat(JsonPath.<List<Object>>read(body, "$.accounts[*].accountNumber")).isEmpty();
   }
 
   @Test
@@ -348,7 +361,7 @@ class TrustPositionIntegrationTest {
                 .with(TestJwtFactory.ownerJwt(NO_ACCOUNT_ORG_ID, NO_ACCOUNT_OWNER)))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.title").value("No trust account"))
-        .andExpect(jsonPath("$.detail").value("No trust account has been configured"));
+        .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
   }
 
   @Test
@@ -368,6 +381,100 @@ class TrustPositionIntegrationTest {
         .andExpect(jsonPath("$.trustAccountId").value(active))
         .andExpect(jsonPath("$.accountName").value("Still Active"))
         .andExpect(jsonPath("$.accounts", hasSize(1)));
+  }
+
+  /** 679A (ADR-405): a SECTION_86 primary is the default. */
+  @Test
+  void aSection86Primary_isTheDefaultAccount() throws Exception {
+    var firm = firm("org_dtp_s86");
+    firm.account("Earlier general", "GENERAL", false, "2025-01-01");
+    var primary = firm.account("Section 86", "SECTION_86", true, "2025-06-01");
+    mockMvc
+        .perform(get("/api/dashboard/trust-position").with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(primary.toString()));
+  }
+
+  /** 679A (ADR-405): an investment account is never a default. */
+  @Test
+  void aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount() throws Exception {
+    var firm = firm("org_dtp_invonly");
+    firm.account("Investment", "INVESTMENT", null);
+    mockMvc
+        .perform(get("/api/dashboard/trust-position").with(firm.owner()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("No trust account"))
+        .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
+  }
+
+  /** 679A: no primary → the first open banking account by opened date, never the investment one. */
+  @Test
+  void noPrimary_theFirstOpenBankingAccountByOpenedDateIsTheDefault() throws Exception {
+    var firm = firm("org_dtp_noprimary");
+    firm.account("Investment", "INVESTMENT", null, "2024-06-01");
+    var section86 = firm.account("Section 86", "SECTION_86", false, "2025-01-01");
+    firm.account("Later general", "GENERAL", false, "2025-06-01");
+
+    mockMvc
+        .perform(get("/api/dashboard/trust-position").with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(section86.toString()))
+        .andExpect(jsonPath("$.accounts[?(@.isPrimary == true)]").isEmpty())
+        .andExpect(
+            jsonPath("$.accounts[?(@.isDefault == true)].id").value(contains(section86.toString())))
+        .andExpect(
+            jsonPath("$.accounts[*].accountType")
+                .value(contains("SECTION_86", "GENERAL", "INVESTMENT")));
+  }
+
+  @Test
+  void anExplicitClosedAccount_isServed_andIsNotAmongTheRefs() throws Exception {
+    var firm = firm("org_dtp_closed");
+    firm.account("Open", "GENERAL", true);
+    var closed = firm.account("Closed", "GENERAL", false);
+    firm.close(closed).andExpect(status().isOk());
+    mockMvc
+        .perform(
+            get("/api/dashboard/trust-position")
+                .param("accountId", closed.toString())
+                .with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(closed.toString()))
+        .andExpect(jsonPath("$.accountName").value("Closed"))
+        .andExpect(jsonPath("$.accounts[*].accountName").value(contains("Open")));
+  }
+
+  @Test
+  void anExplicitInvestmentAccount_isServed() throws Exception {
+    var firm = firm("org_dtp_explicit_inv");
+    firm.account("General", "GENERAL", true);
+    var investment = firm.account("Investment", "INVESTMENT", null);
+    mockMvc
+        .perform(
+            get("/api/dashboard/trust-position")
+                .param("accountId", investment.toString())
+                .with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(investment.toString()));
+  }
+
+  /** HB-11: another tenant's account is 404, never data. */
+  @Test
+  void anotherFirmsAccount_isNotFound() throws Exception {
+    var mine = firm("org_dtp_iso_a");
+    var theirs = firm("org_dtp_iso_b");
+    mine.account("Mine", "GENERAL", true);
+    var foreign = theirs.account("Theirs", "GENERAL", true);
+    mockMvc
+        .perform(
+            get("/api/dashboard/trust-position")
+                .param("accountId", foreign.toString())
+                .with(mine.owner()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("TrustAccount not found"))
+        .andExpect(jsonPath("$.detail").value("No trustaccount found with id " + foreign));
   }
 
   /** 646D (§16.3.2): the composite compares the cashbook with every trust creditor. */
@@ -473,6 +580,11 @@ class TrustPositionIntegrationTest {
   }
 
   // --- helpers ---
+
+  /** A firm of its own: "the default" is one per firm (679A). */
+  private TestTrustFirm firm(String orgId) throws Exception {
+    return TestTrustFirm.provision(mockMvc, provisioningService, trustBooksFixture, orgId);
+  }
 
   private void assertEqualsParts(JwtRequestPostProcessor jwt, String body, String accountId)
       throws Exception {

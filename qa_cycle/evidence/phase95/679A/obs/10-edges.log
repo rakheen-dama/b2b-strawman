@@ -1,0 +1,30 @@
+== per-account pager (B has more than 20)
+PASS [p1] page 2 keeps account=B :: 8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+PASS [p2] B: 27 rows over two pages = psql order (deposit date, created, id) :: [20,["3bea83df-5e91-489d-aee4-5406ec1454e9","566a0e70-e0c1-43e2-8329-6cdb8f68b92f","48ebf7d0-47af-4870-b4b2-0e36e476e614","ebd0b03d-7777-4f7e-8b08-b613365b3d99","fd6532eb-51b4-476c-8af5-1e3a7af24573","5a87526b-6d0a-48a4-936b-81e0b78c3807","d05c5eb5-5006-4139-86c4-b7413285f43d","93e9b59b-68c1-4107-9749-d20999a9744c","37c234cc-339c-4bc2-b3ca-2c080efa6923","f3fc4a72-4aac-4e69-9d55-0e6acf254353","97181e10-fede-4cbe-a5e3-ad1f99f3b443","cbc3c4c9-2fa5-44ba-a557-673d4c5cdaf0","d57d73bb-1870-4007-9426-bff15df2ce49","7ec8d393-9e55-4d35-bd44-72c0c04d3639","ab046ab2-bc5f-4a7a-b62e-49f96503734b","c10595d3-351b-43c3-a9f3-7f26e6760b27","96ec91e4-ee1c-4001-813c-a22c16ee7853","86a6950c-aab1-4175-8836-d1bbd6bda218","2570f40a-78c9-474b-a110-957c40d5ba9d","07eeec3a-cb46-4067-bc34-843e8cabb882","054af520-47bf-4966-a9e6-837cd9bd382a","1a536369-fde1-4266-9203-8e62962b9f59","879ea690-d30f-4034-a011-dc2aa14f7765","76261938-1fe6-4c42-a3c7-43e0d54de3ee","07381861-116e-4d93-89d3-c3125c2a0f51","9fd47edb-501d-4606-b2d4-34ca171b400e","aa65eac3-6e1a-4738-9f9d-f8df0669d5ba"]]
+== All, ten equal deposit dates: no repeats across pages
+PASS [p3] All: 41 rows = psql deposit_date desc, id :: ["3bea83df-5e91-489d-aee4-5406ec1454e9","3c796c9b-bb35-472f-a788-cc69d915dba9","48ebf7d0-47af-4870-b4b2-0e36e476e614","566a0e70-e0c1-43e2-8329-6cdb8f68b92f","7625a37b-9c93-4cfc-97ca-e3ec8ca71a5d","ebd0b03d-7777-4f7e-8b08-b613365b3d99","37c234cc-339c-4bc2-b3ca-2c080efa6923","5a87526b-6d0a-48a4-936b-81e0b78c3807","7ec8d393-9e55-4d35-bd44-72c0c04d3639","93e9b59b-68c1-4107-9749-d20999a9744c","97181e10-fede-4cbe-a5e3-ad1f99f3b443","cbc3c4c9-2fa5-44ba-a557-673d4c5cdaf0","d05c5eb5-5006-4139-86c4-b7413285f43d","d57d73bb-1870-4007-9426-bff15df2ce49","f3fc4a72-4aac-4e69-9d55-0e6acf254353","fd6532eb-51b4-476c-8af5-1e3a7af24573","ab046ab2-bc5f-4a7a-b62e-49f96503734b","c10595d3-351b-43c3-a9f3-7f26e6760b27","dbb9b83c-ac0f-4d8f-b663-2803cbca8d87","102e0b24-a34b-4a71-89f9-674f81b1ce09","23a60ecb-89a5-4318-a12f-f0a3bb714a88","96ec91e4-ee1c-4001-813c-a22c16ee7853","790ae11a-ce59-4238-b003-02dafb6c10ed","86a6950c-aab1-4175-8836-d1bbd6bda218","07eeec3a-cb46-4067-bc34-843e8cabb882","2570f40a-78c9-474b-a110-957c40d5ba9d","ca57877a-ce88-4109-927a-8f6c0052b276","5dc9a94b-2a54-4769-a521-4bda15b277b6","054af520-47bf-4966-a9e6-837cd9bd382a","df80efed-0287-491e-b335-b45cbcff35a3","18943b09-2700-4929-84dd-7ce8ea0dae03","1a536369-fde1-4266-9203-8e62962b9f59","76261938-1fe6-4c42-a3c7-43e0d54de3ee","879ea690-d30f-4034-a011-dc2aa14f7765","f525600a-4d50-4b08-850f-30c1f440d6d7","cd13712a-166b-4f17-b3eb-527edde6bcf0","07381861-116e-4d93-89d3-c3125c2a0f51","da028d00-fff7-447e-9f53-23574c658006","9fd47edb-501d-4606-b2d4-34ca171b400e","b6f71118-1f5c-47b5-822f-2f8ce8d103c8","aa65eac3-6e1a-4738-9f9d-f8df0669d5ba"]
+  shared deposit dates 11
+== params survive paging
+  next href /org/e2e-test-org/trust-accounting/investments?account=all&closed=1&investmentBasis=FIRM_DISCRETION&page=1
+PASS [p4] pager keeps account, closed, basis :: ["all","1","FIRM_DISCRETION","1"]
+  array account, next href /org/e2e-test-org/trust-accounting/investments?page=1
+FAIL [p5] array: the pager stays on the account shown (all) :: {"want":"all"}
+== rapid switching
+PASS [p6] three switches in a row: last wins, chip = URL :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222"]
+== sidebar away and back
+PASS [p7] sidebar then back: B :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222"]
+== integrity links open
+  /org/e2e-test-org/trust-accounting/reconciliation?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf -> 200 h1 Reconciliation
+PASS [p8] link opens :: /org/e2e-test-org/trust-accounting/reconciliation?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+  /org/e2e-test-org/trust-accounting/other-creditors?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf -> 200 h1 Other trust creditors
+PASS [p8] link opens :: /org/e2e-test-org/trust-accounting/other-creditors?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+  /org/e2e-test-org/trust-accounting/reconciliation?account=52029180-12e8-4343-b47d-0d1036bd240b -> 200 h1 Reconciliation
+PASS [p8] link opens :: /org/e2e-test-org/trust-accounting/reconciliation?account=52029180-12e8-4343-b47d-0d1036bd240b
+== home payload
+PASS [p9] home: no full account number in any response :: [true,[]]
+== dark highlight
+  highlighted option ["lab(100 0 0)","lab(69.3224 -52.2772 -5.23559)",["focus:bg-accent","focus:text-accent-foreground","focus:[&_svg:not([class*='text-'])]:text-accent-foreground"]]
+== 21.1e again, exact text
+PASS [p10] Investments scope none: no register card, no Place, no Add :: [0,0,1]
+PASS [23e] console :: []
+TOTAL 12/13

@@ -58,7 +58,6 @@ import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.disbursement.DisbursementRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.TrustAccountResponse;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliation;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationRepository;
@@ -511,13 +510,13 @@ public class DashboardService {
   }
 
   /**
-   * Trust position for {@code accountId}, or the primary GENERAL account (falling back to the first
-   * active account). Composes the integrity check as at today ({@link TrustIntegrityService#check}
-   * — its position is {@code TrustBooksService.position}, the terms behind {@code
-   * /cashbook-balance} and {@code /total-balance}; its flags are the {@code integrity} summary,
-   * 649C) and {@code /pending-approvals}, so module-guard and 404 semantics match the parts; only
-   * the latest reconciliation is read from its repository. {@code difference = cashbook − every
-   * trust creditor} (EQ-2, §16.3.2, 646D). 404 when no trust account exists. REPEATABLE_READ (as
+   * Trust position for {@code accountId}, or the firm's default banking account (ADR-405). Composes
+   * the integrity check as at today ({@link TrustIntegrityService#check} — its position is {@code
+   * TrustBooksService.position}, the terms behind {@code /cashbook-balance} and {@code
+   * /total-balance}; its flags are the {@code integrity} summary, 649C) and {@code
+   * /pending-approvals}, so module-guard and 404 semantics match the parts; only the latest
+   * reconciliation is read from its repository. {@code difference = cashbook − every trust
+   * creditor} (EQ-2, §16.3.2, 646D). 404 when no banking account is open. REPEATABLE_READ (as
    * {@code ClientLedgerService.getClientLedger}, 648E): the position, the nested integrity check,
    * the pending approvals and the latest reconciliation are read from one snapshot. Only the
    * controller calls it (no enclosing transaction whose isolation would apply instead).
@@ -552,14 +551,16 @@ public class DashboardService {
   }
 
   /**
-   * Month-end balances for {@code accountId} (else the primary, else the first account) over the
+   * Month-end balances for {@code accountId} (else the firm's default banking account) over the
    * last {@code months} SA calendar months, oldest first, zero-filled (ADR-372, arch §15.3.7).
    * Replays the posted rows' effects by business date (cashbook_effect and the ledger_effect of
    * every trust creditor — client, investment, non-client and inter-account, 646D; ADR-378); rows
    * dated after today are excluded. The current month is "as of today" ({@code partial}). Not
-   * cached (no invalidation hook on trust writes, like trust-position).
+   * cached (no invalidation hook on trust writes, like trust-position). REPEATABLE_READ as {@link
+   * #getTrustPosition}: the list and its default are two reads, and a primary change between them
+   * would answer a false 404. Only the controller calls it.
    */
-  @Transactional(readOnly = true)
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public TrustBalanceTrendResponse getTrustBalanceTrend(UUID accountId, int months) {
     moduleGuard.requireModule(TRUST_ACCOUNTING_MODULE);
     if (months < MIN_TREND_MONTHS || months > MAX_TREND_MONTHS) {
@@ -621,12 +622,10 @@ public class DashboardService {
   }
 
   /**
-   * The trust-position account rule (shared with {@link #getTrustBalanceTrend}): the requested id
-   * (404 when unknown), else the primary GENERAL account among the {@code accounts} (the ACTIVE
-   * ones), else the first active one (in the list's fixed order: the primary first, banking before
-   * investment), else 404 "No trust account". The default is picked from the active list: a closed
-   * account must neither be the default nor stand in for "no account" (closing an account clears
-   * its {@code is_primary} flag since V40).
+   * The account of trust-position and trust-balance-trend: the requested id (404 when unknown —
+   * another tenant's included; a CLOSED or INVESTMENT account is served, read-only), else the
+   * firm's default banking account ({@code TrustAccountDefaults}, the list row with {@code
+   * isDefault}; ADR-405), else 404. An investment account is never the default.
    */
   private TrustAccountResponse resolveTrustAccount(
       UUID accountId, List<TrustAccountResponse> accounts) {
@@ -634,19 +633,27 @@ public class DashboardService {
       return trustAccountService.getTrustAccount(accountId);
     }
     return accounts.stream()
-        .filter(a -> a.isPrimary() && a.accountType() == TrustAccountType.GENERAL)
+        .filter(TrustAccountResponse::isDefault)
         .findFirst()
-        .or(() -> accounts.stream().findFirst())
         .orElseThrow(
             () ->
                 ResourceNotFoundException.withDetail(
-                    "No trust account", "No trust account has been configured"));
+                    "No trust account", "No open trust banking account has been configured"));
   }
 
-  /** The active trust accounts as selector refs (trust-position and trust-balance-trend). */
+  /** The open trust accounts as refs, in the list's fixed order. */
   private static List<TrustAccountRef> accountRefs(List<TrustAccountResponse> accounts) {
     return accounts.stream()
-        .map(a -> new TrustAccountRef(a.id(), a.accountName(), a.isPrimary()))
+        .map(
+            a ->
+                new TrustAccountRef(
+                    a.id(),
+                    a.accountName(),
+                    a.isPrimary(),
+                    a.isDefault(),
+                    a.accountType(),
+                    a.status(),
+                    a.accountNumberLast4()))
         .toList();
   }
 

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { draftReconciliationText } from "@/lib/trust-reconciliation-copy";
+import { trustHref } from "@/lib/trust/trust-href";
+import { TrustAccountChip } from "@/components/trust/TrustAccountChip";
 import type { TrustPositionResponse } from "@/lib/dashboard-types";
 import {
   StatusBadge,
@@ -34,11 +36,15 @@ function lastReconciliationText(data: TrustPositionResponse): string {
 /**
  * Trust position (614B, arch §12.3.3): the headline is the difference between the bank cashbook
  * and every trust creditor (client ledgers, investment creditors, Fund interest and charges,
- * unidentified deposits) — EQ-2, §16.3.2 (646D). Primary account only; no switcher yet
- * (follow-up), so more than one account is noted rather than hidden.
+ * unidentified deposits) — EQ-2, §16.3.2 (646D). The firm's default account, named, with no switcher
+ * (679A, FD-8): with more than one open banking account it links to the trust dashboard's.
  */
 export function TrustPositionWidget({ slug, data }: TrustPositionWidgetProps) {
   const balanced = data ? isBalanced(data.difference) : false;
+  // The default account is always open, so its ref (name and last four) is in the list
+  const accountRef = data?.accounts.find((a) => a.id === data.trustAccountId);
+  // What the trust dashboard can switch between: the open banking accounts
+  const bankingCount = data?.accounts.filter((a) => a.accountType !== "INVESTMENT").length ?? 0;
   return (
     <WidgetCard
       data-testid="trust-position-widget"
@@ -68,10 +74,16 @@ export function TrustPositionWidget({ slug, data }: TrustPositionWidgetProps) {
               </StatusBadge>
             )}
           </div>
-          <p className="text-muted-foreground truncate text-xs">
-            {data.accountName}
-            {data.bankName && <>, {data.bankName}</>}
-          </p>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <TrustAccountChip
+              account={accountRef ?? { accountName: data.accountName, accountNumberLast4: null }}
+            />
+            {data.bankName && (
+              <span className="text-muted-foreground min-w-0 truncate text-xs">
+                {data.bankName}
+              </span>
+            )}
+          </div>
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-xs">
             <dt className="text-muted-foreground">Bank cashbook</dt>
             <dd className="text-foreground text-right font-mono text-sm font-medium tabular-nums">
@@ -91,9 +103,12 @@ export function TrustPositionWidget({ slug, data }: TrustPositionWidgetProps) {
               {data.pendingApprovalCount}
             </dd>
           </dl>
-          {data.accounts.length > 1 && (
+          {bankingCount > 1 && (
             <p className="text-muted-foreground text-xs">
-              Primary of {data.accounts.length} trust accounts
+              1 of {bankingCount} trust accounts ·{" "}
+              <Link href={trustHref(slug, "", data.trustAccountId)} className={WIDGET_LINK_CLASS}>
+                Open the trust dashboard to switch
+              </Link>
             </p>
           )}
         </>

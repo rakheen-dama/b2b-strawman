@@ -1,0 +1,45 @@
+679.1 characterisation — TrustPositionIntegrationTest on unchanged product code
+HEAD at the run: e9d1e30d5; the only working-tree change was the test file itself (two new cases).
+command: ./mvnw test -Dtest=TrustPositionIntegrationTest ; 2026-12-01T10:51Z
+
+aSection86Primary_isTheDefaultAccount                       GREEN: since 678A the list is ordered primary first (D-3), so the dashboard already
+                                                            opens on a SECTION_86 primary (the architecture text said it is ignored; no longer true, S-2).
+aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount     RED: 200 on the investment account instead of 404.
+
+---- test cases (surefire report) ----
+GREEN systemMemberHoldsViewTrustSoSeesTheCompositeLikeTheParts
+GREEN balanceEndpointsAnswerAsAtTheRequestedDate
+GREEN positionCarriesTheIntegritySummary
+GREEN aSection86Primary_isTheDefaultAccount
+GREEN requestedAccountPositionEqualsItsParts
+GREEN callerWithoutViewTrustIsForbiddenLikeTheParts
+GREEN closedPrimaryIsNotTheDefaultAccount
+GREEN primaryAccountPositionEqualsItsParts
+GREEN totalBalanceOfAnUnknownAccountIsNotFound
+GREEN unknownAccountIdReturns404
+GREEN positionComparesTheCashbookWithEveryTrustCreditor
+RED   aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount
+GREEN noTrustAccountConfiguredReturns404
+GREEN moduleOffIsForbiddenLikeTheParts
+
+---- surefire console output ----
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 30.80 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.dashboard.TrustPositionIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.dashboard.TrustPositionIntegrationTest.aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount -- Time elapsed: 0.564 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<404> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at io.b2mash.b2b.b2bstrawman.dashboard.TrustPositionIntegrationTest.aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount(TrustPositionIntegrationTest.java:393)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   TrustPositionIntegrationTest.aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount:393 Status expected:<404> but was:<200>
+[INFO]
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------

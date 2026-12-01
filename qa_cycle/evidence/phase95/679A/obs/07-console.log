@@ -1,0 +1,2 @@
+[Carol (Member)] http 404 GET http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all @ http://localhost:3001/org/e2e-test-org/trust-accounting
+[Carol (Member)] error Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all

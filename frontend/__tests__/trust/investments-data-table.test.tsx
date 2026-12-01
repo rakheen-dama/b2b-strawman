@@ -1,11 +1,12 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { InvestmentsDataTable } from "@/components/trust/investments-data-table";
 import { formatCurrency } from "@/lib/format";
 import type { TrustInvestment } from "@/lib/types/trust";
 
-// Phase 91 667B: Trust › Investments' register on DataTable (client mode), K-91 sticky Actions and
+// Phase 91 667B: Trust › Investments' register on DataTable (server-paged since 679A), K-91 sticky Actions and
 // the 86(3) note out of the mono money column, K-36 accent token, DA-6/DA-7 maturity row.
 
 vi.mock("server-only", () => ({}));
@@ -17,8 +18,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/investments/actions", () => ({
   fetchUnmatchedCreditLines: vi.fn(),
   withdrawInvestment: vi.fn(),
   fetchMaturing: vi.fn(),
-  fetchInvestmentInterestEntries: vi.fn(),
-  reverseInvestmentInterestEntry: vi.fn(),
+  fetchInvestmentInterest: vi.fn().mockResolvedValue([]),
+  reverseInvestmentInterest: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -62,18 +63,28 @@ function investment(overrides: Partial<TrustInvestment> = {}): TrustInvestment {
   };
 }
 
-function renderRegister(rows: TrustInvestment[], { canManageTrust = true } = {}) {
-  return render(
+type RegisterProps = Partial<React.ComponentProps<typeof InvestmentsDataTable>>;
+
+function register(rows: TrustInvestment[], { canManageTrust = true, ...rest }: RegisterProps = {}) {
+  return (
     <InvestmentsDataTable
       rows={rows}
       currency="ZAR"
-      accountId="acc-1"
+      pageIndex={0}
+      pageCount={1}
+      basePath="/org/acme/trust-accounting/investments"
+      query={{}}
       canManageTrust={canManageTrust}
       todayIso={TODAY}
       toolbar={{ filters: <div data-testid="basis-filter-slot">filter</div> }}
       empty={<div data-testid="empty-investments">No investments yet.</div>}
+      {...rest}
     />
   );
+}
+
+function renderRegister(rows: TrustInvestment[], props?: RegisterProps) {
+  return render(register(rows, props));
 }
 
 afterEach(() => cleanup());
@@ -229,6 +240,77 @@ describe("InvestmentsDataTable", () => {
     expect(register?.className).toContain(
       "[&_tr[data-testid=maturity-alert]>td:last-child]:bg-amber-50"
     );
+  });
+
+  it("names each row's funding account in All banking accounts, after the client (679A)", () => {
+    renderRegister(
+      [
+        investment({ id: "inv-a" }),
+        investment({ id: "inv-b", trustAccountId: "acc-2" }),
+        investment({ id: "inv-c", trustAccountId: "acc-unknown" }),
+      ],
+      { fundingLabels: { "acc-1": "Main Trust · ••••7890", "acc-2": "Second Trust · ••••2222" } }
+    );
+
+    const table = screen.getByTestId("investments-table");
+    expect(Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent)).toEqual([
+      "Client",
+      "Funding account",
+      "Investment account",
+      "Rate",
+      "Term",
+      "Principal",
+      "Balance",
+      "Status",
+      "Actions",
+    ]);
+    expect(screen.getAllByTestId("investment-funding-cell").map((c) => c.textContent)).toEqual([
+      "Main Trust · ••••7890",
+      "Second Trust · ••••2222",
+      "Trust account",
+    ]);
+    for (const cell of Array.from(table.querySelectorAll("th, td"))) {
+      expect(cell.className).not.toContain("whitespace-nowrap");
+    }
+  });
+
+  // A reversal refreshes the page and leaves the Interest entries dialog open: the refreshed
+  // payload carries equal labels in a new object
+  it("keeps a row's open dialog through a refresh in All banking accounts (679A)", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderRegister([investment()], {
+      fundingLabels: { "acc-1": "Main Trust" },
+    });
+    await user.click(screen.getByRole("button", { name: "Interest entries" }));
+    expect(await screen.findByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
+
+    rerender(
+      register([investment({ balance: 20000 })], { fundingLabels: { "acc-1": "Main Trust" } })
+    );
+    expect(screen.getByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
+
+    rerender(register([investment()], { fundingLabels: { "acc-1": "Renamed Trust" } }));
+    expect(screen.getByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
+    expect(screen.getByTestId("investment-funding-cell")).toHaveTextContent("Renamed Trust");
+  });
+
+  it("pages on the server, keeping the account and the basis (679A)", () => {
+    renderRegister([investment()], {
+      pageIndex: 0,
+      pageCount: 2,
+      query: { account: "all", investmentBasis: "CLIENT_INSTRUCTION" },
+    });
+
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain(
+      "/org/acme/trust-accounting/investments?account=all&investmentBasis=CLIENT_INSTRUCTION&page=1"
+    );
+  });
+
+  it("shows no pager at one page", () => {
+    renderRegister([investment()], { query: { account: "acc-1" } });
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("investment-funding-cell")).not.toBeInTheDocument();
   });
 
   it("renders the toolbar above the table and above the empty state", () => {

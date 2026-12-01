@@ -69,7 +69,17 @@ function twelveMonths(): TrustBalanceTrendResponse {
       clientLedgerTotal: i === 11 ? 170001.34 : 60000 + i * 10000,
       partial: i === 11,
     })),
-    accounts: [{ id: "acc-1", accountName: "Main Trust Account", isPrimary: true }],
+    accounts: [
+      {
+        id: "acc-1",
+        accountName: "Main Trust Account",
+        isPrimary: true,
+        isDefault: true,
+        accountType: "GENERAL",
+        status: "ACTIVE",
+        accountNumberLast4: "7890",
+      },
+    ],
     takenOnAt: null,
   };
 }

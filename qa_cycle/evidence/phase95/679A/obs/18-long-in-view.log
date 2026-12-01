@@ -1,0 +1,8 @@
+{"doc":483,"win":390,"off":[["trust-account-chip",16,374,0],["trust-account-switcher",16,374,0]]}
+FAIL [f2 /dashboard] no sideways scroll; chip and trigger inside 390 :: {"doc":483,"win":390,"off":[["trust-account-chip",16,374,0],["trust-account-switcher",16,374,0]]}
+{"doc":390,"win":390,"off":[["trust-account-chip",16,374,0],["trust-account-switcher",16,374,0]]}
+PASS [f2 /investments] no sideways scroll; chip and trigger inside 390 :: {"doc":390,"win":390,"off":[["trust-account-chip",16,374,0],["trust-account-switcher",16,374,0]]}
+Place menu [0,752,750,750,[[5,747,742,742,"e · ••••1111"],[5,747,742,742,"t · ••••1112"]]]
+FAIL [f3] the Place menu is inside the viewport and cuts no name :: [0,752,750,750,[[5,747,742,742,"e · ••••1111"],[5,747,742,742,"t · ••••1112"]]]
+PASS [console] console :: []
+TOTAL 2/4

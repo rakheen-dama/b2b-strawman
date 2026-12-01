@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { TrustPositionWidget } from "@/components/dashboard/trust-position-widget";
-import type { TrustPositionResponse } from "@/lib/dashboard-types";
+import type { TrustAccountRef, TrustPositionResponse } from "@/lib/dashboard-types";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -40,8 +40,35 @@ const BALANCED: TrustPositionResponse = {
   lastReconciliationBalanced: true,
   daysSinceReconciliation: 21,
   pendingApprovalCount: 2,
-  accounts: [{ id: "ta1", accountName: "Trust account", isPrimary: true }],
+  accounts: [
+    {
+      id: "ta1",
+      accountName: "Trust account",
+      isPrimary: true,
+      isDefault: true,
+      accountType: "GENERAL",
+      status: "ACTIVE",
+      accountNumberLast4: "1234",
+    },
+  ],
   integrity: { balanced: true, flags: [] },
+};
+
+const SECOND: TrustAccountRef = {
+  id: "ta2",
+  accountName: "Second trust",
+  isPrimary: false,
+  isDefault: false,
+  accountType: "SECTION_86",
+  status: "ACTIVE",
+  accountNumberLast4: "5678",
+};
+
+const INVESTMENT: TrustAccountRef = {
+  ...SECOND,
+  id: "ta3",
+  accountName: "Investment trust",
+  accountType: "INVESTMENT",
 };
 
 describe("TrustPositionWidget", () => {
@@ -61,7 +88,7 @@ describe("TrustPositionWidget", () => {
       "href",
       "/org/acme/trust-accounting/reconciliation"
     );
-    expect(screen.queryByText(/Primary of/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/1 of/)).not.toBeInTheDocument();
   });
 
   it("difference: 'Difference R x' badge carries the amount", () => {
@@ -128,20 +155,45 @@ describe("TrustPositionWidget", () => {
     expect(screen.getByText("Never reconciled")).toBeInTheDocument();
   });
 
-  it("more than one trust account: notes the primary is shown", () => {
+  it("names its account on a chip, with the bank beside it", () => {
+    render(<TrustPositionWidget slug="acme" data={BALANCED} />);
+    expect(screen.getByTestId("trust-account-chip")).toHaveTextContent(
+      /^Trust account · ••••1234$/
+    );
+    expect(screen.getByText("Standard Bank")).toBeInTheDocument();
+  });
+
+  it("falls back to the account's name when its ref is missing", () => {
+    render(<TrustPositionWidget slug="acme" data={{ ...BALANCED, accounts: [] }} />);
+    expect(screen.getByTestId("trust-account-chip")).toHaveTextContent(/^Trust account$/);
+  });
+
+  it("more than one open banking account: counts them and links to the trust dashboard", () => {
     render(
       <TrustPositionWidget
         slug="acme"
-        data={{
-          ...BALANCED,
-          accounts: [
-            ...BALANCED.accounts,
-            { id: "ta2", accountName: "Investment trust", isPrimary: false },
-          ],
-        }}
+        data={{ ...BALANCED, accounts: [...BALANCED.accounts, SECOND, INVESTMENT] }}
       />
     );
-    expect(screen.getByText("Primary of 2 trust accounts")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Open the trust dashboard to switch" });
+    expect(link).toHaveAttribute("href", "/org/acme/trust-accounting?account=ta1");
+    expect(link.closest("p")).toHaveTextContent(
+      /^1 of 2 trust accounts · Open the trust dashboard to switch$/
+    );
+    expect(screen.getByText("Awaiting approval")).toBeInTheDocument();
+  });
+
+  it("one banking account beside an investment account: there is nothing to switch to", () => {
+    render(
+      <TrustPositionWidget
+        slug="acme"
+        data={{ ...BALANCED, accounts: [...BALANCED.accounts, INVESTMENT] }}
+      />
+    );
+    expect(screen.queryByText(/trust accounts/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Open the trust dashboard to switch" })
+    ).not.toBeInTheDocument();
   });
 
   it("error: quiet error line", () => {

@@ -3,6 +3,8 @@
 import type {
   IntegrityFlagCode,
   IntegritySeverity,
+  TrustAccountStatus,
+  TrustAccountType,
   TrustCreditorBreakdown,
 } from "@/lib/types/trust";
 
@@ -179,10 +181,17 @@ export interface FicaOutstandingResponse {
   limit: number;
 }
 
+/** Mirrors `TrustPositionResponse.TrustAccountRef` (pinned): an open trust account of the firm. */
 export interface TrustAccountRef {
   id: string;
   accountName: string;
   isPrimary: boolean;
+  /** At most one: the account screens open on (679A, ADR-405). */
+  isDefault: boolean;
+  accountType: TrustAccountType;
+  status: TrustAccountStatus;
+  /** Null when the number is too short to mask. */
+  accountNumberLast4: string | null;
 }
 
 /** GET /api/dashboard/trust-position (VIEW_TRUST + module trust_accounting; 404 = no account). */

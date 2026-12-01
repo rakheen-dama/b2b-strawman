@@ -5,6 +5,7 @@ import { idempotent, unknownOutcome } from "@/lib/idempotency";
 import type {
   BankStatementLineResponse,
   BankStatementResponse,
+  InvestmentBasis,
   InvestmentInterest,
   PlaceInvestmentRequest,
   RecordInvestmentInterestRequest,
@@ -19,25 +20,50 @@ import type {
 
 // -- Investments ---------------------------------------------------------
 
-type InvestmentPage = {
+export type InvestmentPage = {
   content: TrustInvestment[];
   page: { totalElements: number; totalPages: number; size: number; number: number };
 };
 
+/** Which page of the register, of which basis. */
+export interface InvestmentListQuery {
+  basis?: InvestmentBasis;
+  /** Zero-based; the first page when absent. */
+  page?: number;
+}
+
+/**
+ * Rows per page of every investments read. The register flags the maturing rows of the page it
+ * shows, newest deposit first, so a small page would hide the older deposits' maturity alerts.
+ */
+const PAGE_SIZE = 100;
+
 function investmentsUrl(accountId: string, page: number, investmentBasis?: string): string {
-  let url = `/api/trust-accounts/${accountId}/investments?page=${page}&size=100&sort=depositDate,desc`;
+  let url = `/api/trust-accounts/${accountId}/investments?page=${page}&size=${PAGE_SIZE}&sort=depositDate,desc`;
   if (investmentBasis) {
     url += `&investmentBasis=${encodeURIComponent(investmentBasis)}`;
   }
   return url;
 }
 
+/** One page of the investments funded from the account `accountId`, newest deposit first. */
 export async function fetchInvestments(
   accountId: string,
-  investmentBasis?: string
-): Promise<TrustInvestment[]> {
-  const response = await api.get<InvestmentPage>(investmentsUrl(accountId, 0, investmentBasis));
-  return response.content;
+  query: InvestmentListQuery = {}
+): Promise<InvestmentPage> {
+  return api.get<InvestmentPage>(investmentsUrl(accountId, query.page ?? 0, query.basis));
+}
+
+/** One page of the firm's investments across every banking account (679A), newest deposit first. */
+export async function fetchFirmInvestments(
+  query: InvestmentListQuery = {}
+): Promise<InvestmentPage> {
+  const params = new URLSearchParams({
+    page: String(query.page ?? 0),
+    size: String(PAGE_SIZE),
+  });
+  if (query.basis) params.set("basis", query.basis);
+  return api.get<InvestmentPage>(`/api/trust-investments?${params.toString()}`);
 }
 
 /**

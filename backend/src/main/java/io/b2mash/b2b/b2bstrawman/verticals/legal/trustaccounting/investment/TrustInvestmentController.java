@@ -46,6 +46,16 @@ public class TrustInvestmentController {
         investmentService.listInvestments(accountId, investmentBasis, pageable));
   }
 
+  /** 679A: the firm's investments across every funding account ("All banking accounts"). */
+  @GetMapping("/api/trust-investments")
+  @RequiresCapability("VIEW_TRUST")
+  public ResponseEntity<Page<TrustInvestmentResponse>> listAllInvestments(
+      @RequestParam(required = false) String status,
+      @RequestParam(required = false) InvestmentBasis basis,
+      Pageable pageable) {
+    return ResponseEntity.ok(investmentService.listAllInvestments(status, basis, pageable));
+  }
+
   @GetMapping("/api/trust-investments/{investmentId}")
   @RequiresCapability("VIEW_TRUST")
   public ResponseEntity<TrustInvestmentResponse> getInvestment(@PathVariable UUID investmentId) {

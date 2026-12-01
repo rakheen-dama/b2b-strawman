@@ -25,6 +25,8 @@ export function InvestmentBasisFilter({ currentValue }: InvestmentBasisFilterPro
     } else {
       params.set("investmentBasis", value);
     }
+    // Another filter starts at its first page
+    params.delete("page");
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname);
   }

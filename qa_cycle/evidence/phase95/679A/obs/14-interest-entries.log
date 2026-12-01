@@ -1,0 +1,31 @@
+== b0 three entries through Record interest (bank advice): two in All, one on B
+  psql> select entry_date, gross_amount, fund_share_amount, net_amount, status from tenant_7d218705360b.trust_investment_interest where investment_id='ab046ab2-bc5f-4a7a-b62e-49f96503734b' order by 1
+    2026-11-25 | 20.00 | 1.00 | 19.00 | REVERSED
+    2026-11-25 | 20.00 | 1.00 | 19.00 | POSTED
+    2026-11-28 | 10.00 | 0.50 | 9.50 | REVERSED
+    2026-11-28 | 10.00 | 0.50 | 9.50 | POSTED
+    2026-11-29 | 30.00 | 1.50 | 28.50 | REVERSED
+    2026-11-29 | 30.00 | 1.50 | 28.50 | POSTED
+== b1 All
+  b1 register gross R 60,00 -> R 40,00; rsc requests 1; entries ["25 Nov 2026 Net of the Fund's 5% R 20,00 R 1,00 R 19,00 Reversed","25 Nov 2026 Net of the Fund's 5% R 20,00 R 1,00 R 19,00 Reversed","28 Nov 2026 Net of the Fund's 5% R 10,00 R 0,50 R 9,50 Reversed","28 Nov 2026 Net of the Fund's 5% R 10,00 R 0,50 R 9,50 PostedReverse","29 Nov 2026 Net of the Fund's 5% R 30,00 R 1,50 R 28,50 Reversed","29 Nov 2026 Net of the Fund's 5% R 30,00 R 1,50 R 28,50 PostedReverse"]
+PASS [b1] after the refresh the dialog is open, the same DOM node; the register shows the new gross :: [1,"same-node","same-page","R 40,00"]
+PASS [b1 list] the entry reads Reversed, the rest Posted :: 4
+== b2 a second reversal in the same open dialog
+  register R 40,00 -> R 30,00
+PASS [b2] still the same open dialog; figure changed :: [1,"same-node",true]
+PASS [b2c] closes :: 0
+== b3 single account B, the last entry 29 Nov 2026
+  b3 register gross R 30,00 -> R 0,00; rsc requests 1; entries ["25 Nov 2026 Net of the Fund's 5% R 20,00 R 1,00 R 19,00 Reversed","25 Nov 2026 Net of the Fund's 5% R 20,00 R 1,00 R 19,00 Reversed","28 Nov 2026 Net of the Fund's 5% R 10,00 R 0,50 R 9,50 Reversed","28 Nov 2026 Net of the Fund's 5% R 10,00 R 0,50 R 9,50 Reversed","29 Nov 2026 Net of the Fund's 5% R 30,00 R 1,50 R 28,50 Reversed","29 Nov 2026 Net of the Fund's 5% R 30,00 R 1,50 R 28,50 Reversed"]
+PASS [b3] after the refresh the dialog is open, the same DOM node; the register shows the new gross :: [1,"same-node","same-page","R 0,00"]
+PASS [b3 list] the entry reads Reversed, the rest Posted :: 6
+  psql> select entry_date, gross_amount, fund_share_amount, net_amount, status from tenant_7d218705360b.trust_investment_interest where investment_id='ab046ab2-bc5f-4a7a-b62e-49f96503734b' order by 1
+    2026-11-25 | 20.00 | 1.00 | 19.00 | REVERSED
+    2026-11-25 | 20.00 | 1.00 | 19.00 | REVERSED
+    2026-11-28 | 10.00 | 0.50 | 9.50 | REVERSED
+    2026-11-28 | 10.00 | 0.50 | 9.50 | REVERSED
+    2026-11-29 | 30.00 | 1.50 | 28.50 | REVERSED
+    2026-11-29 | 30.00 | 1.50 | 28.50 | REVERSED
+== b4 All: a row dialog opened and closed keeps the URL
+PASS [b4] URL kept :: http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all&closed=1
+PASS [b-console] console :: []
+TOTAL 8/8

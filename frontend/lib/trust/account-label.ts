@@ -1,9 +1,26 @@
+import type { InvestmentBasis, TrustAccountType } from "@/lib/types/trust";
+
 /** Phase 95 (§20.6.2): the one trust account label — "{name} · ••••{last4}", or the name alone. */
 export function trustAccountLabel(a: {
   accountName: string;
   accountNumberLast4?: string | null;
 }): string {
   return a.accountNumberLast4 ? `${a.accountName} · ••••${a.accountNumberLast4}` : a.accountName;
+}
+
+/** X3: the Investments page's option over every banking account (679A). */
+export const ALL_BANKING_ACCOUNTS = "All banking accounts";
+
+/** X3 type badge; an investment account is named by its basis (section 86(3) or 86(4)). */
+export function trustAccountTypeLabel(a: {
+  accountType: TrustAccountType;
+  investmentBasis: InvestmentBasis | null;
+}): string {
+  if (a.accountType === "GENERAL") return "General";
+  if (a.accountType === "SECTION_86") return "Section 86";
+  return a.investmentBasis === "FIRM_DISCRETION"
+    ? "Section 86(3) investment"
+    : "Section 86(4) investment";
 }
 
 /**

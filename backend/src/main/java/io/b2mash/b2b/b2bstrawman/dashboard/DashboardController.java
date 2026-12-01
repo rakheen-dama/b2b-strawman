@@ -131,7 +131,7 @@ public class DashboardController {
   }
 
   /**
-   * Returns the trust position for the primary (or requested) trust account: cashbook balance vs
+   * Returns the trust position for the default (or requested) trust account: cashbook balance vs
    * trust-creditor total, latest reconciliation and pending approvals. Composes the existing trust
    * reads, so it reveals nothing they do not.
    */
@@ -143,7 +143,7 @@ public class DashboardController {
   }
 
   /**
-   * Month-end cashbook and trust-creditor balances for the primary (or requested) trust account
+   * Month-end cashbook and trust-creditor balances for the default (or requested) trust account
    * over the last {@code months} SA calendar months (1–24, default 12), oldest first, zero-filled
    * (ADR-372). Same gate as trust-position.
    */

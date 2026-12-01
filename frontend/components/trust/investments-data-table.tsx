@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { Badge } from "@b2mash/ui/badge";
 import { daysBetween } from "@b2mash/shared/date";
 import { DataTable, type DataTableToolbarSlots } from "@/components/data-table/data-table";
@@ -8,6 +8,7 @@ import { MoneyCell } from "@/components/data-table/cells";
 import { defineColumns, type DataTableColumn } from "@/components/data-table/define-columns";
 import { InvestmentPageClient } from "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
+import { buildPageHref } from "@/lib/page-href";
 import { cn } from "@/lib/utils";
 import type { InvestmentBasis, TrustInvestment, TrustInvestmentStatus } from "@/lib/types/trust";
 
@@ -95,11 +96,19 @@ function isMaturing(maturityDate: string | null, todayIso: string, daysAhead = 3
 // -- Table ----------------------------------------------------------------
 
 interface InvestmentsDataTableProps {
-  /** The investments the server read (`fetchInvestments`), passed through untouched. */
+  /** The page the server sent (`investments.content`), passed through untouched. */
   rows: TrustInvestment[];
   currency: string;
-  /** The funding trust banking account (the row actions post against it). */
-  accountId: string;
+  /** Zero-based. */
+  pageIndex: number;
+  /** The pager shows from 2 pages. */
+  pageCount: number;
+  /** `/org/<slug>/trust-accounting/investments`. */
+  basePath: string;
+  /** Every string search param of the page; the pager keeps them all and sets `page`. */
+  query: Record<string, string>;
+  /** "All banking accounts" (679A): account id → label; the Funding account column shows. */
+  fundingLabels?: Record<string, string>;
   /** MANAGE_TRUST (or admin/owner): the Actions column shows. */
   canManageTrust: boolean;
   /** South African today (`todayInSA()`), computed once on the server (ADR-396). */
@@ -110,12 +119,24 @@ interface InvestmentsDataTableProps {
   empty: ReactNode;
 }
 
+const NO_LABELS: Readonly<Record<string, string>> = {};
+
+/** Read by the cell, not by the columns: each refresh sends the labels in a new object. */
+const FundingLabelsContext = createContext(NO_LABELS);
+
+function FundingAccountCell({ trustAccountId }: { trustAccountId: string }) {
+  const labels = useContext(FundingLabelsContext);
+  return (
+    <span data-testid="investment-funding-cell">{labels[trustAccountId] ?? "Trust account"}</span>
+  );
+}
+
 const getInvestmentRowId = (row: TrustInvestment) => row.id;
 
 /**
- * Trust › Investments' register on `DataTable` (Phase 91 667B, client mode, no pager). Eight
- * columns in today's order (Client, Investment account, Rate, Term, Principal, Balance, Status, and
- * Actions for MANAGE_TRUST); the basis sits under the client, the institution and account number
+ * Trust › Investments' register on `DataTable` (Phase 91 667B; server-paged since 679A). Eight
+ * columns (Client, Investment account, Rate, Term, Principal, Balance, Status, and Actions for
+ * MANAGE_TRUST), and a Funding account column after Client in "All banking accounts"; the basis sits under the client, the institution and account number
  * under the investment account, the LPFF share under the rate, the maturity under the deposit date
  * and the interest under the principal (W-1). A held investment maturing within 30 days is the
  * `maturity-alert` row.
@@ -123,7 +144,11 @@ const getInvestmentRowId = (row: TrustInvestment) => row.id;
 export function InvestmentsDataTable({
   rows,
   currency,
-  accountId,
+  pageIndex,
+  pageCount,
+  basePath,
+  query,
+  fundingLabels,
   canManageTrust,
   todayIso,
   toolbar,
@@ -138,6 +163,8 @@ export function InvestmentsDataTable({
       ),
     [rows, todayIso]
   );
+
+  const showFunding = fundingLabels !== undefined;
 
   // Memoised: flexRender renders each cell function as a component, so a new column array would
   // remount every cell on each re-render.
@@ -159,6 +186,17 @@ export function InvestmentsDataTable({
           </div>
         ),
       },
+      ...(showFunding
+        ? [
+            {
+              id: "fundingAccount",
+              meta: { label: "Funding account", headerClassName: HEAD, cellClassName: CELL },
+              cell: ({ row }) => (
+                <FundingAccountCell trustAccountId={row.original.trustAccountId} />
+              ),
+            } satisfies DataTableColumn<TrustInvestment>,
+          ]
+        : []),
       {
         id: "investmentAccount",
         meta: { label: "Investment account", headerClassName: HEAD, cellClassName: CELL },
@@ -286,7 +324,7 @@ export function InvestmentsDataTable({
           if (!WITHDRAWABLE.has(inv.status) || inv.awaitingApproval) return null;
           return (
             <InvestmentPageClient
-              accountId={accountId}
+              accountId={inv.trustAccountId}
               variant="actions"
               investmentId={inv.id}
               investmentBalance={inv.balance}
@@ -302,26 +340,32 @@ export function InvestmentsDataTable({
         },
       },
     ]);
-  }, [accountId, canManageTrust, currency]);
+  }, [showFunding, canManageTrust, currency]);
 
   return (
-    <div data-slot="investments-register" className={MATURITY_TINT_CLASS}>
-      <DataTable
-        columns={columns}
-        data={rows}
-        getRowId={getInvestmentRowId}
-        rowTestId={(inv) =>
-          maturingIds.has(inv.id) ? "maturity-alert" : `investment-row-${inv.id}`
-        }
-        pageSize={null}
-        toolbar={toolbar}
-        columnVisibility={false}
-        stickyHeader={false}
-        frame={false}
-        empty={empty}
-        caption="Investment Register"
-        tableTestId="investments-table"
-      />
-    </div>
+    <FundingLabelsContext value={fundingLabels ?? NO_LABELS}>
+      <div data-slot="investments-register" className={MATURITY_TINT_CLASS}>
+        <DataTable
+          columns={columns}
+          data={rows}
+          getRowId={getInvestmentRowId}
+          rowTestId={(inv) =>
+            maturingIds.has(inv.id) ? "maturity-alert" : `investment-row-${inv.id}`
+          }
+          pagination={{
+            pageIndex,
+            pageCount,
+            hrefFor: (index) => buildPageHref(basePath, query, index),
+          }}
+          toolbar={toolbar}
+          columnVisibility={false}
+          stickyHeader={false}
+          frame={false}
+          empty={empty}
+          caption="Investment Register"
+          tableTestId="investments-table"
+        />
+      </div>
+    </FundingLabelsContext>
   );
 }

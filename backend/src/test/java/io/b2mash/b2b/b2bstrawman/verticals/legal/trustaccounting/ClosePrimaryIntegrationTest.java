@@ -148,7 +148,7 @@ class ClosePrimaryIntegrationTest {
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.title").value("No trust account"))
-        .andExpect(jsonPath("$.detail").value("No trust account has been configured"));
+        .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
   }
 
   // --- helpers ---

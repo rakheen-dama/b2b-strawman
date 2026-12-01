@@ -1,0 +1,11 @@
+  alice POST /api/trust-investments/f1e44339-d8a0-43a7-bb12-e44ad40c4e2a/withdraw {"withdrawalDate":"2026-12-01"}
+    -> 200 {"id":"f1e44339-d8a0-43a7-bb12-e44ad40c4e2a","trustAccountId":"444e860e-7c8f-4a4e-911f-bc84d01e4e3e","investmentAccountId":"eb425cae-22eb-449a-af53-a8cba0df01f6","investmentAccountName":"Obs I3 Invest","clientId":null,"clientName":null,"matterId":null,"institution":"Bank Y","accountNumber":"7778889990","principal":100,"interestRate":0.07,"depositDate":"2026-11-30","maturityDate":null,"grossInterest":0,"fundShare":0,"netInterest":0,"balance":0,"status":"WITHDRAWN","awaitingApproval":false,"withdrawalDate":"2026-12-01","withdrawalAmount":100,"depositTransactionId":"6623c416-5be5-43c0-ba2c-f154d53c8e08","withdrawalTransactionId":"05aae2cb-058b-4968-8355-dd2936fdd382","notes":"obs","investmentBasis":"FIRM_DISCRETION","createdAt":"2026-12-01T11:26:10.175743Z","updatedAt":"2026-12-01T11:26:10.230192417Z"}
+  alice POST /api/trust-accounts/444e860e-7c8f-4a4e-911f-bc84d01e4e3e/close 
+    -> 200 {"id":"444e860e-7c8f-4a4e-911f-bc84d01e4e3e","accountName":"Obs Y Closed","bankName":"Standard Bank","branchCode":"051001","accountNumber":"5550009191","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"CLOSED","openedDate":"2026-08-01","closedDate":"2026-12-01","notes":null,"createdAt":"2026-12-01T11:26:10.116465Z","updatedAt":"2026-12-01T11:26:10.375356208Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"9191","isDefault":false}
+PASS [y0] Y closed :: CLOSED
+PASS [y1] All lists the closed account's investment under its label :: Obs Y Closed · ••••9191
+  Firm (section 86(3)) | Section 86(3) | Obs Y Closed · ••••9191 | Obs I3 Invest | Bank Y | 7778889990 | 7.00% | LPFF share Arrangement | 30 Nov 2026 | Call deposit | R 100,00 | Interest is the Fund's — record it from the investment account's statement | R 0,00	Withdrawn
+PASS [y2] Y alone: notice, its one row, no Actions column, no Place :: ["Obs Y Closed · ••••9191 is closed. Its history is read-only.",1,false,0]
+PASS [y3] B pending tile = psql (after the extra placements) :: 21
+PASS [y4] console :: []
+TOTAL 5/5

@@ -4,7 +4,9 @@ import type {
   IntegrityFlag,
   IntegrityFlagCode,
   IntegritySeverity,
+  TrustAccountType,
 } from "@/lib/types";
+import { trustHref } from "@/lib/trust/trust-href";
 
 /**
  * The trust integrity check's words for the screen (Phase 92 649C, §16.3.9). No raw flag code,
@@ -64,23 +66,43 @@ export function hasBlockingFlag(flags: readonly Pick<IntegrityFlag, "severity">[
   return flags.some(isBlockingFlag);
 }
 
-/** Where a firm user goes to act on a subject; null when there is no page for it. */
-export function integritySubjectHref(slug: string, subject: FlagSubject): string | null {
-  const base = `/org/${slug}/trust-accounting`;
+/** The account a flag was raised on; null for a firm-level flag. */
+export type FlaggedAccount = { id: string; accountType: TrustAccountType } | null;
+
+/** The flagged account for a screen that shows banking accounts only. */
+function bankingId(flagged: FlaggedAccount): string | null {
+  return flagged && flagged.accountType !== "INVESTMENT" ? flagged.id : null;
+}
+
+/**
+ * Where a firm user goes to act on a subject, on the account it was raised on (679A); null when
+ * there is no page for it. An investment account's flag opens Investments on "All banking accounts"
+ * (the list that surely holds the investment) and a client ledger on its default account: neither
+ * screen can show an investment account.
+ */
+export function integritySubjectHref(
+  slug: string,
+  subject: FlagSubject,
+  flagged: FlaggedAccount
+): string | null {
   switch (subject.kind) {
     case "CLIENT":
-      return subject.id ? `${base}/client-ledgers/${encodeURIComponent(subject.id)}` : null;
+      return subject.id
+        ? trustHref(slug, `client-ledgers/${encodeURIComponent(subject.id)}`, bankingId(flagged))
+        : null;
     case "CREDITOR_ACCOUNT":
     case "UNIDENTIFIED_DEPOSIT":
-      return `${base}/other-creditors`;
+      return trustHref(slug, "other-creditors", flagged?.id ?? null);
     case "INVESTMENT":
-      return `${base}/investments`;
+      return trustHref(slug, "investments", flagged ? (bankingId(flagged) ?? "all") : null);
     case "BANK_STATEMENT":
-      return `${base}/reconciliation`;
+      return trustHref(slug, "reconciliation", flagged?.id ?? null);
     case "MONTHLY_LIST":
-      return subject.id
-        ? `${base}/reconciliation/lists/${encodeURIComponent(subject.id)}`
-        : `${base}/reconciliation`;
+      return trustHref(
+        slug,
+        subject.id ? `reconciliation/lists/${encodeURIComponent(subject.id)}` : "reconciliation",
+        flagged?.id ?? null
+      );
     default:
       return null;
   }
@@ -95,10 +117,11 @@ const FLAG_HREF_SUFFIX: Partial<Record<IntegrityFlagCode, { path: string; label:
 
 export function integrityFlagLink(
   slug: string,
-  code: string
+  code: string,
+  flagged: FlaggedAccount
 ): { href: string; label: string } | null {
   const target = FLAG_HREF_SUFFIX[code as IntegrityFlagCode];
   return target
-    ? { href: `/org/${slug}/trust-accounting/${target.path}`, label: target.label }
+    ? { href: trustHref(slug, target.path, flagged?.id ?? null), label: target.label }
     : null;
 }

@@ -1,0 +1,86 @@
+== 1 no param
+PASS [1a] URL not rewritten :: http://localhost:3001/org/e2e-test-org/trust-accounting
+PASS [1b] switcher accessible name 'Trust account', value A :: [1,"Mathebula & Partners Trust Account · ••••6789"]
+PASS [1c] no notice :: null
+  1 screen {"chip":"Mathebula & Partners Trust Account · ••••6789","cash":99272,"cashName":"Mathebula & Partners Trust Account cashbook balance","creditors":99272,"active":1,"pending":5,"recon":"Not yet reconciled | No reconciliation records found","trend":[["Aug 2026",0,0],["Sep 2026",50000,50000],["Oct 2026",80000,80000],["Nov 2026",99272,99272],["Dec 2026",99272,99272]],"refs":["INV-DBB9B83C","INV-102E0B24","INV-23A60ECB","INV-790AE11A","INV-CA57877A","INV-5DC9A94B","INV-DF80EFED","INV-18943B09","INV-F525600A","INV-CD13712A"]}
+  1 psql   {"cash":99272,"creditors":99272,"pending":5,"recon":"","refs":["INV-DBB9B83C","INV-102E0B24","INV-23A60ECB","INV-790AE11A","INV-CA57877A","INV-5DC9A94B","INV-DF80EFED","INV-18943B09","INV-F525600A","INV-CD13712A"],"trend":[["Aug 2026",0,0],["Sep 2026",50000,50000],["Oct 2026",80000,80000],["Nov 2026",99272,99272],["Dec 2026",99272,99272]]}
+PASS [1.chip] chip :: Mathebula & Partners Trust Account · ••••6789
+PASS [1.tiles] Trust Balance / creditors / pending = psql :: [99272,99272,5]
+PASS [1.trend] trend table, 12 months, cashbook and creditors = psql :: [["Jan 2026",0,0],["Feb 2026",0,0],["Mar 2026",0,0],["Apr 2026",0,0],["May 2026",0,0],["Jun 2026",0,0],["Jul 2026",0,0],["Aug 2026",0,0],["Sep 2026",50000,50000],["Oct 2026",80000,80000],["Nov 2026",99272,99272],["Dec 2026",99272,99272]]
+PASS [1.recent] recent transactions = psql newest 10 (as sets) :: ["INV-102E0B24","INV-18943B09","INV-23A60ECB","INV-5DC9A94B","INV-790AE11A","INV-CA57877A","INV-CD13712A","INV-DBB9B83C","INV-DF80EFED","INV-F525600A"]
+PASS [1.api] GET trust-position accountId = screen :: ["054f0813-df20-443a-bdbf-9caad67ccbfb",99272,5]
+PASS [1.recon] Reconciliation tile :: Not yet reconciled | No reconciliation records found / psql ""
+PASS [1d] options (closed hidden, investment absent) :: ["Mathebula & Partners Trust Account · ••••6789 | General | Primary","Obs B Trust · ••••2222 | General"]
+== 2 switch to B
+PASS [2a] URL :: http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+  2 screen {"chip":"Obs B Trust · ••••2222","cash":39287,"cashName":"Obs B Trust cashbook balance","creditors":39287,"active":1,"pending":7,"recon":"Unbalanced | Period to 31 Oct 2026, in draft","trend":[["Aug 2026",75,75],["Sep 2026",75,75],["Oct 2026",25075,25075],["Nov 2026",39287,39287],["Dec 2026",39287,39287]],"refs":["OBS-B-PAY","STMT-3-20261125","OBS-B2","INV-AB046AB2","INV-C10595D3","INV-96EC91E4","INV-86A6950C","INV-2570F40A","INV-07EEEC3A","INV-054AF520"]}
+  2 psql   {"cash":39287,"creditors":39287,"pending":7,"recon":"2026-10-31 DRAFT","refs":["OBS-B-PAY","STMT-3-20261125","OBS-B2","INV-AB046AB2","INV-C10595D3","INV-96EC91E4","INV-86A6950C","INV-2570F40A","INV-07EEEC3A","INV-054AF520"],"trend":[["Aug 2026",75,75],["Sep 2026",75,75],["Oct 2026",25075,25075],["Nov 2026",39287,39287],["Dec 2026",39287,39287]]}
+PASS [2.chip] chip :: Obs B Trust · ••••2222
+PASS [2.tiles] Trust Balance / creditors / pending = psql :: [39287,39287,7]
+PASS [2.trend] trend table, 12 months, cashbook and creditors = psql :: [["Jan 2026",75,75],["Feb 2026",75,75],["Mar 2026",75,75],["Apr 2026",75,75],["May 2026",75,75],["Jun 2026",75,75],["Jul 2026",75,75],["Aug 2026",75,75],["Sep 2026",75,75],["Oct 2026",25075,25075],["Nov 2026",39287,39287],["Dec 2026",39287,39287]]
+PASS [2.recent] recent transactions = psql newest 10 (as sets) :: ["INV-054AF520","INV-07EEEC3A","INV-2570F40A","INV-86A6950C","INV-96EC91E4","INV-AB046AB2","INV-C10595D3","OBS-B-PAY","OBS-B2","STMT-3-20261125"]
+PASS [2.api] GET trust-position accountId = screen :: ["8c9f20f8-488e-4f36-bd9c-8121fadb4bdf",39287,7]
+PASS [2.recon] Reconciliation tile :: Unbalanced | Period to 31 Oct 2026, in draft / psql "2026-10-31 DRAFT"
+== 4 links from B
+PASS [4a] Client Ledgers / Record Transaction / View all carry account=B :: [["Client Ledgers","/org/e2e-test-org/trust-accounting/client-ledgers?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"],["Record Transaction","/org/e2e-test-org/trust-accounting/transactions?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"],["View all","/org/e2e-test-org/trust-accounting/transactions?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"]]
+== 5 integrity links
+PASS [5a] integrity links carry the flagged account :: [["b-oct.csv","reconciliation?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"],["b-nov.csv","reconciliation?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"],["Legal Practitioners' Fidelity Fund — interest and charges","other-creditors?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"],["CASH DEPOSIT BRANCH 0045","other-creditors?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"],["i4-nov.csv","reconciliation?account=52029180-12e8-4343-b47d-0d1036bd240b"]]
+== 3 reload, new tab, history
+PASS [3a] reload keeps B :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222"]
+PASS [3b] shared link in a new tab :: Obs B Trust · ••••2222
+PASS [3c] Client Ledgers opened with account=B :: http://localhost:3001/org/e2e-test-org/trust-accounting/client-ledgers?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+PASS [3d] back restores account=B :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222","Obs B Trust · ••••2222"]
+PASS [3e] forward :: http://localhost:3001/org/e2e-test-org/trust-accounting/client-ledgers?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf
+PASS [3f] back again :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222"]
+PASS [3g] switch B then A: URL carries account=A :: http://localhost:3001/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb
+PASS [3h] replace: back leaves to the page before (D-53) :: http://localhost:3001/org/e2e-test-org/dashboard
+PASS [3i] forward restores account=A :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb","Mathebula & Partners Trust Account · ••••6789"]
+PASS [3j] choosing the current value does nothing :: http://localhost:3001/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb
+== 6 notices
+PASS [6a random uuid] notice + chip :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+PASS [6a2] notice role status :: status
+PASS [6a3] links carry the account shown, not the requested one :: /org/e2e-test-org/trust-accounting/transactions?account=054f0813-df20-443a-bdbf-9caad67ccbfb
+PASS [6b foreign org's account] notice + chip :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+PASS [6b2] nothing of the foreign organisation in any response :: [true,[]]
+  alice GET /api/dashboard/trust-position?accountId=cd019f7f-e91a-43a0-a6ea-c1938447c50e 
+    -> 404 {"detail":"No trustaccount found with id cd019f7f-e91a-43a0-a6ea-c1938447c50e","instance":"/api/dashboard/trust-position","status":404,"title":"TrustAccount not found"}
+  alice GET /api/dashboard/trust-balance-trend?accountId=cd019f7f-e91a-43a0-a6ea-c1938447c50e 
+    -> 404 {"detail":"No trustaccount found with id cd019f7f-e91a-43a0-a6ea-c1938447c50e","instance":"/api/dashboard/trust-balance-trend","status":404,"title":"TrustAccount not found"}
+PASS [6b3] backend refuses the foreign id (404)
+PASS [6c investment I4] notice + chip :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+PASS [6d all] notice + chip :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+PASS [6e garbage] notice + chip :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+PASS [6f array a,b] notice + chip :: [null,"Obs B Trust · ••••2222"]
+PASS [6g array garbage,B] notice + chip :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+PASS [6h empty] notice + chip :: [null,"Mathebula & Partners Trust Account · ••••6789"]
+PASS [6i very long] notice + chip :: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+  6j upper-case B id: ["That trust account isn't available here. Showing Mathebula & Partners Trust Account · ••••6789.","Mathebula & Partners Trust Account · ••••6789"]
+== 7 closed X
+PASS [7a] notice, chip + Closed badge :: ["Obs X Closed · ••••7777 is closed. Its history is read-only.","Obs X Closed · ••••7777 | Closed"]
+PASS [7b] Record Transaction absent, Client Ledgers present :: [0,1]
+  7 screen {"chip":"Obs X Closed · ••••7777 | Closed","cash":0,"cashName":"Obs X Closed cashbook balance","creditors":0,"active":1,"pending":0,"recon":"Not yet reconciled | No reconciliation records found","trend":[["Aug 2026",700,700],["Sep 2026",0,0],["Oct 2026",0,0],["Nov 2026",0,0],["Dec 2026",0,0]],"refs":["OBS-X-OUT","OBS-X-IN"]}
+  7 psql   {"cash":0,"creditors":0,"pending":0,"recon":"","refs":["OBS-X-OUT","OBS-X-IN"],"trend":[["Aug 2026",700,700],["Sep 2026",0,0],["Oct 2026",0,0],["Nov 2026",0,0],["Dec 2026",0,0]]}
+PASS [7.chip] chip :: Obs X Closed · ••••7777 | Closed
+PASS [7.tiles] Trust Balance / creditors / pending = psql :: [0,0,0]
+PASS [7.trend] trend table, 12 months, cashbook and creditors = psql :: [["Jan 2026",0,0],["Feb 2026",0,0],["Mar 2026",0,0],["Apr 2026",0,0],["May 2026",0,0],["Jun 2026",0,0],["Jul 2026",0,0],["Aug 2026",700,700],["Sep 2026",0,0],["Oct 2026",0,0],["Nov 2026",0,0],["Dec 2026",0,0]]
+PASS [7.recent] recent transactions = psql newest 10 (as sets) :: ["OBS-X-IN","OBS-X-OUT"]
+PASS [7.api] GET trust-position accountId = screen :: ["f68a271a-abaf-4551-9ace-5ca84de66cdd",0,0]
+PASS [7.recon] Reconciliation tile :: Not yet reconciled | No reconciliation records found / psql ""
+PASS [7c] switcher lists X though closed hidden :: ["Mathebula & Partners Trust Account · ••••6789 | General | Primary","Obs B Trust · ••••2222 | General","Obs X Closed · ••••7777 | General | Closed"]
+== 8 toggle
+PASS [8a] toggle named, off :: [1,false]
+PASS [8b] closed=1, X listed with Closed badge :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?closed=1",["Mathebula & Partners Trust Account · ••••6789 | General | Primary","Obs B Trust · ••••2222 | General","Obs X Closed · ••••7777 | General | Closed"]]
+PASS [8c] switch to X keeps closed=1 :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?closed=1&account=f68a271a-abaf-4551-9ace-5ca84de66cdd","Obs X Closed · ••••7777 is closed. Its history is read-only."]
+PASS [8d] back to B :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?closed=1&account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf",null]
+PASS [8e] off again :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf",["Mathebula & Partners Trust Account · ••••6789 | General | Primary","Obs B Trust · ••••2222 | General"]]
+PASS [8f] closed=1&closed=0: first wins :: true
+== keyboard
+FAIL [8k] keyboard switch to B :: {"got":"http://localhost:3001/org/e2e-test-org/trust-accounting","want":"http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"}
+== 9 payload (HB-10)
+PASS [9 A] dashboard: full number of A in 8 html/rsc/json responses :: []
+PASS [9 B] dashboard: full number of B in 8 html/rsc/json responses :: []
+PASS [9 I3] dashboard: full number of I3 in 8 html/rsc/json responses :: []
+PASS [9 I4] dashboard: full number of I4 in 8 html/rsc/json responses :: []
+PASS [9 X] dashboard: full number of X in 8 html/rsc/json responses :: []
+PASS [23a] console errors / warnings / http >= 400 :: []
+TOTAL 63/64

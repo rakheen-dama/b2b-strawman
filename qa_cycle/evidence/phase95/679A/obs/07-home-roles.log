@@ -1,0 +1,50 @@
+== 10 home, primary A, two open banking accounts (+ I3, I4 open, X closed)
+  alice {"chip":"Mathebula & Partners Trust Account · ••••6789","text":"Trust position | Open reconciliation | R 0,00 | Balanced | Mathebula & Partners Trust Account · ••••6789 | Standard Bank | Bank cashbook | R 99 272,00 | Trust creditors | R 99 272,00 | Last reconciliation | Never reconciled | Awaiting approval | 7 | 1 of 2 trust accounts · Open the trust dashboard to switch","link":"/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb","switchers":0}
+PASS [10 alice] chip; line; link; no switcher :: ["Mathebula & Partners Trust Account · ••••6789",true,"/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb",0]
+  bob {"chip":"Mathebula & Partners Trust Account · ••••6789","text":"Trust position | Open reconciliation | R 0,00 | Balanced | Mathebula & Partners Trust Account · ••••6789 | Standard Bank | Bank cashbook | R 99 272,00 | Trust creditors | R 99 272,00 | Last reconciliation | Never reconciled | Awaiting approval | 7 | 1 of 2 trust accounts · Open the trust dashboard to switch","link":"/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb","switchers":0}
+PASS [10 bob] chip; line; link; no switcher :: ["Mathebula & Partners Trust Account · ••••6789",true,"/org/e2e-test-org/trust-accounting?account=054f0813-df20-443a-bdbf-9caad67ccbfb",0]
+  carol null
+FAIL [10 carol] widget present :: absent
+PASS [10f] home figures: cashbook / pending = the default account's API figures :: ["054f0813-df20-443a-bdbf-9caad67ccbfb","7"]
+PASS [10g] link opens the dashboard on A, no notice :: ["Mathebula & Partners Trust Account · ••••6789",0]
+== 20 Carol (VIEW_TRUST, no MANAGE_TRUST)
+PASS [20a] dashboard opens, chip A, switcher :: ["Mathebula & Partners Trust Account · ••••6789",1]
+  Carol header links ["Client Ledgers","Record Transaction","View all"]
+PASS [20b] switch works :: ["http://localhost:3001/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","Obs B Trust · ••••2222"]
+PASS [20c] Investments All: read, no Place, no Actions column :: ["31 investments found",0,0,false]
+PASS [20d] Carol's Investments payload carries no full account number at all (A,B,X,I3,I4) :: []
+PASS [20e] Carol API: list 200, place 403 :: [200,403]
+== Carol without VIEW_TRUST (custom role, then restored)
+  caps ["VIEW_LEGAL"]
+PASS [20f] home widget absent :: null
+  dashboard: 200 Trust Accounting | LSSA-compliant trust account management for client funds | Unable to load trust account data. Please try again later.
+PASS [20g] dashboard shows no account name or figure :: [false]
+  investments: 404 Page not found | This page doesn't exist, or you don't have access to it. | Back to Home
+PASS [20h] API 403 without VIEW_TRUST :: [403,403,403,403,403]
+PASS [20i] no session: 401 :: 401
+  alice DELETE /api/org-roles/152fd7eb-c34d-444a-a8be-bd1f46a07e51 
+    -> 204 null
+PASS [20j] Carol restored :: true
+== 11 make B primary in Settings (UI)
+PASS [11a] DB primary B :: 1:Obs B Trust
+PASS [11b] home shows B :: ["Obs B Trust · ••••2222","/org/e2e-test-org/trust-accounting?account=8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"]
+PASS [11c] dashboard default B; URL bare :: ["Obs B Trust · ••••2222","http://localhost:3001/org/e2e-test-org/trust-accounting"]
+PASS [11d] the old A link still opens A :: Mathebula & Partners Trust Account · ••••6789
+PASS [11e] Bob's home too :: Obs B Trust · ••••2222
+PASS [11f] API without accountId -> B (position and trend) :: ["8c9f20f8-488e-4f36-bd9c-8121fadb4bdf","8c9f20f8-488e-4f36-bd9c-8121fadb4bdf"]
+== 12 a SECTION_86 account S, created in the UI, made primary
+  types ["General","Investment","Section 86 Trust Account"]
+PASS [12a] S is SECTION_86, not primary :: ["SECTION_86",false]
+PASS [12b] backend default = S on both endpoints; refs: exactly one isDefault, S :: ["fc3df531-00e8-42b2-b93b-d2f778aba426","fc3df531-00e8-42b2-b93b-d2f778aba426",["fc3df531-00e8-42b2-b93b-d2f778aba426"],["fc3df531-00e8-42b2-b93b-d2f778aba426"]]
+  ref {"id":"fc3df531-00e8-42b2-b93b-d2f778aba426","accountName":"Obs S Section 86","isPrimary":true,"isDefault":true,"accountType":"SECTION_86","status":"ACTIVE","accountNumberLast4":"8686"}
+PASS [12b2] TrustAccountRef fields :: ["accountName","accountNumberLast4","accountType","id","isDefault","isPrimary","status"]
+PASS [12c] dashboard default S; switcher badge :: ["Obs S Section 86 · ••••8686","Obs S Section 86 · ••••8686 | Section 86 | Primary"]
+PASS [12d] home shows S, 1 of 3 :: ["Obs S Section 86 · ••••8686",true]
+PASS [12e] Investments default S :: ["Obs S Section 86 · ••••8686","0 investments found"]
+PASS [12f] investment account served on request, closed too; unknown 404 :: [200,200,404]
+  garbage accountId -> 400; trust-investments?basis=zzz -> 400; ?status=zzz -> {"size":20,"number":0,"totalElements":0,"totalPages":0}; ?sort=nonsense -> 200
+PASS [12g] A restored as primary :: 1:Mathebula & Partners Trust Account
+console:
+[Carol (Member)] http 404 GET http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all @ http://localhost:3001/org/e2e-test-org/trust-accounting
+[Carol (Member)] error Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3001/org/e2e-test-org/trust-accounting/investments?account=all
+TOTAL 28/29

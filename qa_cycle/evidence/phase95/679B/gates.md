@@ -80,8 +80,8 @@ Mutations, 24 of 24 red (M43 to M45 and M53, M54 prove the tightened tests that 
 
 | Mutation | Result | Failing cases | First |
 |---|---|---|---|
-| M31 blur no longer sends a pending filter | RED | 3 | leaving the field sends what was typed at once, and only once (679B) |
-| M32 blur sends but leaves the timer running | RED | 3 | leaving the field sends what was typed at once, and only once (679B) |
+| M31 (superseded by the G-1 fix) blur no longer sends a pending filter | RED | 3 | leaving the field sends what was typed at once, and only once (679B) |
+| M32 (superseded by the G-1 fix) blur sends but leaves the timer running | RED | 3 | leaving the field sends what was typed at once, and only once (679B) |
 | M33 filter timer survives unmount | RED | 2 | a typed id is sent after half a second, and never after the filters are gone (679B) |
 | M34 Withdraw offered on a closed funding account | RED | 1 | All banking accounts: Withdraw on an open account's investment, none on a closed one's |
 | M35 no Withdraw without an account: button unguarded | RED | 1 | All banking accounts: Withdraw on an open account's investment, none on a closed one's |

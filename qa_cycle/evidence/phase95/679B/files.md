@@ -8,7 +8,7 @@ Estimate in the task file: ≈ 58 frontend files (P-14, stop line ≈ 75). Brief
 | vitest | 26 | 6 (`no-primary-fallback`, `trust/dialog-account-line`, four `trust/*-accounts`) |
 | e2e | 5 | 0 |
 
-After the PR #1916 fixes: still **67** (36 / 26 / 5); the fixes touch 11 main and 8 vitest files, all already among them.
+After the PR #1916 fixes: **68** (37 / 26 / 5, `lib/trust/account-switch-event.ts` added for OBS G-1); the fixes touch 11 main and 8 vitest files, all already among them.
 
 Over 58 because the wizard split adds a file, the Withdraw line pulls in the investments table, and the carried F-679A items add four (`resolve-trust-account`, `trust-integrity`, `trust-position-widget`, `TrustAccountChip`).
 

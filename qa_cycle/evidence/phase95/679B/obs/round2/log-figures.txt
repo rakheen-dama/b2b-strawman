@@ -1,0 +1,15 @@
+e2e-backend ERROR: 0, WARN: 61, lines:     1160
+2026-12-01T14:16:20.133557795Z
+2026-12-01T14:38:01.203126884Z
+e2e-frontend lines:        5 (start-up only)
+"message":"Bank statement could not be parsed: All 1 data lines were malformed; no valid transactions parsed"
+"message":"Bank statement could not be parsed: All 1 data lines were malformed; no valid transactions parsed"
+   2 "logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"
+   2 "logger":"io.b2mash.b2b.b2bstrawman.invoice.InvoiceCreationService"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.notification.NotificationService"
+  13 "logger":"io.b2mash.b2b.b2bstrawman.portal.PortalEmailService"
+   1 "logger":"io.b2mash.b2b.b2bstrawman.template.PdfConversionService"
+   3 "logger":"org.apache.pdfbox.pdmodel.font.FileSystemFontProvider"
+  32 "logger":"org.apache.pdfbox.pdmodel.font.PDType1Font"
+   1 "logger":"org.springframework.aop.framework.CglibAopProxy"
+   6 "logger":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker"

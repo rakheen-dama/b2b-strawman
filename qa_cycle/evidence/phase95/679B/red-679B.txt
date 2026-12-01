@@ -485,3 +485,10 @@ AssertionError: expected "vi.fn()" to not be called at all, but actually been ca
  FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a repeated closed param stays on in every link
 AssertionError: expected [ …(10) ] to deeply equal ArrayContaining{…}
       Tests  27 failed | 193 passed (220)
+
+## OBS round 2 G-1: four cases red on fe882bb0f's transaction-filters.tsx (2026-12-01)
+     × a switch of account that has started drops what is still being typed (679B) 5ms
+     × both ids typed within half a second are sent, together (679B) 4ms
+     × a date picked right after typing sends both, once (679B) 2ms
+     × a type chosen right after typing keeps the typed id (OBS G-1, 679B) 3ms
+      Tests  4 failed | 5 passed (9)

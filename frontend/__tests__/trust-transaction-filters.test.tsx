@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
 
 import { fetchTransactions } from "@/app/(app)/org/[slug]/trust-accounting/transactions/actions";
 import { TransactionFilters } from "@/components/trust/transaction-filters";
+import { announceAccountSwitch } from "@/lib/trust/account-switch-event";
 
 describe("F-646E-2 transaction filters reach the request", () => {
   beforeEach(() => {
@@ -98,19 +99,56 @@ describe("F-646E-2 transaction filters reach the request", () => {
     vi.useRealTimers();
   });
 
-  it("leaving the field sends what was typed at once, and only once (679B)", () => {
+  it("a switch of account that has started drops what is still being typed (679B)", () => {
     vi.useFakeTimers();
     render(<TransactionFilters slug="acme" search={{ account: "acc-a" }} />);
-    const field = document.getElementById("filter-projectId")!;
-    fireEvent.change(field, { target: { value: "m-1" } });
-    fireEvent.blur(field);
+    fireEvent.change(document.getElementById("filter-projectId")!, { target: { value: "m-1" } });
+    announceAccountSwitch();
+    // The other account is slow: these filters are still on screen, with the same query
+    vi.advanceTimersByTime(5000);
+    expect(mockPush).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("both ids typed within half a second are sent, together (679B)", () => {
+    vi.useFakeTimers();
+    render(<TransactionFilters slug="acme" search={{ account: "acc-a" }} />);
+    fireEvent.change(document.getElementById("filter-customerId")!, { target: { value: "c-1" } });
+    vi.advanceTimersByTime(200);
+    fireEvent.change(document.getElementById("filter-projectId")!, { target: { value: "m-1" } });
+    vi.advanceTimersByTime(500);
     expect(mockPush.mock.calls).toEqual([
-      ["/org/acme/trust-accounting/transactions?account=acc-a&projectId=m-1"],
+      ["/org/acme/trust-accounting/transactions?account=acc-a&customerId=c-1&projectId=m-1"],
     ]);
+    vi.useRealTimers();
+  });
+
+  it("a date picked right after typing sends both, once (679B)", () => {
+    vi.useFakeTimers();
+    render(<TransactionFilters slug="acme" search={{ account: "acc-a" }} />);
+    fireEvent.change(document.getElementById("filter-customerId")!, { target: { value: "c-1" } });
+    fireEvent.change(document.getElementById("filter-dateTo")!, {
+      target: { value: "2026-04-30" },
+    });
     vi.advanceTimersByTime(1000);
-    // Nothing typed since: leaving the field sends nothing
+    expect(mockPush.mock.calls).toEqual([
+      ["/org/acme/trust-accounting/transactions?account=acc-a&customerId=c-1&dateTo=2026-04-30"],
+    ]);
+    vi.useRealTimers();
+  });
+
+  it("a type chosen right after typing keeps the typed id (OBS G-1, 679B)", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<TransactionFilters slug="acme" search={{ account: "acc-a" }} />);
+    const field = document.getElementById("filter-customerId")!;
+    fireEvent.change(field, { target: { value: "c-1" } });
     fireEvent.blur(field);
-    expect(mockPush).toHaveBeenCalledTimes(1);
+    // The pill's page arrives before the id is sent: same account, same filters
+    rerender(<TransactionFilters slug="acme" search={{ account: "acc-a", type: "DEPOSIT" }} />);
+    vi.advanceTimersByTime(500);
+    expect(mockPush.mock.calls).toEqual([
+      ["/org/acme/trust-accounting/transactions?account=acc-a&type=DEPOSIT&customerId=c-1"],
+    ]);
     vi.useRealTimers();
   });
 });

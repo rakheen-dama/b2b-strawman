@@ -59,3 +59,5 @@ does not let one exist; vitest); a PayToFund over one year old. Not observed: a 
 - **F-8 LOW, pre-existing** Carol (no MANAGE_TRUST) can open the wizard by URL; the upload is refused ("Insufficient permissions for this operation"). 13 loose end 2.
 - F-679B-3, -5 seen as written in found.md.
 - Observation: a client's Trust Statement document used A among four accounts (backend WARN `ClientTrustStatementContext`), seen in the log only.
+
+Round 2 (head fe882bb0f): [round2/README.md](round2/README.md).

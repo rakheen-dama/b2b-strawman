@@ -1,64 +1,64 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Input } from "@b2mash/ui/input";
+import { onAccountSwitch } from "@/lib/trust/account-switch-event";
 
-type TextField = "customerId" | "projectId";
+type Query = Readonly<Record<string, string | undefined>>;
 
 interface TransactionFiltersProps {
   slug: string;
   /** The page's query: a filter change keeps every param (account and closed too) but `page`. */
-  search: Readonly<Record<string, string | undefined>>;
+  search: Query;
 }
 
 export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
   const router = useRouter();
-  const pendingRef = useRef<{
-    field: TextField;
-    value: string;
-    timer: ReturnType<typeof setTimeout>;
-  } | null>(null);
+  const searchRef = useRef(search);
+  /** The ids typed and not sent yet, by field. */
+  const pendingRef = useRef<Query>({});
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // What is still waiting was typed on one account: it goes with the filters (the page mounts new
-  // ones for another account)
-  useEffect(
-    () => () => {
-      if (pendingRef.current) clearTimeout(pendingRef.current.timer);
-    },
-    []
-  );
+  // The timer reads the query of the page on screen when it fires, not when the id was typed
+  useEffect(() => {
+    searchRef.current = search;
+  }, [search]);
 
-  const navigate = useCallback(
-    (overrides: Record<string, string | undefined>) => {
-      const merged = { ...search, ...overrides };
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(merged)) {
-        if (value && key !== "page") params.set(key, value);
-      }
-      const qs = params.toString();
-      router.push(`/org/${slug}/trust-accounting/transactions${qs ? `?${qs}` : ""}`);
-    },
-    [router, slug, search]
-  );
+  // What is still waiting was typed on one account and goes with it: when a switch starts (these
+  // filters stay until the other account has loaded, and would undo it) and on unmount
+  useEffect(() => {
+    const dropPending = () => {
+      clearTimeout(timerRef.current);
+      pendingRef.current = {};
+    };
+    const stopListening = onAccountSwitch(dropPending);
+    return () => {
+      stopListening();
+      dropPending();
+    };
+  }, []);
+
+  function navigate(overrides: Query) {
+    const merged = { ...searchRef.current, ...pendingRef.current, ...overrides };
+    clearTimeout(timerRef.current);
+    pendingRef.current = {};
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(merged)) {
+      if (value && key !== "page") params.set(key, value);
+    }
+    const qs = params.toString();
+    router.push(`/org/${slug}/trust-accounting/transactions${qs ? `?${qs}` : ""}`);
+  }
 
   function handleDateChange(field: "dateFrom" | "dateTo", value: string) {
     navigate({ [field]: value || undefined });
   }
 
-  // Also when the field is left: sent later, it would undo a switch of account that is still
-  // loading (these filters, and their account, stay until it has loaded)
-  function applyPending() {
-    const pending = pendingRef.current;
-    if (!pending) return;
-    clearTimeout(pending.timer);
-    pendingRef.current = null;
-    navigate({ [pending.field]: pending.value || undefined });
-  }
-
-  function handleTextChange(field: TextField, value: string) {
-    if (pendingRef.current) clearTimeout(pendingRef.current.timer);
-    pendingRef.current = { field, value, timer: setTimeout(applyPending, 500) };
+  function handleTextChange(field: "customerId" | "projectId", value: string) {
+    clearTimeout(timerRef.current);
+    pendingRef.current = { ...pendingRef.current, [field]: value || undefined };
+    timerRef.current = setTimeout(() => navigate({}), 500);
   }
 
   return (
@@ -108,7 +108,6 @@ export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
           placeholder="Client UUID"
           defaultValue={search.customerId ?? ""}
           onChange={(e) => handleTextChange("customerId", e.target.value)}
-          onBlur={applyPending}
           className="w-52"
         />
       </div>
@@ -126,7 +125,6 @@ export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
           placeholder="Matter UUID"
           defaultValue={search.projectId ?? ""}
           onChange={(e) => handleTextChange("projectId", e.target.value)}
-          onBlur={applyPending}
           className="w-52"
         />
       </div>

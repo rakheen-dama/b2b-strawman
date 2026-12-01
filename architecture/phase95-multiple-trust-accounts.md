@@ -335,7 +335,7 @@ public TrustAccountResponse makePrimary(UUID id, MakePrimaryRequest request) {  
 }
 ```
 
-The clear is flushed before the set so the index never sees two primaries inside the transaction. `expectedPrimaryId` is what the user saw: the Settings UI always sends it, so two people acting on the same stale page get one success and one 409. A caller that omits it (none in this phase) gets "last request wins", which is still serialised and still leaves exactly one primary.
+The clear is flushed before the set so the index never sees two primaries inside the transaction. `expectedPrimaryId` is what the user saw: the Settings UI always sends it, so two people acting on the same stale page get one success and one 409. ~~A caller that omits it gets "last request wins".~~ *Amended in 678A (decision D-41, PR #1914): an omitted or null `expectedPrimaryId` means "there was none" and is refused with 409 `PRIMARY_CHANGED` when a primary exists.* The null guard in the pseudo-code above does not exist in the code.
 
 #### 20.3.1.4 Edit (`PUT /api/trust-accounts/{id}`)
 
@@ -1521,7 +1521,7 @@ One term per concept. The client's total in trust is **"Total held in trust"** =
 |---|---|---|
 | Two make-primary requests, different targets, same stale view | `TrustPrimaryLock` (serialises) → fresh read of the primary → `expectedPrimaryId` check; `uq_trust_accounts_one_primary` backstop with constraint→409 translation | First 200; second 409 `PRIMARY_CHANGED` "The primary account has changed"; exactly one primary |
 | Two make-primary requests, same target | Lock → "already primary" check | Both 200; one `primary_changed` audit row (idempotent) |
-| Make-primary without `expectedPrimaryId` (no caller in this phase) | Lock | Serialised; last request wins; still exactly one primary |
+| Make-primary without `expectedPrimaryId` (no caller in this phase) | Lock | Serialised; refused with 409 `PRIMARY_CHANGED` when a primary exists (amended in 678A, D-41; was "last request wins") |
 | Two creates of the firm's first banking account | Lock → `existsPrimary()` after the lock (the case row locks cannot cover: no rows yet) | First is primary, second is not; both 201 |
 | Create with `isPrimary=true` racing make-primary or another create | Lock; index backstop | The second sees a primary: create → 409 `PRIMARY_EXISTS`; make-primary → stale 409 or success |
 | Close vs a concurrent posting on the same account | Close: `findByIdForUpdate` (waits for every in-flight `FOR SHARE` posting lock, held to commit); posting: status re-read **under** its `FOR SHARE` lock (§20.3.1.6, if the red test reproduces and FD-14 = yes) | A posting already stamping commits first and the guard sees it (close refused if it left money); a posting that reaches its lock after the close commits is refused "Trust account is closed". Lock order: posting = client card lock → account `FOR SHARE`; close = primary lock → account `FOR UPDATE`; no cycle |

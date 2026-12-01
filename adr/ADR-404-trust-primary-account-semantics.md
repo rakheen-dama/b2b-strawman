@@ -52,7 +52,7 @@ The demo seeder's only account is `SECTION_86` (`LegalDemoDataSeeder.java:174-22
   - The firm can still have no primary (the first account created with `isPrimary = false`, V40 clearing a closed primary, closing the last banking primary). Screens rely on the default rule's fallback, not on a primary existing.
   - A firm that has banking accounts but no primary (for example the primary was closed with no other open banking account, or V40 cleared it) gets its next new banking account as primary unless the user unticks "Set as primary". The create dialog shows the tick pre-set, with text explaining that the account will become the primary.
   - V40 silently stops a second ACTIVE primary (the later one) from being primary. A user must make it primary again.
-  - A caller that omits `expectedPrimaryId` gets "last request wins". No caller does in this phase; the Settings UI always sends it.
+  - *Amended in 678A (decision D-41, PR #1914): an omitted or null `expectedPrimaryId` means "there was none" and is refused with 409 `PRIMARY_CHANGED` when a primary exists.* The Settings UI always sends it.
   - `setPrimary` callers are restricted by a Tier-2 scan (`TrustPrimaryWritersScanTest`), and `TrustAccountingSchemaTest` is re-pinned for the new CHECK, the new index and the dropped one.
   - The close guard's 400 → 409 change (`CLOSE_BLOCKED`) is an API contract change that needs the founder's OK (ride-along AU-3). It affects no existing caller, because no UI or MCP tool calls close.
   - Re-checking the account's status inside the posting lock (so a posting or an approval cannot land on an account that was just closed) touches the posting path and ships only if the race test is red and the founder agrees (FD-14).

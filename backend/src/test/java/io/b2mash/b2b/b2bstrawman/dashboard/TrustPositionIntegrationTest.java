@@ -19,6 +19,7 @@ import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsService;
 import io.b2mash.b2b.b2bstrawman.testutil.TestEntityHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
+import io.b2mash.b2b.b2bstrawman.testutil.TestTrustFirm;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustMatterHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import java.math.BigDecimal;
@@ -370,6 +371,31 @@ class TrustPositionIntegrationTest {
         .andExpect(jsonPath("$.accounts", hasSize(1)));
   }
 
+  /** 679A (ADR-405): a SECTION_86 primary is the default. */
+  @Test
+  void aSection86Primary_isTheDefaultAccount() throws Exception {
+    var firm = firm("org_dtp_s86");
+    firm.account("Earlier general", "GENERAL", false, "2025-01-01");
+    var primary = firm.account("Section 86", "SECTION_86", true, "2025-06-01");
+    mockMvc
+        .perform(get("/api/dashboard/trust-position").with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.trustAccountId").value(primary.toString()));
+  }
+
+  /** 679A (ADR-405): an investment account is never a default. */
+  @Test
+  void aFirmWithOnlyInvestmentAccountsOpen_hasNoDefaultAccount() throws Exception {
+    var firm = firm("org_dtp_invonly");
+    firm.account("Investment", "INVESTMENT", null);
+    mockMvc
+        .perform(get("/api/dashboard/trust-position").with(firm.owner()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("No trust account"))
+        .andExpect(jsonPath("$.detail").value("No open trust banking account has been configured"));
+  }
+
   /** 646D (§16.3.2): the composite compares the cashbook with every trust creditor. */
   @Test
   void positionComparesTheCashbookWithEveryTrustCreditor() throws Exception {
@@ -473,6 +499,11 @@ class TrustPositionIntegrationTest {
   }
 
   // --- helpers ---
+
+  /** A firm of its own: "the default" is one per firm (679A). */
+  private TestTrustFirm firm(String orgId) throws Exception {
+    return TestTrustFirm.provision(mockMvc, provisioningService, trustBooksFixture, orgId);
+  }
 
   private void assertEqualsParts(JwtRequestPostProcessor jwt, String body, String accountId)
       throws Exception {

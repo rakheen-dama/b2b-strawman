@@ -190,7 +190,8 @@ function Chooser({ label, help, value, options, onChange, testId }: ChooserProps
         <SelectTrigger
           id={id}
           size="sm"
-          className="max-w-full min-w-0"
+          // A long name wraps: cut off, it would lose the account's last four digits
+          className="max-w-full min-w-0 py-1 text-left wrap-anywhere whitespace-normal data-[size=sm]:h-auto data-[size=sm]:min-h-8 *:data-[slot=select-value]:line-clamp-none"
           aria-describedby={help ? `${id}-help` : undefined}
           data-testid={testId}
         >
@@ -256,9 +257,12 @@ export function TrustBalanceCard({
     data: balances,
     isLoading: balancesLoading,
     error: balancesError,
-  } = useSWR<Record<string, WidgetResult<ClientTrustBalances>>>(balancesCacheKey, () =>
-    fetchClientsTrustBalances(clients.map((c) => c.id))
-  );
+  } = useSWR<Record<string, WidgetResult<ClientTrustBalances>>>(balancesCacheKey, async () => {
+    const results = await fetchClientsTrustBalances(clients.map((c) => c.id));
+    // Thrown, so that SWR reads it again; a matter keeps the lines that were read
+    if (!isMatterMode && results[firstClient.id].state === "error") throw new Error("Read failed");
+    return results;
+  });
 
   // Matter mode (G89-F14): on a matter's Trust tab the primary figure is the matter's own
   // sub-ledger — the same source as the closure gate and the Overview tile — not the client's.
@@ -273,7 +277,7 @@ export function TrustBalanceCard({
     fetchMatterTrustBalance(projectId!)
   );
 
-  const clientResult = isMatterMode ? undefined : balances?.[firstClient.id];
+  const clientResult = isMatterMode || balancesError ? undefined : balances?.[firstClient.id];
   const matter = matterResult?.state === "ok" ? matterResult.data : undefined;
   const clientHeld = clientResult?.state === "ok" ? clientResult.data : undefined;
 
@@ -283,7 +287,8 @@ export function TrustBalanceCard({
   const rows = isMatterMode ? matterRows(matter, clients) : clientRows(clientHeld);
 
   // One account: its ledger card's posted totals are the client's (G89-F13)
-  const ledgerAccountId = clientHeld?.accounts.length === 1 ? rows[0].trustAccountId : null;
+  const ledgerAccountId =
+    clientHeld?.accounts.length === 1 ? clientHeld.accounts[0].trustAccountId : null;
   const ledgerCacheKey = ledgerAccountId
     ? `trust-ledger-${slug}-${ledgerAccountId}-${firstClient.id}`
     : null;
@@ -297,7 +302,8 @@ export function TrustBalanceCard({
 
   // In matter mode the clients' balances only feed the secondary lines: the card does not wait for
   // them, and their failure drops those lines instead of blanking it (PR #1746 review).
-  const isLoading = accountsLoading || matterLoading || (!isMatterMode && balancesLoading);
+  const isLoading =
+    accountsLoading || matterLoading || (!isMatterMode && balancesLoading && !balancesError);
   const primaryResult = isMatterMode ? matterResult : clientResult;
   const loadError =
     Boolean(isMatterMode ? matterError : balancesError) ||
@@ -411,7 +417,8 @@ export function TrustBalanceCard({
               {ledger && <LedgerTotalsBreakdown ledger={ledger} currency={currency} />}
               {lastTransactionDate && (
                 <p className="text-xs text-slate-400 dark:text-slate-500">
-                  Last transaction: {new Date(lastTransactionDate).toLocaleDateString("en-ZA")}
+                  Last transaction:{" "}
+                  {new Date(lastTransactionDate).toLocaleDateString("en-ZA", { timeZone: "UTC" })}
                 </p>
               )}
 

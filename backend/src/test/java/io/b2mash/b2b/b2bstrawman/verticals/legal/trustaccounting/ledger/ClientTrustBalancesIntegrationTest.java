@@ -23,6 +23,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTr
 import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -115,19 +116,26 @@ class ClientTrustBalancesIntegrationTest {
     assertThat(body).doesNotContain(FULL_NUMBER);
   }
 
-  /** The primary first, then the opened date — whatever order the accounts were used in. */
+  /**
+   * The primary first, then the opened date — whatever order the accounts were made and used in.
+   */
   @Test
   void rowsAreOrderedByPrimaryThenOpenedDate() throws Exception {
     var books = books("org_ctb_order");
     var primary = books.firm().account("Primary", "GENERAL", true, "2026-02-01");
-    var late = books.firm().account("Late", "GENERAL", null, "2026-01-20");
-    var early = books.firm().account("Early", "SECTION_86", null, "2026-01-10");
     var client = books.tenant().newClient("order");
-    books.tenant().deposit(late, client, "1.00");
-    books.tenant().deposit(early, client, "2.00");
+    var byOpenedDate = new ArrayList<UUID>();
+    for (int day = 16; day > 10; day--) {
+      // each opened the day before the one created before it
+      var type = day == 11 ? "SECTION_86" : "GENERAL";
+      var account = books.firm().account("Opened " + day, type, null, "2026-01-" + day);
+      books.tenant().deposit(account, client, "1.00");
+      byOpenedDate.addFirst(account);
+    }
     books.tenant().deposit(primary, client, "3.00");
 
-    assertThat(accounts(body(books, url(client)))).containsExactly(primary, early, late);
+    byOpenedDate.addFirst(primary);
+    assertThat(accounts(body(books, url(client)))).containsExactlyElementsOf(byOpenedDate);
   }
 
   /**

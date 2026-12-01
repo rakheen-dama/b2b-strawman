@@ -26,6 +26,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustLedgerQueryRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -128,6 +129,23 @@ class MatterTrustBalanceAccountsIntegrationTest {
         new Row(a, zulu.id(), "1000.00", "0"),
         new Row(b, alpha.id(), "40.00", "0"),
         new Row(b, zulu.id(), "7500.00", "0"));
+  }
+
+  /** Accounts opened on different days are in that order, whatever order they were made in. */
+  @Test
+  void accountsAreOrderedByOpenedDate() throws Exception {
+    var books = books("org_mtba_opened");
+    books.firm().account("Primary", "GENERAL", true, "2026-02-01");
+    var client = books.tenant().newClient("opened");
+    var byOpenedDate = new ArrayList<Row>();
+    for (int day = 16; day > 10; day--) {
+      // each opened the day before the one created before it
+      var account = books.firm().account("Opened " + day, "GENERAL", null, "2026-01-" + day);
+      books.tenant().deposit(account, client, "1.00");
+      byOpenedDate.addFirst(new Row(account, client.id(), "1.00", "0"));
+    }
+
+    assertRows(books, client.matter(), byOpenedDate.toArray(Row[]::new));
   }
 
   /** Accounts opened on the same day are in the order the client's read gives (SQL's id order). */

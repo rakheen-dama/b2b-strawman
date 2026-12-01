@@ -32,6 +32,7 @@ vi.mock("@/app/(app)/org/[slug]/clients/[id]/actions", () => ({
 import { TrustBalanceCard } from "@/components/trust/TrustBalanceCard";
 import { A, B, I, X, trustAccount } from "../helpers/trust-accounts";
 import { balancesOf, clientBalances, clientRow, rand } from "../helpers/trust-balances";
+import { inZone } from "../helpers/time-zone";
 import { asMember, cardReads, requestedKeys, resetCardReads } from "../helpers/trust-card";
 import type { ClientAccountBalance } from "@/lib/types/trust";
 
@@ -81,7 +82,10 @@ beforeEach(() => {
   cardReads.answers.accounts = [A, B, I];
   cardReads.answers.ledger = LEDGER;
 });
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 describe("TrustBalanceCard: a client across accounts (681A)", () => {
   it("the headline is everything held, with a row per account", () => {
@@ -183,6 +187,15 @@ describe("TrustBalanceCard: a client across accounts (681A)", () => {
 
     expect(screen.getByText(/Last transaction/)).toHaveTextContent(
       new Date("2026-11-27").toLocaleDateString("en-ZA")
+    );
+  });
+
+  it("Last transaction is the stored date west of UTC too", () => {
+    inZone("America/New_York");
+    show(clientRow(A, 1, 0, "2026-11-27"));
+
+    expect(screen.getByText(/Last transaction/)).toHaveTextContent(
+      /^Last transaction: 2026\/11\/27$/
     );
   });
 

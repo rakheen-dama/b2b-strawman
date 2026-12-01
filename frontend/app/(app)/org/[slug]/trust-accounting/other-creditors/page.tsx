@@ -441,8 +441,9 @@ export default async function OtherTrustCreditorsPage({
                   Unable to load the unidentified deposits. Please try again later.
                 </p>
               )}
-              {items && (
+              {account && items && (
                 <UnidentifiedDepositsTable
+                  account={account}
                   items={items.content}
                   currency={currency}
                   canManage={canManage}

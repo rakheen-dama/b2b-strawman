@@ -63,6 +63,14 @@ function investment(overrides: Partial<TrustInvestment> = {}): TrustInvestment {
   };
 }
 
+const fundingAccount = (id: string, accountName: string, accountNumberLast4: string | null) => ({
+  [id]: { id, accountName, accountNumberLast4 },
+});
+const FUNDING = {
+  ...fundingAccount("acc-1", "Main Trust", "7890"),
+  ...fundingAccount("acc-2", "Second Trust", "2222"),
+};
+
 type RegisterProps = Partial<React.ComponentProps<typeof InvestmentsDataTable>>;
 
 function register(rows: TrustInvestment[], { canManageTrust = true, ...rest }: RegisterProps = {}) {
@@ -74,6 +82,8 @@ function register(rows: TrustInvestment[], { canManageTrust = true, ...rest }: R
       pageCount={1}
       basePath="/org/acme/trust-accounting/investments"
       query={{}}
+      fundingAccounts={FUNDING}
+      showFundingAccount={false}
       canManageTrust={canManageTrust}
       todayIso={TODAY}
       toolbar={{ filters: <div data-testid="basis-filter-slot">filter</div> }}
@@ -249,7 +259,7 @@ describe("InvestmentsDataTable", () => {
         investment({ id: "inv-b", trustAccountId: "acc-2" }),
         investment({ id: "inv-c", trustAccountId: "acc-unknown" }),
       ],
-      { fundingLabels: { "acc-1": "Main Trust · ••••7890", "acc-2": "Second Trust · ••••2222" } }
+      { showFundingAccount: true }
     );
 
     const table = screen.getByTestId("investments-table");
@@ -274,22 +284,44 @@ describe("InvestmentsDataTable", () => {
     }
   });
 
+  // A-13: the money returns to the account it was placed from, on one account's register too
+  it.each([
+    ["acc-1", "On: Main Trust · ••••7890"],
+    ["acc-2", "On: Second Trust · ••••2222"],
+    ["acc-unknown", "On: Trust account"],
+  ])("a withdrawal names the row's funding account (%s)", async (trustAccountId, line) => {
+    const user = userEvent.setup();
+    renderRegister([investment({ trustAccountId })]);
+    await user.click(screen.getByRole("button", { name: "Withdraw" }));
+    const dialog = await screen.findByTestId("withdraw-investment-dialog");
+    expect(within(dialog).getByTestId("dialog-account-line").textContent).toBe(line);
+  });
+
   // A reversal refreshes the page and leaves the Interest entries dialog open: the refreshed
   // payload carries equal labels in a new object
   it("keeps a row's open dialog through a refresh in All banking accounts (679A)", async () => {
     const user = userEvent.setup();
     const { rerender } = renderRegister([investment()], {
-      fundingLabels: { "acc-1": "Main Trust" },
+      showFundingAccount: true,
+      fundingAccounts: fundingAccount("acc-1", "Main Trust", null),
     });
     await user.click(screen.getByRole("button", { name: "Interest entries" }));
     expect(await screen.findByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
 
     rerender(
-      register([investment({ balance: 20000 })], { fundingLabels: { "acc-1": "Main Trust" } })
+      register([investment({ balance: 20000 })], {
+        showFundingAccount: true,
+        fundingAccounts: fundingAccount("acc-1", "Main Trust", null),
+      })
     );
     expect(screen.getByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
 
-    rerender(register([investment()], { fundingLabels: { "acc-1": "Renamed Trust" } }));
+    rerender(
+      register([investment()], {
+        showFundingAccount: true,
+        fundingAccounts: fundingAccount("acc-1", "Renamed Trust", null),
+      })
+    );
     expect(screen.getByRole("dialog", { name: "Interest entries" })).toBeInTheDocument();
     expect(screen.getByTestId("investment-funding-cell")).toHaveTextContent("Renamed Trust");
   });

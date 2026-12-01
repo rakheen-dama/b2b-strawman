@@ -26,9 +26,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { DialogAccountLine } from "@/components/trust/DialogAccountLine";
 import { InterestShares } from "@/components/trust/InterestShares";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { nativeSelectClassName } from "@/lib/styles/native-select";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import {
   INTEREST_PRESENTATION_LABELS,
   STATEMENT_LINE_CLASSIFICATIONS,
@@ -43,6 +45,8 @@ import {
 } from "@/lib/schemas/trust";
 
 interface RecordFromStatementDialogProps {
+  /** The reconciled account: the line's own. */
+  account: PostingAccount;
   /** An UNMATCHED line; its sign picks the classifications offered. */
   line: BankStatementLineResponse;
   currency: string;
@@ -73,6 +77,7 @@ interface RecordFromStatementDialogProps {
  * server's refusals remain the authority and are shown here.
  */
 export function RecordFromStatementDialog({
+  account,
   line,
   currency,
   accountSection = "S86_2",
@@ -162,6 +167,7 @@ export function RecordFromStatementDialog({
         <DialogContent className="sm:max-w-lg" data-testid="record-from-statement-dialog">
           <DialogHeader>
             <DialogTitle>Record from statement</DialogTitle>
+            <DialogAccountLine word="On" account={account} />
             <DialogDescription>
               Line #{line.lineNumber}, {formatLocalDate(line.transactionDate)} — {line.description}{" "}
               — {formatCurrency(Math.abs(line.amount), currency)}

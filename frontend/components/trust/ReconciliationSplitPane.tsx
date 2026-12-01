@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { RecordFromStatementDialog } from "@/components/trust/RecordFromStatementDialog";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import {
   hasBlockingFlag,
   integrityFlagLabel,
@@ -199,6 +200,8 @@ function DifferenceRow({
 // ── Props ─────────────────────────────────────────────────────────
 
 interface ReconciliationSplitPaneProps {
+  /** The account being reconciled. */
+  account: PostingAccount;
   lines: BankStatementLineResponse[];
   unmatchedTransactions: TrustTransaction[];
   reconciliation: TrustReconciliationResponse | null;
@@ -222,6 +225,7 @@ interface ReconciliationSplitPaneProps {
 }
 
 export function ReconciliationSplitPane({
+  account,
   accountSection,
   investments,
   lines,
@@ -462,6 +466,7 @@ export function ReconciliationSplitPane({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <RecordFromStatementDialog
+                          account={account}
                           line={line}
                           currency={currency}
                           accountSection={accountSection}

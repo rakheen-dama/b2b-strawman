@@ -939,6 +939,7 @@ export function ReconciliationWizard({
             </div>
           )}
           <ReconciliationSplitPane
+            account={account}
             lines={lines}
             unmatchedTransactions={unmatchedTransactions}
             reconciliation={reconciliation}

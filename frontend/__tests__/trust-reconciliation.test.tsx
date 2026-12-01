@@ -207,6 +207,8 @@ import type {
 
 // ── Helpers ──────────────────────────────────────────────────────
 
+const MAIN_TRUST = { id: "acc-1", accountName: "Main Trust", accountNumberLast4: "7890" };
+
 function makeRecon(overrides: Record<string, unknown> = {}) {
   return {
     id: "recon-1",
@@ -751,6 +753,7 @@ describe("Trust Reconciliation", () => {
 
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={lines}
         unmatchedTransactions={transactions}
         reconciliation={makeRecon({ isBalanced: false }) as unknown as TrustReconciliationResponse}
@@ -781,6 +784,7 @@ describe("Trust Reconciliation", () => {
 
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={lines}
         unmatchedTransactions={transactions}
         reconciliation={makeRecon({ isBalanced: false }) as unknown as TrustReconciliationResponse}
@@ -818,6 +822,7 @@ describe("Trust Reconciliation", () => {
 
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={lines}
         unmatchedTransactions={transactions}
         reconciliation={makeRecon({ isBalanced: false }) as unknown as TrustReconciliationResponse}
@@ -844,6 +849,7 @@ describe("Trust Reconciliation", () => {
   it("disables complete button when reconciliation is not balanced", () => {
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={[]}
         unmatchedTransactions={[]}
         reconciliation={
@@ -873,6 +879,7 @@ describe("Trust Reconciliation", () => {
   it("shows both comparisons, the creditor breakdown and the line totals as at the period end", () => {
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={[]}
         unmatchedTransactions={[]}
         reconciliation={
@@ -954,6 +961,7 @@ describe("Trust Reconciliation", () => {
   it("disables Complete while a statement line is unresolved", () => {
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={[]}
         unmatchedTransactions={[]}
         reconciliation={
@@ -1009,6 +1017,7 @@ describe("Trust Reconciliation", () => {
     };
     const { rerender } = render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         {...props}
         reconciliation={
           makeRecon({
@@ -1037,6 +1046,7 @@ describe("Trust Reconciliation", () => {
     // A warning alone never blocks completion (ADR-377; ruling #5).
     rerender(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         {...props}
         reconciliation={
           makeRecon({
@@ -1063,6 +1073,7 @@ describe("Trust Reconciliation", () => {
     };
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={[]}
         unmatchedTransactions={[]}
         currency="ZAR"
@@ -1097,6 +1108,7 @@ describe("Trust Reconciliation", () => {
   it("labels an unmatched transaction from its typeLabel, not the raw type", () => {
     render(
       <ReconciliationSplitPane
+        account={MAIN_TRUST}
         lines={[]}
         unmatchedTransactions={[
           makeTx({
@@ -2269,6 +2281,7 @@ describe("Trust Reconciliation", () => {
     ) {
       render(
         <ReconciliationSplitPane
+          account={MAIN_TRUST}
           {...account}
           lines={lines}
           unmatchedTransactions={[]}

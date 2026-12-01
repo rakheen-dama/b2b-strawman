@@ -269,7 +269,7 @@ export default async function TransactionsPage({
             // Keyed: another account in view closes a dialog opened on the one before
             <TransactionActions
               key={account.id}
-              accountId={account.id}
+              account={account}
               slug={slug}
               customers={pickerCustomers}
               lockedThrough={lockedThrough}

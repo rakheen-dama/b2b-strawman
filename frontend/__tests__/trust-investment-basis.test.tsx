@@ -140,6 +140,8 @@ import { CreateTrustAccountDialog } from "@/components/trust/CreateTrustAccountD
 import type { TrustAccount } from "@/lib/types/trust";
 import { todayInSA } from "@b2mash/shared/date";
 
+const MAIN_TRUST = { id: "acc-1", accountName: "Main Trust", accountNumberLast4: "7890" };
+
 // -- Helpers --------------------------------------------------------------
 
 function makeInvestment(overrides: Record<string, unknown> = {}) {
@@ -195,7 +197,7 @@ const INVESTMENT_ACCOUNTS = [
 function renderPlaceDialog() {
   return render(
     <PlaceInvestmentDialog
-      accountId="acc-1"
+      account={MAIN_TRUST}
       investmentAccounts={INVESTMENT_ACCOUNTS}
       open={true}
       onOpenChange={vi.fn()}

@@ -26,12 +26,15 @@ import { Loader2 } from "lucide-react";
 import { recordFeeTransfer } from "@/app/(app)/org/[slug]/trust-accounting/transactions/actions";
 import { recordFeeTransferSchema, type RecordFeeTransferFormData } from "@/lib/schemas/trust";
 import { todayInSA } from "@b2mash/shared/date";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { LockedMonthWarning } from "./locked-month-warning";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface RecordFeeTransferDialogProps {
-  accountId: string;
+  /** The account it posts to, for as long as it is open. */
+  account: PostingAccount;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -40,13 +43,13 @@ interface RecordFeeTransferDialogProps {
 }
 
 export function RecordFeeTransferDialog({
-  accountId,
+  account,
   open,
   onOpenChange,
   onSuccess,
   lockedThrough,
 }: RecordFeeTransferDialogProps) {
-  const idempotency = useIdempotencyKey(["recordFeeTransfer", accountId]);
+  const idempotency = useIdempotencyKey(["recordFeeTransfer", account.id]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,8 +80,8 @@ export function RecordFeeTransferDialog({
 
     try {
       const result = await idempotency.run(
-        ["recordFeeTransfer", accountId, data],
-        (idempotencyKey) => recordFeeTransfer(accountId, data, idempotencyKey)
+        ["recordFeeTransfer", account.id, data],
+        (idempotencyKey) => recordFeeTransfer(account.id, data, idempotencyKey)
       );
       if (result.success) {
         onSuccess?.();
@@ -98,6 +101,7 @@ export function RecordFeeTransferDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Record Fee Transfer</DialogTitle>
+          <DialogAccountLine word="From" account={account} />
           <DialogDescription>
             Transfer fees from trust to the office account against an unpaid fee note.
           </DialogDescription>

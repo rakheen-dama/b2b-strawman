@@ -28,7 +28,9 @@ import {
 import { allocateUnidentifiedDeposit } from "@/app/(app)/org/[slug]/trust-accounting/other-creditors/actions";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { allocateUnidentifiedSchema, type AllocateUnidentifiedFormData } from "@/lib/schemas/trust";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import type { UnidentifiedDeposit } from "@/lib/types";
+import { DialogAccountLine } from "./DialogAccountLine";
 import {
   TrustCustomerPicker,
   TrustMatterPicker,
@@ -38,6 +40,8 @@ import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface AllocateUnidentifiedDialogProps {
+  /** The account the deposit is held on. */
+  account: PostingAccount;
   /** A held item with no pending allocation or payment. */
   item: UnidentifiedDeposit;
   /** The active client roster, server-fetched by the page. */
@@ -58,6 +62,7 @@ function defaultValues(): AllocateUnidentifiedFormData {
  * the Fund" (never an adjacent `asChild` trigger — Dialog Trigger Composition).
  */
 export function AllocateUnidentifiedDialog({
+  account,
   item,
   customers,
   currency,
@@ -137,6 +142,7 @@ export function AllocateUnidentifiedDialog({
         >
           <DialogHeader>
             <DialogTitle>Allocate to a client</DialogTitle>
+            <DialogAccountLine word="On" account={account} />
             <DialogDescription>
               Received {formatLocalDate(item.receivedDate)} — {item.bankDescription} —{" "}
               {formatCurrency(item.amount, currency)}. Another member must approve the allocation

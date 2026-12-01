@@ -25,12 +25,16 @@ import {
 } from "@/components/ui/form";
 import { todayInSA } from "@b2mash/shared/date";
 import { formatCurrency } from "@/lib/format";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { withdrawInvestmentSchema, type WithdrawInvestmentFormData } from "@/lib/schemas/trust";
 import { withdrawInvestment } from "@/app/(app)/org/[slug]/trust-accounting/investments/actions";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface WithdrawInvestmentDialogProps {
+  /** The trust banking account it was placed from, where the money returns. */
+  account: PostingAccount;
   investmentId: string;
   /** What the withdrawal returns: the investment account's balance for this investment. */
   balance: number;
@@ -55,6 +59,7 @@ const BEFORE_DEPOSIT_MESSAGE =
  * is derived (capital plus the interest recorded on it); only the date is entered.
  */
 export function WithdrawInvestmentDialog({
+  account,
   investmentId,
   balance,
   depositDate,
@@ -114,6 +119,7 @@ export function WithdrawInvestmentDialog({
       <DialogContent className="sm:max-w-md" data-testid="withdraw-investment-dialog">
         <DialogHeader>
           <DialogTitle>Withdraw Investment</DialogTitle>
+          <DialogAccountLine word="On" account={account} />
           <DialogDescription>
             The whole investment returns to the trust banking account it was placed from.
           </DialogDescription>

@@ -96,6 +96,7 @@ vi.mock(
 import InvestmentsPage from "@/app/(app)/org/[slug]/trust-accounting/investments/page";
 import { InvestmentPageClient } from "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient";
 import type { TrustInvestment } from "@/lib/types/trust";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { unserializableProps } from "../helpers/rsc-props";
 import { A, B, I, X, trustAccount } from "../helpers/trust-accounts";
 
@@ -327,7 +328,15 @@ describe("Investments — the funding account in view (679A)", () => {
         .map((m) => m.textContent)
     ).toEqual(["Main Trust · ••••7890", "Second Trust · ••••2222"]);
     expect(screen.queryByTestId("place-investment-dialog")).not.toBeInTheDocument();
+    // F-679A-15: an unbroken name wraps inside the menu, the last four in view at 390 px
+    expect(menu).toHaveClass("max-w-(--radix-dropdown-menu-content-available-width)");
+    for (const item of within(menu).getAllByRole("menuitem")) {
+      expect(item).toHaveClass("wrap-anywhere");
+    }
     await user.click(within(menu).getByRole("menuitem", { name: /Second Trust/ }));
+    expect(await screen.findByTestId("place-investment-dialog")).toHaveTextContent(
+      "From: Second Trust · ••••2222"
+    );
 
     await fillAndSubmitPlacement(user);
     await waitFor(() => expect(actions.placeInvestment).toHaveBeenCalledTimes(1));
@@ -368,12 +377,15 @@ describe("Investments — the funding account in view (679A)", () => {
   it("the dialog places from the account it was opened on, whatever the account becomes", async () => {
     const user = userEvent.setup();
     actions.placeInvestment.mockResolvedValue({ success: true });
-    const place = (accountId: string) => (
-      <InvestmentPageClient accountId={accountId} variant="place" investmentAccounts={[CALL]} />
+    const place = (account: PostingAccount) => (
+      <InvestmentPageClient account={account} variant="place" investmentAccounts={[CALL]} />
     );
-    const { rerender } = render(place("acc-a"));
+    const { rerender } = render(place(A));
     await user.click(screen.getByRole("button", { name: "Place Investment" }));
-    rerender(place("acc-b"));
+    rerender(place(B));
+    expect(await screen.findByTestId("place-investment-dialog")).toHaveTextContent(
+      "From: Main Trust · ••••7890"
+    );
 
     await fillAndSubmitPlacement(user);
     await waitFor(() => expect(actions.placeInvestment).toHaveBeenCalledTimes(1));
@@ -528,7 +540,7 @@ describe("Investments — the funding account in view (679A)", () => {
     // `investmentAccounts` of the Place dialog carries them since 648A (XC-2)
     for (const payload of [
       JSON.stringify(switcherProps.resolved),
-      JSON.stringify(tableProps.fundingLabels),
+      JSON.stringify(tableProps.fundingAccounts),
       JSON.stringify(placeProps.fundingAccounts),
     ]) {
       expect(payload).toContain("7890");

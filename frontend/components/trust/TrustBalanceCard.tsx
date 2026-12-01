@@ -27,6 +27,7 @@ import {
   fetchTrustAccounts,
 } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import { fetchClientLedger } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import type { WidgetResult } from "@/lib/dashboard-home";
 import type {
   MatterStatus,
@@ -63,6 +64,78 @@ function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+interface QuickActionsProps {
+  account: PostingAccount;
+  slug: string;
+  customerId: string;
+  clientName: string;
+  projectId?: string;
+  lockedThrough: string | null;
+  onSuccess: () => void;
+}
+
+/** The card's posting buttons and their dialogs, on one account. */
+function QuickActions({
+  account,
+  slug,
+  customerId,
+  clientName,
+  projectId,
+  lockedThrough,
+  onSuccess,
+}: QuickActionsProps) {
+  const [depositOpen, setDepositOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [feeTransferOpen, setFeeTransferOpen] = useState(false);
+  const customers = [{ id: customerId, name: clientName, email: "" }];
+
+  return (
+    <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-2 dark:border-slate-800">
+      <Button variant="outline" size="sm" onClick={() => setDepositOpen(true)}>
+        <ArrowDownLeft className="mr-1.5 size-3.5" />
+        Record Deposit
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => setPaymentOpen(true)}>
+        <ArrowUpRight className="mr-1.5 size-3.5" />
+        Record Payment
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => setFeeTransferOpen(true)}>
+        <ArrowLeftRight className="mr-1.5 size-3.5" />
+        Fee Transfer
+      </Button>
+
+      <RecordDepositDialog
+        account={account}
+        slug={slug}
+        open={depositOpen}
+        onOpenChange={setDepositOpen}
+        lockedThrough={lockedThrough}
+        onSuccess={onSuccess}
+        customers={customers}
+        defaultCustomerId={customerId}
+        defaultProjectId={projectId}
+      />
+      <RecordPaymentDialog
+        account={account}
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+        lockedThrough={lockedThrough}
+        onSuccess={onSuccess}
+        customers={customers}
+        defaultCustomerId={customerId}
+        defaultProjectId={projectId}
+      />
+      <RecordFeeTransferDialog
+        account={account}
+        open={feeTransferOpen}
+        onOpenChange={setFeeTransferOpen}
+        lockedThrough={lockedThrough}
+        onSuccess={onSuccess}
+      />
+    </div>
+  );
+}
+
 export function TrustBalanceCard({
   customerId,
   trustAccountId,
@@ -73,9 +146,6 @@ export function TrustBalanceCard({
 }: TrustBalanceCardProps) {
   const { isModuleEnabled } = useOrgProfile();
   const moduleEnabled = isModuleEnabled("trust_accounting");
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [paymentOpen, setPaymentOpen] = useState(false);
-  const [feeTransferOpen, setFeeTransferOpen] = useState(false);
   const { mutate: globalMutate } = useSWRConfig();
   // G89-F64: every endpoint below needs VIEW_TRUST. Without it the server actions threw on the
   // backend's 403 (a 500 to the browser) and the card then claimed no trust account existed.
@@ -98,9 +168,11 @@ export function TrustBalanceCard({
     accounts?.find((a) => a.isPrimary && a.status === "ACTIVE")?.id ??
     accounts?.[0]?.id;
   // 650D: the posting dialogs warn on a date on or before the resolved account's latest locked
-  // list — a passed-in trustAccountId included. A failed accounts fetch falls back to null (no
-  // warning; the warning never blocks a posting).
-  const lockedThrough = accounts?.find((a) => a.id === resolvedAccountId)?.lockedThrough ?? null;
+  // list — a passed-in trustAccountId included.
+  // 679B: the dialogs name the account they post to, so an account the list does not have (its read
+  // failed) offers no posting.
+  const resolvedAccount = accounts?.find((a) => a.id === resolvedAccountId);
+  const lockedThrough = resolvedAccount?.lockedThrough ?? null;
 
   // Fetch client ledger for this customer
   const ledgerCacheKey =
@@ -235,50 +307,23 @@ export function TrustBalanceCard({
                 </>
               )}
 
-              {showQuickActions && !lockedNote && resolvedAccountId && ledger && (
-                <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-2 dark:border-slate-800">
-                  <Button variant="outline" size="sm" onClick={() => setDepositOpen(true)}>
-                    <ArrowDownLeft className="mr-1.5 size-3.5" />
-                    Record Deposit
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setPaymentOpen(true)}>
-                    <ArrowUpRight className="mr-1.5 size-3.5" />
-                    Record Payment
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setFeeTransferOpen(true)}>
-                    <ArrowLeftRight className="mr-1.5 size-3.5" />
-                    Fee Transfer
-                  </Button>
-
-                  <RecordDepositDialog
-                    accountId={resolvedAccountId}
-                    slug={slug}
-                    open={depositOpen}
-                    onOpenChange={setDepositOpen}
-                    lockedThrough={lockedThrough}
-                    onSuccess={handleMutationSuccess}
-                    customers={[{ id: customerId, name: ledger.clientName, email: "" }]}
-                    defaultCustomerId={customerId}
-                    defaultProjectId={projectId}
-                  />
-                  <RecordPaymentDialog
-                    accountId={resolvedAccountId}
-                    open={paymentOpen}
-                    onOpenChange={setPaymentOpen}
-                    lockedThrough={lockedThrough}
-                    onSuccess={handleMutationSuccess}
-                    customers={[{ id: customerId, name: ledger.clientName, email: "" }]}
-                    defaultCustomerId={customerId}
-                    defaultProjectId={projectId}
-                  />
-                  <RecordFeeTransferDialog
-                    accountId={resolvedAccountId}
-                    open={feeTransferOpen}
-                    onOpenChange={setFeeTransferOpen}
-                    lockedThrough={lockedThrough}
-                    onSuccess={handleMutationSuccess}
-                  />
-                </div>
+              {showQuickActions && !lockedNote && resolvedAccount && ledger && (
+                // Keyed: another account after a revalidation closes a dialog opened on the one
+                // before. Field by field: the dialogs take no account number.
+                <QuickActions
+                  key={resolvedAccount.id}
+                  account={{
+                    id: resolvedAccount.id,
+                    accountName: resolvedAccount.accountName,
+                    accountNumberLast4: resolvedAccount.accountNumberLast4,
+                  }}
+                  slug={slug}
+                  customerId={customerId}
+                  clientName={ledger.clientName}
+                  projectId={projectId}
+                  lockedThrough={lockedThrough}
+                  onSuccess={handleMutationSuccess}
+                />
               )}
             </div>
           )}

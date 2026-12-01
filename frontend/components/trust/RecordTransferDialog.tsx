@@ -25,12 +25,15 @@ import {
 import { Loader2 } from "lucide-react";
 import { recordTransfer } from "@/app/(app)/org/[slug]/trust-accounting/transactions/actions";
 import { recordTransferSchema, type RecordTransferFormData } from "@/lib/schemas/trust";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { LockedMonthWarning } from "./locked-month-warning";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface RecordTransferDialogProps {
-  accountId: string;
+  /** The account it posts to, for as long as it is open. */
+  account: PostingAccount;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The account's latest locked list period end (650D); null when none. */
@@ -53,12 +56,12 @@ function getDefaultValues() {
 }
 
 export function RecordTransferDialog({
-  accountId,
+  account,
   open,
   onOpenChange,
   lockedThrough,
 }: RecordTransferDialogProps) {
-  const idempotency = useIdempotencyKey(["recordTransfer", accountId]);
+  const idempotency = useIdempotencyKey(["recordTransfer", account.id]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,8 +85,8 @@ export function RecordTransferDialog({
     setIsSubmitting(true);
 
     try {
-      const result = await idempotency.run(["recordTransfer", accountId, data], (idempotencyKey) =>
-        recordTransfer(accountId, data, idempotencyKey)
+      const result = await idempotency.run(["recordTransfer", account.id, data], (idempotencyKey) =>
+        recordTransfer(account.id, data, idempotencyKey)
       );
       if (result.success) {
         handleOpenChange(false);
@@ -102,6 +105,7 @@ export function RecordTransferDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Record Transfer</DialogTitle>
+          <DialogAccountLine word="On" account={account} />
           <DialogDescription>
             Transfer funds between client ledgers within the trust account.
           </DialogDescription>

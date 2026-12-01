@@ -16,11 +16,11 @@ import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountE
 import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { buildPageHref } from "@/lib/page-href";
 import { searchParamsToQuery } from "@/lib/search-params-query";
-import { trustAccountLabel } from "@/lib/trust/account-label";
 import {
   isBankingAccount,
   resolveTrustAccount,
   type AccountSearchParams,
+  type PostingAccount,
 } from "@/lib/trust/resolve-trust-account";
 import type { InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { InvestmentPageClient } from "./InvestmentPageClient";
@@ -93,10 +93,16 @@ export default async function InvestmentsPage({
     hasManageTrust &&
     !resolved.readOnly &&
     (allAccounts ? openFundingAccounts.length > 0 : account !== null);
-  // Names the funding account of each row; a closed one's withdrawn investments are listed too
-  const fundingLabels = allAccounts
-    ? Object.fromEntries(accounts.filter(isBankingAccount).map((a) => [a.id, trustAccountLabel(a)]))
-    : undefined;
+  // Names the funding account of each row; a closed one's withdrawn investments are listed too.
+  // Field by field: they cross to the client, the account number must not
+  const fundingAccounts = Object.fromEntries(
+    accounts
+      .filter(isBankingAccount)
+      .map(({ id, accountName, accountNumberLast4 }): [string, PostingAccount] => [
+        id,
+        { id, accountName, accountNumberLast4 },
+      ])
+  );
 
   // Fetch investments
   let investments: InvestmentPage | null = null;
@@ -140,7 +146,7 @@ export default async function InvestmentsPage({
             // Keyed: another account in view closes a dialog opened on the one before
             <InvestmentPageClient
               key={account?.id ?? "all"}
-              accountId={account?.id ?? null}
+              account={account}
               variant="place"
               investmentAccounts={investmentAccounts}
               fundingAccounts={allAccounts ? openFundingAccounts : undefined}
@@ -186,7 +192,8 @@ export default async function InvestmentsPage({
               pageCount={investments.page.totalPages}
               basePath={basePath}
               query={query}
-              fundingLabels={fundingLabels}
+              fundingAccounts={fundingAccounts}
+              showFundingAccount={allAccounts}
               canManageTrust={hasManageTrust && !resolved.readOnly}
               todayIso={todayInSA()}
               toolbar={{ filters: <InvestmentBasisFilter currentValue={basisFilter} /> }}

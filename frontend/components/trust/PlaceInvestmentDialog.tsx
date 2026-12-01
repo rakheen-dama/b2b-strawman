@@ -39,7 +39,9 @@ import { CreateTrustAccountDialog } from "@/components/trust/CreateTrustAccountD
 import { placeInvestmentSchema, type PlaceInvestmentFormData } from "@/lib/schemas/trust";
 import type { InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { placeInvestment } from "@/app/(app)/org/[slug]/trust-accounting/investments/actions";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 const INVESTMENT_BASIS_HELP: Record<InvestmentBasis, string> = {
@@ -54,8 +56,8 @@ const SECTION: Record<InvestmentBasis, string> = {
 };
 
 interface PlaceInvestmentDialogProps {
-  /** The funding trust banking account the money leaves. */
-  accountId: string;
+  /** The funding trust banking account the money leaves, for as long as it is open. */
+  account: PostingAccount;
   /** The firm's investment accounts; the picker offers those of the chosen basis (648A). */
   investmentAccounts: TrustAccount[];
   open: boolean;
@@ -80,13 +82,13 @@ function getDefaultValues(): PlaceInvestmentFormData {
 }
 
 export function PlaceInvestmentDialog({
-  accountId,
+  account,
   investmentAccounts,
   open,
   onOpenChange,
   onSuccess,
 }: PlaceInvestmentDialogProps) {
-  const idempotency = useIdempotencyKey(["placeInvestment", accountId]);
+  const idempotency = useIdempotencyKey(["placeInvestment", account.id]);
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -124,12 +126,12 @@ export function PlaceInvestmentDialog({
     form.clearErrors(["investmentAccountId", "customerId", "projectId"]);
   }
 
-  function handleAccountCreated(account: TrustAccount) {
-    setAddedAccounts((previous) => [...previous, account]);
+  function handleAccountCreated(created: TrustAccount) {
+    setAddedAccounts((previous) => [...previous, created]);
     // The basis may have changed while the account was being created: select it only if it still
     // fits the placement (the picker lists it under its own basis either way)
-    if (account.investmentBasis === form.getValues("investmentBasis")) {
-      form.setValue("investmentAccountId", account.id, { shouldValidate: true });
+    if (created.investmentBasis === form.getValues("investmentBasis")) {
+      form.setValue("investmentAccountId", created.id, { shouldValidate: true });
     }
   }
 
@@ -138,8 +140,9 @@ export function PlaceInvestmentDialog({
     setIsSubmitting(true);
 
     try {
-      const result = await idempotency.run(["placeInvestment", accountId, data], (idempotencyKey) =>
-        placeInvestment(accountId, data, idempotencyKey)
+      const result = await idempotency.run(
+        ["placeInvestment", account.id, data],
+        (idempotencyKey) => placeInvestment(account.id, data, idempotencyKey)
       );
       if (result.success) {
         onSuccess();
@@ -163,6 +166,7 @@ export function PlaceInvestmentDialog({
       >
         <DialogHeader>
           <DialogTitle>Place Investment</DialogTitle>
+          <DialogAccountLine word="From" account={account} />
           <DialogDescription>
             Place trust money from this account into an investment account.
           </DialogDescription>

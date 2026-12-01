@@ -225,6 +225,8 @@ import { ReversalButton } from "@/components/trust/reversal-button";
 import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { unserializableProps } from "./helpers/rsc-props";
 
+const MAIN_TRUST = { id: "acc-1", accountName: "Main Trust", accountNumberLast4: "7890" };
+
 // ── Helpers ──────────────────────────────────────────────────────
 
 function makeTx(overrides: Record<string, unknown> = {}) {
@@ -629,7 +631,7 @@ describe("Trust Transactions", () => {
 
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -687,7 +689,7 @@ describe("Trust Transactions", () => {
     mockRecordDeposit.mockClear();
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -725,7 +727,7 @@ describe("Trust Transactions", () => {
     mockRecordTransfer.mockClear();
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -760,7 +762,7 @@ describe("Trust Transactions", () => {
   it("transfer dialog scrolls at short viewport heights", () => {
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -778,7 +780,7 @@ describe("Trust Transactions", () => {
     mockRecordTransfer.mockResolvedValue({ success: true });
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -824,7 +826,7 @@ describe("Trust Transactions", () => {
   it("renders the customer combobox (not raw UUID inputs) (OBS-1001)", () => {
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -858,7 +860,7 @@ describe("Trust Transactions", () => {
   it("disables the matter trigger until a client is selected (OBS-1001)", () => {
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         lockedThrough={null}
         slug="acme"
         open={true}
@@ -1197,7 +1199,7 @@ describe("Trust Transactions", () => {
     mockRecordFeeTransfer.mockResolvedValue({ success: true });
     render(
       <RecordFeeTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}
@@ -1249,7 +1251,7 @@ describe("Trust Transactions", () => {
     mockRecordDeposit.mockResolvedValue({ success: true });
     render(
       <RecordDepositDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         slug="acme"
         open={true}
         onOpenChange={vi.fn()}
@@ -1299,7 +1301,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordDepositDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               slug="acme"
               open={true}
               onOpenChange={vi.fn()}
@@ -1314,7 +1316,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordPaymentDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               open={true}
               onOpenChange={vi.fn()}
               customers={[SIPHO]}
@@ -1328,7 +1330,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordRefundDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               open={true}
               onOpenChange={vi.fn()}
               customers={[SIPHO]}
@@ -1342,7 +1344,7 @@ describe("Trust Transactions", () => {
         () =>
           render(
             <RecordTransferDialog
-              accountId="acc-1"
+              account={MAIN_TRUST}
               open={true}
               onOpenChange={vi.fn()}
               lockedThrough="2026-03-31"
@@ -1363,7 +1365,7 @@ describe("Trust Transactions", () => {
     // Fee transfer: a blank date means today, which is after the lock — no warning
     const fee = render(
       <RecordFeeTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough="2026-03-31"
@@ -1380,7 +1382,7 @@ describe("Trust Transactions", () => {
     // null: nothing is locked, so even an old date shows no warning
     render(
       <RecordTransferDialog
-        accountId="acc-1"
+        account={MAIN_TRUST}
         open={true}
         onOpenChange={vi.fn()}
         lockedThrough={null}

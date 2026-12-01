@@ -30,12 +30,15 @@ import {
   TrustMatterPicker,
   type TrustPickerCustomer,
 } from "./TrustEntityPickers";
+import { DialogAccountLine } from "./DialogAccountLine";
 import { LockedMonthWarning } from "./locked-month-warning";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface RecordRefundDialogProps {
-  accountId: string;
+  /** The account it posts to, for as long as it is open. */
+  account: PostingAccount;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -63,7 +66,7 @@ function getDefaultValues(defaultCustomerId?: string, defaultProjectId?: string)
 }
 
 export function RecordRefundDialog({
-  accountId,
+  account,
   open,
   onOpenChange,
   onSuccess,
@@ -72,7 +75,7 @@ export function RecordRefundDialog({
   defaultProjectId,
   lockedThrough,
 }: RecordRefundDialogProps) {
-  const idempotency = useIdempotencyKey(["recordRefund", accountId]);
+  const idempotency = useIdempotencyKey(["recordRefund", account.id]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,8 +101,8 @@ export function RecordRefundDialog({
     setIsSubmitting(true);
 
     try {
-      const result = await idempotency.run(["recordRefund", accountId, data], (idempotencyKey) =>
-        recordRefund(accountId, data, idempotencyKey)
+      const result = await idempotency.run(["recordRefund", account.id, data], (idempotencyKey) =>
+        recordRefund(account.id, data, idempotencyKey)
       );
       if (result.success) {
         onSuccess?.();
@@ -119,6 +122,7 @@ export function RecordRefundDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Record Refund</DialogTitle>
+          <DialogAccountLine word="From" account={account} />
           <DialogDescription>Refund trust funds back to the client.</DialogDescription>
         </DialogHeader>
 

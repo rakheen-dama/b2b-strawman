@@ -11,11 +11,14 @@ import {
   type UnidentifiedDepositStatus,
 } from "@/lib/types";
 import { buildPageHref } from "@/lib/page-href";
+import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { AllocateUnidentifiedDialog } from "./AllocateUnidentifiedDialog";
 import { PayToFundDialog } from "./PayToFundDialog";
 import type { TrustPickerCustomer } from "./TrustEntityPickers";
 
 interface UnidentifiedDepositsTableProps {
+  /** The account the deposits are held on. */
+  account: PostingAccount;
   /** One page of the account's unidentified deposits, oldest first, passed through untouched. */
   items: UnidentifiedDeposit[];
   currency: string;
@@ -79,6 +82,7 @@ function ageText(days: number) {
  * allocated item names its client and matter under the status.
  */
 export function UnidentifiedDepositsTable({
+  account,
   items,
   currency,
   empty,
@@ -88,6 +92,8 @@ export function UnidentifiedDepositsTable({
   basePath,
   query,
 }: UnidentifiedDepositsTableProps) {
+  // By field: a refresh sends the account in a new object, which must not remount a row's dialog
+  const { id, accountName, accountNumberLast4 } = account;
   // Memoised: flexRender renders each cell function as a component, so a new column array would
   // remount every cell on each re-render.
   const columns = useMemo(
@@ -176,13 +182,18 @@ export function UnidentifiedDepositsTable({
                 id: "actions",
                 meta: { label: "Actions", align: "end", cellClassName: "whitespace-normal" },
                 cell: ({ row }) => (
-                  <ItemActions item={row.original} customers={customers} currency={currency} />
+                  <ItemActions
+                    account={{ id, accountName, accountNumberLast4 }}
+                    item={row.original}
+                    customers={customers}
+                    currency={currency}
+                  />
                 ),
               },
             ])
           : []),
       ]),
-    [currency, canManage, customers]
+    [currency, canManage, customers, id, accountName, accountNumberLast4]
   );
 
   return (
@@ -207,10 +218,12 @@ export function UnidentifiedDepositsTable({
 
 /** A held item's actions (647D): Allocate and Pay to the Fund, or the pending resolution's text. */
 function ItemActions({
+  account,
   item,
   customers,
   currency,
 }: {
+  account: PostingAccount;
   item: UnidentifiedDeposit;
   customers: TrustPickerCustomer[];
   currency: string;
@@ -229,8 +242,13 @@ function ItemActions({
   }
   return (
     <span className="inline-flex flex-wrap justify-end gap-2">
-      <AllocateUnidentifiedDialog item={item} customers={customers} currency={currency} />
-      <PayToFundDialog item={item} currency={currency} />
+      <AllocateUnidentifiedDialog
+        account={account}
+        item={item}
+        customers={customers}
+        currency={currency}
+      />
+      <PayToFundDialog account={account} item={item} currency={currency} />
     </span>
   );
 }

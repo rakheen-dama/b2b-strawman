@@ -5,10 +5,21 @@ import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
 import { PageHeader } from "@b2mash/ui/page-header";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
-import { fetchInvestments } from "@/app/(app)/org/[slug]/trust-accounting/investments/actions";
+import {
+  fetchFirmInvestments,
+  fetchInvestments,
+  type InvestmentPage,
+} from "@/app/(app)/org/[slug]/trust-accounting/investments/actions";
 import { EmptyState } from "@/components/empty-state";
+import { AccountNotice } from "@/components/trust/AccountNotice";
 import { InvestmentsDataTable } from "@/components/trust/investments-data-table";
-import type { InvestmentBasis, TrustAccount, TrustInvestment } from "@/lib/types/trust";
+import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
+import { TrustAccountChip } from "@/components/trust/TrustAccountChip";
+import { TrustAccountSwitcher } from "@/components/trust/TrustAccountSwitcher";
+import { searchParamsToQuery } from "@/lib/search-params-query";
+import { trustAccountLabel } from "@/lib/trust/account-label";
+import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import type { InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { InvestmentPageClient } from "./InvestmentPageClient";
 import { InvestmentBasisFilter } from "./InvestmentBasisFilter";
 import { todayInSA } from "@b2mash/shared/date";
@@ -20,10 +31,12 @@ export default async function InvestmentsPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ investmentBasis?: string }>;
+  searchParams: Promise<AccountSearchParams & { investmentBasis?: string; page?: string }>;
 }) {
-  const { slug: _slug } = await params;
-  const { investmentBasis: rawBasis } = await searchParams;
+  const { slug } = await params;
+  const search = await searchParams;
+  const rawBasis = search.investmentBasis;
+  const page = Math.max(0, Number.parseInt(search.page ?? "0", 10) || 0);
 
   const VALID_BASES: InvestmentBasis[] = ["FIRM_DISCRETION", "CLIENT_INSTRUCTION"];
   const basisFilter =
@@ -55,31 +68,48 @@ export default async function InvestmentsPage({
   const hasManageTrust =
     capData.isAdmin || capData.isOwner || capData.capabilities.includes("MANAGE_TRUST");
 
-  // The funding (primary trust banking) account, and the investment accounts (648A)
-  let accountId: string | null = null;
-  let investmentAccounts: TrustAccount[] = [];
+  // The funding account in view (679A): one banking account, or all of them
+  let accounts: TrustAccount[] = [];
   let accountFetchError = false;
   try {
-    const accounts = await fetchTrustAccounts();
-    const banking = accounts.filter((a) => a.accountType !== "INVESTMENT");
-    const primary = banking.find((a) => a.isPrimary) ?? banking[0];
-    if (primary) {
-      accountId = primary.id;
-    }
-    investmentAccounts = accounts.filter(
-      (a) => a.accountType === "INVESTMENT" && a.status === "ACTIVE"
-    );
+    accounts = await fetchTrustAccounts({ includeClosed: true });
   } catch {
     accountFetchError = true;
   }
+  const resolved = resolveTrustAccount(accounts, search, { kind: "investment-funding" });
+  const { account, scope } = resolved;
+  const allAccounts = scope === "all";
+
+  // The firm's investment accounts, for the Place Investment picker (648A)
+  const investmentAccounts = accounts.filter(
+    (a) => a.accountType === "INVESTMENT" && a.status === "ACTIVE"
+  );
+  // Nothing is placed from a closed account
+  const openFundingAccounts = resolved.eligible.filter((a) => a.status === "ACTIVE");
+  const canPlace =
+    hasManageTrust &&
+    !resolved.readOnly &&
+    (allAccounts ? openFundingAccounts.length > 0 : account !== null);
+  // Names the funding account of each row; a closed one's withdrawn investments are listed too
+  const fundingLabels = allAccounts
+    ? Object.fromEntries(
+        accounts
+          .filter((a) => a.accountType !== "INVESTMENT")
+          .map((a) => [a.id, trustAccountLabel(a)])
+      )
+    : undefined;
 
   // Fetch investments
-  let investments: TrustInvestment[] = [];
+  let investments: InvestmentPage | null = null;
   let fetchError = false;
 
-  if (accountId) {
+  if (!accountFetchError) {
     try {
-      investments = await fetchInvestments(accountId, basisFilter);
+      if (allAccounts) {
+        investments = await fetchFirmInvestments({ basis: basisFilter, page });
+      } else if (account) {
+        investments = await fetchInvestments(account.id, { basis: basisFilter, page });
+      }
     } catch {
       fetchError = true;
     }
@@ -93,16 +123,28 @@ export default async function InvestmentsPage({
         title="Investments"
         description="Trust investment register and maturity tracking"
         actions={
-          hasManageTrust && accountId ? (
+          canPlace ? (
             <InvestmentPageClient
-              accountId={accountId}
+              accountId={account?.id ?? null}
               variant="place"
               investmentAccounts={investmentAccounts}
+              fundingAccounts={allAccounts ? openFundingAccounts : undefined}
               currency={currency}
             />
           ) : undefined
         }
-      />
+      >
+        {scope !== "none" || resolved.hasClosed ? (
+          <>
+            {scope !== "none" && (
+              <TrustAccountChip account={account} readOnly={resolved.readOnly} />
+            )}
+            <TrustAccountSwitcher resolved={resolved} allOption />
+          </>
+        ) : undefined}
+      </PageHeader>
+
+      <AccountNotice notice={resolved.notice} account={account} />
 
       {/* Error State */}
       {(fetchError || accountFetchError) && (
@@ -118,22 +160,28 @@ export default async function InvestmentsPage({
         </Card>
       )}
 
+      {!accountFetchError && scope === "none" && <NoBankingAccountEmptyState slug={slug} />}
+
       {/* Investments Table */}
-      {accountId && !fetchError && (
+      {investments && (
         <Card>
           <CardHeader>
             <CardTitle>Investment Register</CardTitle>
             <CardDescription>
-              {investments.length} investment
-              {investments.length !== 1 ? "s" : ""} found
+              {investments.page.totalElements} investment
+              {investments.page.totalElements !== 1 ? "s" : ""} found
             </CardDescription>
           </CardHeader>
           <CardContent>
             <InvestmentsDataTable
-              rows={investments}
+              rows={investments.content}
               currency={currency}
-              accountId={accountId}
-              canManageTrust={hasManageTrust}
+              pageIndex={page}
+              pageCount={investments.page.totalPages}
+              basePath={`/org/${slug}/trust-accounting/investments`}
+              query={searchParamsToQuery(search)}
+              fundingLabels={fundingLabels}
+              canManageTrust={hasManageTrust && !resolved.readOnly}
               todayIso={todayInSA()}
               toolbar={{ filters: <InvestmentBasisFilter currentValue={basisFilter} /> }}
               empty={

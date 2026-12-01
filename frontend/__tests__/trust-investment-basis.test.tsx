@@ -15,6 +15,7 @@ const mockFetchMaturing = vi.fn();
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/investments/actions", () => ({
   fetchInvestments: (...args: unknown[]) => mockFetchInvestments(...args),
+  fetchFirmInvestments: vi.fn(),
   placeInvestment: (...args: unknown[]) => mockPlaceInvestment(...args),
   recordInvestmentInterest: (...args: unknown[]) => mockRecordInvestmentInterest(...args),
   fetchUnmatchedCreditLines: (...args: unknown[]) => mockFetchUnmatchedCreditLines(...args),
@@ -36,6 +37,8 @@ const { account, FIRM_ACCOUNT, CLIENT_ACCOUNT } = vi.hoisted(() => {
     investmentBasis: null,
     section: "S86_2",
     isPrimary: false,
+    isDefault: false,
+    accountNumberLast4: "7890",
     requireDualApproval: false,
     paymentApprovalThreshold: null,
     status: "ACTIVE",
@@ -56,7 +59,12 @@ const { account, FIRM_ACCOUNT, CLIENT_ACCOUNT } = vi.hoisted(() => {
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
   createTrustAccount: (...args: unknown[]) => mockCreateTrustAccount(...args),
   fetchTrustAccounts: vi.fn().mockResolvedValue([
-    account({ id: "acc-1", accountName: "Main Trust", accountType: "GENERAL", isPrimary: true }),
+    account({
+      id: "acc-1",
+      accountName: "Main Trust",
+      isPrimary: true,
+      isDefault: true,
+    }),
     account({
       id: FIRM_ACCOUNT,
       accountName: "Section 86(3) Call Account",
@@ -194,6 +202,14 @@ function renderPlaceDialog() {
       onSuccess={vi.fn()}
     />
   );
+}
+
+/** The page the register's read answers (server-paged since 679A). */
+function investmentPage(rows: unknown[]) {
+  return {
+    content: rows,
+    page: { totalElements: rows.length, totalPages: 1, size: 20, number: 0 },
+  };
 }
 
 async function renderInvestmentsPage(searchParams: Record<string, string> = {}) {
@@ -339,21 +355,23 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
   });
 
   it("register shows the investment account, the client or the firm, the balance and readable statuses", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({ id: "inv-firm" }),
-      makeInvestment({
-        id: "inv-client",
-        investmentAccountId: CLIENT_ACCOUNT,
-        investmentAccountName: "Section 86(4) Fixed Deposit",
-        clientId: "cust-1",
-        clientName: "Client Instruction Co",
-        matterId: "mat-1",
-        investmentBasis: "CLIENT_INSTRUCTION",
-        principal: 200000,
-        balance: 201250,
-        status: "MATURED",
-      }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([
+        makeInvestment({ id: "inv-firm" }),
+        makeInvestment({
+          id: "inv-client",
+          investmentAccountId: CLIENT_ACCOUNT,
+          investmentAccountName: "Section 86(4) Fixed Deposit",
+          clientId: "cust-1",
+          clientName: "Client Instruction Co",
+          matterId: "mat-1",
+          investmentBasis: "CLIENT_INSTRUCTION",
+          principal: 200000,
+          balance: 201250,
+          status: "MATURED",
+        }),
+      ])
+    );
 
     await renderInvestmentsPage();
 
@@ -382,10 +400,12 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
   // Actions sat behind a horizontal scroll. Eight columns with the secondary facts stacked, and
   // every Badge and the actions allowed to wrap, keep it inside the card.
   it("register fits the card: eight columns, secondary facts stacked, badges and actions wrap", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({ id: "inv-held" }),
-      makeInvestment({ id: "inv-pending", balance: 0, awaitingApproval: true }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([
+        makeInvestment({ id: "inv-held" }),
+        makeInvestment({ id: "inv-pending", balance: 0, awaitingApproval: true }),
+      ])
+    );
 
     await renderInvestmentsPage();
 
@@ -444,9 +464,9 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
   });
 
   it("a placement awaiting approval offers no withdrawal", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({ id: "inv-pending", balance: 0, awaitingApproval: true }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([makeInvestment({ id: "inv-pending", balance: 0, awaitingApproval: true })])
+    );
 
     await renderInvestmentsPage();
 
@@ -457,9 +477,9 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
 
   // 648A review: "awaiting approval" is the server's flag, never inferred from a zero balance
   it("an approved investment is not labelled awaiting approval, whatever its balance", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({ id: "inv-zero", balance: 0, awaitingApproval: false }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([makeInvestment({ id: "inv-zero", balance: 0, awaitingApproval: false })])
+    );
 
     await renderInvestmentsPage();
 
@@ -470,16 +490,18 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
 
   // The backend withdraws an ACTIVE or MATURED investment; interest is recorded on ACTIVE only
   it("a matured investment can be withdrawn but takes no interest entry", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({
-        id: "inv-matured",
-        status: "MATURED",
-        investmentBasis: "CLIENT_INSTRUCTION",
-        investmentAccountId: CLIENT_ACCOUNT,
-        clientId: "client-1",
-        clientName: "Client Instruction Co",
-      }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([
+        makeInvestment({
+          id: "inv-matured",
+          status: "MATURED",
+          investmentBasis: "CLIENT_INSTRUCTION",
+          investmentAccountId: CLIENT_ACCOUNT,
+          clientId: "client-1",
+          clientName: "Client Instruction Co",
+        }),
+      ])
+    );
 
     await renderInvestmentsPage();
 
@@ -489,13 +511,16 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
   });
 
   it("filter dropdown renders and investmentBasis flows to fetchInvestments", async () => {
-    mockFetchInvestments.mockResolvedValue([makeInvestment()]);
+    mockFetchInvestments.mockResolvedValue(investmentPage([makeInvestment()]));
 
     await renderInvestmentsPage({ investmentBasis: "CLIENT_INSTRUCTION" });
 
     expect(screen.getByTestId("investment-basis-filter")).toBeInTheDocument();
     // the funding (primary banking) account, never an investment account
-    expect(mockFetchInvestments).toHaveBeenCalledWith("acc-1", "CLIENT_INSTRUCTION");
+    expect(mockFetchInvestments).toHaveBeenCalledWith("acc-1", {
+      basis: "CLIENT_INSTRUCTION",
+      page: 0,
+    });
   });
 
   // 648A (E2E day 60): stacked over Place Investment on a 720-px viewport the account form (with

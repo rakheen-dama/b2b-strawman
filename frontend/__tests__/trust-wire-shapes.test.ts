@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 // typecheck and vitest. Path: __tests__ → frontend → repo root.
 import contract from "../../backend/src/test/resources/wire/trust-contract.json";
 import type {
+  TrustAccountRef,
   TrustBalanceTrendPoint,
   TrustBalanceTrendResponse,
   TrustIntegrityFlagCount,
@@ -185,6 +186,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "RecordInvestmentInterestRequest",
       "SaveInterestMemoRequest",
       "TotalBalanceResponse",
+      "TrustAccountRef",
       "TrustAccountResponse",
       "TrustBalanceTrendPoint",
       "TrustBalanceTrendResponse",
@@ -449,6 +451,19 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       integrity: { balanced: true, flags: [] },
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.TrustPositionResponse));
+  });
+
+  it("TrustAccountRef ↔ TrustPositionResponse.TrustAccountRef (679A)", () => {
+    const literal: Required<TrustAccountRef> = {
+      id: "",
+      accountName: "",
+      isPrimary: false,
+      isDefault: false,
+      accountType: "GENERAL",
+      status: "ACTIVE",
+      accountNumberLast4: null,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.TrustAccountRef));
   });
 
   it("TrustIntegritySummary ↔ TrustPositionResponse.IntegritySummary (649C)", () => {

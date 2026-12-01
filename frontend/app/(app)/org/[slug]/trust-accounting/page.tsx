@@ -17,12 +17,18 @@ import { Badge } from "@b2mash/ui/badge";
 import { Button } from "@b2mash/ui/button";
 import { PageHeader } from "@b2mash/ui/page-header";
 import { StatCard } from "@b2mash/ui/stat-card";
+import { AccountNotice } from "@/components/trust/AccountNotice";
 import { AddTrustAccountButton } from "@/components/trust/AddTrustAccountButton";
+import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
+import { TrustAccountChip } from "@/components/trust/TrustAccountChip";
+import { TrustAccountSwitcher } from "@/components/trust/TrustAccountSwitcher";
 import { TrustIntegrityCard, TrustIntegrityTiles } from "@/components/trust/TrustIntegrityCard";
 import { TrustBalanceTrendChart } from "@/components/trust/trust-balance-trend-chart";
 import { TrustTransactionsTable } from "@/components/trust/trust-transactions-table";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { draftReconciliationText } from "@/lib/trust-reconciliation-copy";
+import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import { trustHref } from "@/lib/trust/trust-href";
 import type { WidgetResult } from "@/lib/dashboard-home";
 import type { TrustBalanceTrendResponse, TrustPositionResponse } from "@/lib/dashboard-types";
 import {
@@ -141,10 +147,13 @@ function ReconciliationValue({ position }: { position: TrustPositionResponse }) 
 
 export default async function TrustAccountingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<AccountSearchParams>;
 }) {
   const { slug } = await params;
+  const search = await searchParams;
 
   let settings;
   try {
@@ -169,25 +178,26 @@ export default async function TrustAccountingPage({
   let accounts: TrustAccount[] = [];
   let fetchError = false;
   try {
-    accounts = await fetchTrustAccounts();
+    // Closed accounts too: the account in view may be one, and the integrity card names them
+    accounts = await fetchTrustAccounts({ includeClosed: true });
   } catch (error) {
     console.error("Failed to fetch trust accounts:", error);
     fetchError = true;
   }
-  const hasTrustAccounts = accounts.length > 0;
-  const primary = accounts.find((a) => a.isPrimary) ?? accounts[0];
+  const resolved = resolveTrustAccount(accounts, search, { kind: "banking" });
+  const account = resolved.account;
 
   let dashboardData: TrustDashboardData | null = null;
   let position: WidgetResult<TrustPositionResponse> = { state: "absent" };
   let trend: WidgetResult<TrustBalanceTrendResponse> = { state: "absent" };
   let integrity: WidgetResult<FirmIntegrityReport> = { state: "absent" };
-  if (primary) {
+  if (account) {
     // The tiles' cashbook / ledger / pending / reconciliation figures come from trust-position
     // (the Home widget's read, 643A); Active Clients (firm-wide, D-133), alerts and recent
     // transactions from the dashboard aggregation; the firm-wide tiles and the integrity card from
     // the integrity check (649C). The settled reads never throw except to re-login (401).
     [dashboardData, position, trend, integrity] = await Promise.all([
-      fetchDashboardData(primary.id).catch((dashboardErr: unknown) => {
+      fetchDashboardData(account.id).catch((dashboardErr: unknown) => {
         // Dashboard payload fetch failed, but the account list loaded. We still want the
         // header CTAs visible so users can reach Client Ledgers / Record Transaction,
         // which have their own data-fetching and may be usable independently.
@@ -195,8 +205,8 @@ export default async function TrustAccountingPage({
         fetchError = true;
         return null;
       }),
-      fetchTrustPosition(primary.id),
-      fetchTrustBalanceTrend(primary.id, 12),
+      fetchTrustPosition(account.id),
+      fetchTrustBalanceTrend(account.id, 12),
       fetchTrustIntegrity(),
     ]);
   }
@@ -211,27 +221,39 @@ export default async function TrustAccountingPage({
         title="Trust Accounting"
         description="LSSA-compliant trust account management for client funds"
         actions={
-          hasTrustAccounts ? (
-            // Show nav CTAs whenever at least one trust account exists, even if the
-            // dashboard payload fetch failed. The Client Ledgers and Transactions pages
-            // do their own data loading and remain usable independently. PR #1004 review.
+          account ? (
+            // Show nav CTAs whenever an account is in view, even if the dashboard payload
+            // fetch failed. The Client Ledgers and Transactions pages do their own data
+            // loading and remain usable independently. PR #1004 review.
             <>
               <Button asChild variant="outline">
-                <Link href={`/org/${slug}/trust-accounting/client-ledgers`}>
+                <Link href={trustHref(slug, "client-ledgers", account.id)}>
                   <Users className="mr-2 size-4" />
                   Client Ledgers
                 </Link>
               </Button>
-              <Button asChild>
-                <Link href={`/org/${slug}/trust-accounting/transactions`}>
-                  <ArrowUpRight className="mr-2 size-4" />
-                  Record Transaction
-                </Link>
-              </Button>
+              {/* Nothing is posted on a closed account */}
+              {!resolved.readOnly && (
+                <Button asChild>
+                  <Link href={trustHref(slug, "transactions", account.id)}>
+                    <ArrowUpRight className="mr-2 size-4" />
+                    Record Transaction
+                  </Link>
+                </Button>
+              )}
             </>
           ) : undefined
         }
-      />
+      >
+        {account || resolved.hasClosed ? (
+          <>
+            {account && <TrustAccountChip account={account} readOnly={resolved.readOnly} />}
+            <TrustAccountSwitcher resolved={resolved} />
+          </>
+        ) : undefined}
+      </PageHeader>
+
+      <AccountNotice notice={resolved.notice} account={account} />
 
       {fetchError && (
         <Card>
@@ -244,22 +266,10 @@ export default async function TrustAccountingPage({
         </Card>
       )}
 
-      {!fetchError && !dashboardData && (
-        <Card>
-          <CardContent className="py-10 text-center">
-            <Scale aria-hidden="true" className="text-muted-foreground mx-auto size-8" />
-            <h3 className="font-display text-foreground mt-3 text-lg font-semibold">
-              No Trust Accounts
-            </h3>
-            <p className="text-muted-foreground mt-1 text-sm">
-              No trust accounts have been set up yet. Create your first trust account to get
-              started.
-            </p>
-            <div className="mt-4 flex justify-center">
-              <AddTrustAccountButton />
-            </div>
-          </CardContent>
-        </Card>
+      {!fetchError && resolved.scope === "none" && (
+        <NoBankingAccountEmptyState slug={slug}>
+          <AddTrustAccountButton />
+        </NoBankingAccountEmptyState>
       )}
 
       {dashboardData && (
@@ -325,7 +335,7 @@ export default async function TrustAccountingPage({
 
       {/* Firm-wide balance tiles and the integrity check (649C, ruling D-1): a second row, so the
           frozen four-tile row above keeps its labels and sources. Independent of the dashboard
-          read — the integrity check still shows when that read fails; with no trust account the
+          read — the integrity check still shows when that read fails; with no account in view the
           read is "absent" and both render nothing. */}
       <TrustIntegrityTiles report={integrityData} failed={integrityFailed} currency={currency} />
       <TrustIntegrityCard
@@ -336,7 +346,7 @@ export default async function TrustAccountingPage({
         currency={currency}
       />
 
-      {dashboardData && (
+      {account && dashboardData && (
         <>
           {/* Alerts Section */}
           {dashboardData.alerts.length > 0 && (
@@ -367,7 +377,7 @@ export default async function TrustAccountingPage({
                 <CardDescription>Last 10 transactions across all client ledgers</CardDescription>
               </div>
               <Button asChild variant="ghost" size="sm">
-                <Link href={`/org/${slug}/trust-accounting/transactions`}>
+                <Link href={trustHref(slug, "transactions", account.id)}>
                   View all
                   <ArrowUpRight className="ml-1 size-3" />
                 </Link>

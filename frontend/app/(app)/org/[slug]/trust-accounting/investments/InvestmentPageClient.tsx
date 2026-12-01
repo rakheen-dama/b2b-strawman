@@ -7,14 +7,25 @@ import { PlaceInvestmentDialog } from "@/components/trust/PlaceInvestmentDialog"
 import { InvestmentInterestEntriesDialog } from "@/components/trust/InvestmentInterestEntriesDialog";
 import { RecordInvestmentInterestDialog } from "@/components/trust/RecordInvestmentInterestDialog";
 import { WithdrawInvestmentDialog } from "@/components/trust/WithdrawInvestmentDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { trustAccountLabel } from "@/lib/trust/account-label";
+import type { TrustAccountOption } from "@/lib/trust/resolve-trust-account";
 import type { TrustAccount } from "@/lib/types/trust";
 
 interface InvestmentPageClientProps {
-  /** The funding trust banking account. */
-  accountId: string;
+  /** The funding trust banking account; null = the register shows all of them. */
+  accountId: string | null;
   variant: "place" | "actions";
   /** The firm's investment accounts, for the Place Investment picker (648A). */
   investmentAccounts?: TrustAccount[];
+  /** `place` without an `accountId`: the open banking accounts to choose one from first. */
+  fundingAccounts?: TrustAccountOption[];
   investmentId?: string;
   /** What a withdrawal would return now (648A). */
   investmentBalance?: number;
@@ -39,6 +50,7 @@ export function InvestmentPageClient({
   accountId,
   variant,
   investmentAccounts,
+  fundingAccounts,
   investmentId,
   investmentBalance,
   investmentDepositDate,
@@ -48,6 +60,8 @@ export function InvestmentPageClient({
   currency,
 }: InvestmentPageClientProps) {
   const router = useRouter();
+  // The account the Place dialog was opened on: it stays bound to it whatever the URL does next
+  const [placeFor, setPlaceFor] = useState<string | null>(null);
   const [placeOpen, setPlaceOpen] = useState(false);
   const [interestOpen, setInterestOpen] = useState(false);
   const [entriesOpen, setEntriesOpen] = useState(false);
@@ -57,17 +71,41 @@ export function InvestmentPageClient({
     router.refresh();
   }
 
+  function place(fundingAccountId: string) {
+    setPlaceFor(fundingAccountId);
+    setPlaceOpen(true);
+  }
+
   if (variant === "place") {
     return (
       <>
-        <Button onClick={() => setPlaceOpen(true)}>Place Investment</Button>
-        <PlaceInvestmentDialog
-          accountId={accountId}
-          investmentAccounts={investmentAccounts ?? []}
-          open={placeOpen}
-          onOpenChange={setPlaceOpen}
-          onSuccess={handleSuccess}
-        />
+        {accountId ? (
+          <Button onClick={() => place(accountId)}>Place Investment</Button>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button data-testid="place-investment-menu">Place Investment</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Trust account</DropdownMenuLabel>
+              {(fundingAccounts ?? []).map((a) => (
+                <DropdownMenuItem key={a.id} onClick={() => place(a.id)}>
+                  {trustAccountLabel(a)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {placeFor && (
+          <PlaceInvestmentDialog
+            key={placeFor}
+            accountId={placeFor}
+            investmentAccounts={investmentAccounts ?? []}
+            open={placeOpen}
+            onOpenChange={setPlaceOpen}
+            onSuccess={handleSuccess}
+          />
+        )}
       </>
     );
   }

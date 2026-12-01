@@ -16,6 +16,7 @@ const mockFetchMaturing = vi.fn();
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/investments/actions", () => ({
   fetchInvestments: (...args: unknown[]) => mockFetchInvestments(...args),
+  fetchFirmInvestments: vi.fn(),
   placeInvestment: (...args: unknown[]) => mockPlaceInvestment(...args),
   recordInvestmentInterest: (...args: unknown[]) => mockRecordInvestmentInterest(...args),
   fetchUnmatchedCreditLines: (...args: unknown[]) => mockFetchUnmatchedCreditLines(...args),
@@ -40,7 +41,10 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
       branchCode: "250655",
       accountNumber: "1234567890",
       accountType: "GENERAL",
+      investmentBasis: null,
+      accountNumberLast4: "7890",
       isPrimary: true,
+      isDefault: true,
       requireDualApproval: false,
       paymentApprovalThreshold: null,
       status: "ACTIVE",
@@ -194,6 +198,14 @@ function renderPlaceDialog() {
   );
 }
 
+/** The page the register's read answers (server-paged since 679A). */
+function investmentPage(rows: unknown[]) {
+  return {
+    content: rows,
+    page: { totalElements: rows.length, totalPages: 1, size: 20, number: 0 },
+  };
+}
+
 async function renderInvestmentsPage() {
   const result = await InvestmentsPage({
     params: Promise.resolve({ slug: "acme" }),
@@ -221,22 +233,24 @@ describe("Trust Investments & Reports", () => {
   });
 
   it("renders investment table with mock data", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({
-        id: "inv-1",
-        clientName: "Smith & Associates",
-        institution: "FNB Money Market",
-        status: "ACTIVE",
-      }),
-      makeInvestment({
-        id: "inv-2",
-        clientName: "Jones Trust",
-        institution: "Nedbank Call Account",
-        principal: 250000,
-        interestRate: 0.065,
-        status: "MATURED",
-      }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([
+        makeInvestment({
+          id: "inv-1",
+          clientName: "Smith & Associates",
+          institution: "FNB Money Market",
+          status: "ACTIVE",
+        }),
+        makeInvestment({
+          id: "inv-2",
+          clientName: "Jones Trust",
+          institution: "Nedbank Call Account",
+          principal: 250000,
+          interestRate: 0.065,
+          status: "MATURED",
+        }),
+      ])
+    );
 
     await renderInvestmentsPage();
 
@@ -251,9 +265,11 @@ describe("Trust Investments & Reports", () => {
   // G89-F87 (D41): a rejected placement cancels its investment; the register labels it Cancelled
   // and offers no actions on it.
   it("labels a cancelled investment Cancelled with no actions", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({ id: "inv-cxl", clientName: "Cancelled Client", status: "CANCELLED" }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([
+        makeInvestment({ id: "inv-cxl", clientName: "Cancelled Client", status: "CANCELLED" }),
+      ])
+    );
 
     await renderInvestmentsPage();
 
@@ -485,26 +501,28 @@ describe("Trust Investments & Reports", () => {
   // --- 648B: section 86(4) interest entries ------------------------------------------------
 
   it("a section 86(3) investment offers no interest action and points to its account's statement", async () => {
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({
-        id: "inv-s864",
-        clientName: "Client Instruction Co",
-        grossInterest: 400,
-        fundShare: 20,
-        netInterest: 380,
-        balance: 500380,
-      }),
-      makeInvestment({
-        id: "inv-s863",
-        clientId: null,
-        clientName: null,
-        matterId: null,
-        investmentAccountId: FIRM_ACCOUNT,
-        investmentAccountName: "Section 86(3) Call Account",
-        institution: "Investec Call",
-        investmentBasis: "FIRM_DISCRETION",
-      }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([
+        makeInvestment({
+          id: "inv-s864",
+          clientName: "Client Instruction Co",
+          grossInterest: 400,
+          fundShare: 20,
+          netInterest: 380,
+          balance: 500380,
+        }),
+        makeInvestment({
+          id: "inv-s863",
+          clientId: null,
+          clientName: null,
+          matterId: null,
+          investmentAccountId: FIRM_ACCOUNT,
+          investmentAccountName: "Section 86(3) Call Account",
+          institution: "Investec Call",
+          investmentBasis: "FIRM_DISCRETION",
+        }),
+      ])
+    );
 
     await renderInvestmentsPage();
 
@@ -1006,22 +1024,24 @@ describe("Trust Investments & Reports", () => {
     later.setDate(later.getDate() + 90);
     const laterStr = later.toISOString().slice(0, 10);
 
-    mockFetchInvestments.mockResolvedValue([
-      makeInvestment({
-        id: "inv-maturing",
-        clientName: "Maturing Client",
-        institution: "Maturing Soon Bank",
-        maturityDate: soonStr,
-        status: "ACTIVE",
-      }),
-      makeInvestment({
-        id: "inv-safe",
-        clientName: "Safe Client",
-        institution: "Far Away Bank",
-        maturityDate: laterStr,
-        status: "ACTIVE",
-      }),
-    ]);
+    mockFetchInvestments.mockResolvedValue(
+      investmentPage([
+        makeInvestment({
+          id: "inv-maturing",
+          clientName: "Maturing Client",
+          institution: "Maturing Soon Bank",
+          maturityDate: soonStr,
+          status: "ACTIVE",
+        }),
+        makeInvestment({
+          id: "inv-safe",
+          clientName: "Safe Client",
+          institution: "Far Away Bank",
+          maturityDate: laterStr,
+          status: "ACTIVE",
+        }),
+      ])
+    );
 
     await renderInvestmentsPage();
 

@@ -5,6 +5,7 @@ import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { INTEGRITY_FLAG_LABELS } from "@/lib/trust-integrity";
 import type { FirmIntegrityReport, IntegrityFlag, IntegrityFlagCode } from "@/lib/types";
 import { unserializableProps } from "./helpers/rsc-props";
+import { B, I, X, trustAccount } from "./helpers/trust-accounts";
 
 // Must mock server-only before importing components that use it
 vi.mock("server-only", () => ({}));
@@ -30,7 +31,7 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
   fetchTrustIntegrity: (...args: unknown[]) => mockFetchTrustIntegrity(...args),
 }));
 
-// Mock next/navigation (DataTable calls useRouter)
+// Mock next/navigation (DataTable calls useRouter; the account switcher all three)
 const mockNotFound = vi.fn();
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -38,6 +39,8 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   },
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/org/acme/trust-accounting",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // The chart has its own test (trust/trust-balance-trend-chart.test.tsx): a prop-capturing stub.
@@ -64,17 +67,52 @@ vi.mock("@/components/trust/trust-transactions-table", async (importOriginal) =>
   };
 });
 
+// 679A: the same for the account switcher (a client component fed by the server page).
+const switcherProps = vi.hoisted(() => [] as Record<string, unknown>[]);
+vi.mock("@/components/trust/TrustAccountSwitcher", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/trust/TrustAccountSwitcher")>();
+  return {
+    ...actual,
+    TrustAccountSwitcher: (props: React.ComponentProps<typeof actual.TrustAccountSwitcher>) => {
+      switcherProps.push(props as unknown as Record<string, unknown>);
+      return <actual.TrustAccountSwitcher {...props} />;
+    },
+  };
+});
+
 // Import page after mocks
 import TrustAccountingPage from "@/app/(app)/org/[slug]/trust-accounting/page";
 
 // ── Helpers ────────────────────────────────────────────────────────
 
-async function renderPage() {
+async function renderPage(search: Record<string, string | string[]> = {}) {
   const result = await TrustAccountingPage({
     params: Promise.resolve({ slug: "acme" }),
+    searchParams: Promise.resolve(search),
   });
   render(result);
 }
+
+const MAIN = trustAccount("acc-1", {
+  accountName: "Main Trust Account",
+  bankName: "FNB",
+  accountNumber: "1234567890",
+  accountNumberLast4: "7890",
+  isPrimary: true,
+  isDefault: true,
+  requireDualApproval: true,
+  paymentApprovalThreshold: 50000,
+});
+
+const MAIN_REF = {
+  id: "acc-1",
+  accountName: "Main Trust Account",
+  isPrimary: true,
+  isDefault: true,
+  accountType: "GENERAL",
+  status: "ACTIVE",
+  accountNumberLast4: "7890",
+};
 
 function defaultDashboardData() {
   return {
@@ -181,7 +219,7 @@ function position(overrides: Record<string, unknown> = {}) {
     lastReconciliationBalanced: true,
     daysSinceReconciliation: 13,
     pendingApprovalCount: 3,
-    accounts: [{ id: "acc-1", accountName: "Main Trust Account", isPrimary: true }],
+    accounts: [MAIN_REF],
     integrity: { balanced: true, flags: [] },
     ...overrides,
   };
@@ -204,7 +242,7 @@ function trend() {
         partial: true,
       },
     ],
-    accounts: [{ id: "acc-1", accountName: "Main Trust Account", isPrimary: true }],
+    accounts: [MAIN_REF],
   };
 }
 
@@ -260,25 +298,7 @@ function setupDefaultMocks() {
     enabledModules: ["trust_accounting"],
     defaultCurrency: "ZAR",
   });
-  mockFetchTrustAccounts.mockResolvedValue([
-    {
-      id: "acc-1",
-      accountName: "Main Trust Account",
-      bankName: "FNB",
-      branchCode: "250655",
-      accountNumber: "1234567890",
-      accountType: "GENERAL",
-      isPrimary: true,
-      requireDualApproval: true,
-      paymentApprovalThreshold: 50000,
-      status: "ACTIVE",
-      openedDate: "2025-01-01",
-      closedDate: null,
-      notes: null,
-      createdAt: "2025-01-01T00:00:00Z",
-      updatedAt: "2025-01-01T00:00:00Z",
-    },
-  ]);
+  mockFetchTrustAccounts.mockResolvedValue([MAIN]);
   mockFetchDashboardData.mockResolvedValue(defaultDashboardData());
   mockFetchTrustPosition.mockResolvedValue({ state: "ok", data: position() });
   mockFetchTrustBalanceTrend.mockResolvedValue({ state: "ok", data: trend() });
@@ -307,6 +327,7 @@ describe("TrustAccountingPage", () => {
     vi.clearAllMocks();
     chartProps.length = 0;
     tableProps.length = 0;
+    switcherProps.length = 0;
   });
 
   it("renders summary cards with correct data", async () => {
@@ -608,14 +629,20 @@ describe("TrustAccountingPage", () => {
     expect(mockNotFound).not.toHaveBeenCalled();
   });
 
-  it("renders No Trust Accounts without reading the trust position when no account exists", async () => {
+  it("shows the empty state without reading the trust position when no account exists", async () => {
     setupDefaultMocks();
     mockFetchTrustAccounts.mockResolvedValue([]);
     await renderPage();
 
-    expect(screen.getByText("No Trust Accounts")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "No open trust banking account" })
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("no-banking-account")).toHaveTextContent(
+      "Add one in Settings → Fees & trust → Trust accounting."
+    );
     expect(screen.getByRole("button", { name: "Add Account" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Record Transaction" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("trust-account-chip")).not.toBeInTheDocument();
     expect(mockFetchTrustPosition).not.toHaveBeenCalled();
     expect(mockFetchTrustBalanceTrend).not.toHaveBeenCalled();
     expect(mockFetchTrustIntegrity).not.toHaveBeenCalled();
@@ -713,7 +740,7 @@ const FLAG_CASES: {
       subjects: [],
     },
     linkName: "Reconciliation",
-    href: "/org/acme/trust-accounting/reconciliation",
+    href: "/org/acme/trust-accounting/reconciliation?account=acc-1",
   },
   {
     code: "BOOKS_OUT_OF_BALANCE",
@@ -753,7 +780,7 @@ const FLAG_CASES: {
       ],
     },
     linkName: "ACB CREDIT UNKNOWN",
-    href: "/org/acme/trust-accounting/other-creditors",
+    href: "/org/acme/trust-accounting/other-creditors?account=acc-1",
   },
   {
     code: "INVESTMENT_BALANCE_MISMATCH",
@@ -766,7 +793,7 @@ const FLAG_CASES: {
       subjects: [{ kind: "INVESTMENT", id: "inv-1", name: "Investec 1002003", amount: 95 }],
     },
     linkName: "Investec 1002003",
-    href: "/org/acme/trust-accounting/investments",
+    href: "/org/acme/trust-accounting/investments?account=acc-1",
   },
   {
     code: "UNRESOLVED_STATEMENT_LINES",
@@ -778,7 +805,7 @@ const FLAG_CASES: {
       subjects: [{ kind: "BANK_STATEMENT", id: "stmt-1", name: "october-2026.csv", amount: null }],
     },
     linkName: "october-2026.csv",
-    href: "/org/acme/trust-accounting/reconciliation",
+    href: "/org/acme/trust-accounting/reconciliation?account=acc-1",
   },
   {
     code: "FUND_LEDGER_IN_DEBIT",
@@ -792,7 +819,7 @@ const FLAG_CASES: {
       ],
     },
     linkName: "Fund interest and charges",
-    href: "/org/acme/trust-accounting/other-creditors",
+    href: "/org/acme/trust-accounting/other-creditors?account=acc-1",
   },
   {
     code: "CLIENT_LEDGER_IN_DEBIT",
@@ -804,7 +831,7 @@ const FLAG_CASES: {
       subjects: [{ kind: "CLIENT", id: "cust-1", name: "Sipho Dlamini", amount: 500 }],
     },
     linkName: "Sipho Dlamini",
-    href: "/org/acme/trust-accounting/client-ledgers/cust-1",
+    href: "/org/acme/trust-accounting/client-ledgers/cust-1?account=acc-1",
   },
   {
     code: "CASHBOOK_IN_DEBIT",
@@ -829,7 +856,7 @@ const FLAG_CASES: {
       subjects: [{ kind: "UNIDENTIFIED_DEPOSIT", id: "ud-2", name: "EFT UNKNOWN", amount: 300 }],
     },
     linkName: "EFT UNKNOWN",
-    href: "/org/acme/trust-accounting/other-creditors",
+    href: "/org/acme/trust-accounting/other-creditors?account=acc-1",
   },
   {
     code: "CHARGES_TO_REFUND",
@@ -842,7 +869,7 @@ const FLAG_CASES: {
       subjects: [],
     },
     linkName: "Other trust creditors",
-    href: "/org/acme/trust-accounting/other-creditors",
+    href: "/org/acme/trust-accounting/other-creditors?account=acc-1",
   },
   {
     code: "BACKDATED_AFTER_LOCK",
@@ -855,7 +882,7 @@ const FLAG_CASES: {
       subjects: [{ kind: "MONTHLY_LIST", id: "list-1", name: "March 2026 list", amount: 250 }],
     },
     linkName: "March 2026 list",
-    href: "/org/acme/trust-accounting/reconciliation/lists/list-1",
+    href: "/org/acme/trust-accounting/reconciliation/lists/list-1?account=acc-1",
   },
   {
     // 657D: the first statement of a taken-on account opens away from the take-on (warning)
@@ -869,7 +896,7 @@ const FLAG_CASES: {
       subjects: [{ kind: "BANK_STATEMENT", id: "stmt-2", name: "november-2026.csv", amount: null }],
     },
     linkName: "november-2026.csv",
-    href: "/org/acme/trust-accounting/reconciliation",
+    href: "/org/acme/trust-accounting/reconciliation?account=acc-1",
   },
 ];
 
@@ -891,6 +918,7 @@ describe("TrustAccountingPage — trust integrity (649C)", () => {
     vi.clearAllMocks();
     chartProps.length = 0;
     tableProps.length = 0;
+    switcherProps.length = 0;
   });
 
   it('shows "Books balance" when the firm report is balanced', async () => {
@@ -996,8 +1024,13 @@ describe("TrustAccountingPage — trust integrity (649C)", () => {
   it("names the account of each flag when the firm has more than one trust account", async () => {
     setupDefaultMocks();
     mockFetchTrustAccounts.mockResolvedValue([
-      { id: "acc-1", accountName: "Main Trust Account", isPrimary: true },
-      { id: "acc-2", accountName: "Investment Account", isPrimary: false },
+      MAIN,
+      trustAccount("acc-2", {
+        accountName: "Investment Account",
+        accountType: "INVESTMENT",
+        investmentBasis: "FIRM_DISCRETION",
+        accountNumberLast4: "9999",
+      }),
     ]);
     mockFetchTrustIntegrity.mockResolvedValue({
       state: "ok",
@@ -1011,7 +1044,43 @@ describe("TrustAccountingPage — trust integrity (649C)", () => {
     await renderPage();
 
     expect(screen.getByTestId("integrity-flag-FUND_LEDGER_IN_DEBIT")).toHaveTextContent(
-      `Investment Account: ${INTEGRITY_FLAG_LABELS.FUND_LEDGER_IN_DEBIT}`
+      `Investment Account · ••••9999: ${INTEGRITY_FLAG_LABELS.FUND_LEDGER_IN_DEBIT}`
+    );
+  });
+
+  // 679A: a banking-only screen cannot open on an investment account
+  it("a flag on an investment account links to the screens that can show it", async () => {
+    setupDefaultMocks();
+    mockFetchTrustAccounts.mockResolvedValue([MAIN, I]);
+    const flagOf = (code: IntegrityFlagCode) => FLAG_CASES.find((c) => c.code === code)!.flag;
+    mockFetchTrustIntegrity.mockResolvedValue({
+      state: "ok",
+      data: firmReport({
+        accounts: [
+          accountReport(),
+          accountReport({
+            trustAccountId: "acc-i",
+            flags: [
+              flagOf("INVESTMENT_BALANCE_MISMATCH"),
+              flagOf("CLIENT_LEDGER_IN_DEBIT"),
+              flagOf("UNRESOLVED_STATEMENT_LINES"),
+            ],
+          }),
+        ],
+      }),
+    });
+    await renderPage();
+
+    const href = (code: string) =>
+      within(screen.getByTestId(`integrity-flag-${code}`))
+        .getByRole("link")
+        .getAttribute("href");
+    expect(href("INVESTMENT_BALANCE_MISMATCH")).toBe(
+      "/org/acme/trust-accounting/investments?account=all"
+    );
+    expect(href("CLIENT_LEDGER_IN_DEBIT")).toBe("/org/acme/trust-accounting/client-ledgers/cust-1");
+    expect(href("UNRESOLVED_STATEMENT_LINES")).toBe(
+      "/org/acme/trust-accounting/reconciliation?account=acc-i"
     );
   });
 
@@ -1091,6 +1160,150 @@ describe("TrustAccountingPage — trust integrity (649C)", () => {
     for (const code of codes) {
       expect(INTEGRITY_FLAG_LABELS[code]).toMatch(/^[A-Z][a-z]/);
       expect(INTEGRITY_FLAG_LABELS[code]).not.toContain("_");
+    }
+  });
+});
+
+// ── The account in view (Phase 95 679A) ────────────────────────────
+
+describe("TrustAccountingPage — the account in view (679A)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    chartProps.length = 0;
+    tableProps.length = 0;
+    switcherProps.length = 0;
+  });
+
+  function setup(accounts = [MAIN, B, I, X]) {
+    setupDefaultMocks();
+    mockFetchTrustAccounts.mockResolvedValue(accounts);
+  }
+
+  function expectReadsOf(id: string) {
+    expect(mockFetchDashboardData.mock.calls).toEqual([[id]]);
+    expect(mockFetchTrustPosition.mock.calls).toEqual([[id]]);
+    expect(mockFetchTrustBalanceTrend.mock.calls).toEqual([[id, 12]]);
+  }
+
+  const chip = () => screen.getByTestId("trust-account-chip");
+  const hrefOf = (name: string | RegExp) => screen.getByRole("link", { name }).getAttribute("href");
+
+  it("opens on the server's default, named, with a switcher and no notice", async () => {
+    setup([MAIN, B]);
+    await renderPage();
+
+    expect(mockFetchTrustAccounts).toHaveBeenCalledWith({ includeClosed: true });
+    expectReadsOf("acc-1");
+    expect(chip()).toHaveTextContent(/^Main Trust Account · ••••7890$/);
+    expect(screen.getByRole("combobox", { name: "Trust account" })).toHaveTextContent(
+      "Main Trust Account · ••••7890"
+    );
+    expect(screen.queryByTestId("trust-account-notice")).not.toBeInTheDocument();
+  });
+
+  it("one banking account: the chip, no switcher", async () => {
+    setup([MAIN, I]);
+    await renderPage();
+
+    expect(chip()).toHaveTextContent("Main Trust Account · ••••7890");
+    expect(screen.queryByTestId("trust-account-switcher")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("trust-account-show-closed")).not.toBeInTheDocument();
+  });
+
+  it("?account= is the account every read is made for, and every link carries it", async () => {
+    setup();
+    await renderPage({ account: "acc-b" });
+
+    expectReadsOf("acc-b");
+    expect(chip()).toHaveTextContent(/^Second Trust · ••••2222$/);
+    expect(hrefOf("Client Ledgers")).toBe(
+      "/org/acme/trust-accounting/client-ledgers?account=acc-b"
+    );
+    expect(hrefOf("Record Transaction")).toBe(
+      "/org/acme/trust-accounting/transactions?account=acc-b"
+    );
+    expect(hrefOf("View all")).toBe("/org/acme/trust-accounting/transactions?account=acc-b");
+    // The integrity check stays firm-wide
+    expect(mockFetchTrustIntegrity).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["an unknown or another firm's id", "00000000-0000-4000-8000-000000000000"],
+    ["an investment account", "acc-i"],
+    ["all", "all"],
+  ])("%s opens the default with a notice", async (_, requested) => {
+    setup();
+    await renderPage({ account: requested });
+
+    expectReadsOf("acc-1");
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(
+      /^That trust account isn't available here\. Showing Main Trust Account · ••••7890\.$/
+    );
+    expect(screen.getByRole("link", { name: "Record Transaction" })).toBeInTheDocument();
+  });
+
+  it("a closed account is read-only: its figures, a notice, nothing to record", async () => {
+    setup();
+    await renderPage({ account: "acc-x" });
+
+    expectReadsOf("acc-x");
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(
+      /^Old Trust · ••••5555 is closed\. Its history is read-only\.$/
+    );
+    expect(chip()).toHaveTextContent("Old Trust · ••••5555Closed");
+    expect(screen.queryByRole("link", { name: "Record Transaction" })).not.toBeInTheDocument();
+    expect(hrefOf("Client Ledgers")).toBe(
+      "/org/acme/trust-accounting/client-ledgers?account=acc-x"
+    );
+    expect(screen.getByTestId("trust-account-switcher")).toHaveTextContent("Old Trust · ••••5555");
+  });
+
+  it("a firm with only an investment account open has no account in view", async () => {
+    setup([I]);
+    await renderPage();
+
+    expect(
+      screen.getByRole("heading", { name: "No open trust banking account" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add Account" })).toBeInTheDocument();
+    expect(mockFetchTrustPosition).not.toHaveBeenCalled();
+    expect(mockFetchDashboardData).not.toHaveBeenCalled();
+  });
+
+  it("a firm with only a closed banking account can still reach its history", async () => {
+    setup([X]);
+    await renderPage();
+
+    expect(
+      screen.getByRole("heading", { name: "No open trust banking account" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Show closed accounts" })).toBeInTheDocument();
+  });
+
+  it("shows the error card, not the empty state, when the accounts cannot be read", async () => {
+    setup();
+    mockFetchTrustAccounts.mockRejectedValue(new Error("boom"));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    await renderPage();
+
+    expect(
+      screen.getByText("Unable to load trust account data. Please try again later.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No open trust banking account")).not.toBeInTheDocument();
+    consoleError.mockRestore();
+  });
+
+  it("hands the switcher plain data without the account numbers (RSC boundary, HB-10)", async () => {
+    setup();
+    await renderPage({ closed: "1" });
+
+    expect(switcherProps.length).toBeGreaterThan(0);
+    expect(unserializableProps(switcherProps[0], new Set())).toEqual([]);
+    const payload = JSON.stringify(switcherProps[0]);
+    expect(payload).toContain("7890");
+    for (const { accountNumber } of [MAIN, B, I, X]) {
+      expect(payload).not.toContain(accountNumber);
     }
   });
 });

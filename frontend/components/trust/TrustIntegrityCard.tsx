@@ -11,7 +11,9 @@ import {
   integritySeverityLabel,
   integritySubjectHref,
   isBlockingFlag,
+  type FlaggedAccount,
 } from "@/lib/trust-integrity";
+import { trustAccountLabel } from "@/lib/trust/account-label";
 import type { FirmIntegrityReport, IntegrityFlag, TrustAccount } from "@/lib/types";
 
 // Phase 92 649C — the firm-wide trust integrity check on the trust overview (§16.6.1). Server
@@ -77,7 +79,8 @@ export function TrustIntegrityTiles({ report, failed, currency }: TrustIntegrity
 interface TrustIntegrityCardProps {
   report: FirmIntegrityReport | null;
   failed: boolean;
-  /** The firm's trust accounts, to name each account's flags (the report carries ids only). */
+  /** The firm's trust accounts, closed ones too, to name and link each account's flags (the report
+   * carries ids only). */
   accounts: TrustAccount[];
   slug: string;
   currency: string;
@@ -86,22 +89,31 @@ interface TrustIntegrityCardProps {
 interface ListedFlag {
   key: string;
   accountName: string | null;
+  /** The account it was raised on; null for a firm-level flag (and an account not in the list). */
+  flagged: FlaggedAccount;
   flag: IntegrityFlag;
 }
 
 /** Firm-level flags first, then each account's (each already blocking first). */
 function listFlags(report: FirmIntegrityReport, accounts: TrustAccount[]): ListedFlag[] {
-  const names = new Map(accounts.map((a) => [a.id, a.accountName]));
+  const byId = new Map(accounts.map((a) => [a.id, a]));
   const named = report.accounts.length > 1;
   return [
-    ...report.flags.map((flag, i) => ({ key: `firm-${flag.code}-${i}`, accountName: null, flag })),
-    ...report.accounts.flatMap((account) =>
-      account.flags.map((flag, i) => ({
+    ...report.flags.map((flag, i) => ({
+      key: `firm-${flag.code}-${i}`,
+      accountName: null,
+      flagged: null,
+      flag,
+    })),
+    ...report.accounts.flatMap((account) => {
+      const found = byId.get(account.trustAccountId) ?? null;
+      return account.flags.map((flag, i) => ({
         key: `${account.trustAccountId}-${flag.code}-${i}`,
-        accountName: named ? (names.get(account.trustAccountId) ?? "Trust account") : null,
+        accountName: named ? (found ? trustAccountLabel(found) : "Trust account") : null,
+        flagged: found,
         flag,
-      }))
-    ),
+      }));
+    }),
   ];
 }
 
@@ -114,9 +126,9 @@ function FlagItem({
   slug: string;
   currency: string;
 }) {
-  const { flag, accountName } = listed;
+  const { flag, accountName, flagged } = listed;
   const blocking = isBlockingFlag(flag);
-  const flagLink = flag.subjects.length === 0 ? integrityFlagLink(slug, flag.code) : null;
+  const flagLink = flag.subjects.length === 0 ? integrityFlagLink(slug, flag.code, flagged) : null;
   return (
     <li
       className="space-y-1 border-t border-slate-200 pt-3 first:border-t-0 first:pt-0 dark:border-slate-800"
@@ -140,7 +152,7 @@ function FlagItem({
       {flag.subjects.length > 0 ? (
         <ul className="space-y-0.5 text-sm">
           {flag.subjects.map((subject, i) => {
-            const href = integritySubjectHref(slug, subject);
+            const href = integritySubjectHref(slug, subject, flagged);
             const name = subject.name ?? FLAG_SUBJECT_KIND_LABELS[subject.kind] ?? "Trust account";
             return (
               <li

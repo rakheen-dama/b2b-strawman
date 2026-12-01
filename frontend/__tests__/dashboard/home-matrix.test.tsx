@@ -164,7 +164,17 @@ const TRUST = {
   lastReconciliationBalanced: null,
   daysSinceReconciliation: null,
   pendingApprovalCount: 0,
-  accounts: [{ id: "ta1", accountName: "Trust account", isPrimary: true }],
+  accounts: [
+    {
+      id: "ta1",
+      accountName: "Trust account",
+      isPrimary: true,
+      isDefault: true,
+      accountType: "GENERAL" as const,
+      status: "ACTIVE" as const,
+      accountNumberLast4: "1234",
+    },
+  ],
   integrity: { balanced: true, flags: [] },
 };
 const FICA = { outstandingCount: 0, totalActiveClients: 3, clients: [], limit: 5 };

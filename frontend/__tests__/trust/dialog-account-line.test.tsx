@@ -269,6 +269,40 @@ const DIALOGS: DialogCase[] = [
   },
 ];
 
+const THE_TEN = DIALOGS.map((d) => `components/trust/${d.name}.tsx`).sort();
+const SOURCES = readSourceTree(["components", "app"]);
+
+/** A file with a dialog, on the trust screens or calling a trust-accounting server action. */
+function isTrustDialog({ rel, text }: { rel: string; text: string }): boolean {
+  return (
+    /<(Alert)?DialogContent\b/.test(text) &&
+    (rel.startsWith("components/trust/") ||
+      rel.includes("/trust-accounting/") ||
+      /from "@\/app\/\(app\)\/org\/\[slug\]\/trust-accounting\//.test(text))
+  );
+}
+
+/** Trust dialogs that are not among the ten of §20.6.4, and why. */
+const EXEMPT: Record<string, string> = {
+  "components/trust/BankStatementUpload.tsx":
+    "replaces an imported statement of the reconciliation's account; posts nothing",
+  "components/trust/CloseTrustAccountDialog.tsx": "settings: names the account it closes",
+  "components/trust/CreateTrustAccountDialog.tsx": "settings: opens an account, posts nothing",
+  "components/trust/DiscardStatementDialog.tsx":
+    "discards an imported statement, whose row names the account; posts nothing",
+  "components/trust/EditTrustAccountDialog.tsx": "settings: the account it edits",
+  "components/trust/InterestMemoDialog.tsx": "a memo of the page's account; moves no money",
+  "components/trust/InvestmentInterestEntriesDialog.tsx":
+    "the entries of one investment, on its investment account; not one of the ten",
+  "components/trust/MakePrimaryDialog.tsx": "settings: names the account it makes primary",
+  "components/trust/ReconciliationSplitPane.tsx":
+    "asks before an unmatch that reverses a line of the reconciliation's account",
+  "components/trust/RecordInvestmentInterestDialog.tsx":
+    "interest of one investment, on its investment account; not one of the ten",
+  "components/trust/approval-badge.tsx": "acts on an existing transaction, on its own account",
+  "components/trust/reversal-button.tsx": "acts on an existing transaction, on its own account",
+};
+
 /** The open dialog. The account is a whole row here: what a careless caller might pass. */
 async function openDialog({ element, trigger }: DialogCase, account: PostingAccount = A) {
   render(element(account));
@@ -341,10 +375,30 @@ describe("every posting dialog names its account (679B, HB-2)", () => {
   });
 
   it("the ten are all of them: exactly these files render the line", () => {
-    const importers = readSourceTree(["components", "app"])
-      .filter((f) => /import \{ DialogAccountLine \}/.test(f.text))
-      .map((f) => f.rel);
-    expect(importers.sort()).toEqual(DIALOGS.map((d) => `components/trust/${d.name}.tsx`).sort());
+    const importers = SOURCES.filter((f) => /import \{ DialogAccountLine \}/.test(f.text)).map(
+      (f) => f.rel
+    );
+    expect(importers.sort()).toEqual(THE_TEN);
+  });
+
+  it("every other trust dialog is exempt for a stated reason; a stale exemption fails", () => {
+    const trustDialogs = SOURCES.filter(isTrustDialog).map((f) => f.rel);
+    expect(trustDialogs.sort()).toEqual([...THE_TEN, ...Object.keys(EXEMPT)].sort());
+  });
+
+  it.each([
+    ["components/trust/sub/New.tsx", "<DialogContent>", true],
+    ["components/trust/New.tsx", "<AlertDialogContent className=''>", true],
+    ["app/(app)/org/[slug]/trust-accounting/x/New.tsx", "<DialogContent\n  data-testid='x'>", true],
+    [
+      "components/legal/new.tsx",
+      'import { recordDeposit } from "@/app/(app)/org/[slug]/trust-accounting/x/actions";\n<DialogContent>',
+      true,
+    ],
+    ["components/legal/new.tsx", "<DialogContent>", false],
+    ["components/trust/New.tsx", "<Card>", false],
+  ])("counts as a trust dialog: %s %s → %s", (rel, text, expected) => {
+    expect(isTrustDialog({ rel, text })).toBe(expected);
   });
 });
 

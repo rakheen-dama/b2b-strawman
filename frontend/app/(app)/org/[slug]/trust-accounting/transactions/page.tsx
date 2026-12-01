@@ -125,9 +125,9 @@ export default async function TransactionsPage({
   const { account, readOnly } = resolved;
   // 650D: the account's latest locked list period end — the posting dialogs warn on or before it
   const lockedThrough = accounts.find((a) => a.id === account?.id)?.lockedThrough ?? null;
-  // Nothing is posted, approved or reversed on a closed account
-  const canManage = hasManageTrust && !readOnly;
-  const canApprove = hasApproveTrust && !readOnly;
+  // Nothing is posted, approved or reversed on a closed account, or without one in view
+  const canManage = hasManageTrust && account !== null && !readOnly;
+  const canApprove = hasApproveTrust && account !== null && !readOnly;
 
   // Fetch transactions
   let transactionPage: TransactionPage | null = null;
@@ -192,9 +192,13 @@ export default async function TransactionsPage({
 
   const currency = settings.defaultCurrency ?? "ZAR";
   const basePath = `/org/${slug}/trust-accounting/transactions`;
-  // Every string param, in the URL's order, and the account in view: the pager keeps them all and
-  // sets `page` (DA-8).
-  const query = { ...searchParamsToQuery(search), account: account?.id ?? "" };
+  // Every string param, in the URL's order, the account in view and the closed toggle as resolved
+  // (the URL may repeat them): the pager keeps them all and sets `page` (DA-8).
+  const query = {
+    ...searchParamsToQuery(search),
+    account: account?.id ?? "",
+    ...(resolved.showClosed && { closed: "1" }),
+  };
 
   // Build filter URL helper (filter links drop `page`)
   function filterUrl(overrides: Record<string, string | undefined>): string {

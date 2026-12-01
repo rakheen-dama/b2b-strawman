@@ -1,6 +1,6 @@
 import type React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SWRConfig } from "swr";
 
@@ -140,7 +140,7 @@ const NEW = `${LIST}/new`;
 const FALLBACK = /^That trust account isn't available here\. Showing Main Trust · ••••7890\.$/;
 const CLOSED = /^Old Trust · ••••5555 is closed\. Its history is read-only\.$/;
 const SWITCH_CONFIRMATION =
-  "Switch to another trust account? This reconciliation starts again from the first step. A statement already imported stays on its own account.";
+  "Switch to another trust account? You leave this reconciliation before it is complete. Anything already imported, matched or recorded stays on its own account.";
 
 const recon = (overrides: Record<string, unknown> = {}) => ({
   id: "recon-1",
@@ -262,13 +262,14 @@ beforeEach(() => {
     pageNumber: 0,
   });
   mockFetchInvestments.mockResolvedValue([]);
-  actions.fetchReconciliations.mockResolvedValue({
-    content: [recon()],
+  // Each account has its own reconciliation and locked list
+  actions.fetchReconciliations.mockImplementation(async (id: string) => ({
+    content: [recon({ id: `recon-${id}`, trustAccountId: id, monthlyListId: `list-${id}` })],
     totalElements: 41,
     totalPages: 3,
     pageSize: 20,
     pageNumber: 0,
-  });
+  }));
   actions.fetchBankStatements.mockImplementation(async (id: string) => [statement(`stmt-${id}`)]);
   actions.fetchBankStatement.mockResolvedValue(statement("stmt-1"));
   actions.uploadBankStatement.mockResolvedValue({ success: true, data: statement("stmt-1") });
@@ -317,9 +318,9 @@ describe("Reconciliation history — the account in view (679B)", () => {
       "href",
       `${NEW}?account=${account}`
     );
-    expect(screen.getByTestId("list-locked-recon-1")).toHaveAttribute(
+    expect(screen.getByTestId(`list-locked-recon-${account}`)).toHaveAttribute(
       "href",
-      `${LIST}/lists/list-1?account=${account}`
+      `${LIST}/lists/list-${account}?account=${account}`
     );
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
@@ -486,8 +487,9 @@ describe("New Reconciliation — the account in view (679B)", () => {
       "href",
       `${LIST}/lists/list-1?account=acc-b`
     );
+    nav.push.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
-    expect(nav.push).toHaveBeenLastCalledWith(`${LIST}?account=acc-b`);
+    expect(nav.push.mock.calls).toEqual([[`${LIST}?account=acc-b`]]);
 
     // Complete: nothing to lose, so nothing to ask
     const confirm = stubConfirm(false);
@@ -533,6 +535,30 @@ describe("New Reconciliation — the account in view (679B)", () => {
     const confirm = stubConfirm(false);
     await switchTo(/Second Trust/);
     expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("an upload still running asks too, also from step 1, and no longer once it has failed", async () => {
+    let answer: (result: { success: boolean; error: string }) => void = () => {};
+    actions.uploadBankStatement.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+    );
+    await renderNew({ account: "acc-a" });
+    fireEvent.change(await toUpload(), { target: { files: [csv()] } });
+    await waitFor(() => expect(actions.uploadBankStatement).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByTestId("step-select")).toBeInTheDocument();
+
+    const confirm = stubConfirm(false);
+    await switchTo(/Second Trust/);
+    expect(confirm.mock.calls).toEqual([[SWITCH_CONFIRMATION]]);
+    expect(nav.replace).not.toHaveBeenCalled();
+
+    await act(async () => answer({ success: false, error: "refused" }));
+    await switchTo(/Second Trust/);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(nav.replace).toHaveBeenCalledTimes(1);
   });
 
   it("another account in view starts a fresh wizard: nothing of the one before", async () => {
@@ -595,6 +621,24 @@ describe("New Reconciliation — the account in view (679B)", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("No open trust banking account")).not.toBeInTheDocument();
     expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+  });
+
+  it.each([["acc-b"], [["acc-b", "acc-a"]]])(
+    "the accounts cannot be read: the way back keeps the requested account (%s)",
+    async (account) => {
+      mockFetchTrustAccounts.mockRejectedValue(new Error("boom"));
+      await renderNew({ account });
+      expect(screen.getByRole("link", { name: "Back to Reconciliation" })).toHaveAttribute(
+        "href",
+        `${LIST}?account=acc-b`
+      );
+    }
+  );
+
+  it("an expired session while reading the accounts goes to the re-login flow", async () => {
+    mockFetchTrustAccounts.mockRejectedValue(new Error("401"));
+    mockRethrow.mockRejectedValue(new Error("NEXT_REDIRECT relogin"));
+    await expect(renderNew({ account: "acc-b" })).rejects.toThrow("NEXT_REDIRECT relogin");
   });
 
   it("with one account there is nothing to switch to, and the chip still names it", async () => {

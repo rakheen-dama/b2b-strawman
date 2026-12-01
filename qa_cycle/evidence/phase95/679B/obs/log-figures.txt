@@ -1,0 +1,13 @@
+e2e-backend log 2026-12-01T13:16:07.749874179Z .. 2026-12-01T13:42:49.240212087Z
+   1 WARN CglibAopProxy: Unable to proxy interface-implementing method [public final void org.springframework.web.filter.GenericFilterBean.init(jakarta.servlet.FilterConfig) throws jakarta.servle
+   1 WARN ClientTrustStatementContext: Client 7882c7c8-05e5-4185-9b20-dd3ddcb68e88 has activity on 4 trust accounts; using 6d9faa0e-3575-4cc0-a390-95577abd92f8 for the client trust statement
+   3 WARN FileSystemFontProvider: 22 new fonts found, font cache will be re-built
+   3 WARN GlobalExceptionHandler: Access denied: path=/api/trust-accounts/6d4bc3d9-b2ff-47fb-b186-15c28551b1b4/transactions/deposit, method=POST, reason=insufficient_role
+   2 WARN InvoiceCreationService: Draft invoice for customer 7882c7c8-05e5-4185-9b20-dd3ddcb68e88 created without a tax number — send will be blocked until the customer profile is updated (warning code: t
+   1 WARN MaximumAllowableTagsMeterFilter: Reached the maximum number of 'uri' tags for 'http.server.requests'.
+   1 WARN NotificationService: No recipients found for DOCUMENT_GENERATED notification: entity=58e4b88d-eee7-4b1f-9419-020e841f0086
+  96 WARN PDType1Font: Using fallback font LiberationSans for base font Courier-BoldOblique
+   1 WARN PdfConversionService: LibreOffice not found — PDF conversion will fall back to docx4j
+   6 WARN PostProcessorRegistrationDelegate$BeanPostProcessorChecker: Bean 'capabilityAuthorizationManager' of type [io.b2mash.b2b.b2bstrawman.orgrole.CapabilityAuthorizationManager] is not eligible for getting processed by all BeanPostProc
+ERROR total: 0
+frontend log: 5 lines, start-up only

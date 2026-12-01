@@ -11,7 +11,10 @@ import {
 } from "@/app/(app)/org/[slug]/trust-accounting/investments/actions";
 import { EmptyState } from "@/components/empty-state";
 import { AccountNotice } from "@/components/trust/AccountNotice";
-import { InvestmentsDataTable } from "@/components/trust/investments-data-table";
+import {
+  InvestmentsDataTable,
+  type FundingAccount,
+} from "@/components/trust/investments-data-table";
 import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
 import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { buildPageHref } from "@/lib/page-href";
@@ -19,8 +22,8 @@ import { searchParamsToQuery } from "@/lib/search-params-query";
 import {
   isBankingAccount,
   resolveTrustAccount,
+  toPostingAccount,
   type AccountSearchParams,
-  type PostingAccount,
 } from "@/lib/trust/resolve-trust-account";
 import type { InvestmentBasis, TrustAccount } from "@/lib/types/trust";
 import { InvestmentPageClient } from "./InvestmentPageClient";
@@ -93,15 +96,11 @@ export default async function InvestmentsPage({
     hasManageTrust &&
     !resolved.readOnly &&
     (allAccounts ? openFundingAccounts.length > 0 : account !== null);
-  // Names the funding account of each row; a closed one's withdrawn investments are listed too.
-  // Field by field: they cross to the client, the account number must not
+  // Names the funding account of each row; a closed one's investments are listed too
   const fundingAccounts = Object.fromEntries(
     accounts
       .filter(isBankingAccount)
-      .map(({ id, accountName, accountNumberLast4 }): [string, PostingAccount] => [
-        id,
-        { id, accountName, accountNumberLast4 },
-      ])
+      .map((a): [string, FundingAccount] => [a.id, { ...toPostingAccount(a), status: a.status }])
   );
 
   // Fetch investments

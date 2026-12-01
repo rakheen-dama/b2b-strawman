@@ -1,5 +1,7 @@
 # 679B gates (builder, 2026-12-01)
 
+First part: the builder's head 9794c52d3. The last section: after the review, OBS and CodeRabbit fixes (PR #1916).
+
 Node v20.11.1, `rm -rf .next` first, each command in full. Run on the code of this branch's head; only `gates.md` was written after it.
 
 | Gate | Baseline (679A) | 679B |
@@ -11,7 +13,7 @@ Node v20.11.1, `rm -rf .next` first, each command in full. Run on the code of th
 | `pnpm test` (full) | 576 files; 5959 passed, 2 skipped | exit 0; 582 files; 6123 passed, 2 skipped |
 | `pnpm build` | 0 | exit 0 |
 | Backend | — | not run: no backend file in the diff |
-| OBS (679.14) | — | **DEFERRED**, orchestrator |
+| OBS (679.14) | — | run on 9794c52d3 by the OBS agent: `obs/README.md` (968 of 983 script checks, F-1 to F-8). **The fixes below were not observed in a browser (DEFERRED, orchestrator)** |
 | E2E-LEGAL + take-on | 105 / 40 + 4 / 16 / 17 | **DEFERRED**, orchestrator (selectors changed, specs not run here) |
 
 Commits 1 and 2 typecheck on their own. The dialog-line assertions of the `*-accounts` files are green from commit 2 (7 cases red at commit 1), everything from commit 3.
@@ -60,3 +62,47 @@ One product line broken at a time, the named file run, the line restored (30 of 
 - `trust-balance-card-locked-month`, last case: with the accounts list failed the balance stays and no posting is offered (A-14; it asserted an open dialog without a warning).
 - `investments-data-table`, `investments-page-accounts`: `fundingLabels` became `fundingAccounts` + `showFundingAccount`.
 - e2e: the five files of P-15 (`helpers/trust-balanced-month.ts` needed none; `helpers/legal-lifecycle.ts` gained the switch helper).
+
+## After the review, OBS and CodeRabbit fixes (PR #1916)
+
+Node v20.11.1, `rm -rf .next` first, each command in full, on the fixed code (only `.md` files written after).
+
+| Gate | Result |
+|---|---|
+| Red first | 27 of 220 failed in the 8 changed files on 9794c52d3's product code (end of `red-679B.txt`); 3 of them are the new D-72 text, the rest new cases; after it, one expected link of the ledgers case was compared by its parameters instead of their order |
+| `pnpm lint` | exit 0; 0 errors, 74 warnings |
+| `pnpm typecheck` | exit 0 |
+| `pnpm format:check` | exit 0 |
+| `pnpm test` (full) | exit 0; 582 files; 6159 passed, 2 skipped |
+| `pnpm build` | exit 0 |
+
+Mutations, 24 of 24 red (M43 to M45 and M53, M54 prove the tightened tests that were green at once):
+
+| Mutation | Result | Failing cases | First |
+|---|---|---|---|
+| M31 blur no longer sends a pending filter | RED | 3 | leaving the field sends what was typed at once, and only once (679B) |
+| M32 blur sends but leaves the timer running | RED | 3 | leaving the field sends what was typed at once, and only once (679B) |
+| M33 filter timer survives unmount | RED | 2 | a typed id is sent after half a second, and never after the filters are gone (679B) |
+| M34 Withdraw offered on a closed funding account | RED | 1 | All banking accounts: Withdraw on an open account's investment, none on a closed one's |
+| M35 no Withdraw without an account: button unguarded | RED | 1 | All banking accounts: Withdraw on an open account's investment, none on a closed one's |
+| M36 the funding account status is not carried | RED | 1 | All banking accounts: Withdraw on an open account's investment, none on a closed one's |
+| M37 an upload in flight is not a draft | RED | 1 | an upload still running asks too, also from step 1, and no longer once it has failed |
+| M38 a failed upload stays a draft | RED | 1 | an upload still running asks too, also from step 1, and no longer once it has failed |
+| M39 scan: `\|\|` accounts[0] comes back | RED | 1 | no fallback outside the allow-list |
+| M40 scan: ?? accounts.at(0) comes back | RED | 1 | no fallback outside the allow-list |
+| M41 scan: a multi-line isPrimary fallback comes back | RED | 1 | no fallback outside the allow-list |
+| M42 scan: filter(isPrimary)[0] comes back | RED | 1 | no fallback outside the allow-list |
+| M43 completeness: a new trust dialog without the line | RED | 1 | every other trust dialog is exempt for a stated reason; a stale exemption fails |
+| M44 completeness: a new trust dialog elsewhere | RED | 1 | every other trust dialog is exempt for a stated reason; a stale exemption fails |
+| M45 completeness: a stale exemption | RED | 1 | every other trust dialog is exempt for a stated reason; a stale exemption fails |
+| M46 ledger links drop the requested account | RED | 2 | the accounts cannot be read: the controls keep the requested account (acc-b) |
+| M47 an unresolved id is kept in links | RED | 1 | an id that is not one of the firm's is kept in no link |
+| M48 repeated closed param lost (transactions) | RED | 1 | a repeated closed param stays on in every link |
+| M49 repeated closed param lost (card) | RED | 1 | a repeated closed param stays on in every link |
+| M50 canManage without an account | RED | 2 | an accounts read that failed: the client roster and the members are not read |
+| M51 canApprove without an account | RED | 2 | an accounts read that failed: the client roster and the members are not read |
+| M52 expired session swallowed on the new wizard | RED | 1 | an expired session while reading the accounts goes to the re-login flow |
+| M53 Done navigates nowhere | RED | 1 | Back, Done and the locked list carry the account |
+| M54 the list link names a fixed list | RED | 2 | ?account=acc-b reads that account's; every link carries it |
+
+Re-pinned: `reconciliation-accounts` (the D-72 text; each account its own reconciliation and locked list; Done asserted as one new navigation) and `investments-data-table` (the funding account carries its status). The scan's allow-list is unchanged (two files).

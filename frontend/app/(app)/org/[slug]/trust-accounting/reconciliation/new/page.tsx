@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { Card, CardContent } from "@b2mash/ui/card";
+import { rethrowOnExpiredSession } from "@/lib/auth/expiry-server";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import { EmptyState } from "@/components/empty-state";
 import { AccountNotice } from "@/components/trust/AccountNotice";
 import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
 import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
-import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import {
+  requestedAccountId,
+  resolveTrustAccount,
+  type AccountSearchParams,
+} from "@/lib/trust/resolve-trust-account";
 import { trustHref } from "@/lib/trust/trust-href";
 import type { TrustAccount } from "@/lib/types";
 import { ReconciliationWizard } from "./ReconciliationWizard";
@@ -29,7 +34,8 @@ export default async function NewReconciliationPage({
   let accountFetchError = false;
   try {
     accounts = await fetchTrustAccounts({ includeClosed: true });
-  } catch {
+  } catch (error) {
+    await rethrowOnExpiredSession(error);
     accountFetchError = true;
   }
   const resolved = resolveTrustAccount(accounts, search, { kind: "any" });
@@ -51,7 +57,12 @@ export default async function NewReconciliationPage({
   return (
     <div className="space-y-8">
       <Link
-        href={trustHref(slug, "reconciliation", account?.id ?? null)}
+        // While the accounts cannot be read: the requested one
+        href={trustHref(
+          slug,
+          "reconciliation",
+          account?.id ?? (accountFetchError ? requestedAccountId(search) : null)
+        )}
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />

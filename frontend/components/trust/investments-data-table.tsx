@@ -12,7 +12,12 @@ import { buildPageHref } from "@/lib/page-href";
 import { trustAccountLabel } from "@/lib/trust/account-label";
 import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { cn } from "@/lib/utils";
-import type { InvestmentBasis, TrustInvestment, TrustInvestmentStatus } from "@/lib/types/trust";
+import type {
+  InvestmentBasis,
+  TrustAccountStatus,
+  TrustInvestment,
+  TrustInvestmentStatus,
+} from "@/lib/types/trust";
 
 // -- Badge variant mapping ------------------------------------------------
 
@@ -97,6 +102,9 @@ function isMaturing(maturityDate: string | null, todayIso: string, daysAhead = 3
 
 // -- Table ----------------------------------------------------------------
 
+/** A row's funding account, and whether a withdrawal can still return to it. */
+export type FundingAccount = PostingAccount & { status: TrustAccountStatus };
+
 interface InvestmentsDataTableProps {
   /** The page the server sent (`investments.content`), passed through untouched. */
   rows: TrustInvestment[];
@@ -110,7 +118,7 @@ interface InvestmentsDataTableProps {
   /** Every string search param of the page; the pager keeps them all and sets `page`. */
   query: Record<string, string>;
   /** Account id → the funding account of a row, named in its Withdraw dialog (679B). */
-  fundingAccounts: Record<string, PostingAccount>;
+  fundingAccounts: Record<string, FundingAccount>;
   /** "All banking accounts" (679A): the Funding account column shows. */
   showFundingAccount: boolean;
   /** MANAGE_TRUST (or admin/owner): the Actions column shows. */
@@ -124,10 +132,10 @@ interface InvestmentsDataTableProps {
 }
 
 /** Read by the cells, not by the columns: each refresh sends the accounts in a new object. */
-const FundingAccountsContext = createContext<Readonly<Record<string, PostingAccount>>>({});
+const FundingAccountsContext = createContext<Readonly<Record<string, FundingAccount>>>({});
 
 /** A row's funding account; its id alone when the accounts do not list it. */
-function useFundingAccount(id: string): PostingAccount {
+function useFundingAccount(id: string): PostingAccount & { status?: TrustAccountStatus } {
   const accounts = useContext(FundingAccountsContext);
   return accounts[id] ?? { id, accountName: "Trust account", accountNumberLast4: null };
 }
@@ -137,13 +145,13 @@ function FundingAccountCell({ trustAccountId }: { trustAccountId: string }) {
   return <span data-testid="investment-funding-cell">{trustAccountLabel(account)}</span>;
 }
 
-/** A held investment's actions; a withdrawal returns the money to its funding account. */
+/** A held investment's actions; a withdrawal returns the money to its funding account, if open. */
 function RowActions({ inv, currency }: { inv: TrustInvestment; currency: string }) {
   const account = useFundingAccount(inv.trustAccountId);
   if (!WITHDRAWABLE.has(inv.status) || inv.awaitingApproval) return null;
   return (
     <InvestmentPageClient
-      account={account}
+      account={account.status === "CLOSED" ? null : account}
       variant="actions"
       investmentId={inv.id}
       investmentBalance={inv.balance}

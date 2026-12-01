@@ -180,9 +180,13 @@ export default async function ClientDetailPage({
   // 648E: held for the client in section 86(4) investments placed from this account
   const invested = ledgerCard.investedBalance;
   const basePath = `/org/${slug}/trust-accounting/client-ledgers/${clientId}`;
-  // Every string param, in the URL's order, and the account in view: the pager keeps them all and
-  // sets `page` (DA-8).
-  const query = { ...searchParamsToQuery(search), account: account.id };
+  // Every string param, in the URL's order, the account in view and the closed toggle as resolved
+  // (the URL may repeat them): the pager keeps them all and sets `page` (DA-8).
+  const query = {
+    ...searchParamsToQuery(search),
+    account: account.id,
+    ...(resolved.showClosed && { closed: "1" }),
+  };
 
   // Build filter URL helper (filter links drop `page`)
   function filterUrl(overrides: Record<string, string | undefined>): string {

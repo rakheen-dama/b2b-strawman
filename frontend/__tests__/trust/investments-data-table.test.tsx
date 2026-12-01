@@ -64,7 +64,7 @@ function investment(overrides: Partial<TrustInvestment> = {}): TrustInvestment {
 }
 
 const fundingAccount = (id: string, accountName: string, accountNumberLast4: string | null) => ({
-  [id]: { id, accountName, accountNumberLast4 },
+  [id]: { id, accountName, accountNumberLast4, status: "ACTIVE" as const },
 });
 const FUNDING = {
   ...fundingAccount("acc-1", "Main Trust", "7890"),

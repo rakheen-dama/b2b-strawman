@@ -437,3 +437,51 @@ $ pnpm test __tests__/no-primary-fallback.test.ts __tests__/trust/dialog-account
 ⎯⎯⎯⎯⎯⎯ Failed Tests 136 ⎯⎯⎯⎯⎯⎯
  Test Files  12 failed (12)
       Tests  136 failed | 138 passed (274)
+
+
+== review / OBS / CodeRabbit fixes (PR #1916): red on 9794c52d3's product code, the new and changed cases only
+$ pnpm test __tests__/no-primary-fallback.test.ts __tests__/trust/dialog-account-line.test.tsx __tests__/trust/client-ledgers-accounts.test.tsx __tests__/trust/reconciliation-accounts.test.tsx __tests__/trust/investments-page-accounts.test.tsx __tests__/trust/investments-data-table.test.tsx __tests__/trust-transaction-filters.test.tsx __tests__/trust/transactions-page-accounts.test.tsx
+exit 1 (the dialog completeness and the two reconciliation assertions of items 10 and 13 are test tightenings, green at once: see the mutations in gates.md)
+⎯⎯⎯⎯⎯⎯ Failed Tests 27 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.id === id) || accounts[0];
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.id === id) ?? accounts.at(0);
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.id === id) ||
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.isPrimary) || accts;
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a =
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.find((x) => x.isPrimary)?.id ||
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts.filter((x) => x.isPrimary)[0];
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts
+ FAIL  __tests__/no-primary-fallback.test.ts > no primary-or-first trust account fallback (Phase 95 679B, HB-1) > detects const a = accounts?.filter((x) => x.isPrimary)?.[0];
+AssertionError: expected [] to not deeply equal []
+ FAIL  __tests__/trust-transaction-filters.test.tsx > F-646E-2 transaction filters reach the request > leaving the field sends what was typed at once, and only once (679B)
+AssertionError: expected [] to deeply equal [ Array(1) ]
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > the accounts cannot be read: the controls keep the requested account (acc-b)
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > the accounts cannot be read: the controls keep the requested account (acc-b,acc-a)
+Error: expect(element).toHaveAttribute("href", "/org/acme/trust-accounting/client-ledgers?account=acc-b&closed=1&nonZeroOnly=true") // element.getAttribute("href") === "/org/acme/trust-accounting/client-ledgers?account=acc-b&closed=1&nonZeroOnly=true"
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client Ledgers list — the account in view (679B) > a repeated closed param stays on in every link
+AssertionError: expected [ …(3) ] to deeply equal ArrayContaining{…}
+ FAIL  __tests__/trust/client-ledgers-accounts.test.tsx > Client ledger card — the account in view (679B) > a repeated closed param stays on in every link
+AssertionError: expected [ …(10) ] to deeply equal ArrayContaining{…}
+ FAIL  __tests__/trust/investments-page-accounts.test.tsx > Investments — the funding account in view (679A) > All banking accounts: Withdraw on an open account's investment, none on a closed one's
+AssertionError: expected [ 'Withdraw' ] to deeply equal []
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 2 asks before a switch: no keeps it, yes switches
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 3 asks before a switch: no keeps it, yes switches
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > step 4 asks before a switch: no keeps it, yes switches
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > an upload still running asks too, also from step 1, and no longer once it has failed
+AssertionError: expected [] to deeply equal [ Array(1) ]
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > the accounts cannot be read: the way back keeps the requested account (acc-b)
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > the accounts cannot be read: the way back keeps the requested account (acc-b,acc-a)
+Error: expect(element).toHaveAttribute("href", "/org/acme/trust-accounting/reconciliation?account=acc-b") // element.getAttribute("href") === "/org/acme/trust-accounting/reconciliation?account=acc-b"
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > an expired session while reading the accounts goes to the re-login flow
+AssertionError: promise resolved "{ container: <div>…(1)</div>, …(53) }" instead of rejecting
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a switch still loading is not undone by a Client ID typed just before it
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a switch still loading is not undone by a Matter ID typed just before it
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > no account in view: the client roster and the members are not read
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > an accounts read that failed: the client roster and the members are not read
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ FAIL  __tests__/trust/transactions-page-accounts.test.tsx > Transactions — the account in view (679B) > a repeated closed param stays on in every link
+AssertionError: expected [ …(10) ] to deeply equal ArrayContaining{…}
+      Tests  27 failed | 193 passed (220)

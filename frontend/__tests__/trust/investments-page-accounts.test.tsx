@@ -262,6 +262,26 @@ describe("Investments — the funding account in view (679A)", () => {
     expect(screen.getByTestId("investment-funding-cell")).toHaveTextContent("Old Trust · ••••5555");
   });
 
+  // HB-4: the money would return to a closed account, which the server refuses
+  it("All banking accounts: Withdraw on an open account's investment, none on a closed one's", async () => {
+    actions.fetchFirmInvestments.mockResolvedValue(
+      pageOf([
+        investment("inv-a", "acc-a"),
+        investment("inv-x", "acc-x"),
+        { ...investment("inv-x4", "acc-x"), investmentBasis: "CLIENT_INSTRUCTION" },
+      ])
+    );
+    await renderPage({ account: "all" });
+    const buttons = (id: string) =>
+      within(screen.getByTestId(`investment-row-${id}`))
+        .queryAllByRole("button")
+        .map((button) => button.textContent);
+    expect(buttons("inv-a")).toEqual(["Withdraw"]);
+    expect(buttons("inv-x")).toEqual([]);
+    // Interest is entered on the investment account, which is open
+    expect(buttons("inv-x4")).toEqual(["Record interest", "Interest entries"]);
+  });
+
   it("counts every page and keeps the account and basis in the pager", async () => {
     actions.fetchFirmInvestments.mockResolvedValue(
       pageOf([investment("inv-a", "acc-a")], { totalElements: 23, totalPages: 2 })

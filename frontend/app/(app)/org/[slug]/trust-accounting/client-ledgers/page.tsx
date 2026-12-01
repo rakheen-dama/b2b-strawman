@@ -19,7 +19,11 @@ import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountE
 import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import { cn } from "@/lib/utils";
 import { searchParamsToQuery } from "@/lib/search-params-query";
-import { resolveTrustAccount, type AccountSearchParams } from "@/lib/trust/resolve-trust-account";
+import {
+  requestedAccountId,
+  resolveTrustAccount,
+  type AccountSearchParams,
+} from "@/lib/trust/resolve-trust-account";
 import type { TrustAccount } from "@/lib/types/trust";
 
 const PILL_CLASS = "rounded-full px-3 py-1 text-sm transition-colors";
@@ -96,9 +100,16 @@ export default async function ClientLedgersPage({
 
   const currency = settings.defaultCurrency ?? "ZAR";
   const basePath = `/org/${slug}/trust-accounting/client-ledgers`;
-  // Every string param, in the URL's order, and the account in view: the pager keeps them all and
-  // sets `page` (DA-8).
-  const query = { ...searchParamsToQuery(search), account: account?.id ?? "" };
+  // The account in view; the requested one while the accounts cannot be read
+  const linkAccountId =
+    account?.id ?? (accountFetchError ? requestedAccountId(search) : null) ?? "";
+  // Every string param, in the URL's order, that account and the closed toggle as resolved (the URL
+  // may repeat them): the pager keeps them all and sets `page` (DA-8).
+  const query = {
+    ...searchParamsToQuery(search),
+    account: linkAccountId,
+    ...(resolved.showClosed && { closed: "1" }),
+  };
 
   // Build filter URL helper (filter links drop `page`)
   function filterUrl(overrides: Record<string, string | undefined>): string {
@@ -127,7 +138,7 @@ export default async function ClientLedgersPage({
 
       <form action={basePath} method="GET" className="flex items-center gap-2">
         {/* A GET form replaces the whole query string */}
-        {account && <input type="hidden" name="account" value={account.id} />}
+        {linkAccountId && <input type="hidden" name="account" value={linkAccountId} />}
         {resolved.showClosed && <input type="hidden" name="closed" value="1" />}
         {search.nonZeroOnly === "true" && <input type="hidden" name="nonZeroOnly" value="true" />}
         <Input

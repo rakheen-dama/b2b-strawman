@@ -27,7 +27,7 @@ import {
   fetchTrustAccounts,
 } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import { fetchClientLedger } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
-import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
+import { toPostingAccount, type PostingAccount } from "@/lib/trust/resolve-trust-account";
 import type { WidgetResult } from "@/lib/dashboard-home";
 import type {
   MatterStatus,
@@ -309,14 +309,10 @@ export function TrustBalanceCard({
 
               {showQuickActions && !lockedNote && resolvedAccount && ledger && (
                 // Keyed: another account after a revalidation closes a dialog opened on the one
-                // before. Field by field: the dialogs take no account number.
+                // before
                 <QuickActions
                   key={resolvedAccount.id}
-                  account={{
-                    id: resolvedAccount.id,
-                    accountName: resolvedAccount.accountName,
-                    accountNumberLast4: resolvedAccount.accountNumberLast4,
-                  }}
+                  account={toPostingAccount(resolvedAccount)}
                   slug={slug}
                   customerId={customerId}
                   clientName={ledger.clientName}

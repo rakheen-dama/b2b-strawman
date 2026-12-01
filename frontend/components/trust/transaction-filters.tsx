@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { Input } from "@b2mash/ui/input";
 
+type TextField = "customerId" | "projectId";
+
 interface TransactionFiltersProps {
   slug: string;
   /** The page's query: a filter change keeps every param (account and closed too) but `page`. */
@@ -12,13 +14,17 @@ interface TransactionFiltersProps {
 
 export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
   const router = useRouter();
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const pendingRef = useRef<{
+    field: TextField;
+    value: string;
+    timer: ReturnType<typeof setTimeout>;
+  } | null>(null);
 
-  // A pending timer holds the URL of the account it was typed on: it goes with the filters (the
-  // page mounts new ones for another account)
+  // What is still waiting was typed on one account: it goes with the filters (the page mounts new
+  // ones for another account)
   useEffect(
     () => () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (pendingRef.current) clearTimeout(pendingRef.current.timer);
     },
     []
   );
@@ -40,11 +46,19 @@ export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
     navigate({ [field]: value || undefined });
   }
 
-  function handleTextChange(field: "customerId" | "projectId", value: string) {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      navigate({ [field]: value || undefined });
-    }, 500);
+  // Also when the field is left: sent later, it would undo a switch of account that is still
+  // loading (these filters, and their account, stay until it has loaded)
+  function applyPending() {
+    const pending = pendingRef.current;
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    pendingRef.current = null;
+    navigate({ [pending.field]: pending.value || undefined });
+  }
+
+  function handleTextChange(field: TextField, value: string) {
+    if (pendingRef.current) clearTimeout(pendingRef.current.timer);
+    pendingRef.current = { field, value, timer: setTimeout(applyPending, 500) };
   }
 
   return (
@@ -94,6 +108,7 @@ export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
           placeholder="Client UUID"
           defaultValue={search.customerId ?? ""}
           onChange={(e) => handleTextChange("customerId", e.target.value)}
+          onBlur={applyPending}
           className="w-52"
         />
       </div>
@@ -111,6 +126,7 @@ export function TransactionFilters({ slug, search }: TransactionFiltersProps) {
           placeholder="Matter UUID"
           defaultValue={search.projectId ?? ""}
           onChange={(e) => handleTextChange("projectId", e.target.value)}
+          onBlur={applyPending}
           className="w-52"
         />
       </div>

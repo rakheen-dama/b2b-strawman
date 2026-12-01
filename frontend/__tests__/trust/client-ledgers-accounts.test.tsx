@@ -301,6 +301,44 @@ describe("Client Ledgers list — the account in view (679B)", () => {
     expect(screen.queryByText("No open trust banking account")).not.toBeInTheDocument();
   });
 
+  it.each([["acc-b"], [["acc-b", "acc-a"]]])(
+    "the accounts cannot be read: the controls keep the requested account (%s)",
+    async (account) => {
+      mockFetchTrustAccounts.mockRejectedValue(new Error("boom"));
+      await renderList({ account, closed: "1" });
+      const [path, qs] = screen.getByTestId("non-zero-filter").getAttribute("href")!.split("?");
+      expect(path).toBe(LIST);
+      expect(Object.fromEntries(new URLSearchParams(qs))).toEqual({
+        account: "acc-b",
+        closed: "1",
+        nonZeroOnly: "true",
+      });
+      const form = screen.getByTestId("client-search").closest("form")!;
+      expect([...new FormData(form).entries()]).toEqual([
+        ["account", "acc-b"],
+        ["closed", "1"],
+        ["search", ""],
+      ]);
+    }
+  );
+
+  it("an id that is not one of the firm's is kept in no link", async () => {
+    await renderList({ account: "foreign" });
+    expect(hrefs().filter((href) => href?.includes("foreign"))).toEqual([]);
+    const form = screen.getByTestId("client-search").closest("form")!;
+    expect(new FormData(form).get("account")).toBe("acc-a");
+  });
+
+  it("a repeated closed param stays on in every link", async () => {
+    await renderList({ account: "acc-b", closed: ["1", "0"] });
+    expect(hrefs()).toEqual(
+      expect.arrayContaining([
+        `${LIST}?account=acc-b&closed=1&nonZeroOnly=true`,
+        `${LIST}?account=acc-b&closed=1&page=1`,
+      ])
+    );
+  });
+
   it("hands the client components plain data and no full account number (HB-10)", async () => {
     await renderList({ closed: "1" });
     expect(unserializableProps(clientProps.switcher[0], new Set())).toEqual([]);
@@ -356,6 +394,19 @@ describe("Client ledger card — the account in view (679B)", () => {
     expect(nav.push).toHaveBeenCalledWith(
       `${CARD}?account=acc-b&closed=1&status=RECORDED&dateFrom=2026-11-01`
     );
+  });
+
+  it("a repeated closed param stays on in every link", async () => {
+    await renderCard({ account: "acc-b", closed: ["1", "0"] });
+    expect(hrefs()).toEqual(
+      expect.arrayContaining([
+        `${CARD}?account=acc-b&closed=1&status=APPROVED`,
+        `${CARD}?account=acc-b&closed=1&page=1`,
+      ])
+    );
+    const filters = within(screen.getByTestId("date-filters"));
+    fireEvent.change(filters.getByLabelText("From"), { target: { value: "2026-11-01" } });
+    expect(nav.push).toHaveBeenCalledWith(`${CARD}?account=acc-b&closed=1&dateFrom=2026-11-01`);
   });
 
   it.each([["foreign"], ["acc-i"]])(

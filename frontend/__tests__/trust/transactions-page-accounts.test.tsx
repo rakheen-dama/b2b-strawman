@@ -207,6 +207,7 @@ describe("Transactions — the account in view (679B)", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     vi.clearAllMocks();
     for (const props of Object.values(clientProps)) props.length = 0;
     nav.params = new URLSearchParams();
@@ -343,6 +344,30 @@ describe("Transactions — the account in view (679B)", () => {
     expect(screen.getByLabelText("Client ID")).toHaveValue("");
   });
 
+  it.each([["Client ID"], ["Matter ID"]])(
+    "a switch still loading is not undone by a %s typed just before it",
+    async (label) => {
+      await renderPage({ account: "acc-a" });
+      vi.useFakeTimers();
+      // user-event and Testing Library wait on these timers
+      vi.stubGlobal("jest", { advanceTimersByTime: vi.advanceTimersByTime });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(screen.getByLabelText(label));
+      await user.paste("cust-1");
+      await user.click(screen.getByRole("combobox", { name: "Trust account" }));
+      await user.click(screen.getByRole("option", { name: /Second Trust/ }));
+      expect(nav.replace.mock.calls).toEqual([[`${PAGE}?account=acc-b`, { scroll: false }]]);
+      const pushedBefore = nav.push.mock.calls.length;
+
+      // acc-b's page is slow: acc-a's filters stay mounted past the timer, with no re-render
+      act(() => vi.advanceTimersByTime(5000));
+      expect(nav.push.mock.calls.slice(pushedBefore)).toEqual([]);
+      for (const order of nav.push.mock.invocationCallOrder) {
+        expect(order).toBeLessThan(nav.replace.mock.invocationCallOrder[0]);
+      }
+    }
+  );
+
   it("a refresh of the same account keeps the filter being typed", async () => {
     const { rerender } = await renderPage({ account: "acc-b" });
     vi.useFakeTimers();
@@ -391,6 +416,30 @@ describe("Transactions — the account in view (679B)", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("No open trust banking account")).not.toBeInTheDocument();
     expect(actions.fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no account in view", () => mockFetchTrustAccounts.mockResolvedValue([I, X])],
+    ["an accounts read that failed", () => mockFetchTrustAccounts.mockRejectedValue(new Error())],
+  ])("%s: the client roster and the members are not read", async (_case, arrange) => {
+    arrange();
+    await renderPage();
+    expect(mockListClients).not.toHaveBeenCalled();
+    expect(mockApiGet).not.toHaveBeenCalled();
+  });
+
+  it("a repeated closed param stays on in every link", async () => {
+    await renderPage({ account: "acc-b", closed: ["1", "0"] });
+    expect(screen.getByRole("switch", { name: "Show closed accounts" })).toBeChecked();
+    expect(hrefs()).toEqual(
+      expect.arrayContaining([
+        `${PAGE}?account=acc-b&closed=1`,
+        `${PAGE}?account=acc-b&closed=1&status=RECORDED`,
+        `${PAGE}?account=acc-b&closed=1&page=1`,
+      ])
+    );
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-01" } });
+    expect(nav.push).toHaveBeenCalledWith(`${PAGE}?account=acc-b&closed=1&dateFrom=2026-11-01`);
   });
 
   it("the rows cannot be read: the error card, with filters that keep the account", async () => {

@@ -14,11 +14,20 @@ const SCAN_ROOTS = [
   "components/dashboard",
 ];
 
+// From `isPrimary` to the end of the call that tests it, over lines and balanced calls
+const PRIMARY_CALL = String.raw`\bisPrimary\b[^;()]*(?:\([^;()]*\)[^;()]*)*\)(?:\s*\))*`;
+
 const PATTERNS = [
-  // … ?? accounts[0]
-  /\?\?\s*[\w.?]+\[0\]/g,
-  // .find((a) => a.isPrimary) ?? accounts, .find(…)?.id ?? …; a literal after `??` picks no account
-  /isPrimary\b[^;\n]*\)(\?\.\w+)?\s*\?\?(?!\s*(?:null|false|true|undefined)\b)/g,
+  // … ?? accounts[0], … || accounts.at(0)
+  /(?:\?\?|\|\|)\s*[\w.?!]+(?:\[0\]|\.at\(0\))/g,
+  // .find((a) => a.isPrimary) ?? accounts, .find(…)?.id || …; a literal there picks no account
+  new RegExp(
+    PRIMARY_CALL +
+      String.raw`(?:\s*[?!]?\.\w+)*\s*(?:\?\?|\|\|)(?!\s*(?:null|false|true|undefined)\b)`,
+    "g"
+  ),
+  // .filter((a) => a.isPrimary)[0], .at(0)
+  new RegExp(PRIMARY_CALL + String.raw`\s*!?(?:(?:\?\.)?\[0\]|\??\.at\(0\))`, "g"),
   // primaryAccount(accounts)
   /primaryAccount\(/g,
 ];
@@ -50,6 +59,18 @@ describe("no primary-or-first trust account fallback (Phase 95 679B, HB-1)", () 
     ],
     ["const a = list.find((x) => x.isPrimary) ?? accts;"],
     ["const a = primaryAccount(accounts);"],
+    ["const a = accounts.find((x) => x.id === id) || accounts[0];"],
+    ["const a = accounts.find((x) => x.id === id) ?? accounts.at(0);"],
+    ["const a = accounts.find((x) => x.id === id) ||\n  accounts?.at(0);"],
+    ["const a = accounts.find((x) => x.isPrimary) || accts;"],
+    [
+      "const a =\n  accounts.find(\n    (x) => x.isPrimary &&\n      isOpen(x)\n  ) ??\n  fallback(accounts);",
+    ],
+    ["const a = accounts.find((x) => x.isPrimary)?.id ||\n  other;"],
+    ["const a = (accounts.find((x) => (x.isPrimary))) ?? accts;"],
+    ["const a = accounts.filter((x) => x.isPrimary)[0];"],
+    ["const a = accounts\n  .filter(\n    (x) => x.isPrimary\n  )\n  .at(0);"],
+    ["const a = accounts?.filter((x) => x.isPrimary)?.[0];"],
   ])("detects %s", (source) => {
     expect(fallbacks("s.ts", source)).not.toEqual([]);
   });
@@ -60,6 +81,9 @@ describe("no primary-or-first trust account fallback (Phase 95 679B, HB-1)", () 
     ["const primary = accounts.find((a) => a.isPrimary) ?? null;"],
     ["const primary = accounts.find((a) => a.isPrimary)?.id ?? undefined;"],
     ["const account = accounts.find((a) => a.isDefault) ?? null;"],
+    ["const has = accounts.some((a) => a.isPrimary) || false;"],
+    ["const show = account.isPrimary && canEdit;\nconst b = first() ?? second;"],
+    ["<p>{a.isPrimary && <Badge />}</p>\n<p>{name() ?? label}</p>"],
   ])("leaves %s", (source) => {
     expect(fallbacks("s.ts", source)).toEqual([]);
   });

@@ -19,7 +19,10 @@ import type { PostingAccount, TrustAccountOption } from "@/lib/trust/resolve-tru
 import type { TrustAccount } from "@/lib/types/trust";
 
 interface InvestmentPageClientProps {
-  /** The funding trust banking account; null = the register shows all of them (`place`). */
+  /**
+   * The funding trust banking account; null = the register shows all of them (`place`), or it is
+   * closed and nothing is withdrawn to it (`actions`).
+   */
   account: PostingAccount | null;
   variant: "place" | "actions";
   /** The firm's investment accounts, for the Place Investment picker (648A). */
@@ -132,9 +135,11 @@ export function InvestmentPageClient({
           Interest entries
         </Button>
       )}
-      <Button variant="outline" size="sm" onClick={() => setWithdrawOpen(true)}>
-        Withdraw
-      </Button>
+      {account && (
+        <Button variant="outline" size="sm" onClick={() => setWithdrawOpen(true)}>
+          Withdraw
+        </Button>
+      )}
       {investmentId && (
         <>
           {showInterest && (

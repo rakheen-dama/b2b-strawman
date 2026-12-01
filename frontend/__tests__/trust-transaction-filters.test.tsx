@@ -97,4 +97,20 @@ describe("F-646E-2 transaction filters reach the request", () => {
     expect(mockPush).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
+
+  it("leaving the field sends what was typed at once, and only once (679B)", () => {
+    vi.useFakeTimers();
+    render(<TransactionFilters slug="acme" search={{ account: "acc-a" }} />);
+    const field = document.getElementById("filter-projectId")!;
+    fireEvent.change(field, { target: { value: "m-1" } });
+    fireEvent.blur(field);
+    expect(mockPush.mock.calls).toEqual([
+      ["/org/acme/trust-accounting/transactions?account=acc-a&projectId=m-1"],
+    ]);
+    vi.advanceTimersByTime(1000);
+    // Nothing typed since: leaving the field sends nothing
+    fireEvent.blur(field);
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
 });

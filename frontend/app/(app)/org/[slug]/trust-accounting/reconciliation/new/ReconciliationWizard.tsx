@@ -186,11 +186,11 @@ const STEP_LABELS = [
   "Complete",
 ];
 
-// ── Page ────────────────────────────────────────────────────��─────
+// ── Wizard ────────────────────────────────────────────────────────
 
 /** Asked before a switch of account that would leave work in the wizard behind (679B). */
 const SWITCH_CONFIRMATION =
-  "Switch to another trust account? This reconciliation starts again from the first step. A statement already imported stays on its own account.";
+  "Switch to another trust account? You leave this reconciliation before it is complete. Anything already imported, matched or recorded stays on its own account.";
 
 interface ReconciliationWizardProps {
   slug: string;
@@ -283,26 +283,34 @@ export function ReconciliationWizard({
     retry: retryInvestments,
   } = useInterestEligibleInvestments(account.id, accountSection);
 
+  // Uploads still running: one goes on, for this account, also after Back to step 1.
+  const uploadsInFlight = useRef(0);
+
   // The upload, guarded like the other async handlers (652A D-6): the wizard generation is captured
-  // when the upload starts, and a result that lands after a reset (a changed account or period, a
-  // fresh wizard) is dropped — it never becomes this wizard's statement, so a later re-upload never
-  // names a statement of another account or period as the one it replaces (FU-6b, CodeRabbit round
-  // 1). The statement is stored by then; it is listed on the Reconciliation page to discard.
+  // when the upload starts, and a result that lands after a reset (a changed period) is dropped — it
+  // never becomes this wizard's statement, so a later re-upload never names a statement of another
+  // period as the one it replaces (FU-6b, CodeRabbit round 1). Another account is another wizard.
+  // The statement is stored by then; it is listed on the Reconciliation page to discard.
   const uploadForThisWizard = useCallback(
     async (accountId: string, file: File, replacesStatementId?: string) => {
       const generation = wizardGeneration.current;
-      const result = await idempotency.run(
-        [
-          "uploadBankStatement",
-          accountId,
-          file.name,
-          file.size,
-          file.lastModified,
-          replacesStatementId ?? null,
-        ],
-        (idempotencyKey) =>
-          uploadBankStatement(accountId, file, replacesStatementId, idempotencyKey)
-      );
+      uploadsInFlight.current += 1;
+      const result = await idempotency
+        .run(
+          [
+            "uploadBankStatement",
+            accountId,
+            file.name,
+            file.size,
+            file.lastModified,
+            replacesStatementId ?? null,
+          ],
+          (idempotencyKey) =>
+            uploadBankStatement(accountId, file, replacesStatementId, idempotencyKey)
+        )
+        .finally(() => {
+          uploadsInFlight.current -= 1;
+        });
       if (generation !== wizardGeneration.current) {
         return {
           success: false,
@@ -658,13 +666,13 @@ export function ReconciliationWizard({
     }
   }, [reconciliation, statement, account.id, idempotency]);
 
-  // Work a switch of account would leave behind: steps 2 to 4 (an upload may be running), or a
-  // statement already uploaded. "Show closed accounts" and a refresh keep the wizard as it is.
-  const hasDraft = currentStep !== 5 && (currentStep > 1 || statement !== null);
-  const confirmSwitch = useCallback(
-    () => !hasDraft || window.confirm(SWITCH_CONFIRMATION),
-    [hasDraft]
-  );
+  // Work a switch of account would leave behind: steps 2 to 4, a statement already uploaded or one
+  // still uploading. "Show closed accounts" and a refresh keep the wizard as it is.
+  const confirmSwitch = useCallback(() => {
+    const hasDraft =
+      currentStep !== 5 && (currentStep > 1 || statement !== null || uploadsInFlight.current > 0);
+    return !hasDraft || window.confirm(SWITCH_CONFIRMATION);
+  }, [currentStep, statement]);
 
   return (
     <div className="space-y-8">
@@ -895,7 +903,7 @@ export function ReconciliationWizard({
             )}
 
             <div className="flex justify-between pt-2">
-              {/* Blocked while auto-match or review preparation runs: a late completion must not land on a changed account/period. */}
+              {/* Blocked while auto-match or review preparation runs: a late completion must not land on a changed period. */}
               <Button
                 type="button"
                 variant="outline"

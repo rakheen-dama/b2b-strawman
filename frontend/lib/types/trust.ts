@@ -345,13 +345,59 @@ export interface TotalBalance {
 }
 
 /**
+ * `MatterTrustBalanceResponse.MatterAccountBalance` (681A): one client's money on the matter on one
+ * account.
+ */
+export interface MatterAccountBalance {
+  trustAccountId: string;
+  accountName: string;
+  accountNumberLast4: string | null;
+  clientId: string;
+  clientName: string;
+  generalBalance: number;
+  investedBalance: number;
+  totalHeld: number;
+}
+
+/**
  * `GET /api/matters/{matterId}/trust-balance` (Phase 89 §14.2.6, G88-M13): the matter's trust
- * balance — its RECORDED/APPROVED trust transactions only — in the org default currency.
+ * balance — its posted trust entries only — in the org default currency.
  */
 export interface MatterTrustBalance {
   matterId: string;
   balance: number;
   currency: string;
+  /** Sums to `balance`. */
+  accounts: MatterAccountBalance[];
+}
+
+/** `ClientTrustBalancesService.AccountBalance` (681A): one client on one account. */
+export interface ClientAccountBalance {
+  trustAccountId: string;
+  accountName: string;
+  accountNumberLast4: string | null;
+  accountType: TrustAccountType;
+  status: TrustAccountStatus;
+  isPrimary: boolean;
+  generalBalance: number;
+  /** Section 86(4) money, on the account it was placed from. */
+  investedBalance: number;
+  totalHeld: number;
+  lastTransactionDate: string | null;
+}
+
+/** `GET /api/clients/{clientId}/trust-balances` (681A): the totals are the rows' sums. */
+export interface ClientTrustBalances {
+  clientId: string;
+  /** null = every posted entry, as the ledger cards. */
+  asAt: string | null;
+  currency: string;
+  accounts: ClientAccountBalance[];
+  generalTotal: number;
+  investedTotal: number;
+  totalHeld: number;
+  /** How many rows hold money. */
+  accountsHolding: number;
 }
 
 // Client ledger statement types

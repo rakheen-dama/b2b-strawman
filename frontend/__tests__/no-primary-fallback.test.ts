@@ -17,26 +17,25 @@ const SCAN_ROOTS = [
 // From `isPrimary` to the end of the call that tests it, over lines and balanced calls
 const PRIMARY_CALL = String.raw`\bisPrimary\b[^;()]*(?:\([^;()]*\)[^;()]*)*\)(?:\s*\))*`;
 
+// What may follow it before the fallback: .id, ?.id, .filter(Boolean), .pop(), !
+const CHAIN = String.raw`(?:\s*[?!]?\.\w+(?:\([^;()]*\))?)*`;
+
 const PATTERNS = [
   // … ?? accounts[0], … || accounts.at(0)
   /(?:\?\?|\|\|)\s*[\w.?!]+(?:\[0\]|\.at\(0\))/g,
   // .find((a) => a.isPrimary) ?? accounts, .find(…)?.id || …; a literal there picks no account
   new RegExp(
-    PRIMARY_CALL +
-      String.raw`(?:\s*[?!]?\.\w+)*\s*(?:\?\?|\|\|)(?!\s*(?:null|false|true|undefined)\b)`,
+    PRIMARY_CALL + CHAIN + String.raw`\s*(?:\?\?|\|\|)(?!\s*(?:null|false|true|undefined)\b)`,
     "g"
   ),
   // .filter((a) => a.isPrimary)[0], .at(0)
-  new RegExp(PRIMARY_CALL + String.raw`\s*!?(?:(?:\?\.)?\[0\]|\??\.at\(0\))`, "g"),
+  new RegExp(PRIMARY_CALL + CHAIN + String.raw`\s*!?(?:(?:\?\.)?\[0\]|\??\.at\(0\))`, "g"),
   // primaryAccount(accounts)
   /primaryAccount\(/g,
 ];
 
 /** Goes when its slice does; an entry that no longer matches fails. */
-const ALLOW = [
-  { file: "components/trust/TrustBalanceCard.tsx", until: "681A" },
-  { file: "app/(app)/org/[slug]/clients/[id]/hero-tiles.ts", until: "681A" },
-];
+const ALLOW: { file: string; until: string }[] = [];
 
 function fallbacks(rel: string, text: string): { file: string; hit: string }[] {
   return PATTERNS.flatMap((pattern) =>
@@ -71,6 +70,8 @@ describe("no primary-or-first trust account fallback (Phase 95 679B, HB-1)", () 
     ["const a = accounts.filter((x) => x.isPrimary)[0];"],
     ["const a = accounts\n  .filter(\n    (x) => x.isPrimary\n  )\n  .at(0);"],
     ["const a = accounts?.filter((x) => x.isPrimary)?.[0];"],
+    ["const a = accounts.filter((x) => x.isPrimary).pop() ?? f(accounts);"],
+    ["const a = accounts.filter((x) => x.isPrimary).filter(isOpen)[0];"],
   ])("detects %s", (source) => {
     expect(fallbacks("s.ts", source)).not.toEqual([]);
   });

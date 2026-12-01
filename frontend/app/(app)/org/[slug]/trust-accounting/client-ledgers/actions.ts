@@ -1,8 +1,16 @@
 "use server";
 
 import { api } from "@/lib/api";
+import { clientPath } from "@/lib/api/paths";
 import { exportReportPdf } from "@/lib/api/reports";
-import type { ClientLedgerCard, TrustTransaction, LedgerStatementResponse } from "@/lib/types";
+import { settle } from "@/lib/settle";
+import type { WidgetResult } from "@/lib/dashboard-home";
+import type {
+  ClientLedgerCard,
+  ClientTrustBalances,
+  TrustTransaction,
+  LedgerStatementResponse,
+} from "@/lib/types";
 
 // ── Response types ─────────────────────────────────────────────────
 
@@ -71,6 +79,26 @@ export async function fetchClientLedger(
   clientId: string
 ): Promise<ClientLedgerCard> {
   return api.get<ClientLedgerCard>(`/api/trust-accounts/${accountId}/client-ledgers/${clientId}`);
+}
+
+/**
+ * What is held for a client on every account (681A, ADR-406). 403/404 → absent; 401 → re-login;
+ * anything else → error. A read, not a mutation.
+ */
+export async function fetchClientTrustBalances(
+  clientId: string
+): Promise<WidgetResult<ClientTrustBalances>> {
+  return settle(true, "client trust balances", () =>
+    api.get<ClientTrustBalances>(clientPath(clientId, "trust-balances"))
+  );
+}
+
+/** Several clients in one call: the browser runs server actions one after another. */
+export async function fetchClientsTrustBalances(
+  clientIds: string[]
+): Promise<Record<string, WidgetResult<ClientTrustBalances>>> {
+  const results = await Promise.all(clientIds.map((id) => fetchClientTrustBalances(id)));
+  return Object.fromEntries(clientIds.map((id, i) => [id, results[i]]));
 }
 
 export async function fetchClientHistory(

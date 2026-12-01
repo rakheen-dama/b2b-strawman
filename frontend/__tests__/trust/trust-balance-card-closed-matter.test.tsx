@@ -33,6 +33,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
   fetchClientLedger: vi.fn().mockResolvedValue(null),
+  fetchClientTrustBalances: vi.fn(),
+  fetchClientsTrustBalances: vi.fn(),
   fetchClientHistory: vi.fn().mockResolvedValue({ content: [] }),
 }));
 
@@ -53,31 +55,13 @@ import useSWR from "swr";
 import { OrgProfileProvider } from "@/lib/org-profile";
 import { TrustBalanceCard } from "@/components/trust/TrustBalanceCard";
 import type { MatterStatus } from "@/lib/types";
+import { A, B, trustAccount } from "../helpers/trust-accounts";
+import { balancesOf, clientBalances, matterBalance } from "../helpers/trust-balances";
 
 afterEach(() => cleanup());
 beforeEach(() => vi.clearAllMocks());
 
-const CLIENT_LEDGER = {
-  id: "ledger-1",
-  trustAccountId: "acc-1",
-  clientId: "cust-1",
-  clientName: "Moroka Holdings",
-  balance: 0,
-  totalDeposits: 1000,
-  totalTransfersIn: 0,
-  totalPayments: 1000,
-  totalFeeTransfers: 0,
-  totalRefunds: 0,
-  totalTransfersOut: 0,
-  totalInvestmentPlacements: 0,
-  totalInvestmentReturns: 0,
-  investedBalance: 0,
-  lastTransactionDate: "2026-11-02",
-  createdAt: "2026-01-01T00:00:00Z",
-  updatedAt: "2026-11-02T00:00:00Z",
-};
-
-function mockSwr() {
+function mockSwr(accounts = [trustAccount("acc-1", { isPrimary: true, isDefault: true })]) {
   vi.mocked(useSWR).mockImplementation(((key: string | null) => {
     const ok = (data: unknown) => ({
       data,
@@ -87,13 +71,13 @@ function mockSwr() {
       isValidating: false,
     });
     if (key && key.startsWith("trust-accounts-")) {
-      return ok([{ id: "acc-1", isPrimary: true, status: "ACTIVE" }]);
+      return ok(accounts);
     }
-    if (key && key.startsWith("trust-ledger-")) {
-      return ok(CLIENT_LEDGER);
+    if (key && key.startsWith("client-trust-balances-")) {
+      return ok(balancesOf(clientBalances("cust-1")));
     }
     if (key && key.startsWith("matter-trust-balance-")) {
-      return ok({ state: "ok", data: { matterId: "proj-1", balance: 0, currency: "ZAR" } });
+      return ok(matterBalance("proj-1", []));
     }
     return ok(undefined);
   }) as typeof useSWR);
@@ -107,7 +91,7 @@ function renderCard(projectStatus: MatterStatus | undefined, showQuickActions = 
       terminologyNamespace={null}
     >
       <TrustBalanceCard
-        customerId="cust-1"
+        clients={[{ id: "cust-1", name: "Moroka Holdings" }]}
         projectId="proj-1"
         slug="acme"
         showQuickActions={showQuickActions}
@@ -147,6 +131,21 @@ describe("TrustBalanceCard — a closed matter takes no trust money (founder rul
       )
     ).toBeInTheDocument();
   });
+
+  it.each<MatterStatus>(["CLOSED", "ARCHIVED"])(
+    "%s: with two open accounts no account is asked for either (681A)",
+    (status) => {
+      mockSwr([A, B]);
+      renderCard(status);
+
+      expect(screen.getByTestId("trust-matter-closed-note")).toBeInTheDocument();
+      expect(screen.queryByTestId("trust-tab-account-chooser")).toBeNull();
+      cleanup();
+      // ... and it is on the same matter while it is open
+      renderCard("ACTIVE");
+      expect(screen.getByTestId("trust-tab-account-chooser")).toBeInTheDocument();
+    }
+  );
 
   it("the note shows to a member without the quick actions too", () => {
     mockSwr();

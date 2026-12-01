@@ -63,6 +63,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
   fetchClientLedger: vi.fn().mockResolvedValue(null),
+  fetchClientTrustBalances: vi.fn(),
+  fetchClientsTrustBalances: vi.fn(),
   fetchClientHistory: vi.fn().mockResolvedValue({ content: [] }),
 }));
 
@@ -82,6 +84,8 @@ import { TrustBalanceCard } from "@/components/trust/TrustBalanceCard";
 import { Badge } from "@b2mash/ui/badge";
 import { Card, CardHeader, CardTitle, CardDescription } from "@b2mash/ui/card";
 import { Scale, Gavel } from "lucide-react";
+
+const CLIENTS = [{ id: "cust-1", name: "Moroka Holdings" }];
 
 afterEach(() => cleanup());
 beforeEach(() => {
@@ -163,14 +167,14 @@ describe("Stub pages — court calendar", () => {
 
 describe("Conditional trust balance card", () => {
   it("renders trust balance card when trust_accounting module is enabled", () => {
-    renderWithModules(["trust_accounting"], <TrustBalanceCard customerId="cust-1" slug="acme" />);
+    renderWithModules(["trust_accounting"], <TrustBalanceCard clients={CLIENTS} slug="acme" />);
 
     expect(screen.getByText("Trust Balance")).toBeInTheDocument();
     expect(screen.getByTestId("trust-balance-card")).toBeInTheDocument();
   });
 
   it("does NOT render trust balance card when trust_accounting module is disabled", () => {
-    renderWithModules([], <TrustBalanceCard customerId="cust-1" slug="acme" />);
+    renderWithModules([], <TrustBalanceCard clients={CLIENTS} slug="acme" />);
 
     expect(screen.queryByText("Trust Balance")).not.toBeInTheDocument();
   });
@@ -222,7 +226,7 @@ describe("372B: trust balance card under legal-za profile context", () => {
         enabledModules={["trust_accounting"]}
         terminologyNamespace="en-ZA-legal"
       >
-        <TrustBalanceCard customerId="cust-1" slug="acme" />
+        <TrustBalanceCard clients={CLIENTS} slug="acme" />
       </OrgProfileProvider>
     );
 

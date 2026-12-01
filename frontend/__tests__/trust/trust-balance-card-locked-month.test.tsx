@@ -1,9 +1,10 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 // Phase 92 650D (PR #1807 review): the card's posting dialogs receive the *resolved* account's
-// lockedThrough — the primary account by default, or the account a caller passes in. A real
+// lockedThrough — the default account's, or that of the account chosen on the tab (681A). A real
 // (non-null) lockedThrough must flow from the accounts list through the card into the dialogs.
 
 vi.mock("server-only", () => ({}));
@@ -35,6 +36,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
   fetchClientLedger: vi.fn().mockResolvedValue(null),
+  fetchClientTrustBalances: vi.fn(),
+  fetchClientsTrustBalances: vi.fn(),
   fetchClientHistory: vi.fn().mockResolvedValue({ content: [] }),
 }));
 
@@ -54,6 +57,9 @@ vi.mock("@/app/(app)/org/[slug]/clients/[id]/actions", () => ({
 import useSWR from "swr";
 import { OrgProfileProvider } from "@/lib/org-profile";
 import { TrustBalanceCard } from "@/components/trust/TrustBalanceCard";
+import type { TrustAccount } from "@/lib/types/trust";
+import { trustAccount } from "../helpers/trust-accounts";
+import { balancesOf, clientBalances, clientRow } from "../helpers/trust-balances";
 
 afterEach(() => cleanup());
 beforeEach(() => vi.clearAllMocks());
@@ -73,30 +79,11 @@ function withTrustEnabled(ui: React.ReactElement) {
   );
 }
 
-const CLIENT_LEDGER = {
-  id: "ledger-1",
-  trustAccountId: "acc-1",
-  clientId: "cust-1",
-  clientName: "Moroka Holdings",
-  balance: 3751.34,
-  totalDeposits: 5001.34,
-  totalTransfersIn: 0,
-  totalPayments: 1250,
-  totalFeeTransfers: 0,
-  totalRefunds: 0,
-  totalTransfersOut: 0,
-  totalInvestmentPlacements: 0,
-  totalInvestmentReturns: 0,
-  investedBalance: 0,
-  lastTransactionDate: "2026-11-02",
-  createdAt: "2026-01-01T00:00:00Z",
-  updatedAt: "2026-11-02T00:00:00Z",
-};
-
-type Account = { id: string; isPrimary: boolean; status: string; lockedThrough: string | null };
+const CLIENTS = [{ id: "cust-1", name: "Moroka Holdings" }];
+const DEFAULT = trustAccount("acc-1", { isPrimary: true, isDefault: true });
 
 /** SWR responses by key; a null key (fetch skipped) answers no data, as real SWR does. */
-function mockSwr(accounts: Account[], { accountsFail = false } = {}) {
+function mockSwr(accounts: TrustAccount[], { accountsFail = false } = {}) {
   vi.mocked(useSWR).mockImplementation(((key: string | null) => {
     const ok = (data: unknown) => ({
       data,
@@ -110,9 +97,17 @@ function mockSwr(accounts: Account[], { accountsFail = false } = {}) {
         ? { ...ok(undefined), error: new Error("accounts fetch failed") }
         : ok(accounts);
     }
-    if (key && key.startsWith("trust-ledger-")) return ok(CLIENT_LEDGER);
+    if (key && key.startsWith("client-trust-balances-")) {
+      return ok(balancesOf(clientBalances("cust-1", [clientRow(DEFAULT, 3751.34)])));
+    }
     return ok(undefined);
   }) as typeof useSWR);
+}
+
+async function chooseSecond() {
+  const user = userEvent.setup();
+  await user.click(screen.getByTestId("trust-tab-account-chooser"));
+  await user.click(await screen.findByRole("option", { name: /Second/ }));
 }
 
 function setDate(input: HTMLElement, value: string) {
@@ -120,13 +115,13 @@ function setDate(input: HTMLElement, value: string) {
 }
 
 describe("TrustBalanceCard — locked-month warning in its posting dialogs (650D)", () => {
-  it("passes the primary account's lockedThrough to the deposit dialog", () => {
+  it("passes the default account's lockedThrough to the deposit dialog", () => {
     mockSwr([
-      { id: "acc-other", isPrimary: false, status: "ACTIVE", lockedThrough: null },
-      { id: "acc-1", isPrimary: true, status: "ACTIVE", lockedThrough: "2026-03-31" },
+      trustAccount("acc-2", { accountName: "Second" }),
+      { ...DEFAULT, lockedThrough: "2026-03-31" },
     ]);
 
-    render(withTrustEnabled(<TrustBalanceCard customerId="cust-1" slug="acme" showQuickActions />));
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions />));
 
     fireEvent.click(screen.getByRole("button", { name: "Record Deposit" }));
     const date = screen.getByLabelText("Transaction Date");
@@ -138,42 +133,33 @@ describe("TrustBalanceCard — locked-month warning in its posting dialogs (650D
     expect(screen.getByTestId("locked-month-warning")).toHaveTextContent(LOCKED);
   });
 
-  it("passes a passed-in trustAccountId's lockedThrough (not the primary's) to all three dialogs", () => {
-    // The primary has nothing locked; the account the caller names has March locked
+  it("passes the chosen account's lockedThrough (not the default's) to all three dialogs", async () => {
+    // The default has nothing locked; the account chosen on the tab has March locked
     mockSwr([
-      { id: "acc-1", isPrimary: true, status: "ACTIVE", lockedThrough: null },
-      { id: "acc-2", isPrimary: false, status: "ACTIVE", lockedThrough: "2026-03-31" },
+      DEFAULT,
+      trustAccount("acc-2", { accountName: "Second", lockedThrough: "2026-03-31" }),
     ]);
 
-    render(
-      withTrustEnabled(
-        <TrustBalanceCard customerId="cust-1" trustAccountId="acc-2" slug="acme" showQuickActions />
-      )
-    );
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions />));
 
     // Deposit
+    await chooseSecond();
     fireEvent.click(screen.getByRole("button", { name: "Record Deposit" }));
     setDate(screen.getByLabelText("Transaction Date"), "2026-03-31");
     expect(screen.getByTestId("locked-month-warning")).toHaveTextContent(LOCKED);
     cleanup();
 
     // Payment
-    render(
-      withTrustEnabled(
-        <TrustBalanceCard customerId="cust-1" trustAccountId="acc-2" slug="acme" showQuickActions />
-      )
-    );
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions />));
+    await chooseSecond();
     fireEvent.click(screen.getByRole("button", { name: "Record Payment" }));
     setDate(screen.getByLabelText("Transaction Date"), "2026-03-15");
     expect(screen.getByTestId("locked-month-warning")).toHaveTextContent(LOCKED);
     cleanup();
 
     // Fee transfer
-    render(
-      withTrustEnabled(
-        <TrustBalanceCard customerId="cust-1" trustAccountId="acc-2" slug="acme" showQuickActions />
-      )
-    );
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions />));
+    await chooseSecond();
     fireEvent.click(screen.getByRole("button", { name: "Fee Transfer" }));
     setDate(screen.getByTestId("fee-transfer-date-input"), "2026-03-20");
     expect(screen.getByTestId("locked-month-warning")).toHaveTextContent(LOCKED);
@@ -184,11 +170,7 @@ describe("TrustBalanceCard — locked-month warning in its posting dialogs (650D
     // failure must not blank the card
     mockSwr([], { accountsFail: true });
 
-    render(
-      withTrustEnabled(
-        <TrustBalanceCard customerId="cust-1" trustAccountId="acc-2" slug="acme" showQuickActions />
-      )
-    );
+    render(withTrustEnabled(<TrustBalanceCard clients={CLIENTS} slug="acme" showQuickActions />));
 
     expect(screen.getByTestId("trust-balance-primary")).toHaveTextContent(/3[\s ,]751[,.]34/);
     expect(screen.queryByText("Unable to load trust balance")).toBeNull();

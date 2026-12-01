@@ -193,7 +193,10 @@ describe("KPIDashboard", () => {
       await KPIDashboard({
         ...defaultProps,
         trustEnabled: true,
-        trustBalance: { state: "ok", data: { matterId: "proj-1", balance: 0, currency: "ZAR" } },
+        trustBalance: {
+          state: "ok",
+          data: { matterId: "proj-1", balance: 0, currency: "ZAR", accounts: [] },
+        },
         outstandingSummary: { state: "ok", data: SUMMARY },
       })
     );
@@ -289,7 +292,7 @@ describe("KPIDashboard", () => {
       trustEnabled: true,
       trustBalance: {
         state: "ok",
-        data: { matterId: "proj-1", balance: 50000, currency: "ZAR" },
+        data: { matterId: "proj-1", balance: 50000, currency: "ZAR", accounts: [] },
       },
     });
     render(jsx);
@@ -308,7 +311,7 @@ describe("KPIDashboard", () => {
       trustEnabled: false,
       trustBalance: {
         state: "ok",
-        data: { matterId: "proj-1", balance: 50000, currency: "ZAR" },
+        data: { matterId: "proj-1", balance: 50000, currency: "ZAR", accounts: [] },
       },
     });
     render(jsx);

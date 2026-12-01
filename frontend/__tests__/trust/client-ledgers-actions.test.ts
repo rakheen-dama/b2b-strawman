@@ -10,7 +10,16 @@ vi.mock("@/lib/api", () => ({
 }));
 vi.mock("@/lib/api/reports", () => ({ exportReportPdf: vi.fn() }));
 
-import { fetchClientLedgers } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
+vi.mock("@/lib/auth/expiry-server", () => ({ rethrowOnExpiredSession: vi.fn() }));
+
+import { ApiError } from "@/lib/api/client";
+import {
+  fetchClientLedgers,
+  fetchClientsTrustBalances,
+  fetchClientTrustBalances,
+} from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
+import { A } from "../helpers/trust-accounts";
+import { clientBalances, clientRow } from "../helpers/trust-balances";
 
 function ledger(clientId: string, clientName: string, balance: number) {
   return { id: `l-${clientId}`, clientId, clientName, balance };
@@ -101,5 +110,45 @@ describe("fetchClientLedgers (F-667A-10)", () => {
     expect(q.has("nonZeroOnly")).toBe(false);
     expect(q.has("search")).toBe(false);
     expect(q.get("page")).toBe("0");
+  });
+});
+
+describe("a client's balances per account (681A)", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("reads the client's trust balances", async () => {
+    const balances = clientBalances("c-1", [clientRow(A, 42)]);
+    mockGet.mockResolvedValue(balances);
+
+    expect(await fetchClientTrustBalances("c-1")).toEqual({ state: "ok", data: balances });
+    expect(mockGet.mock.calls).toEqual([["/api/clients/c-1/trust-balances"]]);
+  });
+
+  it.each([
+    [403, "absent"],
+    [404, "absent"],
+    [500, "error"],
+  ])("%s is %s", async (status, state) => {
+    mockGet.mockRejectedValue(new ApiError(status, "refused"));
+    expect(await fetchClientTrustBalances("c-1")).toEqual({ state });
+  });
+
+  it("several clients in one call, each settled on its own", async () => {
+    const answers: Record<string, () => unknown> = {
+      "/api/clients/c-1/trust-balances": () => clientBalances("c-1", [clientRow(A, 42)]),
+      "/api/clients/c-2/trust-balances": () => {
+        throw new ApiError(500, "boom");
+      },
+    };
+    mockGet.mockImplementation(async (url: string) => answers[url]());
+
+    expect(await fetchClientsTrustBalances(["c-1", "c-2"])).toEqual({
+      "c-1": { state: "ok", data: clientBalances("c-1", [clientRow(A, 42)]) },
+      "c-2": { state: "error" },
+    });
+    expect(mockGet).toHaveBeenCalledTimes(2);
   });
 });

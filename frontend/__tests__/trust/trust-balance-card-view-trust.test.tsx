@@ -32,6 +32,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
   fetchClientLedger: vi.fn().mockResolvedValue(null),
+  fetchClientTrustBalances: vi.fn(),
+  fetchClientsTrustBalances: vi.fn(),
   fetchClientHistory: vi.fn().mockResolvedValue({ content: [] }),
 }));
 
@@ -50,6 +52,8 @@ import useSWR from "swr";
 import { CapabilityProvider } from "@/lib/capabilities";
 import { OrgProfileProvider } from "@/lib/org-profile";
 import { TrustBalanceCard } from "@/components/trust/TrustBalanceCard";
+
+const CLIENTS = [{ id: "cust-1", name: "Moroka Holdings" }];
 
 afterEach(() => cleanup());
 beforeEach(() => {
@@ -83,7 +87,7 @@ function requestedKeys(): (string | null)[] {
 
 describe("TrustBalanceCard without VIEW_TRUST (G89-F64)", () => {
   it("client mode: says trust details are not available and calls no trust endpoint", () => {
-    renderAs(["VIEW_LEGAL"], <TrustBalanceCard customerId="cust-1" slug="acme" />);
+    renderAs(["VIEW_LEGAL"], <TrustBalanceCard clients={CLIENTS} slug="acme" />);
 
     expect(screen.getByText("Trust details are not available")).toBeInTheDocument();
     expect(screen.queryByText(/No trust account configured/)).toBeNull();
@@ -91,19 +95,17 @@ describe("TrustBalanceCard without VIEW_TRUST (G89-F64)", () => {
   });
 
   it("matter mode: same, and the matter balance is not fetched either", () => {
-    renderAs(
-      ["VIEW_LEGAL"],
-      <TrustBalanceCard customerId="cust-1" projectId="proj-1" slug="acme" />
-    );
+    renderAs(["VIEW_LEGAL"], <TrustBalanceCard clients={CLIENTS} projectId="proj-1" slug="acme" />);
 
     expect(screen.getByText("Trust details are not available")).toBeInTheDocument();
     expect(requestedKeys().every((key) => key === null)).toBe(true);
   });
 
   it("with VIEW_TRUST the card still loads the trust accounts", () => {
-    renderAs(["VIEW_TRUST"], <TrustBalanceCard customerId="cust-1" slug="acme" />);
+    renderAs(["VIEW_TRUST"], <TrustBalanceCard clients={CLIENTS} slug="acme" />);
 
     expect(requestedKeys()).toContain("trust-accounts-acme");
+    expect(requestedKeys()).toContain("client-trust-balances-acme-cust-1");
     expect(screen.queryByText("Trust details are not available")).toBeNull();
   });
 });

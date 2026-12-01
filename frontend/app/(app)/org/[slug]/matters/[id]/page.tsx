@@ -385,7 +385,7 @@ export default async function ProjectDetailPage({
         trustPanel={
           customers.length > 0 ? (
             <TrustBalanceCard
-              customerId={customers[0].id}
+              clients={customers.map(({ id, name }) => ({ id, name }))}
               projectId={id}
               slug={slug}
               showQuickActions={canManage}

@@ -3,7 +3,6 @@ import "server-only";
 import { createElement, type ReactNode } from "react";
 import { Clock, ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
 import type { HeroTile } from "@/components/shared/detail-hero";
-import { ApiError } from "@/lib/api/client";
 import { getClientFicaStatus } from "@/lib/api/clients";
 import { getDebtorDetail, type DebtorDetailResponse } from "@/lib/api/collections";
 import { listMatterRows } from "@/lib/api/matters";
@@ -12,9 +11,10 @@ import { hasCapability, type HomeCaps, type WidgetResult } from "@/lib/dashboard
 import { formatCurrency, formatDateInSA } from "@/lib/format";
 import { overdueHint, tileFrom } from "@/lib/hero-tiles";
 import { settle } from "@/lib/settle";
+import { trustAccountLabel } from "@/lib/trust/account-label";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
-import { fetchClientLedger } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
-import type { FicaOnboardingStatus, FicaStatus, TrustAccount } from "@/lib/types";
+import { fetchClientTrustBalances } from "@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions";
+import type { ClientTrustBalances, FicaOnboardingStatus, FicaStatus } from "@/lib/types";
 import { ficaReviewReasonLabels } from "@/lib/types/fica";
 
 // Client hero tiles (Phase 90 642B, arch §15.3.5, ADR-373) — the 641B matter shape. Server-only,
@@ -36,12 +36,6 @@ export const CLIENT_HERO_TILE_LABELS = {
   fica: "FICA",
 } as const;
 
-export interface ClientTrustBalance {
-  /** The primary account's name — the tile hint (OQ #11). */
-  accountName: string;
-  balance: number;
-}
-
 export interface ClientHeroOptions {
   /** trust_accounting enabled (from the page's single /api/settings read). */
   trustEnabled: boolean;
@@ -58,31 +52,24 @@ export interface ClientHeroData {
   openMatterCount: WidgetResult<number>;
   /** absent without INVOICING (admin/owner pass); shared with the Chase-history card. */
   debtor: WidgetResult<DebtorDetailResponse>;
-  /** absent when the module is off, without VIEW_TRUST, or when no trust account exists. */
-  trustBalance: WidgetResult<ClientTrustBalance>;
+  /**
+   * Across every account (681A). absent when the module is off, without VIEW_TRUST, or when the
+   * firm has no open trust account and never held money for the client.
+   */
+  trustBalance: WidgetResult<ClientTrustBalances>;
   /** absent without CUSTOMER_MANAGEMENT (admin/owner pass) or on a 403/404 — tile omitted. */
   ficaStatus: WidgetResult<FicaStatus>;
 }
 
-/** TrustBalanceCard's rule ($FC/trust/TrustBalanceCard.tsx): primary + ACTIVE, else the first. */
-function primaryAccount(accounts: TrustAccount[]): TrustAccount | undefined {
-  return accounts.find((a) => a.isPrimary && a.status === "ACTIVE") ?? accounts[0];
-}
-
-/** null = no trust account. No ledger card for the client = a real zero (backend synthesises one). */
-async function readPrimaryLedger(clientId: string): Promise<ClientTrustBalance | null> {
-  const account = primaryAccount(await fetchTrustAccounts());
-  if (!account) return null;
-  try {
-    const card = await fetchClientLedger(account.id, clientId);
-    return { accountName: account.accountName, balance: card.balance };
-  } catch (error) {
-    // settle() would turn a 404 into "absent" (tile omitted); here it means "no ledger yet" → 0.
-    if (error instanceof ApiError && error.status === 404) {
-      return { accountName: account.accountName, balance: 0 };
-    }
-    throw error;
-  }
+/** null = no open trust account, and the client never had money on a closed one: no tile. */
+async function readTrustBalances(
+  clientId: string
+): Promise<WidgetResult<ClientTrustBalances | null>> {
+  const result = await fetchClientTrustBalances(clientId);
+  if (result.state !== "ok" || result.data.accounts.length > 0) return result;
+  return settle(true, "trust accounts", async () =>
+    (await fetchTrustAccounts()).length > 0 ? result.data : null
+  );
 }
 
 /**
@@ -113,9 +100,7 @@ export async function loadClientHeroData(
     settle(hasCapability(caps, "INVOICING"), "client debtor detail", () =>
       getDebtorDetail(clientId, { page: chasePage })
     ),
-    settle(trustEnabled && hasCapability(caps, "VIEW_TRUST"), "client trust balance", () =>
-      readPrimaryLedger(clientId)
-    ),
+    trustEnabled && hasCapability(caps, "VIEW_TRUST") ? readTrustBalances(clientId) : ABSENT,
     // D-152: fica-status needs CUSTOMER_MANAGEMENT (403 otherwise) — absent → tile omitted.
     settle(hasCapability(caps, "CUSTOMER_MANAGEMENT"), "client FICA status", () =>
       getClientFicaStatus(clientId)
@@ -156,6 +141,25 @@ function outstandingTile(
         ? exclusionText(excluded)
         : overdueHint(rows.filter((row) => row.daysOverdue > 0).length),
   };
+}
+
+/** The one account holding money, or how many and each one's amount; nothing held → no hint. */
+function trustHint(trust: ClientTrustBalances, currency: string | null): ReactNode {
+  const holding = trust.accounts.filter((row) => row.totalHeld !== 0);
+  if (holding.length === 0) return undefined;
+  if (holding.length === 1) return trustAccountLabel(holding[0]);
+  return createElement(
+    "span",
+    { className: "flex flex-col gap-0.5" },
+    `Across ${holding.length} accounts`,
+    ...holding.map((row) =>
+      createElement(
+        "span",
+        { key: row.trustAccountId, className: "wrap-anywhere" },
+        `${trustAccountLabel(row)}: ${formatCurrency(row.totalHeld, currency ?? undefined)}`
+      )
+    )
+  );
 }
 
 const FICA_ICON: Record<FicaOnboardingStatus, { icon: LucideIcon; className: string }> = {
@@ -218,8 +222,8 @@ export function buildClientHeroTiles(
       value: String(count),
     })),
     tileFrom("trust", L.trust, data.trustBalance, (trust) => ({
-      value: formatCurrency(trust.balance, defaultCurrency ?? undefined),
-      hint: trust.accountName,
+      value: formatCurrency(trust.totalHeld, defaultCurrency ?? undefined),
+      hint: trustHint(trust, defaultCurrency),
     })),
     tileFrom(
       "outstanding",

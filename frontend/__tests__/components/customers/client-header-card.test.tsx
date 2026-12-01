@@ -255,7 +255,13 @@ describe("ClientHeaderCard", () => {
 
 const TILES: HeroTile[] = [
   { id: "openMatters", label: "Open matters", value: "2", state: "ready" },
-  { id: "trust", label: "Trust balance", value: "R 50 000,00", hint: "Main Trust", state: "ready" },
+  {
+    id: "trust",
+    label: "Trust balance",
+    value: "R 50 000,00",
+    hint: "Main Trust · ••••7890",
+    state: "ready",
+  },
   {
     id: "outstanding",
     label: "Outstanding",
@@ -361,6 +367,30 @@ describe("ClientHeaderCard on DetailHero (642B)", () => {
     expect(groups[3]).toHaveAccessibleName("FICA");
     expect(groups[1]).toHaveTextContent("R 50 000,00");
     expect(within(strip).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("renders the trust tile's account lines (681A)", () => {
+    const hint = (
+      <span>
+        Across 2 accounts<span>Main Trust · ••••7890: R 40 000,00</span>
+        <span>Second Trust · ••••2222: R 10 000,00</span>
+      </span>
+    );
+    render(
+      <ClientHeaderCard
+        {...defaultProps}
+        tiles={TILES.map((t) => (t.id === "trust" ? { ...t, hint } : t))}
+      />
+    );
+
+    const trust = screen.getByRole("group", { name: "Trust balance" });
+    for (const line of [
+      "Across 2 accounts",
+      "Main Trust · ••••7890: R 40 000,00",
+      "Second Trust · ••••2222: R 10 000,00",
+    ]) {
+      expect(within(trust).getByText(line)).toBeInTheDocument();
+    }
   });
 
   it("renders three tiles when Outstanding was omitted by its gate (member)", () => {

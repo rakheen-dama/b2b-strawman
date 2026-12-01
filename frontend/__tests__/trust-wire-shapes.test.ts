@@ -15,7 +15,9 @@ import type {
   BankPosition,
   BankStatementLineResponse,
   BankStatementResponse,
+  ClientAccountBalance,
   ClientLedgerCard,
+  ClientTrustBalances,
   CreateTrustAccountRequest,
   CreditorLine,
   CreditorLineKind,
@@ -29,6 +31,8 @@ import type {
   InvestmentBasis,
   InvestmentInterest,
   MakePrimaryRequest,
+  MatterAccountBalance,
+  MatterTrustBalance,
   MonthlyList,
   MonthlyListAdjustmentEntry,
   MonthlyListAdjustments,
@@ -161,6 +165,7 @@ const TS_UNIONS: Record<keyof typeof enums, string[]> = {
 describe("trust wire shapes match the backend contract (ADR-365)", () => {
   it("pins exactly the trust records", () => {
     expect(Object.keys(records).sort()).toEqual([
+      "AccountBalance",
       "AdjustmentEntry",
       "AdjustmentsSinceLock",
       "AllocateRequest",
@@ -168,6 +173,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "BankStatementLineResponse",
       "BankStatementResponse",
       "ClientLedgerCardResponse",
+      "ClientTrustBalances",
       "CloseBlocker",
       "CloseCheck",
       "ClosePromotion",
@@ -184,7 +190,9 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "InterestMemoResponse",
       "InvestmentInterestResponse",
       "MakePrimaryRequest",
+      "MatterAccountBalance",
       "MatterBalance",
+      "MatterTrustBalanceResponse",
       "MonthlyListResponse",
       "MonthlyListSummary",
       "PayToFundRequest",
@@ -995,6 +1003,60 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       isPrimary: false,
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.PendingApprovalAccount));
+  });
+
+  it("ClientTrustBalances ↔ ClientTrustBalancesService.ClientTrustBalances (681A)", () => {
+    const literal: Required<ClientTrustBalances> = {
+      clientId: "",
+      asAt: null,
+      currency: "ZAR",
+      accounts: [],
+      generalTotal: 0,
+      investedTotal: 0,
+      totalHeld: 0,
+      accountsHolding: 0,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.ClientTrustBalances));
+  });
+
+  it("ClientAccountBalance ↔ ClientTrustBalancesService.AccountBalance (681A)", () => {
+    const literal: Required<ClientAccountBalance> = {
+      trustAccountId: "",
+      accountName: "",
+      accountNumberLast4: null,
+      accountType: "GENERAL",
+      status: "ACTIVE",
+      isPrimary: false,
+      generalBalance: 0,
+      investedBalance: 0,
+      totalHeld: 0,
+      lastTransactionDate: null,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.AccountBalance));
+  });
+
+  it("MatterTrustBalance ↔ dto.MatterTrustBalanceResponse (681A)", () => {
+    const literal: Required<MatterTrustBalance> = {
+      matterId: "",
+      balance: 0,
+      currency: "ZAR",
+      accounts: [],
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.MatterTrustBalanceResponse));
+  });
+
+  it("MatterAccountBalance ↔ MatterTrustBalanceResponse.MatterAccountBalance (681A)", () => {
+    const literal: Required<MatterAccountBalance> = {
+      trustAccountId: "",
+      accountName: "",
+      accountNumberLast4: null,
+      clientId: "",
+      clientName: "",
+      generalBalance: 0,
+      investedBalance: 0,
+      totalHeld: 0,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.MatterAccountBalance));
   });
 
   it("pins exactly the enums the trust records carry", () => {

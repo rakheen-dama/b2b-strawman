@@ -72,6 +72,8 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
 
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/client-ledgers/actions", () => ({
   fetchClientLedger: vi.fn().mockResolvedValue(null),
+  fetchClientTrustBalances: vi.fn(),
+  fetchClientsTrustBalances: vi.fn(),
   fetchClientHistory: vi.fn().mockResolvedValue({ content: [] }),
 }));
 
@@ -89,6 +91,8 @@ import { OrgProfileProvider } from "@/lib/org-profile";
 import { ModuleGate } from "@/components/module-gate";
 import { TrustBalanceCard } from "@/components/trust/TrustBalanceCard";
 import { NAV_GROUPS } from "@/lib/nav-items";
+import { trustAccount } from "./helpers/trust-accounts";
+import { balancesOf, clientBalances, clientRow } from "./helpers/trust-balances";
 import { SETTINGS_FAMILIES } from "@/lib/settings-nav";
 
 afterEach(() => cleanup());
@@ -209,6 +213,17 @@ describe("Trust smoke tests", () => {
           isValidating: false,
         };
       }
+      if (key && key.startsWith("client-trust-balances-")) {
+        return {
+          data: balancesOf(
+            clientBalances("cust-1", [clientRow(trustAccount("ta-1"), 50000, 0, "2024-06-15")])
+          ),
+          error: undefined,
+          isLoading: false,
+          mutate: vi.fn(),
+          isValidating: false,
+        };
+      }
       if (key && key.startsWith("trust-ledger-")) {
         // After deposit is approved, client ledger shows updated balance
         return {
@@ -248,7 +263,11 @@ describe("Trust smoke tests", () => {
 
     render(
       withTrustEnabled(
-        <TrustBalanceCard customerId="cust-1" slug="acme" showQuickActions={false} />
+        <TrustBalanceCard
+          clients={[{ id: "cust-1", name: "Test Client" }]}
+          slug="acme"
+          showQuickActions={false}
+        />
       )
     );
 
@@ -301,6 +320,19 @@ describe("Trust smoke tests", () => {
           isValidating: false,
         };
       }
+      if (key && key.startsWith("client-trust-balances-")) {
+        return {
+          data: balancesOf(
+            clientBalances("cust-summary", [
+              clientRow(trustAccount("ta-summary"), 125750.5, 0, "2024-03-20"),
+            ])
+          ),
+          error: undefined,
+          isLoading: false,
+          mutate: vi.fn(),
+          isValidating: false,
+        };
+      }
       if (key && key.startsWith("trust-ledger-")) {
         return {
           data: {
@@ -339,7 +371,11 @@ describe("Trust smoke tests", () => {
 
     render(
       withTrustEnabled(
-        <TrustBalanceCard customerId="cust-summary" slug="acme" showQuickActions={false} />
+        <TrustBalanceCard
+          clients={[{ id: "cust-summary", name: "Summary Client" }]}
+          slug="acme"
+          showQuickActions={false}
+        />
       )
     );
 

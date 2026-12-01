@@ -1,0 +1,109 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-b868f557-20261202
+
+Period: 1 September 2026 — 30 November 2026
+
+Generated: 2 December 2026
+
+
+
+To
+
+TwoOneMillion Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: TwoOneMillion Matter
+
+Opened: 2 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust accounts
+                                 Opening       General           Invested       Total held in
+ Account
+                                 balance       balance           (section 86    trust
+                                                                 (4))
+
+ Mathebula & Partners Trust
+                                 R0,00         R1 000 000,00     R0,00          R1 000 000,00
+ Account · ••••6789
+
+ Obs B Trust · ••••2222          R0,00         R1 000 000,00     R0,00          R1 000 000,00
+
+
+Total held in trust, all accounts: R2 000 000,00
+
+Trust Activity
+
+Deposits
+
+
+ Account                  Date             Type      Reference    Description   Amount
+
+ Mathebula & Partners     28
+                                                                  Purchase
+ Trust Account ·          September        Deposit   DEP-301                    R1 000 000,00
+                                                                  price
+ ••••6789                 2026
+
+                          29
+                                                                  Transfer
+ Obs B Trust · ••••2222   September        Deposit   DEP-302                    R1 000 000,00
+                                                                  duty
+                          2026
+
+
+Payments
+
+
+ Account           Date       Type       Reference         Description           Amount
+
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Trust balance held: R2 000 000,00
+
+Unbilled work in progress (not yet billed): R0,00
+

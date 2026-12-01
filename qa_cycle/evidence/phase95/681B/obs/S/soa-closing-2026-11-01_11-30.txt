@@ -1,0 +1,114 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-584d44d5-20261202
+
+Period: 1 November 2026 — 30 November 2026
+
+Generated: 2 December 2026
+
+
+
+To
+
+Closing Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: Closing Matter
+
+Opened: 2 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust accounts
+ Account                              Opening      General         Invested              Total held
+                                      balance      balance         (section 86(4))       in trust
+
+ Mathebula & Partners Trust
+                                      R0,00        R0,00           R0,00                 R0,00
+ Account · ••••6789
+
+ Obs B Trust · ••••2222               R0,00        R0,00           R0,00                 R0,00
+
+
+Total held in trust, all accounts: R0,00
+
+Trust Activity
+
+Deposits
+
+
+ Account                        Date            Type       Reference       Description     Amount
+
+                                3
+ Mathebula & Partners
+                                November        Deposit    CL-A1           obs CL-A1       R1 250,75
+ Trust Account · ••••6789
+                                2026
+
+                                4
+ Obs B Trust · ••••2222         November        Deposit    CL-B1           obs CL-B1       R2 000,50
+                                2026
+
+
+Payments
+
+
+ Account                       Date             Type       Reference       Description     Amount
+
+                               20
+ Mathebula & Partners
+                               November         Payment    CL-A2           obs CL-A2       R1 250,75
+ Trust Account · ••••6789
+                               2026
+
+                               21
+ Obs B Trust · ••••2222        November         Payment    CL-B2           obs CL-B2       R2 000,50
+                               2026
+
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Trust balance held: R0,00
+
+Unbilled work in progress (not yet billed): R0,00
+

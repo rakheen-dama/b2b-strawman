@@ -1,0 +1,77 @@
+E2E Test Organization
+
+Client Trust Statement
+
+Client: ConvTwo Client
+
+Statement Date: 2 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of ConvTwo Client,
+from the first transaction to the date of this statement.
+
+Trust accounts
+
+                                                                   Invested
+                                  Opening        General                                Total held in
+ Account                                                           (section 86
+                                  balance        balance                                trust
+                                                                   (4))
+
+ Mathebula & Partners Trust
+                                  R0,00          R2 475 000,00     R0,00                R2 475 000,00
+ Account · ••••6789
+
+ Obs B Trust · ••••2222           R0,00          R1 200 000,00     R0,00                R1 200 000,00
+
+
+Total held in trust, all accounts: R3 675 000,00
+
+
+ Account       Date            Type       Reference     Description       Amount            Balance
+
+ Mathebula
+ &
+               28
+ Partners                                               Purchase
+               September       Deposit    DEP-101                         R2 350 000,00     R2 350 000,00
+ Trust                                                  price
+               2026
+ Account ·
+ ••••6789
+
+ Mathebula
+ &
+ Partners
+               29
+                                                        Transfer
+               September       Deposit    DEP-102                         R125 000,00       R2 475 000,00
+                                                        duty
+ Trust          2026
+ Account ·
+ ••••6789
+
+ Obs B          30
+                                                     Bond
+ Trust ·        September    Deposit   DEP-103                       R1 200 000,00    R1 200 000,00
+                                                     proceeds
+ ••••2222       2026
+
+
+Current Balance
+
+The current balance held in trust on your behalf is R3 675 000,00.
+
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal
+Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization
+

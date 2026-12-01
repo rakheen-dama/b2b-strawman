@@ -1,0 +1,89 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-e29d0f9e-20261202
+
+Period: 1 September 2026 — 30 November 2026
+
+Generated: 2 December 2026
+
+
+
+To
+
+OneTwelveMillion Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: OneTwelveMillion Matter
+
+Opened: 2 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust Activity
+Opening balance: R0,00
+
+Deposits
+
+
+ Date                     Type         Reference       Description      Amount
+
+ 28 September 2026        Deposit      DEP-301         Purchase price   R12 345 678,90
+
+ 29 September 2026        Deposit      DEP-302         Transfer duty    R12 345 678,90
+
+
+Payments
+
+
+ Date        Type          Reference                Description           Amount
+
+
+Closing balance: R24 691 357,80
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Trust balance held: R24 691 357,80
+
+Unbilled work in progress (not yet billed): R0,00
+

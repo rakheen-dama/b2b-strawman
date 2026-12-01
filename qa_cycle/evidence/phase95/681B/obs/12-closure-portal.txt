@@ -1,0 +1,46 @@
+== closure
+   dlamini-second statements [["2026-12-02","2026-12-02",49500,true]]
+PASS [7 closure] closure SoA: table, both accounts, total, held :: Trust accounts
+ Account Opening General Invested Total held
+ balance balance (section 86(4)) in trust
+
+ Mathebula & Partners Trust
+ R42 000,00 R42 000,00 R100 000,00 R142 000,00
+ Account · ••••6789
+
+ Obs B Trust · ••••2222 R7 500,00 R7 500,00 R0,00 R7 500,00
+
+
+Total held in trust, all accounts: R149 500,00
+
+Trust Activity
+
+Deposits
+
+
+ Account Date Type Reference Description Amount
+
+
+Payments
+
+
+ Account Date Type Reference Descrip
+   closing statements [["2026-12-02","2026-12-02",0,true],["2026-11-01","2026-11-30",0,true],["2026-11-01","2026-11-30",0,true]]
+PASS [7 closure] client emptied on both accounts, closed in a period without entries: one account, zeros :: Period: 2 December 2026 — 2 December 2026
+== documents tab
+   shared SoA 201 1c198a92a12c1f30 6104
+   [[0,404,"application/xml","2026-12-01 22:38:21.769563+00"],[14,200,"application/pdf","2026-12-01 22:54:08.672588+00"]]
+PASS [7 documents tab] browser download 200 of a document made on S (documents made on M are gone with the recreated LocalStack)
+== portal
+   matter page: Back to matters | Dlamini Matter | Active | obs | Tasks | No tasks yet. | Documents | File	Size	Uploaded	Action | statement-of-account-dlamini-matter-2026-11-30.pdf | 6.0 KB	2 Dec 2026 | statement-of-account-dlamini-matter-2026-11-30.pdf | 6.0 KB	2 Dec 2026 | Comments | No comments yet. | Add a comment | Post Comment
+PASS [7 portal] shared SoA listed
+   api documents [{"id":"4ec030d7-d768-4a1e-89b3-a3115131091f","fileName":"statement-of-account-dlamini-matter-2026-11-30.pdf","contentType":"application/pdf","size":6104,"scope":"PROJECT","status":"UPLOADED","matterId":"1932fecc-44ab-4437-a603-dd19514d07c0","matterName":"Dlamini Matter","createdAt":"2026-12-01T22:53:09.843293Z"},{"id":"ed165c87-0509-4ddc-b008-c07ad9746d52","fileName":"statement-of-account-dlamini-matter-2026-11-30.pdf","contentType":"application/pdf","size":6104,"scope":"PROJECT","status":"UPLOADED","matterId":"1932fecc-44ab-4437-a603-dd19514d07c0","matterName":"Dlamini Matter","createdAt":"2026-12-01T22:54:08.672588Z"}]
+   portal bytes 200 cc4c1e0856576726
+   portal bytes 200 1c198a92a12c1f30
+PASS [7 portal] the portal's file = the bytes generated :: 1c198a92a12c1f30
+   download controls 2
+   portal /trust -> http://localhost:3002/trust/1932fecc-44ab-4437-a603-dd19514d07c0: Back to trust | Held in trust | R 149 500,00 | In the firm's trust account | R 49 500,00 | Invested on your instruction (section 86(4)) | R 100 000,00 | As of 2 Dec 2026 | Dlamini Matter | Transactions | Date	Type	Description	Amount	Running balance | 13 Nov 2026	Reversal	Reversal — REV-DL-B3	R 300,00	R 49 500,00 | 12 Nov 2026	Payment	obs DL-B3	R 300,00	R 49 200,00 | 11 Nov 2026	Payment	obs DL-B2	R 500,00	R 49 500,00 | 10 Nov 2026	Placed in section 86(4) investment	Placed in section 86(4) investment at Nedbank (Obs I4 Invest)	R 100 000,00	R 50 000,00 | 05 Nov 2026	Deposit	obs DL-B1	R 8 000,00	R 150 000,00 | 02 Nov 2026	Deposit	obs DL-A1	R 142 000,00	R 142 000,00 | Statements | No statement documents yet
+   portal /trust/1932fecc-44ab-4437-a603-dd19514d07c0 -> http://localhost:3002/trust/1932fecc-44ab-4437-a603-dd19514d07c0: Back to trust | Held in trust | R 149 500,00 | In the firm's trust account | R 49 500,00 | Invested on your instruction (section 86(4)) | R 100 000,00 | As of 2 Dec 2026 | Dlamini Matter | Transactions | Date	Type	Description	Amount	Running balance | 13 Nov 2026	Reversal	Reversal — REV-DL-B3	R 300,00	R 49 500,00 | 12 Nov 2026	Payment	obs DL-B3	R 300,00	R 49 200,00 | 11 Nov 2026	Payment	obs DL-B2	R 500,00	R 49 500,00 | 10 Nov 2026	Placed in section 86(4) investment	Placed in section 86(4) investment at Nedbank (Obs I4 Invest)	R 100 000,00	R 50 000,00 | 05 Nov 2026	Deposit	obs DL-B1	R 8 000,00	R 150 000,00 | 02 Nov 2026	Deposit	obs DL-A1	R 142 000,00	R 142 000,00 | Statements | No statement documents yet
+portal console []
+console ["[Alice (Owner)] http 404 GET http://localhost:4567/docteams-dev/org/tenant_7d218705360b/generated/d26ae440-6c87-4dd0-bb39-b21a14236885/statement-of-account-dlamini-matter-2026-11-30.pdf?{presigned query removed} @ http://localhost:3001/org/e2e-test-org/matters/1932fecc-44ab-4437-a603-dd19514d07c0?tab=documents","[Alice (Owner)] error Failed to load resource: the server responded with a status of 404 (NOT FOUND) @ http://localhost:4567/docteams-dev/org/tenant_7d21870536
+TOTAL 5/5

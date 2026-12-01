@@ -1,0 +1,60 @@
+E2E Test Organization
+
+Client Trust Statement
+
+Client: TwoNinetyNineK Client
+
+Statement Date: 2 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of TwoNinetyNineK
+Client, from the first transaction to the date of this statement.
+
+Trust accounts
+
+                                      Opening        General         Invested          Total held
+ Account
+                                      balance        balance         (section 86(4))   in trust
+
+ Mathebula & Partners Trust
+                                      R0,00          R99 999,99      R0,00             R99 999,99
+ Account · ••••6789
+
+ Obs B Trust · ••••2222               R0,00          R99 999,99      R0,00             R99 999,99
+
+
+Total held in trust, all accounts: R199 999,98
+
+
+ Account          Date           Type       Reference     Description     Amount       Balance
+
+ Mathebula
+ & Partners       28
+                                                          Purchase
+ Trust            September      Deposit    DEP-301                       R99 999,99   R99 999,99
+                                                          price
+ Account ·        2026
+ ••••6789
+
+                  29
+ Obs B Trust                                              Transfer
+                  September      Deposit    DEP-302                       R99 999,99   R99 999,99
+ · ••••2222                                               duty
+                  2026
+
+
+Current Balance
+
+The current balance held in trust on your behalf is R199 999,98.
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal
+Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization
+

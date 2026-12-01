@@ -1,0 +1,43 @@
+E2E Test Organization
+
+Client Trust Statement
+
+Client: Reversed Client
+
+Statement Date: 2 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of Reversed Client,
+from the first transaction to the date of this statement.
+
+Account: Obs B Trust
+
+Opening balance: R0,00
+
+
+ Date                  Type        Reference       Description               Amount     Balance
+
+ 3 November 2026       Deposit     RV-B1           obs RV-B1                 R55,00     R55,00
+
+ 5 November 2026       Reversal    REV-RV-B1       Reversal — REV-RV-B1      R55,00     R0,00
+
+
+Closing balance: R0,00
+
+Current Balance
+
+The current balance held in trust on your behalf is R0,00.
+
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal
+Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization
+

@@ -1,0 +1,87 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-d6cd8bc0-20261202
+
+Period: 1 March 2026 — 31 October 2026
+
+Generated: 2 December 2026
+
+
+
+To
+
+Old Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: Old Matter
+
+Opened: 2 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust Activity
+Opening balance: R0,00
+
+Deposits
+
+
+ Date                    Type          Reference         Description   Amount
+
+ 5 October 2026          Deposit       OLD-A1            obs OLD-A1    R10 000,00
+
+
+Payments
+
+
+ Date        Type          Reference                Description        Amount
+
+
+Closing balance: R10 000,00
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Trust balance held: R10 000,00
+
+Unbilled work in progress (not yet billed): R0,00
+

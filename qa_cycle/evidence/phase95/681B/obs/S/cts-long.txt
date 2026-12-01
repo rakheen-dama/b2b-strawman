@@ -1,0 +1,136 @@
+E2E Test Organization
+
+Client Trust Statement
+
+Client: Long Client
+
+Statement Date: 2 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of Long Client, from
+the first transaction to the date of this statement.
+
+Trust accounts
+
+                                Opening      General            Invested           Total held in
+ Account
+                                balance      balance            (section 86(4))    trust
+
+ Mathebula & Partners
+                                R0,00        R98 765 432,10     R0,00              R98 765 432,10
+ Trust Account · ••••6789
+
+ The Very Long Named
+ Attorneys Conveyancers
+ Notaries and
+                                R0,00        R2 345 678,90      R11 172 839,50     R13 518 518,40
+ Administrators of Estates
+ Trust Account Cape ·
+ ••••5656
+
+ Vandermerwe-Mahlangu-
+ Nkosi
+                                R0,00        R111 222 333,44    R0,00              R111 222 333,44
+ Conveyancingdepartment
+ Trust · ••••4321
+
+
+Total held in trust, all accounts: R223 506 283,94
+
+
+ Account                        Date           Type          Reference     Description     Amount
+
+                                29
+ Mathebula & Partners                                                      Purchase
+                                September      Deposit       LG-A1                         R98 765 432,10
+ Trust Account · ••••6789                                                  price
+                                2026
+                                                                           Deposit on
+                                                                           instruction
+ The Very Long Named                                                       of the
+ Attorneys Conveyancers                                                    purchaser
+                             28                             DEPOSIT
+ Notaries and                                                              in terms of
+                             September     Deposit          /2026                          R12 345 678,90
+ Administrators of Estates                                                 clause 3.2
+                             2026                           /000123456
+ Trust Account Cape ·                                                      of the deed
+ ••••5656                                                                  of sale, Erf
+                                                                           1234
+                                                                           Constantia
+
+                                                                           Placed in
+                                                                           section 86
+                                                                           (4)
+ The Very Long Named
+                                                                           investment
+ Attorneys Conveyancers                    Placed in
+                                                                           at Standard
+ Notaries and                7 October     section 86       INV-
+                                                                           Bank of         R10 000 000,00
+ Administrators of Estates   2026          (4)              95DE693C
+                                                                           South
+ Trust Account Cape ·                      investment
+                                                                           Africa
+ ••••5656
+                                                                           Limited
+                                                                           (Obs I4
+                                                                           Invest)
+
+ Vandermerwe-Mahlangu-
+                             30
+ Nkosi
+                             September     Deposit          LG-N1          Guarantee       R111 222 333,44
+ Conveyancingdepartment
+                             2026
+ Trust · ••••4321
+
+
+Section 86(4) investment
+
+Placed in section 86(4) investment: R10 000 000,00
+
+Section 86(4) investment interest
+
+
+                                                                    Fund
+                                                                    share of
+                                                 Gross              section 86
+ Account                            Date                                             Net interest
+                                                 interest           (4)
+                                                                    interest
+                                                                    (5%)
+
+ The Very Long Named Attorneys
+ Conveyancers Notaries and          31
+ Administrators of Estates Trust    October      R1 234 567,89      R61 728,39       R1 172 839,50
+ Account Cape · ••••5656              2026
+
+
+Gross interest: R1 234 567,89
+
+Fund share of section 86(4) interest (5%): R61 728,39
+
+Net interest: R1 172 839,50
+
+Investment returned to trust: R0,00
+
+Invested on your instruction (section 86(4)): R11 172 839,50
+
+Current Balance
+
+The current balance held in trust on your behalf is R223 506 283,94.
+
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal
+Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization
+

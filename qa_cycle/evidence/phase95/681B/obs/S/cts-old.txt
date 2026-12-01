@@ -1,0 +1,81 @@
+E2E Test Organization
+
+Client Trust Statement
+
+Client: Old Client
+
+Statement Date: 2 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of Old Client, from
+the first transaction to the date of this statement.
+
+Trust accounts
+
+                                       Opening         General      Invested          Total held
+ Account
+                                       balance         balance      (section 86(4))   in trust
+
+ Mathebula & Partners Trust
+                                       R0,00           R10 000,00   R0,00             R10 000,00
+ Account · ••••6789
+
+ Old Emptied Trust · ••••3131          R0,00           R0,00        R0,00             R0,00
+
+ Closed Since Trust · ••••7777         R0,00           R0,00        R0,00             R0,00
+
+
+Total held in trust, all accounts: R10 000,00
+
+
+ Account             Date       Type        Reference      Description   Amount       Balance
+
+ Mathebula &
+                     5
+ Partners                                                  obs OLD-
+                     October    Deposit     OLD-A1                       R10 000,00   R10 000,00
+ Trust Account                                             A1
+                     2026
+ · ••••6789
+
+ Old Emptied
+                     5 March                               obs OLD-
+ Trust ·                        Deposit     OLD-E1                       R5 000,00    R5 000,00
+                     2026                                  E1
+ ••••3131
+
+ Old Emptied         20
+                                                           obs OLD-
+ Trust ·             March      Payment     OLD-E2                       R5 000,00    R0,00
+                                                           E2
+ ••••3131            2026
+ Closed Since
+                    5 April                            obs OLD-
+ Trust ·                       Deposit   OLD-C1                       R700,00        R700,00
+                    2026                               C1
+ ••••7777
+
+ Closed Since
+                    20 April                           obs OLD-
+ Trust ·                       Payment   OLD-C2                       R700,00        R0,00
+                    2026                               C2
+ ••••7777
+
+
+Current Balance
+
+The current balance held in trust on your behalf is R10 000,00.
+
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal
+Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization
+

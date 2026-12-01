@@ -1,0 +1,89 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-81be83fc-20261202
+
+Period: 1 November 2026 — 30 November 2026
+
+Generated: 2 December 2026
+
+
+
+To
+
+Reversed Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: Reversed Matter
+
+Opened: 2 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust Activity
+Opening balance: R0,00
+
+Deposits
+
+
+ Date                          Type          Reference     Description      Amount
+
+ 3 November 2026               Deposit       RV-B1         obs RV-B1        R55,00
+
+
+Payments
+
+
+ Date                  Type              Reference   Description              Amount
+
+ 5 November 2026       Reversal          REV-RV-B1   Reversal — REV-RV-B1     R55,00
+
+
+Closing balance: R0,00
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Trust balance held: R0,00
+
+Unbilled work in progress (not yet billed): R0,00
+

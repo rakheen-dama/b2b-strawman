@@ -1,0 +1,67 @@
+{"id":"34cd02f4-ac8a-46e3-820c-bd6bb8a147ee","accountName":"Mathebula & Partners Trust Account","bankName":"Standard Bank","branchCode":"051001","accountNumber":"…","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":true,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-12-02","closedDate":null,"notes":null,"createdAt":"2026-12-01T22:36:53.969216Z","updatedAt":"2026-12-01T22:36:53.969216Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"6789","isDefault":true}
+close C 200
+future 201 {"id":"deef89f3-1420-4310-96e4-b8210a7785ae","trustAccountId":"67db5276-4c09-4d14-8d36-85b565ee6123","transactionType":"DEPOSIT","typeLabel":"Deposit","directio
+  psql> select c.name, a.account_name, t.ledger, t.status, t.transaction_type, t.transaction_date, t.ledger_effect, t.reference from tenant_7d218705360b.trust_transactions t join tenant_7d218705360b.customers c on c.id=t.customer_id join tenant_7d218705360b.trust_accounts a on a.id=t.trust_account_id where t.ledger like 'CLIENT%' order by 1,2,6,t.created_at
+    Closing Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 1250.75 | CL-A1
+    Closing Client | Mathebula & Partners Trust Account | CLIENT | APPROVED | PAYMENT | 2026-11-20 | -1250.75 | CL-A2
+    Closing Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2026-11-04 | 2000.50 | CL-B1
+    Closing Client | Obs B Trust | CLIENT | APPROVED | PAYMENT | 2026-11-21 | -2000.50 | CL-B2
+    Dlamini Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-11-02 | 142000.00 | DL-A1
+    Dlamini Client | Mathebula & Partners Trust Account | CLIENT | APPROVED | INV_PLACE | 2026-11-10 | -100000.00 | INV-09E30EB0
+    Dlamini Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2026-11-05 | 8000.00 | DL-B1
+    Dlamini Client | Obs B Trust | CLIENT | APPROVED | PAYMENT | 2026-11-11 | -500.00 | DL-B2
+    Dlamini Client | Obs B Trust | CLIENT | REVERSED | PAYMENT | 2026-11-12 | -300.00 | DL-B3
+    Dlamini Client | Obs B Trust | CLIENT | RECORDED | REVERSAL | 2026-11-13 | 300.00 | REV-DL-B3
+    Dlamini Client | Obs B Trust | CLIENT | AWAITING_APPROVAL | PAYMENT | 2026-11-20 | 0.00 | DL-PEND
+    Dlamini Client | Obs I4 Invest | CLIENT_INVESTMENT | APPROVED | INV_RECEIVE | 2026-11-10 | 100000.00 | INV-09E30EB0
+    Escape Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 11.00 | ESC-A
+    Escape Client | Tom & Jerry <b>Bold</b> O'Brien "Q" | CLIENT | RECORDED | DEPOSIT | 2026-11-04 | 22.50 | ESC-H
+    Future Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 100.00 | FU-A
+    Future Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2027-03-15 | 900.00 | FU-B
+    Gone Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-02-03 | 60.00 | GO-A1
+    Gone Client | Mathebula & Partners Trust Account | CLIENT | APPROVED | PAYMENT | 2026-02-04 | -60.00 | GO-A2
+    Gone Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2026-05-03 | 70.00 | GO-B1
+    Gone Client | Obs B Trust | CLIENT | APPROVED | PAYMENT | 2026-05-04 | -70.00 | GO-B2
+    Large Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 9999999.99 | BIG-A1
+    Large Client | Obs I4 Invest | CLIENT_INVESTMENT | APPROVED | INV_RECEIVE | 2026-11-07 | 10000000.00 | INV-9AACA2ED
+    Large Client | The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 12345678.90 | BIG-L1
+    Large Client | The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape | CLIENT | APPROVED | PAYMENT | 2026-11-06 | -1000000.00 | BIG-L2
+    Large Client | The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape | CLIENT | APPROVED | INV_PLACE | 2026-11-07 | -10000000.00 | INV-9AACA2ED
+    Large Client | XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX Y | CLIENT | RECORDED | DEPOSIT | 2026-11-04 | 123456789.01 | BIG-W1-REFERENCE-LONG-0001
+    Old Client | Closed Since Trust | CLIENT | RECORDED | DEPOSIT | 2026-04-05 | 700.00 | OLD-C1
+    Old Client | Closed Since Trust | CLIENT | APPROVED | PAYMENT | 2026-04-20 | -700.00 | OLD-C2
+    Old Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-10-05 | 10000.00 | OLD-A1
+    Old Client | Old Emptied Trust | CLIENT | RECORDED | DEPOSIT | 2026-03-05 | 5000.00 | OLD-E1
+    Old Client | Old Emptied Trust | CLIENT | APPROVED | PAYMENT | 2026-03-20 | -5000.00 | OLD-E2
+    OneB Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 3300.00 | OB-B1
+    OneB Client | Obs B Trust | CLIENT | APPROVED | PAYMENT | 2026-11-04 | -120.25 | OB-B2
+    Plain Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-08-11 | 1000.00 | PL-DEP
+    Reversed Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 55.00 | RV-B1
+    Reversed Client | Obs B Trust | CLIENT | AWAITING_APPROVAL | REVERSAL | 2026-11-05 | 0.00 | REV-RV-B1
+    ReversedTwo Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 900.00 | R2-A1
+    ReversedTwo Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 55.00 | R2-B1
+    ReversedTwo Client | Obs B Trust | CLIENT | AWAITING_APPROVAL | REVERSAL | 2026-11-05 | 0.00 | REV-R2-B1
+    SecEightySix Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 500.00 | S8-A1
+    SecEightySix Client | Obs S Section 86 | CLIENT | RECORDED | DEPOSIT | 2026-11-03 | 400.00 | S8-S1
+    Solo Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-08-05 | 50000.00 | SO-DEP-1
+    Solo Client | Mathebula & Partners Trust Account | CLIENT | REVERSED | PAYMENT | 2026-08-10 | -400.00 | SO-PAY-1
+    Solo Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | REVERSAL | 2026-08-20 | 400.00 | REV-SO-PAY-1
+    Solo Client | Mathebula & Partners Trust Account | CLIENT | APPROVED | PAYMENT | 2026-09-02 | -1250.50 | SO-PAY-2
+    Solo Client | Mathebula & Partners Trust Account | CLIENT | APPROVED | INV_PLACE | 2026-09-05 | -30000.00 | INV-2A2C5615
+    Solo Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | INV_RETURN | 2026-10-20 | 30285.00 | INV-WD-2A2C5615
+    Solo Client | Obs I4 Invest | CLIENT_INVESTMENT | APPROVED | INV_RECEIVE | 2026-09-05 | 30000.00 | INV-2A2C5615
+    Solo Client | Obs I4 Invest | CLIENT_INVESTMENT | RECORDED | INV_INTEREST | 2026-09-10 | 95.00 | INV-INT-2A2C5615-1
+    Solo Client | Obs I4 Invest | CLIENT_INVESTMENT | RECORDED | INV_INTEREST | 2026-10-10 | 190.00 | INV-INT-2A2C5615-2
+    Solo Client | Obs I4 Invest | CLIENT_INVESTMENT | RECORDED | INV_WITHDRAW | 2026-10-20 | -30285.00 | INV-WD-2A2C5615
+    TwoInvest Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-08-03 | 20000.00 | TW-A1
+    TwoInvest Client | Mathebula & Partners Trust Account | CLIENT | APPROVED | INV_PLACE | 2026-08-10 | -5000.00 | INV-4B27F29F
+    TwoInvest Client | Mathebula & Partners Trust Account | CLIENT | APPROVED | PAYMENT | 2026-09-15 | -100.00 | TW-A2
+    TwoInvest Client | Mathebula & Partners Trust Account | CLIENT | RECORDED | DEPOSIT | 2026-09-16 | 300.00 | TW-A3
+    TwoInvest Client | Obs B Trust | CLIENT | RECORDED | DEPOSIT | 2026-08-03 | 30000.00 | TW-B1
+    TwoInvest Client | Obs B Trust | CLIENT | APPROVED | INV_PLACE | 2026-08-10 | -7000.00 | INV-6FA0B645
+    TwoInvest Client | Obs B Trust | CLIENT | APPROVED | PAYMENT | 2026-09-14 | -200.00 | TW-B2
+    TwoInvest Client | Obs I4 Invest | CLIENT_INVESTMENT | APPROVED | INV_RECEIVE | 2026-08-10 | 5000.00 | INV-4B27F29F
+    TwoInvest Client | Obs I4 Invest | CLIENT_INVESTMENT | APPROVED | INV_RECEIVE | 2026-08-10 | 7000.00 | INV-6FA0B645
+    TwoInvest Client | Obs I4 Invest | CLIENT_INVESTMENT | RECORDED | INV_INTEREST | 2026-08-31 | 66.50 | INV-INT-6FA0B645-1
+    TwoInvest Client | Obs I4 Invest | CLIENT_INVESTMENT | RECORDED | INV_INTEREST | 2026-09-30 | 47.50 | INV-INT-4B27F29F-1
+    TwoInvest Client | Obs I4 Invest | CLIENT_INVESTMENT | RECORDED | INV_INTEREST | 2026-09-30 | 67.76 | INV-INT-6FA0B645-2

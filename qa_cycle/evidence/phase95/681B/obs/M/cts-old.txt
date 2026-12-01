@@ -1,0 +1,41 @@
+E2E Test Organization
+
+Client Trust Statement
+
+Client: Old Client
+
+Statement Date: 2 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of Old Client, from
+the first transaction to the date of this statement.
+
+Account: Mathebula & Partners Trust Account
+
+Opening balance: R0,00
+
+
+ Date                  Type        Reference           Description   Amount         Balance
+
+ 5 October 2026        Deposit     OLD-A1              obs OLD-A1    R10 000,00     R10 000,00
+
+
+Closing balance: R10 000,00
+
+Current Balance
+
+The current balance held in trust on your behalf is R10 000,00.
+
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal
+Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization
+

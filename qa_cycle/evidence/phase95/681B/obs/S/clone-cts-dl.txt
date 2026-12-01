@@ -1,0 +1,86 @@
+E2E Test Organization
+
+Client Trust Statement
+
+Client: Dlamini Client
+
+Statement Date: 2 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of Dlamini Client,
+from the first transaction to the date of this statement.
+
+Account: 2 trust accounts
+
+Opening balance: R0,00
+
+
+ Date          Type              Reference     Description           Amount          Balance
+
+ 2
+ November      Deposit           DL-A1         obs DL-A1             R142 000,00     R142 000,00
+ 2026
+
+                                               Placed in section
+ 10            Placed in
+                                 INV-          86(4) investment at
+ November      section 86(4)                                         R100 000,00     R42 000,00
+                                 09E30EB0      Nedbank (Obs I4
+ 2026          investment
+                                               Invest)
+
+ 5
+ November      Deposit           DL-B1         obs DL-B1             R8 000,00       R8 000,00
+ 2026
+
+ 11
+ November      Payment           DL-B2         obs DL-B2             R500,00         R7 500,00
+ 2026
+
+ 12
+ November      Payment           DL-B3         obs DL-B3             R300,00         R7 200,00
+ 2026
+
+ 13
+                                 REV-DL-       Reversal — REV-
+ November       Reversal       B3            DL-B3                  R300,00        R7 500,00
+ 2026
+
+
+Closing balance: R49 500,00
+
+Section 86(4) investment
+
+Placed in section 86(4) investment: R100 000,00
+
+Gross interest: R0,00
+
+Fund share of section 86(4) interest (5%): R0,00
+
+Net interest: R0,00
+
+Investment returned to trust: R0,00
+
+Invested on your instruction (section 86(4)): R100 000,00
+
+Current Balance
+
+In the firm's trust account: R49 500,00
+
+Invested on your instruction (section 86(4)): R100 000,00
+
+Held in trust: R149 500,00
+
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal
+Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization
+

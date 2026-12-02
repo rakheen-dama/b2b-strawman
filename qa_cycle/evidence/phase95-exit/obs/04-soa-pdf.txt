@@ -1,0 +1,4 @@
+# 684A OBS 04 — SoA PDF over the API (2026-12-02T11:39:23.646Z)
+  statements on the matter: 5b495723-597a-4cca-bc86-24b8dd166feb 2026-11-01..2026-11-30 trustBalanceHeld=125000
+  GET /api/generated-documents/{id}/download -> 302 (presigned host localhost:4567)
+PASS [681-2b] SoA November PDF: both accounts, per-account rows, total R145 000,00 :: 3 page(s); 5774 bytes; "Total held in trust, all accounts: R145 000,00"

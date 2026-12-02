@@ -1,0 +1,34 @@
+# 684A 684.5 race and refusal demo (2026-12-02T11:43:10.835Z); today 2026-12-02; tenant tenant_7d218705360b
+FAIL [683-2] Trust creditors, all accounts for December (current month): not locked, not stored :: December shows a stored list
+PASS [R0] Payment on B approved from the dashboard panel (680A: page and panel) :: dialog "From: Second Banking Trust Account · ••••9911"; panel "Awaiting approval | 1 across 1 account | View all"; toast "Transaction approved"; psql status APPROVED
+PASS [R1] Make primary from a stale tab: 'The primary account has changed' :: before 1:Second Banking Trust Account; Bob "Make Race Demo C Account · ••••0031 the primary account?" → 1:Race Demo C Account; Alice stale dialog "Make Race Demo D Account · ••••0042 the primary account? Trust screens open on the primary account. This doesn't change where any money is posted. Second Banking Trust Account · ••••9911 will no longer be primary. Cancel" → error "The primary account has changed Someone else changed the primary trust account. Reload to see the current primary."; after 1:Race Demo C Account; Alice reloaded: C row "Race Demo C Account · ••••0031 Primary Active Standard Bank · 051001 · 7300000031 Section 86(2) trust banking account Edit Close"
+PASS [R2a] Close D refused while its payment awaits approval :: payment AWAITING_APPROVAL (dialog "From: Race Demo D Account · ••••0042"); close dialog "This account can't be closed yet Race Demo D Account · ••••0042 1 transaction on this account is awaiting approval. Approve or reject it first. Cancel Close"; Close account button count 0
+PASS [R2b] Bob rejects it from Awaiting approval; D then closes (no toast: not primary) :: approvals row "02 Dec 2026 Race Demo D Account · ••••0042 Payment Mlambo Family Trust Mlambo — property transfer PAY-D-PENDING R 50,00 Alice Owner Needs approval Approve Reject"; rejected; close dialog "Close Race Demo D Account · ••••0042?"; psql D CLOSED 2026-12-02
+PASS [R2c] Close C (the primary; B the only other open banking account): B promoted, toast :: close dialog "Close Race Demo C Account · ••••0031? A closed account can't take new entries. Its history stays available, read-only. Cancel Close account Close"; toast "Second Banking Trust Account · ••••9911 is now the primary account."; primaries 1:Second Banking Trust Account
+  try 0: payment 201 AWAITING_APPROVAL | close 200 CLOSED
+  race: HIT on try 1
+  psql> select a.account_name, a.status, a.closed_date, t.reference, t.status from tenant_7d218705360b.trust_transactions t join tenant_7d218705360b.trust_accounts a on a.id=t.trust_account_id where t.id='3d41f369-ede0-496f-b1fd-9a1c778a8399'
+    Obs Race 0 | CLOSED | 2026-12-02 | RC-0 | AWAITING_APPROVAL
+  API approve -> 400 {"title":"Self-approval not allowed","detail":"The transaction recorder cannot be the sole approver. A different member with APPROVE_TRUST_PAYMENT capability must approve this transaction."}
+PASS [R3] Raise-vs-close race, then the approval is refused on the closed account :: hit on try 1; row "02 Dec 2026 Obs Race 0 · ••••0000 Closed Payment Mlambo Family Trust Mlambo — property transfer RC-0 R 5,00 Bob Admin Needs approval Approve Reject Trust account is closed"; Approve disabled (Trust account is closed); API approve 400 "The transaction recorder cannot be the sole approver. A different member with APPROVE_TRUST_PAYMENT capability must approve this transaction."; rejected → REJECTED
+
+== psql after the demo (read-only)
+  psql> select account_name, account_type, status, is_primary, opened_date, closed_date from tenant_7d218705360b.trust_accounts order by created_at
+    Mathebula & Partners Trust Account | GENERAL | CLOSED | f | 2026-11-01 | 2026-12-02
+    Second Banking Trust Account | GENERAL | ACTIVE | t | 2026-11-01 | 
+    Section 86(4) investment — Mlambo | INVESTMENT | ACTIVE | f | 2026-11-01 | 
+    Race Demo C Account | GENERAL | CLOSED | f | 2026-12-02 | 2026-12-02
+    Race Demo D Account | GENERAL | CLOSED | f | 2026-12-02 | 2026-12-02
+    Obs Race 0 | GENERAL | CLOSED | f | 2026-12-02 | 2026-12-02
+  psql> select a.account_name, t.reference, t.transaction_type, t.amount, t.status, t.transaction_date from tenant_7d218705360b.trust_transactions t join tenant_7d218705360b.trust_accounts a on a.id=t.trust_account_id where t.transaction_date > '2026-11-30' order by t.created_at
+    Mathebula & Partners Trust Account | PAY-A-002 | PAYMENT | 100000.00 | APPROVED | 2026-12-02
+    Second Banking Trust Account | PAY-B-002 | PAYMENT | 1000.00 | REJECTED | 2026-12-02
+    Second Banking Trust Account | PAY-B-PANEL | PAYMENT | 100.00 | APPROVED | 2026-12-02
+    Race Demo D Account | PAY-D-PENDING | PAYMENT | 50.00 | REJECTED | 2026-12-02
+    Obs Race 0 | RC-0 | PAYMENT | 5.00 | REJECTED | 2026-12-02
+  psql> select period_end, creditor_total, bank_total, investment_account_total, difference from tenant_7d218705360b.trust_firm_monthly_lists
+    2026-11-30 | 146500.00 | 126500.00 | 20000.00 | 0.00
+
+console/http problems (0):
+  
+checks: ["683-2:FAIL","R0:PASS","R1:PASS","R2a:PASS","R2b:PASS","R2c:PASS","R3:PASS"]

@@ -1,0 +1,19 @@
+# 684A OBS 03 — browser (2026-12-02T11:40:28.912Z)
+PASS [679-1] Trust dashboard with no ?account= opens on the default B :: chip "Second Banking Trust Account · ••••9911"
+PASS [679-2] Trust dashboard ?account=A: closed notice, no Record Transaction :: notice "Mathebula & Partners Trust Account · ••••6789 is closed. Its history is read-only."; Record Transaction links 0
+PASS [679-3] Transactions ?account=A (closed, read-only) → switcher → B :: before "Mathebula & Partners Trust Account · ••••6789
+Closed" (Record Transaction 0) → after "Second Banking Trust Account · ••••9911" (Record Transaction shown), url /org/e2e-test-org/trust-accounting/transactions?account=9b0aee77-7688-48fe-ae6b-e48648385f83
+PASS [679-4] Client ledgers on B list the client; on A (closed) read-only notice :: B lists Mlambo Family Trust; A notice "Mathebula & Partners Trust Account · ••••6789 is closed. Its history is read-only."
+PASS [679-5] Reconciliation history ?account=A: closed notice, November list locked, no New Reconciliation :: list-locked links 1; New Reconciliation 0
+PASS [679-6] Investments ?account=all: All banking accounts, the placement's funding account is B :: chip "All banking accounts"; funding ["Second Banking Trust Account · ••••9911"]
+PASS [680-1] Awaiting approval page empty after the month :: Nothing is awaiting approval.
+PASS [681-1] Client page: hero tile and Trust tab (B 45 000,00; A closed 0,00) :: tile "Trust balance R 45 000,00 Second Banking Trust Account · ••••9911"; Total held in trust "R 45 000,00"; rows ["Second Banking Trust Account · ••••9911 View ledger General balance R 25 000,00 Invested (section 86(4)) R 20 000,00 Total held in trust R 45 000,00","Mathebula & Partners Trust Account · ••••6789 Closed View ledger General balance R 0,00 Total held in trust R 0,00"]
+PASS [681-2] SoA November: the spec's saved statement on the matter's Statements tab; browser download :: KNOWN e2e-stack limit: no download in 30 s from the Statements tab (PDF via 04-soa-pdf.mjs); row "2 Dec 2026 R 0,00 R 125 000,00 Download"
+PASS [681-3] CTS: Generate Document → Client Trust Statement → Download PDF :: 2 page(s); 4982 bytes; both accounts named; "Total held in trust, all accounts: R45 000,00"
+PASS [682-1] trust-receipts-payments firm-level (picker untouched): run, Export CSV, Export PDF :: picker "All banking accounts"; CSV 11 lines incl. ["Mathebula & Partners Trust Account · ••••6789","Second Banking Trust Account · ••••9911"]; PDF 5636 bytes
+PASS [682-2] section-35-data-pack firm-level (picker untouched): run, Export CSV, Export PDF :: picker "All trust accounts"; CSV 88 lines incl. ["Mathebula & Partners Trust Account · ••••6789","Second Banking Trust Account · ••••9911","Section 86(4) investment — Mlambo · ••••0077","Trust creditors, all accounts","146500.00"]; PDF 11954 bytes
+PASS [683-1] Trust creditors, all accounts (Nov): stored, comparison ties :: stored "Locked 02 Dec 2026"; comparison "Trust creditors R 146 500,00 Trust banking accounts R 126 500,00 Investment accounts R 20 000,00 Difference R 0,00 Trust cash is not recorded in Kazi"; strip "Mathebula & Partners Trust Account · ••••6789 General Closed Reconciled and locked 02 Dec 2026 Second Banking Trust Account · ••••9911 General Reconciled and locked 02 Dec 2026 Section 86(4) investment — Mlambo · ••••0077 Section 86(4) investment Reconciled and locked 02 Dec 2026"
+
+console/http problems (1):
+  [Alice (Owner)] warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3001/org/e2e-test-org/clients/633890ed-cdc7-4018-bc91-92ad2c90b96c
+checks: ["679-1:PASS","679-2:PASS","679-3:PASS","679-4:PASS","679-5:PASS","679-6:PASS","680-1:PASS","681-1:PASS","681-2:PASS","681-3:PASS","682-1:PASS","682-2:PASS","683-1:PASS"]

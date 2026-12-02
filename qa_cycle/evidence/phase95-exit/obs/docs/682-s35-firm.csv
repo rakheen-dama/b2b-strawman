@@ -1,0 +1,87 @@
+# Section 35 Data Pack
+# Generated: 2026-12-02T11:41:12.392774546Z
+# Parameters: financial_year_end=2026-11-30
+Section,Item,Amount
+Trust Receipts & Payments — Second Banking Trust Account · ••••9911,2026-11-03 · DEP-B-001 · Mlambo Family Trust (Deposit),60000.00
+Trust Receipts & Payments — Second Banking Trust Account · ••••9911,2026-11-05 · PAY-B-001 · Mlambo Family Trust (Payment),-10000.00
+Trust Receipts & Payments — Second Banking Trust Account · ••••9911,2026-11-06 · FT-B-001 · Mlambo Family Trust (Fee transfer),-5000.00
+Trust Receipts & Payments — Second Banking Trust Account · ••••9911,2026-11-08 · INV-427B00F9 · Mlambo Family Trust (Placed in section 86(4) investment) — Section 86(4) investment,-20000.00
+Trust Receipts & Payments — Second Banking Trust Account · ••••9911,2026-11-20 · STMT-5-20261120 · - (Unidentified deposit) — Unidentified deposits,1500.00
+Trust Receipts & Payments — Second Banking Trust Account · ••••9911,Total,26500.00
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789,2026-11-02 · DEP-A-001 · Mlambo Family Trust (Deposit),100000.00
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789,Total,100000.00
+Trust creditors (Rule 54.15),Mlambo Family Trust,145000.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),CASH DEPOSIT BRANCH 0099 · received 20 November 2026,1500.00
+Trust creditors (Rule 54.15),Total,146500.00
+Trust creditors (Rule 54.15),"Trust creditors, all accounts",146500.00
+Trust creditors (Rule 54.15),Trust banking accounts and investment accounts,146500.00
+Trust creditors (Rule 54.15),Difference,0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Bank balance per statement,26500.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Add: outstanding deposits,0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Less: outstanding payments,0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Adjusted bank balance,26500.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Cashbook balance,26500.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Difference (adjusted bank – cashbook),0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Client ledgers,25000.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Section 86(4) investment creditors,0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Unidentified deposits,1500.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Section 86(3) placements (inter-account),0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Trust creditors total,26500.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Difference (adjusted bank – trust creditors),0.00
+Trust Reconciliation — Second Banking Trust Account · ••••9911,Difference (cashbook – trust creditors),0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Bank balance per statement,100000.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Add: outstanding deposits,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Less: outstanding payments,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Adjusted bank balance,100000.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Cashbook balance,100000.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Difference (adjusted bank – cashbook),0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Client ledgers,100000.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Section 86(4) investment creditors,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Unidentified deposits,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Section 86(3) placements (inter-account),0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Trust creditors total,100000.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Difference (adjusted bank – trust creditors),0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Difference (cashbook – trust creditors),0.00
+Section 86(4) Investments (Client Instruction),Mlambo Family Trust · Standard Bank 62000000077,20000.00
+Section 86(4) Investments (Client Instruction),Total,20000.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Mathebula & Partners Trust Account · ••••6789 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Mathebula & Partners Trust Account · ••••6789 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Second Banking Trust Account · ••••9911 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Second Banking Trust Account · ••••9911 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Second Banking Trust Account · ••••9911 — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Section 86(4) investment — Mlambo · ••••0077 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — client's share (section 86(4)),0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — Fund's 5% credited to the account,0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — Fund's 5% paid at source,0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Section 86(4) investment — Mlambo · ••••0077 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Section 86(4) investment — Mlambo · ••••0077 — Fund ledger carried forward,0.00

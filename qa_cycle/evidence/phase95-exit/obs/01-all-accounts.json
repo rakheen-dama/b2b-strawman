@@ -1,0 +1,146 @@
+{
+ "periodEnd": "2026-11-30",
+ "fullyLocked": true,
+ "accounts": [
+  {
+   "trustAccountId": "9b0aee77-7688-48fe-ae6b-e48648385f83",
+   "accountName": "Second Banking Trust Account",
+   "accountNumberLast4": "9911",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "ACTIVE",
+   "source": "LOCKED",
+   "note": "Locked 2 December 2026 by Alice Owner",
+   "monthlyListId": "89f53343-1eb0-4b92-a6e7-418348fbe5ed",
+   "lockedOn": "2026-12-02",
+   "moneySide": 26500,
+   "bankKnown": true,
+   "creditorTotal": 26500
+  },
+  {
+   "trustAccountId": "ea6a241c-002b-474e-b2f1-be23bfb5e110",
+   "accountName": "Section 86(4) investment — Mlambo",
+   "accountNumberLast4": "0077",
+   "accountType": "INVESTMENT",
+   "investmentBasis": "CLIENT_INSTRUCTION",
+   "status": "ACTIVE",
+   "source": "LOCKED",
+   "note": "Locked 2 December 2026 by Alice Owner",
+   "monthlyListId": "d1ee357d-8a3e-437b-9bc6-e6cca44b910d",
+   "lockedOn": "2026-12-02",
+   "moneySide": 20000,
+   "bankKnown": true,
+   "creditorTotal": 20000
+  },
+  {
+   "trustAccountId": "e59b4a76-3c35-496a-a78c-e004760e16c5",
+   "accountName": "Mathebula & Partners Trust Account",
+   "accountNumberLast4": "6789",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "CLOSED",
+   "source": "LOCKED",
+   "note": "Locked 2 December 2026 by Alice Owner",
+   "monthlyListId": "ece93f2c-3813-4871-ba4d-2d460d02bbec",
+   "lockedOn": "2026-12-02",
+   "moneySide": 100000,
+   "bankKnown": true,
+   "creditorTotal": 100000
+  }
+ ],
+ "comparison": {
+  "creditorTotal": 146500,
+  "bankTotal": 126500,
+  "investmentAccountTotal": 20000,
+  "difference": 0,
+  "trustCashNote": "Trust cash is not recorded in Kazi"
+ },
+ "rows": {
+  "content": [
+   {
+    "kind": "CLIENT",
+    "name": "Mlambo Family Trust",
+    "clientId": "633890ed-cdc7-4018-bc91-92ad2c90b96c",
+    "trustAccountId": null,
+    "accountCount": 3,
+    "generalBalance": 125000,
+    "investedBalance": 20000,
+    "total": 145000,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "e59b4a76-3c35-496a-a78c-e004760e16c5",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "9b0aee77-7688-48fe-ae6b-e48648385f83",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "ea6a241c-002b-474e-b2f1-be23bfb5e110",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "UNIDENTIFIED",
+    "name": "CASH DEPOSIT BRANCH 0099",
+    "clientId": null,
+    "trustAccountId": "9b0aee77-7688-48fe-ae6b-e48648385f83",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 1500,
+    "receivedDate": "2026-11-20",
+    "bankDescription": "CASH DEPOSIT BRANCH 0099",
+    "source": "LOCKED"
+   }
+  ],
+  "page": {
+   "size": 50,
+   "number": 0,
+   "totalElements": 5,
+   "totalPages": 1
+  }
+ },
+ "afterLock": [],
+ "interAccountNote": null,
+ "storedList": {
+  "id": "717378f0-7e45-47c8-a7c1-f61139d46622",
+  "periodEnd": "2026-11-30",
+  "accountCount": 3,
+  "creditorTotal": 146500,
+  "lockedBy": "8ab8da00-d9c9-40d2-a9b9-708f1cb3e22d",
+  "lockedByName": "Alice Owner",
+  "lockedAt": "2026-12-02T11:34:07.368132Z",
+  "lockedOn": "2026-12-02"
+ },
+ "notStoredReason": null
+}

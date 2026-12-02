@@ -1,0 +1,4 @@
+id:<redacted session id>
+event:message
+data:{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"trustAccountId\":null,\"customerId\":\"633890ed-cdc7-4018-bc91-92ad2c90b96c\",\"balanceMinor\":2500000,\"currency\":\"ZAR\",\"investedMinor\":2000000,\"fundLedgerMinor\":null,\"unidentifiedDepositsMinor\":null,\"totalTrustCreditorsMinor\":null,\"cashbookMinor\":null,\"asAt\":null,\"accountUsed\":null,\"accounts\":[{\"trustAccountId\":\"9b0aee77-7688-48fe-ae6b-e48648385f83\",\"name\":\"Second Banking Trust Account\",\"maskedNumber\":\"••••9911\",\"balanceMinor\":2500000,\"investedMinor\":2000000},{\"trustAccountId\":\"e59b4a76-3c35-496a-a78c-e004760e16c5\",\"name\":\"Mathebula & Partners Trust Account\",\"maskedNumber\":\"••••6789\",\"balanceMinor\":0,\"investedMinor\":0}]}"}],"isError":false}}
+

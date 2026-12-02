@@ -1,0 +1,20 @@
+# 683A gates (builder, 2026-12-02)
+
+| Gate | 683A |
+|---|---|
+| Red first (683.1) | commit 47edf9660, first of the branch, test sources only (main's product code). `red-683A.txt`: `ClientTrustBalancesScopeIntegrationTest` 9 run, **2 red** (an account closed before the month is listed firm-wide with the LIVE note, its own Fund line, and `fullyLocked` false; an account opened after the date with no entries is listed), **7 characterisation cases green on main** (closed in / after the month, opened after with an entry on or before the date, opened mid-month, taken on before its cutover (P-11), investment account, per-account mode on a closed account) |
+| Tier 1 | spotless:apply, compile, test-compile: exit 0 |
+| Tier 2a (brief's 28-class list: the slice's classes, the query's callers, wire pin, TIER-2 scanners) | exit 0, **174 `<testcase>`** in 28 reports, 0 failures, 0 errors, 0 skipped |
+| Tier 2b, line 1 (`trustaccounting/**`, `architecture/**`, `WireVocabularyContractTest`, `McpToolContractTest`) | exit 0, **1288 `<testcase>`** in 130 reports, 0 failures, 0 errors, 29 skipped (all `TrustInterestChargesFundGroupTest`, as on 681A..682B); 682A line 1 was 1264 |
+| Tier 2b, line 2 (`dashboard/**`, `takeon/**`, `verticals/legal/statement/**`, `mcp/**`, `integration/ai/skill/**`, `reporting/**`, `demo/seed/**`) | exit 0, **1065 `<testcase>`** in 126 reports, 0 failures, 0 errors, 0 skipped |
+| Wire pin | `-Dtrust.contract.update=true` once (+5 records: `FirmCreditorListResponse`, `FirmCreditorAccount`, `FirmCreditorComparison`, `FirmCreditorRow`, `FirmCreditorAfterLockEntry`; only additions, enums unchanged), then green without the flag; frontend `trust-wire-shapes.test.ts` +5 names, +5 `Required<T>` literals |
+| FE-GATE (nvm node v20.11.1, `rm -rf .next`) | lint exit 0 (0 errors, 74 warnings = baseline); typecheck exit 0; format:check exit 0; **vitest exit 0, 591 files, 6388 passed, 2 skipped** (baseline 589 / 6343 / 2: +2 files, +45 cases); build exit 0 (route `/org/[slug]/trust-accounting/reconciliation/all-accounts`) |
+| Full backend verify (Tier 3), Backend CI | orchestrator (not run by the builder) |
+| E2E-LEGAL | skipped (M-6; checkpoint 683B) |
+| OBS | pending (orchestrator) |
+| HB-3 | `git diff origin/main --stat` on `transaction/**`, `TrustMonthlyListService`, `TrustReportAccounts`, `db/migration`: empty. The one new SQL is the read-only `TrustAccountRepository.findInScopeForMonth` (§20.3.9.2 verbatim) |
+| HB-9 | `FirmCreditorListIntegrationTest.totalsEqualTheirRows` (creditor total = Σ rows = Σ accounts' own lists; difference = creditors − banking − investment), `aLockedAndALiveAccount_tieToTheirOwnLists` (locked = the locked list's `creditorTotal`; live = the per-account `client-trust-balances` summary), `paging_rowsArePaged_totalsCoverEveryRow` — one `TrustSnapshotReads.read` per request |
+| HB-10 | DTO has no `accountNumber` (`accountNumberLast4` via `TrustAccountLabels.maskedLast4`); `FirmCreditorListIntegrationTest.noFullAccountNumber`; vitest: RSC props and rendered HTML contain no fixture account number; diff grep for `62000004821` / `getAccountNumber()` printed outside a mask: 0 |
+| HB-11 | `FirmCreditorListIntegrationTest.isolation_anotherFirmsAccountsAndClientsNeverAppear` (no account id, client id or name of another firm) |
+| Gate (X1) | `FirmCreditorListIntegrationTest.gates` (401 no auth; 403 "Access denied" without VIEW_TRUST; plain member 200), `moduleOff_is403` ("Module not enabled", `trust_accounting`) |
+| HB-1/2/4–8/12/13 | n/a: 683A posts nothing, changes no primary, no statement, no lock path, stores nothing |

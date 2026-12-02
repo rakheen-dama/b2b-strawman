@@ -1,7 +1,7 @@
 {
-  "commit": "f41c16cef",
-  "command": "cd backend && ./mvnw clean -q && bash scripts/verify.sh -q (worktree-epic-683B, PR #1923)",
+  "commit": "79ec8cb8b",
+  "command": "cd backend && ./mvnw clean -q && bash scripts/verify.sh -q (worktree-epic-684A at main 79ec8cb8b — 684A exit regression; PR #1924 touches no backend file)",
   "exit": 0,
-  "ts": "2026-12-02T09:30:12Z",
-  "summary": "PR #1923 (683B): 990 reports, 8720 testcases / 0 failures / 0 errors / 55 skipped — exit 0, 29:49 min"
+  "ts": "2026-12-02T10:25:19Z",
+  "summary": "Phase 95 exit regression on main: 990 reports, 8720 testcases / 0 failures / 0 errors / 55 skipped — exit 0"
 }

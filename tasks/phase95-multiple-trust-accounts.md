@@ -1,6 +1,6 @@
 # Phase 95 — More Than One Trust Account: See, Post, Approve and Reconcile Every Account
 
-**Status: IN PROGRESS — 8/11 slices.** Breakdown written 2026-11-30 against `main` @ `bb8201604` (code as at `650cbca3b`, #1913; docs only since). A Kazi firm can already hold several trust accounts and the backend already works per account. The firm app does not show it: ten files pick `isPrimary ?? [0]`, no posting dialog names its account, an approval raised on a second account is invisible, and the Statement of Account (SoA) and Client Trust Statement (CTS) print one account. This phase makes the account **visible and choosable** without changing how money is posted: one enforced primary, an account switcher in the URL on every bank-side screen, firm-wide approvals, client balances and statements across accounts, firm-wide reports and MCP defaults, and a firm-wide monthly trust-creditor list. The exit bar is 684A: one balanced month with two accounts, driven in the browser on a fresh stack.
+**Status: COMPLETE — 11/11 slices (2026-12-02; exit PASS, qualified — see the 684A closure).** Breakdown written 2026-11-30 against `main` @ `bb8201604` (code as at `650cbca3b`, #1913; docs only since). A Kazi firm can already hold several trust accounts and the backend already works per account. The firm app does not show it: ten files pick `isPrimary ?? [0]`, no posting dialog names its account, an approval raised on a second account is invisible, and the Statement of Account (SoA) and Client Trust Statement (CTS) print one account. This phase makes the account **visible and choosable** without changing how money is posted: one enforced primary, an account switcher in the URL on every bank-side screen, firm-wide approvals, client balances and statements across accounts, firm-wide reports and MCP defaults, and a firm-wide monthly trust-creditor list. The exit bar is 684A: one balanced month with two accounts, driven in the browser on a fresh stack.
 
 **Sources.** Architecture: [`architecture/phase95-multiple-trust-accounts.md`](../architecture/phase95-multiple-trust-accounts.md) (Section 20: §20.2 model, §20.3 flows, §20.4 API, §20.6 surfaces and URL rules, **§20.7 migrations**, §20.8 file tables and tests, §20.9 permissions and audit, §20.10 X1–X5 and founder rulings FD-1..FD-16, AU-1..AU-3, RG-1/RG-2, **§20.11 slices**). ADRs [404](../adr/ADR-404-trust-primary-account-semantics.md) · [405](../adr/ADR-405-trust-account-in-view.md) · [406](../adr/ADR-406-firm-wide-vs-per-account-trust-surfaces.md) · [407](../adr/ADR-407-multi-account-client-statements.md) · [408](../adr/ADR-408-firm-wide-monthly-trust-creditor-position.md) · [409](../adr/ADR-409-trust-mcp-default-account.md) (all Accepted). Requirements: [`requirements/claude-code-prompt-phase95.md`](../requirements/claude-code-prompt-phase95.md) (founder decisions 1–5, L-1, A1–A5, E1–E7). **Migrations:** two tenant migrations, 678A and 683B, each the next free number at build (**V40** today for 678A; tenant latest on disk is `V39__d135_court_date_outcome_before_outcome.sql`). No global migration. **Packs:** `legal-za` template pack v16 → next (681B; v17, or v18 if 676A lands first), trust report pack v4 → **v5** (682A). **Line numbers in the architecture are HEAD `c9cbef765`; the trust posting files moved since ([Drift](#drift-since-c9cbef765)). Re-grep every file:line.**
 
@@ -201,7 +201,7 @@ Each slice is one gap of one requirement epic as cut in §20.11, which the found
 | 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | **Done** (681A PR #1918, 681B PR #1919) |
 | 682 | Reports and MCP Across Accounts (E5) | Backend + Frontend; Backend | 678A; 681A for 682B | M | 682A, 682B (2 verifies) | **Done** (682A PR #1920, 682B PR #1921) |
 | 683 | Trust Creditors, All Accounts — Monthly View and Stored Firm List (E6) | Backend + Frontend (together) | 678A, 679A | M | 683A, 683B (2 verifies) | **Done** (PRs #1922, #1923) |
-| 684 | QA Capstone — A Balanced Month With Two Accounts (E7) | e2e + QA / Docs | every slice merged | L | 684A (0 verifies; +1 per defect-fix PR) | |
+| 684 | QA Capstone — A Balanced Month With Two Accounts (E7) | e2e + QA / Docs | every slice merged | L | 684A (0 verifies; +1 per defect-fix PR) | **Done** (PR #1924) |
 
 **Slice count: 11. Full backend verifies: 9 certain** (678A, 679A, 680A, 681A, 681B, 682A, 682B, 683A, 683B) **+ conditional: one per capstone defect-fix PR** (reproduce-first, outside the run order). No backend verify: 679B, 684A (684A runs BE-VERIFY once on `main` as an exit regression: a gate run, not a slice verify).
 
@@ -324,7 +324,7 @@ Cross-slice facts a builder must not rediscover:
 | **4 — Clients** | 681A **Done** (PR #1918) → 681B **Done** (PR #1919) | BE-VERIFY ×2 · FE-GATE (681A) · **E2E-LEGAL (681A, checkpoint, covers 680A)** · OBS: client with money on A and B: tile, tab, chooser default, matter with two clients; SoA and CTS PDFs with both accounts, single-account PDF unchanged | 681B ∥ 682A |
 | **5 — Reports and MCP** | 682A **Done** (PR #1920) → 682B **Done** (PR #1921) | BE-VERIFY ×2 · FE-GATE (682A; no E2E-LEGAL, M-6) · OBS: R&P all banking accounts, firm-level Section 35 exported; MCP calls over the real transport, bodies saved | 682A ∥ 682B (tests share no pack) |
 | **6 — Firm month** | 683A **Done** (PR #1922) → 683B **Done** (PR #1923) | BE-VERIFY ×2 · FE-GATE ×2 · **E2E-LEGAL at 683B only (checkpoint, covers 682A, 683A)** · OBS: month with one account locked, then both; stored row shown; totals tie to the per-account lists | — |
-| **7 — Capstone** | 684A | fresh stacks: two-accounts spec + the five suites green; BE-VERIFY once on `main`; gap report; closure | Serial, last |
+| **7 — Capstone** | 684A **Done** (PR #1924) | fresh stacks: two-accounts spec + the five suites green; BE-VERIFY once on `main`; gap report; closure | Serial, last |
 
 Merge-conflict hotspots (the serial order removes them; a rebase re-greps): `TrustAccountService.java` (678A, 681A); `TrustLedgerQueryRepository.java` (681A; posting side untouched); `TrustTransactionService.java` (680A); `ClientTrustBalancesQuery.java` (683A, read by 682A); `AuditEventTypeRegistryTest` (678A, 683B, and 671A); `$TRES/wire/trust-contract.json` + `trust-wire-shapes.test.ts` (678A, 679A, 680A, 681A, 683A, 683B); `$FA/trust-accounting/page.tsx` (679A, 680A); `TrustBalanceCard.tsx` (679B, 681A); `trust-position-widget.tsx` (679A, 680A); `lib/types/trust.ts` (every FE slice); `TrustTools.java`, `tool-contract.json` (682B and 674A/674B); `legal-za/pack.json` (681B and 676A).
 
@@ -629,7 +629,7 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 
 **Dependencies**: 678A, 679A (683A); 683A (683B). **Scope**: Backend + Frontend together. **Verifies: 2.** **Estimated Effort**: M
 
-**Status**:
+**Status**: **Done** (683A PR #1922, 683B PR #1923)
 
 ### Slices
 
@@ -679,13 +679,13 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 
 **Dependencies**: every slice merged. **Scope**: e2e + QA / Docs; **no product code**. **Verifies: 0** (BE-VERIFY once on `main` as an exit regression; +1 per defect-fix PR, reproduce-first, outside the run order). **Estimated Effort**: L
 
-**Status**:
+**Status**: **Done** (PR #1924, merged `f4057914c` 2026-12-02)
 
 ### Slices
 
 | Slice | Scope | Delivers | Files (est.) main · test · FE | Migration | Verify | PW / OBS | Depends on |
 |-------|-------|----------|-------------------------------|-----------|--------|----------|------------|
-| **684A** | Opt-in two-account fixture; `trust-two-accounts.spec.ts` as its own project; D-1 rewrite; B-1 removal; five suites; OBS per epic; gap report; closure report | E7 | ≈ 0 · 0 · 8 (specs, helpers, config, seed opt-in) + evidence | — | **no** | ✓ fresh: two-accounts + lifecycle + depth-ii + exit-month + take-on + portal; BE-VERIFY on `main` | 678A–683B |
+| **684A** | Opt-in two-account fixture; `trust-two-accounts.spec.ts` as its own project; D-1 rewrite; B-1 removal; five suites; OBS per epic; gap report; closure report | E7 | ≈ 0 · 0 · 8 (specs, helpers, config, seed opt-in) + evidence | — | **no** | ✓ fresh: two-accounts + lifecycle + depth-ii + exit-month + take-on + portal; BE-VERIFY on `main` | 678A–683B **Done** (PR #1924) |
 
 ### Tasks
 
@@ -724,7 +724,7 @@ Written by slice 684A (task 684.7, QA pass) on 2026-12-02. Shorthands: `$X` =
 on fresh stacks. The verdict is qualified: five rows of the per-epic observation are DEFERRED
 (D-684-1 … D-684-4, D-684-6 — not observable in this fixture or after the month was locked, or not
 driven at exit; each was observed by its own slice; 22 rows PASS), the server-side wording of one
-684.5 refusal is DEFERRED (D-684-5), one founder question is open (D-231), and
+684.5 refusal is DEFERRED (D-684-5), the one founder question it raised (D-231) was ruled on 2026-12-02 (keep the same-transaction save), and
 the release gates RG-1 / RG-2 are carried, not cleared. No new HIGH or MEDIUM finding; one carried
 HIGH (F-681B-19, pre-existing, template editor) and six carried MEDIUM stay open. It is not an
 unqualified PASS.** The month script ran twice on its own fresh stack, single-shot: the builder's
@@ -810,7 +810,7 @@ Each SHA was checked with `git log --oneline -1 <sha>` on 2026-12-02.
 | 682B | #1921 | `36986a785` |
 | 683A | #1922 | `318771338` |
 | 683B | #1923 | `86e4a7171` |
-| 684A | #1924 | merge pending |
+| 684A | #1924 | `f4057914c` |
 
 ### C.6 Release gates RG-1, RG-2 — carried, not cleared
 
@@ -875,7 +875,7 @@ Open HIGH / MEDIUM outside that list (re-grepped across `$EV/*/found.md`; no fix
 
 **Founder list (rows still DEFAULT):** D-166, D-184, D-185, D-199, D-202, D-204, D-205, D-241.
 
-**Open founder question — D-231 (carried for the founder's ruling).** CodeRabbit PR #1923 (Major,
+**Founder question D-231 — RULED 2026-12-02: keep as is** (same-transaction save, ADR-408; ruling in this file's header, `a2b70bb72`, which landed while 684A was in review). The question as it was carried: CodeRabbit PR #1923 (Major,
 `FirmMonthlyListService:158-170`): a `RuntimeException` from a proxied repository call inside the
 firm-list hook marks the shared completion transaction rollback-only, so the `catch` does not protect
 the completion. The orchestrator kept the ADR-408 / §20.3.9.3 same-transaction design; the only
@@ -910,6 +910,6 @@ All Status DEFAULT.
 - `$X/race-demo/` — 684.5 (README, logs, screenshots).
 - `$X/gap-report.md`, `$X/found.md` — findings.
 
-**Post-merge bookkeeping** is the orchestrator's: this file's header (still "IN PROGRESS — 8/11
+**Post-merge bookkeeping** (done 2026-12-02 after the `f4057914c` merge) is the orchestrator's: this file's header (still "IN PROGRESS — 8/11
 slices"), Epic 683's and Epic 684's `**Status**:` lines, `TASKS.md` rows 678–684, the verify-frontend
 marker, and the PR body's audit-trail block.

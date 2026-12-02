@@ -1,7 +1,7 @@
 {
-  "commit": "806062475",
-  "command": "cd frontend && rm -rf .next && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, worktree-epic-683B, PR #1923)",
+  "commit": "083a58359",
+  "command": "cd frontend && pnpm install && pnpm run lint && pnpm run typecheck && pnpm exec prettier --check . && pnpm run build && pnpm test (node v20.11.1, worktree-epic-684A, PR #1924)",
   "exit": 0,
-  "ts": "2026-12-02T08:59:00Z",
-  "summary": "PR #1923 (683B): lint 0 errors / 74 warnings, typecheck 0, format:check 0, vitest 591 files / 6410 passed / 2 skipped, build 0 (f41c16cef adds evidence only)"
+  "ts": "2026-12-02T12:18:52Z",
+  "summary": "PR #1924 (684A): lint 0 errors (74 warnings), typecheck/format/build exit 0, vitest 591 files / 6410 passed + 2 skipped — exit 0; frontend unchanged 083a58359..f09d8faa7 (head)"
 }

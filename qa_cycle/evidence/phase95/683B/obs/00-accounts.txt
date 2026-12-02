@@ -1,0 +1,7 @@
+                  id                  |            account_name            | account_type | investment_basis | is_primary | opened_date 
+--------------------------------------+------------------------------------+--------------+------------------+------------+-------------
+ ed66bee8-65cc-428f-9b5d-84c23ec407bd | Mathebula & Partners Trust Account | GENERAL      |                  | t          | 2026-10-01
+ a2e70c23-efbe-4a82-8396-594459b601de | Conveyancing Trust Account         | GENERAL      |                  | f          | 2026-10-01
+ 4149eb65-d823-4237-bbca-9d31f036226c | Surplus Investment Account         | INVESTMENT   | FIRM_DISCRETION  | f          | 2026-10-01
+(3 rows)
+

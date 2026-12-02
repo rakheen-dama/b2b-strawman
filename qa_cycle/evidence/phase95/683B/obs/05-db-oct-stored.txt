@@ -1,0 +1,141 @@
+SET
+                  id                  | period_end | creditor_total | bank_total | investment_account_total | difference |              locked_by               |           locked_at           |          created_at           
+--------------------------------------+------------+----------------+------------+--------------------------+------------+--------------------------------------+-------------------------------+-------------------------------
+ 48f7f1ee-87fa-40f7-8317-064605687f72 | 2026-10-31 |       13000.00 |   11000.00 |                  2000.00 |       0.00 | b75cffee-9bfd-45b7-a60d-c9d97b280399 | 2026-12-02 08:40:08.621801+00 | 2026-12-02 08:40:08.567674+00
+(1 row)
+
+                             accounts                              
+-------------------------------------------------------------------
+ [                                                                +
+     {                                                            +
+         "lockedOn": "2026-12-02",                                +
+         "moneySide": 8000.00,                                    +
+         "accountName": "Mathebula & Partners Trust Account",     +
+         "accountType": "GENERAL",                                +
+         "creditorTotal": 8000.00,                                +
+         "monthlyListId": "d578ffdb-6f92-4301-9c40-b5aaa809938a", +
+         "trustAccountId": "ed66bee8-65cc-428f-9b5d-84c23ec407bd",+
+         "investmentBasis": null,                                 +
+         "accountNumberLast4": "6789"                             +
+     },                                                           +
+     {                                                            +
+         "lockedOn": "2026-12-02",                                +
+         "moneySide": 3000.00,                                    +
+         "accountName": "Conveyancing Trust Account",             +
+         "accountType": "GENERAL",                                +
+         "creditorTotal": 3000.00,                                +
+         "monthlyListId": "551ee77e-6300-401f-8a7c-dedb6048bf41", +
+         "trustAccountId": "a2e70c23-efbe-4a82-8396-594459b601de",+
+         "investmentBasis": null,                                 +
+         "accountNumberLast4": "4321"                             +
+     },                                                           +
+     {                                                            +
+         "lockedOn": "2026-12-02",                                +
+         "moneySide": 2000.00,                                    +
+         "accountName": "Surplus Investment Account",             +
+         "accountType": "INVESTMENT",                             +
+         "creditorTotal": 2000.00,                                +
+         "monthlyListId": "9e331427-e1ff-4865-add1-0c2632f76469", +
+         "trustAccountId": "4149eb65-d823-4237-bbca-9d31f036226c",+
+         "investmentBasis": "FIRM_DISCRETION",                    +
+         "accountNumberLast4": "8888"                             +
+     }                                                            +
+ ]
+(1 row)
+
+                                    lines                                     
+------------------------------------------------------------------------------
+ [                                                                           +
+     {                                                                       +
+         "kind": "CLIENT",                                                   +
+         "name": "Acme Corp",                                                +
+         "total": 13000.00,                                                  +
+         "source": "LOCKED",                                                 +
+         "clientId": "ccb4a698-775a-4d3e-89c5-9e0781a75cc2",                 +
+         "accountCount": 2,                                                  +
+         "receivedDate": null,                                               +
+         "generalBalance": 13000.00,                                         +
+         "trustAccountId": null,                                             +
+         "bankDescription": null,                                            +
+         "investedBalance": 0                                                +
+     },                                                                      +
+     {                                                                       +
+         "kind": "FUND",                                                     +
+         "name": "Legal Practitioners' Fidelity Fund — interest and charges",+
+         "total": 0,                                                         +
+         "source": "LOCKED",                                                 +
+         "clientId": null,                                                   +
+         "accountCount": 1,                                                  +
+         "receivedDate": null,                                               +
+         "generalBalance": 0,                                                +
+         "trustAccountId": "a2e70c23-efbe-4a82-8396-594459b601de",           +
+         "bankDescription": null,                                            +
+         "investedBalance": 0                                                +
+     },                                                                      +
+     {                                                                       +
+         "kind": "FUND",                                                     +
+         "name": "Legal Practitioners' Fidelity Fund — interest and charges",+
+         "total": 0,                                                         +
+         "source": "LOCKED",                                                 +
+         "clientId": null,                                                   +
+         "accountCount": 1,                                                  +
+         "receivedDate": null,                                               +
+         "generalBalance": 0,                                                +
+         "trustAccountId": "ed66bee8-65cc-428f-9b5d-84c23ec407bd",           +
+         "bankDescription": null,                                            +
+         "investedBalance": 0                                                +
+     },                                                                      +
+     {                                                                       +
+         "kind": "FUND",                                                     +
+         "name": "Legal Practitioners' Fidelity Fund — interest and charges",+
+         "total": 0,                                                         +
+         "source": "LOCKED",                                                 +
+         "clientId": null,                                                   +
+         "accountCount": 1,                                                  +
+         "receivedDate": null,                                               +
+         "generalBalance": 0,                                                +
+         "trustAccountId": "4149eb65-d823-4237-bbca-9d31f036226c",           +
+         "bankDescription": null,                                            +
+         "investedBalance": 0                                                +
+     }                                                                       +
+ ]
+(1 row)
+
+            account_name            |                  id                  | period_end | creditor_total | cashbook_balance | adjusted_bank_balance | client_ledger_total | inter_account_balance |           locked_at           
+------------------------------------+--------------------------------------+------------+----------------+------------------+-----------------------+---------------------+-----------------------+-------------------------------
+ Mathebula & Partners Trust Account | d578ffdb-6f92-4301-9c40-b5aaa809938a | 2026-10-31 |        8000.00 |          8000.00 |               8000.00 |            10000.00 |              -2000.00 | 2026-12-02 08:39:11.080288+00
+ Conveyancing Trust Account         | 551ee77e-6300-401f-8a7c-dedb6048bf41 | 2026-10-31 |        3000.00 |          3000.00 |               3000.00 |             3000.00 |                  0.00 | 2026-12-02 08:39:41.747906+00
+ Surplus Investment Account         | 9e331427-e1ff-4865-add1-0c2632f76469 | 2026-10-31 |        2000.00 |          2000.00 |               2000.00 |                0.00 |               2000.00 | 2026-12-02 08:40:08.596015+00
+(3 rows)
+
+           event_type           |       entity_type       |              entity_id               |          occurred_at          |                          jsonb_pretty                           
+--------------------------------+-------------------------+--------------------------------------+-------------------------------+-----------------------------------------------------------------
+ trust_monthly_list.locked      | trust_monthly_list      | d578ffdb-6f92-4301-9c40-b5aaa809938a | 2026-12-02 08:39:11.089332+00 | {                                                              +
+                                |                         |                                      |                               |     "actor_name": "Alice Owner",                               +
+                                |                         |                                      |                               |     "period_end": "2026-10-31",                                +
+                                |                         |                                      |                               |     "creditor_total": "8000.00",                               +
+                                |                         |                                      |                               |     "trust_account_id": "ed66bee8-65cc-428f-9b5d-84c23ec407bd",+
+                                |                         |                                      |                               |     "reconciliation_id": "d3b589af-9c9c-4a37-9322-3b294ead3831"+
+                                |                         |                                      |                               | }
+ trust_monthly_list.locked      | trust_monthly_list      | 551ee77e-6300-401f-8a7c-dedb6048bf41 | 2026-12-02 08:39:41.749967+00 | {                                                              +
+                                |                         |                                      |                               |     "actor_name": "Alice Owner",                               +
+                                |                         |                                      |                               |     "period_end": "2026-10-31",                                +
+                                |                         |                                      |                               |     "creditor_total": "3000.00",                               +
+                                |                         |                                      |                               |     "trust_account_id": "a2e70c23-efbe-4a82-8396-594459b601de",+
+                                |                         |                                      |                               |     "reconciliation_id": "d6848d26-6db1-4091-b7c7-aa57d4fab755"+
+                                |                         |                                      |                               | }
+ trust_monthly_list.locked      | trust_monthly_list      | 9e331427-e1ff-4865-add1-0c2632f76469 | 2026-12-02 08:40:08.598255+00 | {                                                              +
+                                |                         |                                      |                               |     "actor_name": "Alice Owner",                               +
+                                |                         |                                      |                               |     "period_end": "2026-10-31",                                +
+                                |                         |                                      |                               |     "creditor_total": "2000.00",                               +
+                                |                         |                                      |                               |     "trust_account_id": "4149eb65-d823-4237-bbca-9d31f036226c",+
+                                |                         |                                      |                               |     "reconciliation_id": "3328fb67-49b4-4109-b28b-55a365c6ec60"+
+                                |                         |                                      |                               | }
+ trust_firm_monthly_list.locked | trust_firm_monthly_list | 48f7f1ee-87fa-40f7-8317-064605687f72 | 2026-12-02 08:40:08.627099+00 | {                                                              +
+                                |                         |                                      |                               |     "actor_name": "Alice Owner",                               +
+                                |                         |                                      |                               |     "period_end": "2026-10-31",                                +
+                                |                         |                                      |                               |     "account_count": 3,                                        +
+                                |                         |                                      |                               |     "creditor_total": "13000.00"                               +
+                                |                         |                                      |                               | }
+(4 rows)
+

@@ -1,0 +1,8 @@
+[ERROR] Tests run: 8, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 23.91 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationDiscardDraftIntegrationTest
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aCompletedReconciliation_isNotDiscarded:291 Status expected:<400> but was:<404>
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aDraftWithARecordedLine_isDiscarded_keepingTheEntry_andFreeingTheStatement:177->lambda$aDraftWithARecordedLine_isDiscarded_keepingTheEntry_andFreeingTheStatement$0:180->lambda$aDraftWithARecordedLine_isDiscarded_keepingTheEntry_andFreeingTheStatement$1:183->perform:384->lambda$aDraftWithARecordedLine_isDiscarded_keepingTheEntry_andFreeingTheStatement$2:183 Status expected:<204> but was:<404>
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aDraft_isDiscarded_andTheAccountThenCloses:126 Status expected:<204> but was:<404>
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aMemberWithoutManageTrust_cannotDiscard:315 Status expected:<403> but was:<404>
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aStatementStillUsedByAnotherReconciliation_keepsItsMatches:357 Status expected:<204> but was:<404>
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.afterADiscard_theSameStatementAutoMatchesTheKeptEntry_andCompletes:226 Status expected:<204> but was:<404>
+[ERROR] Tests run: 8, Failures: 6, Errors: 0, Skipped: 0

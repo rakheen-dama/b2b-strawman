@@ -1,0 +1,5 @@
+# legal-depth-ii — fresh stack D, head 071a0e390dbfb05d9187a38258bdf09043b93175, window 2026-12-02T11:50:03Z → 2026-12-02T11:51:54Z, exit 0
+# cmd: cd frontend && E2E_AUTH_MODE=mock PLAYWRIGHT_BASE_URL=http://localhost:3001 pnpm test:e2e:legal-depth-ii --reporter=line
+52:  4 skipped
+  4 skipped
+  40 passed (1.8m)

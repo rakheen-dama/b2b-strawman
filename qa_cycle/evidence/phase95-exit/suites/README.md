@@ -34,10 +34,32 @@ expectation, fixed before the next stack — `../found.md` N-1…N-5)
 | 8 | two-accounts | 12 / 1 / 0 | member's Fees group has no sub-tab menu | `runs/ta-attempt8.txt` |
 | 1 | take-on | 14 passed, 1 failed (15), 2 not run — every step-15 figure passed; Mailpit +2 | the two client postings email the client (D-238) | `runs/take-on-attempt1.txt` |
 
-## Not run here (the QA agent's scope, 684.6)
+## QA agent's runs (684.6) — each on its own fresh stack
 
-legal-lifecycle, legal-depth-ii, portal e2e, navigation. Shared files they load that this PR
-touches: `frontend/e2e/helpers/trust-balanced-month.ts` (`FirmUser` gains `"carol"`, type only),
-`frontend/e2e/helpers/seed.ts` (a comment and the new `TWO_ACCOUNTS` constant),
-`frontend/e2e/helpers/legal-lifecycle.ts` (one comment), `frontend/e2e/playwright.legal-lifecycle.config.ts`
-(a new project; `chromium` gains one `testIgnore` entry). No behaviour of a helper changed.
+`e2e-down.sh && e2e-up.sh` from this worktree before each (volumes removed, seed re-run; containers
+in `runs/*-stack-containers.txt`), one stack at a time, `/tmp/kazi-heavy.lock` held from 11:31 to
+11:55 UTC and released after the last `e2e-down.sh`; no Maven ran. Stacks L used head `0637bc8d0`;
+D, P and N used `071a0e390`, which adds evidence files only (`git diff 0637bc8d0..071a0e390 --stat`
+touches `qa_cycle/` alone), so every run exercised the PR's code. Node v20.11.1; no `--` before flags;
+env vars scoped per command (no `PLAYWRIGHT_BASE_URL` in the portal run); the tree restored after
+each run (`git status` clean apart from evidence).
+
+| Stack | Suite (command) | Baseline (678.1 / latest floor) | Result | Window (UTC) | Tail | Full log |
+|---|---|---|---|---|---|---|
+| O | two-accounts (`pnpm test:e2e:two-accounts`), re-run before the OBS | — (new) | **13 passed** (53.1 s) | 11:33 → 11:34 | `../run-of-record/two-accounts-run.txt` | same |
+| L | legal-lifecycle (`pnpm test:e2e:legal-lifecycle`) | 105 / 105 | **105 passed** (2.9 min) | 11:46:07 → 11:49:03 | `legal-lifecycle.txt` | `runs/legal-lifecycle.txt` |
+| D | legal-depth-ii (`pnpm test:e2e:legal-depth-ii`) | 40 + 4 skipped / 40 + 4 | **40 passed, 4 skipped** (1.8 min) — the known `test.fixme` (`day-30-45-soa-writeoff.spec.ts`, SoA download on the e2e stack) + 3 opt-in `null-prefetch-probe.spec.ts` | 11:50:03 → 11:51:54 | `legal-depth-ii.txt` | `runs/legal-depth-ii.txt` |
+| P | portal e2e (`cd portal && pnpm test:e2e:portal`; production portal on :3002 built with `NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081`) | 34 / 34 | **34 passed** (14.3 s) | 11:53:13 → 11:53:29 | `portal-e2e.txt` | `runs/portal-e2e.txt` |
+| N | navigation (D-151; `pnpm test:e2e:navigation`) | — / 17 | **17 passed** (6.8 s) | 11:54:50 → 11:54:58 | `navigation.txt` | `runs/navigation.txt` |
+| — | HB-1 `no-primary-fallback` (`pnpm exec vitest run __tests__/no-primary-fallback.test.ts` + grep) | allow-list empty since 681A | **allow-list `[]`** (`no-primary-fallback.test.ts:38`), **28 passed** | 11:49 | `no-primary-fallback.txt` | same |
+
+Every count equals its baseline: lifecycle 105 = 105, depth-ii 40 + 4 = 40 + 4, portal 34 = 34,
+navigation 17 = 17 (the default seed is still single-account, so these suites prove a one-account
+firm sees no change — 684.1's assertion). With the builder's exit-month 16 = 16 and take-on 17 = 17
+above, every suite of 684.6 is at its floor; two-accounts (13) is new.
+
+**BE-VERIFY (exit regression) was run by the orchestrator on `main` @ `79ec8cb8b`**, not on this
+branch and not by the QA agent: `cd backend && ./mvnw clean -q && bash scripts/verify.sh -q` → exit
+0, 990 report files, **8 720 `<testcase>` / 0 failures / 0 errors / 55 skipped**, finished
+2026-12-02 12:25 SAST — equal to the 683B floor (8 720 / 0 / 0 / 55 @ `f41c16cef`). This PR touches
+nothing under `backend/`, so the run on `main` is the backend state this PR ships with.

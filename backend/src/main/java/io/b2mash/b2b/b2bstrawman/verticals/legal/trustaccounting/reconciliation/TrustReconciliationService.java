@@ -48,6 +48,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -1303,6 +1304,128 @@ public class TrustReconciliationService {
               .build());
     }
     return toReconciliationResponse(draft, null);
+  }
+
+  // --- Discard a draft (Phase 95 FU-95-1 / F-678A-1, D-97 / F-679B-13) ---
+
+  /**
+   * Discards a DRAFT reconciliation: the row is deleted and the matches and line links on its
+   * statement are released (every AUTO_ / MANUALLY_MATCHED and RECORDED line goes back to {@code
+   * UNMATCHED}, its rows unlinked). It never reverses or deletes money: a row recorded from a
+   * statement line stays posted with its effects (only its link is cleared, by {@code
+   * linkBankLine}); EXCLUDED lines keep their exclusion. The statement is then no longer in use, so
+   * its own discard and replace rules apply. A COMPLETED reconciliation is a record and is refused
+   * (400). A statement another reconciliation also uses keeps its matches — they are that
+   * reconciliation's work too; only the draft goes.
+   *
+   * <p>Lock order as a statement's retirement ({@link #prepareRetirement}): the reconciliation row
+   * (its first read), every line of the statement ({@link
+   * BankStatementLineRepository#findByStatementIdForUpdate}), the released rows one at a time in
+   * trust transaction id order (each re-read under its lock and unlinked only while it is still
+   * linked to a released line), then the statement, whose {@code matched_count} falls by the lines
+   * released. A reconciliation that a concurrent create pointed at the statement meanwhile refuses
+   * the discard (409), rolling the release back. Audited as {@code trust_reconciliation.discarded}.
+   */
+  @Transactional
+  public void discardReconciliation(UUID reconciliationId) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    // 1. The reconciliation, locked: its first read (every writer's first lock, D-13)
+    var draft =
+        trustReconciliationRepository
+            .findByIdForUpdate(reconciliationId)
+            .orElseThrow(
+                () -> new ResourceNotFoundException("TrustReconciliation", reconciliationId));
+    if (draft.getStatus() != ReconciliationStatus.DRAFT) {
+      throw new InvalidStateException(
+          "Cannot discard reconciliation",
+          "The reconciliation to "
+              + draft.getPeriodEnd().format(PERIOD_END_FORMAT)
+              + " is complete. A completed reconciliation is kept as a record and cannot be"
+              + " discarded.");
+    }
+
+    UUID statementId = draft.getBankStatementId();
+    var releasedLineIds = new HashSet<UUID>();
+    var recordedLineIds = new HashSet<UUID>();
+    // The rows recorded from a released line: they stay posted (audited by id)
+    var keptTransactionIds = new ArrayList<String>();
+    if (statementId != null
+        && trustReconciliationRepository.findIdsByBankStatementId(statementId).stream()
+            .allMatch(reconciliationId::equals)) {
+      // 2. Every line of the statement, locked; matched and recorded lines are released
+      for (var line : bankStatementLineRepository.findByStatementIdForUpdate(statementId)) {
+        var matchStatus = line.getMatchStatus();
+        if (!"AUTO_MATCHED".equals(matchStatus)
+            && !"MANUALLY_MATCHED".equals(matchStatus)
+            && !"RECORDED".equals(matchStatus)) {
+          continue;
+        }
+        line.setMatchStatus("UNMATCHED");
+        line.setClassification(null);
+        line.setTrustTransactionId(null);
+        line.setMatchConfidence(null);
+        bankStatementLineRepository.save(line);
+        releasedLineIds.add(line.getId());
+        if ("RECORDED".equals(matchStatus)) {
+          recordedLineIds.add(line.getId());
+        }
+      }
+
+      // 3. Their rows, in id order (auto-match's row order), each re-read under its lock
+      if (!releasedLineIds.isEmpty()) {
+        var rows =
+            trustTransactionRepository.findByBankStatementLineIdIn(releasedLineIds).stream()
+                .sorted(Comparator.comparing(TrustTransaction::getId))
+                .toList();
+        for (var row : rows) {
+          entityManager.refresh(row, LockModeType.PESSIMISTIC_WRITE);
+          var lineId = row.getBankStatementLineId();
+          if (lineId == null || !releasedLineIds.contains(lineId)) {
+            continue; // unlinked meanwhile
+          }
+          if (recordedLineIds.contains(lineId)) {
+            keptTransactionIds.add(row.getId().toString());
+          }
+          postingService.linkBankLine(row, null);
+        }
+      }
+
+      // 4. The statement last, locked (its first read); then the reconciliations on it again
+      var statement =
+          bankStatementRepository
+              .findByIdForUpdate(statementId)
+              .orElseThrow(() -> new ResourceNotFoundException("BankStatement", statementId));
+      if (!trustReconciliationRepository.findIdsByBankStatementId(statementId).stream()
+          .allMatch(reconciliationId::equals)) {
+        throw new ResourceConflictException(
+            "Reconciliation started at the same time",
+            "Another member started a reconciliation with this statement at the same time. Reload"
+                + " and try again.");
+      }
+      for (int i = 0; i < releasedLineIds.size(); i++) {
+        statement.decrementMatched();
+      }
+      bankStatementRepository.save(statement);
+    }
+
+    trustReconciliationRepository.delete(draft);
+
+    var details = new LinkedHashMap<String, Object>();
+    details.put("trust_account_id", draft.getTrustAccountId().toString());
+    details.put("period_end", draft.getPeriodEnd().toString());
+    if (statementId != null) {
+      details.put("bank_statement_id", statementId.toString());
+    }
+    details.put("released_line_count", releasedLineIds.size());
+    details.put("kept_transaction_ids", keptTransactionIds);
+    auditService.log(
+        AuditEventBuilder.builder()
+            .eventType("trust_reconciliation.discarded")
+            .entityType("trust_reconciliation")
+            .entityId(reconciliationId)
+            .details(details)
+            .build());
   }
 
   /** 409: the account is already reconciled to {@code periodEnd} (§16.3.12). */

@@ -168,6 +168,18 @@ public class TrustReconciliationController {
             reconciliationId, request.expectedBankStatementId()));
   }
 
+  /**
+   * FU-95-1 / D-97: discards a DRAFT reconciliation and releases the matches on its statement;
+   * nothing is reversed. A completed reconciliation is refused (400).
+   */
+  @PostMapping("/api/trust-reconciliations/{reconciliationId}/discard")
+  @IdempotentTrustWrite
+  @RequiresCapability("MANAGE_TRUST")
+  public ResponseEntity<Void> discardReconciliation(@PathVariable UUID reconciliationId) {
+    trustReconciliationService.discardReconciliation(reconciliationId);
+    return ResponseEntity.noContent().build();
+  }
+
   // --- Request Records ---
 
   record ManualMatchRequest(@NotNull UUID transactionId) {}

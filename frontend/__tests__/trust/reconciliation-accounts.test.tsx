@@ -19,6 +19,7 @@ const actions = vi.hoisted(() => ({
   createReconciliation: vi.fn(),
   calculateReconciliation: vi.fn(),
   completeReconciliation: vi.fn(),
+  discardReconciliation: vi.fn(),
 }));
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/reconciliation/actions", () => ({
   ...actions,
@@ -63,6 +64,7 @@ vi.mock("@/lib/auth/expiry-server", () => ({
 
 const nav = vi.hoisted(() => ({
   push: vi.fn(),
+  refresh: vi.fn(),
   replace: vi.fn(),
   pathname: "",
   params: new URLSearchParams(),
@@ -71,7 +73,12 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
-  useRouter: () => ({ push: nav.push, refresh: vi.fn(), replace: nav.replace, prefetch: vi.fn() }),
+  useRouter: () => ({
+    push: nav.push,
+    refresh: nav.refresh,
+    replace: nav.replace,
+    prefetch: vi.fn(),
+  }),
   usePathname: () => nav.pathname,
   useSearchParams: () => nav.params,
 }));
@@ -677,6 +684,194 @@ describe("New Reconciliation — the account in view (679B)", () => {
     expect(clientProps.wizard[0]).toMatchObject({
       account: { id: "acc-i" },
       accountSection: "S86_4",
+    });
+  });
+});
+
+describe("New Reconciliation — a draft to continue or discard (D-97, FU-95-1)", () => {
+  // A draft with a matched line and a line recorded from the statement (OBS F-4)
+  const draft = recon({
+    id: "draft-1",
+    trustAccountId: "acc-b",
+    periodEnd: "2026-10-31",
+    bankStatementId: "stmt-d",
+    status: "DRAFT",
+    isBalanced: false,
+    completedAt: null,
+    completedBy: null,
+    monthlyListId: null,
+  });
+  const draftStatement = statement("stmt-d", {
+    trustAccountId: "acc-b",
+    fileName: "october-b.csv",
+    lineCount: 3,
+    matchedCount: 2,
+    lines: [
+      line({ id: "line-m", matchStatus: "AUTO_MATCHED", trustTransactionId: "tx-1" }),
+      line({
+        id: "line-r",
+        matchStatus: "RECORDED",
+        classification: "FUND_INTEREST",
+        classificationLabel: "Interest earned",
+        trustTransactionId: "tx-2",
+        createdTransactionIds: ["tx-2"],
+      }),
+      line({ id: "line-u" }),
+    ],
+  });
+
+  beforeEach(() => {
+    actions.fetchReconciliations.mockImplementation(async (id: string) => ({
+      content:
+        id === "acc-b"
+          ? [draft, recon({ id: "done-b", trustAccountId: "acc-b", periodEnd: "2026-09-30" })]
+          : [],
+      totalElements: id === "acc-b" ? 2 : 0,
+      totalPages: 1,
+      pageSize: 1000,
+      pageNumber: 0,
+    }));
+    actions.fetchBankStatement.mockImplementation(async (id: string) =>
+      id === "stmt-d" ? draftStatement : statement(id)
+    );
+    actions.calculateReconciliation.mockResolvedValue({ success: true, data: draft });
+    actions.discardReconciliation.mockResolvedValue({ success: true });
+  });
+
+  it("an account with no draft opens on step 1 as before", async () => {
+    await renderNew({ account: "acc-a" });
+    expect(screen.queryByTestId("draft-resume")).not.toBeInTheDocument();
+    expect(screen.getByTestId("step-select")).toBeInTheDocument();
+  });
+
+  it("opens on the draft: its period end, statement and what was matched so far; no step 1", async () => {
+    await renderNew({ account: "acc-b" });
+    const card = screen.getByTestId("draft-resume");
+    expect(within(card).getByText("Reconciliation in progress")).toBeInTheDocument();
+    expect(screen.getByTestId("draft-period-end")).toHaveTextContent(/^31 Oct 2026$/);
+    expect(screen.getByTestId("draft-statement")).toHaveTextContent(
+      /^october-b\.csv \(01 Oct 2026 – 31 Oct 2026\)$/
+    );
+    expect(screen.getByTestId("draft-lines")).toHaveTextContent(
+      "1 matched · 1 recorded from the statement · 0 excluded · 1 unmatched"
+    );
+    expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+    expect(actions.fetchBankStatement).toHaveBeenCalledWith("stmt-d");
+  });
+
+  it("Continue takes it up at the matching step — no new draft, no upload — with Unmatch on the recorded line", async () => {
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("resume-draft-btn"));
+    expect(await screen.findByTestId("reconciliation-split-pane")).toBeInTheDocument();
+
+    expect(actions.createReconciliation).not.toHaveBeenCalled();
+    expect(actions.uploadBankStatement).not.toHaveBeenCalled();
+    expect(actions.calculateReconciliation.mock.calls[0].slice(0, 2)).toEqual([
+      "draft-1",
+      "stmt-d",
+    ]);
+    expect(screen.getByTestId("recorded-badge-line-r")).toBeInTheDocument();
+    expect(screen.getByTestId("unmatch-btn-line-r")).toBeEnabled();
+    expect(screen.getByTestId("unmatch-btn-line-m")).toBeEnabled();
+    expect(screen.getByTestId("discard-draft-btn")).toBeInTheDocument();
+  });
+
+  it("a continued draft keeps its period end: step 1 is read-only and says how to change it", async () => {
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("resume-draft-btn"));
+    await screen.findByTestId("reconciliation-split-pane");
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByTestId("auto-match-back-btn"));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+
+    expect(screen.getByTestId("period-end-input")).toBeDisabled();
+    expect(screen.getByTestId("period-end-input")).toHaveValue("2026-10-31");
+    expect(screen.getByTestId("period-end-draft")).toHaveTextContent(
+      "The draft is to this period end. To reconcile another period end, discard the draft first."
+    );
+  });
+
+  it("Discard asks first, discards the draft, and starts again from an empty step 1", async () => {
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("discard-draft-btn"));
+    const dialog = await screen.findByTestId("discard-draft-dialog");
+    expect(dialog).toHaveTextContent(
+      "The draft to 31 Oct 2026 is deleted and its matches are released, so the statement lines are unmatched again. Nothing is reversed: entries already recorded from the statement stay in the books."
+    );
+    expect(actions.discardReconciliation).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByTestId("discard-draft-confirm"));
+    await waitFor(() => expect(screen.getByTestId("step-select")).toBeInTheDocument());
+    expect(actions.discardReconciliation.mock.calls[0][0]).toBe("draft-1");
+    expect(screen.queryByTestId("draft-resume")).not.toBeInTheDocument();
+    expect(screen.getByTestId("period-end-input")).toHaveValue("");
+    expect(screen.getByTestId("period-end-input")).toBeEnabled();
+    expect(nav.refresh).toHaveBeenCalled();
+  });
+
+  it("a refused discard keeps the draft and shows the reason in the dialog", async () => {
+    actions.discardReconciliation.mockResolvedValue({
+      success: false,
+      error: "The reconciliation to 31 October 2026 is complete.",
+    });
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("discard-draft-btn"));
+    fireEvent.click(await screen.findByTestId("discard-draft-confirm"));
+    expect(await screen.findByTestId("discard-draft-error")).toHaveTextContent(
+      "The reconciliation to 31 October 2026 is complete."
+    );
+    expect(screen.getByTestId("draft-resume")).toBeInTheDocument();
+  });
+
+  it("without MANAGE_TRUST the draft is shown, with no Continue and no Discard", async () => {
+    vi.mocked(fetchMyCapabilities).mockResolvedValueOnce({
+      capabilities: ["VIEW_TRUST"],
+      isAdmin: false,
+      isOwner: false,
+    } as Awaited<ReturnType<typeof fetchMyCapabilities>>);
+    await renderNew({ account: "acc-b" });
+    expect(screen.getByTestId("draft-resume")).toBeInTheDocument();
+    expect(screen.queryByTestId("resume-draft-btn")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("discard-draft-btn")).not.toBeInTheDocument();
+    expect(screen.getByTestId("draft-no-manage")).toHaveTextContent(
+      "Only a member who manages trust accounts can continue or discard it."
+    );
+  });
+
+  it("a draft whose statement cannot be read continues at the upload, its period end kept", async () => {
+    actions.fetchBankStatement.mockRejectedValue(new Error("boom"));
+    await renderNew({ account: "acc-b" });
+    expect(screen.getByTestId("draft-statement")).toHaveTextContent("No statement");
+    fireEvent.click(screen.getByTestId("resume-draft-btn"));
+    expect(await screen.findByTestId("file-input")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByTestId("period-end-input")).toHaveValue("2026-10-31");
+  });
+
+  it("the reconciliations cannot be read: an error card, never a fresh wizard over a draft", async () => {
+    actions.fetchReconciliations.mockRejectedValue(new Error("boom"));
+    await renderNew({ account: "acc-b" });
+    expect(
+      screen.getByText("Failed to load reconciliations. Please try again.")
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("draft-resume")).not.toBeInTheDocument();
+  });
+
+  it("an expired session while reading the draft goes to the re-login flow", async () => {
+    actions.fetchReconciliations.mockRejectedValue(new Error("401"));
+    mockRethrow.mockRejectedValue(new Error("NEXT_REDIRECT relogin"));
+    await expect(renderNew({ account: "acc-b" })).rejects.toThrow("NEXT_REDIRECT relogin");
+  });
+
+  it("hands the wizard the draft as plain data", async () => {
+    await renderNew({ account: "acc-b" });
+    const props = clientProps.wizard[0];
+    expect(unserializableProps(props, new Set())).toEqual([]);
+    expect(props).toMatchObject({
+      draft: { id: "draft-1" },
+      draftStatement: { id: "stmt-d" },
+      canManageTrust: true,
     });
   });
 });

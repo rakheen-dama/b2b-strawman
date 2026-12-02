@@ -438,6 +438,33 @@ export async function createReconciliation(
   }
 }
 
+/**
+ * FU-95-1 / D-97: discards a DRAFT reconciliation (MANAGE_TRUST). The draft is deleted and the
+ * matches on its statement are released; nothing is reversed — an entry recorded from a statement
+ * line stays in the books, its line unmatched again. A completed reconciliation is refused; the
+ * error is the server's ProblemDetail detail.
+ */
+export async function discardReconciliation(
+  reconciliationId: string,
+  idempotencyKey: string
+): Promise<ActionResult> {
+  try {
+    await api.post(
+      `/api/trust-reconciliations/${reconciliationId}/discard`,
+      undefined,
+      idempotent(idempotencyKey)
+    );
+    revalidatePath("/", "layout");
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      ...unknownOutcome(error),
+      error: error instanceof Error ? error.message : "Failed to discard the draft reconciliation",
+    };
+  }
+}
+
 // 652C: calculate and complete send the statement the wizard reviewed. A draft re-pointed to
 // another statement since (a continuation in another tab) is refused 409 "This reconciliation now
 // uses a different statement" — nothing is calculated or completed.

@@ -9,6 +9,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2ma
 import { Input } from "@b2mash/ui/input";
 import { AccountNotice } from "@/components/trust/AccountNotice";
 import { BankStatementUpload } from "@/components/trust/BankStatementUpload";
+import { DiscardDraftReconciliationDialog } from "@/components/trust/DiscardDraftReconciliationDialog";
 import { ReconciliationSplitPane } from "@/components/trust/ReconciliationSplitPane";
 import { TrustPageHeader } from "@/components/trust/TrustPageHeader";
 import {
@@ -202,6 +203,27 @@ interface ReconciliationWizardProps {
   account: TrustAccountOption;
   /** The account's section: which statement-line classifications and investments it has. */
   accountSection?: TrustAccountSection;
+  /**
+   * D-97: the account's draft reconciliation when the page opened (null: none). The wizard opens on
+   * it — continue it or discard it — and never starts another period over it.
+   */
+  draft?: TrustReconciliationResponse | null;
+  /** The draft's statement with its lines (null: none, or it could not be read). */
+  draftStatement?: BankStatementResponse | null;
+  /** MANAGE_TRUST (or admin/owner): the draft can be continued and discarded. */
+  canManageTrust?: boolean;
+}
+
+/** "3 matched · 1 recorded from the statement · 0 excluded · 2 unmatched" (D-97 resume card). */
+function lineSummary(lines: BankStatementLineResponse[]): string {
+  const count = (statuses: string[]) =>
+    lines.filter((l) => statuses.includes(l.matchStatus)).length;
+  return [
+    `${count(["AUTO_MATCHED", "MANUALLY_MATCHED"])} matched`,
+    `${count(["RECORDED"])} recorded from the statement`,
+    `${count(["EXCLUDED"])} excluded`,
+    `${count(["UNMATCHED"])} unmatched`,
+  ].join(" · ");
 }
 
 export function ReconciliationWizard({
@@ -209,6 +231,9 @@ export function ReconciliationWizard({
   resolved,
   account,
   accountSection,
+  draft = null,
+  draftStatement = null,
+  canManageTrust = false,
 }: ReconciliationWizardProps) {
   // 648B F-11: every trust write below carries an Idempotency-Key, one per submit intent — except
   // calculate, which posts nothing (it only recomputes and stores the figures) and is re-run after
@@ -243,6 +268,13 @@ export function ReconciliationWizard({
   // Step 5: Complete
   const [isCompleting, setIsCompleting] = useState(false);
   const [error, setError] = useState<WizardError | null>(null);
+
+  // D-97: the draft offered on opening (until it is continued or discarded), and whether this
+  // wizard continues a draft — its period end is then fixed: another period end means discarding
+  // the draft first, never a second draft started over it.
+  const [pendingDraft, setPendingDraft] = useState<TrustReconciliationResponse | null>(draft);
+  const [resumed, setResumed] = useState(false);
+  const [resuming, setResuming] = useState(false);
 
   // ── Reset helpers ──────────────────────────────────────────────
   // Clear downstream state when an earlier wizard step changes so that
@@ -362,59 +394,110 @@ export function ReconciliationWizard({
     }
   }, [statement, idempotency]);
 
-  // Load unmatched transactions + create reconciliation for review step
-  const handleStartReview = useCallback(async () => {
-    if (!statement) return;
-    setError(null);
-    setStartingReview(true);
+  // Load unmatched transactions + create reconciliation for review step. `existing` is the
+  // reconciliation already in hand (this wizard's, or the draft it continues — D-97).
+  const openReview = useCallback(
+    async (
+      stmt: BankStatementResponse,
+      existing: TrustReconciliationResponse | null,
+      period: string
+    ) => {
+      setError(null);
+      setStartingReview(true);
+      const generation = wizardGeneration.current;
 
-    try {
-      setUnmatchedTransactions(await fetchUnmatchedTransactions(account.id));
+      try {
+        const unmatched = await fetchUnmatchedTransactions(account.id);
+        if (generation !== wizardGeneration.current) return;
+        setUnmatchedTransactions(unmatched);
 
-      // Create reconciliation if not already created
-      let recon = reconciliation;
-      if (!recon) {
-        const create = { periodEnd, bankStatementId: statement.id };
-        const reconResult = await idempotency.run(
-          ["createReconciliation", account.id, create],
-          (idempotencyKey) => createReconciliation(account.id, create, idempotencyKey)
-        );
-        if (reconResult.success && reconResult.data) {
-          recon = reconResult.data;
-          setReconciliation(recon);
+        // Create reconciliation if not already created
+        let recon = existing;
+        if (!recon) {
+          const create = { periodEnd: period, bankStatementId: stmt.id };
+          const reconResult = await idempotency.run(
+            ["createReconciliation", account.id, create],
+            (idempotencyKey) => createReconciliation(account.id, create, idempotencyKey)
+          );
+          if (generation !== wizardGeneration.current) return;
+          if (reconResult.success && reconResult.data) {
+            recon = reconResult.data;
+            setReconciliation(recon);
+          } else {
+            const message = reconResult.error ?? "Failed to create reconciliation";
+            setError(reconResult.errorTitle ? { title: reconResult.errorTitle, message } : message);
+            return;
+          }
+        }
+
+        // A new reconciliation starts with every balance at zero; calculate it so the
+        // review step opens on real balances (and Complete is enabled if auto-match
+        // already resolved every line). On failure stay here; a retry recalculates.
+        // Every calculate and complete names the statement this wizard reviewed (652C): a draft
+        // re-pointed since by a continuation in another tab is refused (409), never calculated.
+        const calcResult = await calculateReconciliation(recon.id, stmt.id, freshIdempotencyKey());
+        if (generation !== wizardGeneration.current) return;
+        if (calcResult.success && calcResult.data) {
+          setReconciliation(calcResult.data);
+          setFiguresStale(false);
         } else {
-          const message = reconResult.error ?? "Failed to create reconciliation";
-          setError(reconResult.errorTitle ? { title: reconResult.errorTitle, message } : message);
+          const message = calcResult.error ?? "Failed to calculate reconciliation";
+          setError(calcResult.errorTitle ? { title: calcResult.errorTitle, message } : message);
           return;
         }
-      }
 
-      // A new reconciliation starts with every balance at zero; calculate it so the
-      // review step opens on real balances (and Complete is enabled if auto-match
-      // already resolved every line). On failure stay here; a retry recalculates.
-      // Every calculate and complete names the statement this wizard reviewed (652C): a draft
-      // re-pointed since by a continuation in another tab is refused (409), never calculated.
-      const calcResult = await calculateReconciliation(
-        recon.id,
-        statement.id,
-        freshIdempotencyKey()
-      );
-      if (calcResult.success && calcResult.data) {
-        setReconciliation(calcResult.data);
-        setFiguresStale(false);
-      } else {
-        const message = calcResult.error ?? "Failed to calculate reconciliation";
-        setError(calcResult.errorTitle ? { title: calcResult.errorTitle, message } : message);
-        return;
+        setCurrentStep(4);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load review data");
+      } finally {
+        setStartingReview(false);
       }
+    },
+    [account.id, idempotency]
+  );
 
-      setCurrentStep(4);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load review data");
-    } finally {
-      setStartingReview(false);
+  const handleStartReview = useCallback(async () => {
+    if (!statement) return;
+    await openReview(statement, reconciliation, periodEnd);
+  }, [openReview, statement, reconciliation, periodEnd]);
+
+  // D-97: continue the draft the page found — its period end, statement and matches so far — at
+  // the matching step (where a recorded line can be unmatched). A draft without a readable
+  // statement continues at the upload; the statement uploaded there continues the same draft.
+  const handleResume = useCallback(async () => {
+    if (!pendingDraft) return;
+    const resumedDraft = pendingDraft;
+    setPendingDraft(null);
+    setResumed(true);
+    setPeriodEnd(resumedDraft.periodEnd);
+    setPeriodEndError(null);
+    if (!draftStatement || draftStatement.id !== resumedDraft.bankStatementId) {
+      setCurrentStep(2);
+      return;
     }
-  }, [account.id, statement, periodEnd, reconciliation, idempotency]);
+    setStatement(draftStatement);
+    setLines(draftStatement.lines);
+    setReconciliation(resumedDraft);
+    // Step 3 underneath, so a refused recalculation leaves the user on a step with a way on
+    setCurrentStep(3);
+    setResuming(true);
+    try {
+      await openReview(draftStatement, resumedDraft, resumedDraft.periodEnd);
+    } finally {
+      setResuming(false);
+    }
+  }, [pendingDraft, draftStatement, openReview]);
+
+  // FU-95-1: the draft is discarded on the server — start again from an empty step 1
+  const handleDraftDiscarded = useCallback(() => {
+    resetFromStep2();
+    setPendingDraft(null);
+    setResumed(false);
+    setPeriodEnd("");
+    setPeriodEndError(null);
+    setCurrentStep(1);
+    router.refresh();
+  }, [resetFromStep2, router]);
 
   // Handle manual match
   const handleMatch = useCallback(
@@ -759,8 +842,70 @@ export function ReconciliationWizard({
         </div>
       )}
 
+      {/* D-97: a draft of this account — continue it or discard it; nothing new starts over it */}
+      {currentStep === 1 && pendingDraft && (
+        <Card data-testid="draft-resume">
+          <CardHeader>
+            <CardTitle>Reconciliation in progress</CardTitle>
+            <CardDescription>
+              This account has a draft reconciliation that was not completed. Continue it, or
+              discard it to start again.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+              <dt className="text-slate-500 dark:text-slate-400">Period end</dt>
+              <dd className="text-slate-950 dark:text-slate-50" data-testid="draft-period-end">
+                {formatLocalDate(pendingDraft.periodEnd)}
+              </dd>
+              <dt className="text-slate-500 dark:text-slate-400">Bank statement</dt>
+              <dd
+                className="[overflow-wrap:anywhere] text-slate-950 dark:text-slate-50"
+                data-testid="draft-statement"
+              >
+                {draftStatement && draftStatement.id === pendingDraft.bankStatementId
+                  ? `${draftStatement.fileName} (${formatLocalDate(draftStatement.periodStart)} – ${formatLocalDate(draftStatement.periodEnd)})`
+                  : "No statement"}
+              </dd>
+              {draftStatement && draftStatement.id === pendingDraft.bankStatementId && (
+                <>
+                  <dt className="text-slate-500 dark:text-slate-400">Lines</dt>
+                  <dd className="text-slate-950 dark:text-slate-50" data-testid="draft-lines">
+                    {lineSummary(draftStatement.lines)}
+                  </dd>
+                </>
+              )}
+            </dl>
+            {canManageTrust ? (
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
+                <DiscardDraftReconciliationDialog
+                  reconciliationId={pendingDraft.id}
+                  periodEnd={pendingDraft.periodEnd}
+                  onDiscarded={handleDraftDiscarded}
+                />
+                <Button
+                  type="button"
+                  onClick={handleResume}
+                  disabled={resuming}
+                  data-testid="resume-draft-btn"
+                >
+                  Continue reconciliation
+                </Button>
+              </div>
+            ) : (
+              <p
+                className="text-sm text-slate-600 dark:text-slate-400"
+                data-testid="draft-no-manage"
+              >
+                Only a member who manages trust accounts can continue or discard it.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Step 1: Select Account + Period */}
-      {currentStep === 1 && (
+      {currentStep === 1 && !pendingDraft && (
         <Card data-testid="step-select">
           <CardHeader>
             <CardTitle>Select Trust Account & Period</CardTitle>
@@ -788,11 +933,25 @@ export function ReconciliationWizard({
                   resetFromStep2();
                 }}
                 max={todayInSA()}
+                // D-97: a continued draft keeps its period end
+                disabled={resumed}
                 aria-invalid={periodEndError ? true : undefined}
-                aria-describedby={periodEndError ? "period-end-error" : undefined}
+                aria-describedby={
+                  periodEndError ? "period-end-error" : resumed ? "period-end-draft" : undefined
+                }
                 className="w-48"
                 data-testid="period-end-input"
               />
+              {resumed && (
+                <p
+                  id="period-end-draft"
+                  className="text-sm text-slate-600 dark:text-slate-400"
+                  data-testid="period-end-draft"
+                >
+                  The draft is to this period end. To reconcile another period end, discard the
+                  draft first.
+                </p>
+              )}
               {periodEndError && (
                 <p
                   id="period-end-error"
@@ -916,7 +1075,8 @@ export function ReconciliationWizard({
               <Button
                 type="button"
                 onClick={handleStartReview}
-                disabled={!autoMatchResult || startingReview}
+                // A continued draft (D-97) has its matches already: auto-match is optional
+                disabled={(!autoMatchResult && !resumed) || startingReview}
                 data-testid="step-next-btn"
               >
                 Review Matches
@@ -962,10 +1122,19 @@ export function ReconciliationWizard({
             accountSection={accountSection}
             investments={investments}
           />
-          <div className="flex justify-start">
+          <div className="flex flex-wrap justify-between gap-2">
             <Button type="button" variant="outline" onClick={() => setCurrentStep(3)}>
               Back
             </Button>
+            {/* FU-95-1: the draft can be discarded here too (never once completing has begun) */}
+            {canManageTrust && reconciliation?.status === "DRAFT" && !isCompleting && (
+              <DiscardDraftReconciliationDialog
+                reconciliationId={reconciliation.id}
+                periodEnd={reconciliation.periodEnd}
+                onDiscarded={handleDraftDiscarded}
+                triggerVariant="ghost"
+              />
+            )}
           </div>
         </div>
       )}

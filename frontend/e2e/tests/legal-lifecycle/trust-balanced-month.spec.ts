@@ -7,8 +7,10 @@
  * edit, never a skip.
  *
  * Rulings applied (tasks/phase92-decisions.md, 652E D-1 … D-12):
- *  - D-1  G is the seeded primary GENERAL account (every posting screen binds to the primary); the
- *         spec creates I-A and I-B. Step 1 fails fast unless G is untouched (fresh stack).
+ *  - D-1  G is the seeded primary GENERAL account (Phase 95 684A rewrite: the account in view
+ *         defaults to the primary — `isDefault` — and every posting dialog names its account; no
+ *         `?account=` is passed, so every screen opens on G). The spec creates I-A and I-B. Step 1
+ *         fails fast unless G is untouched (fresh stack).
  *  - D-2  reversed originals match their own bank lines (652H) — twelve matched, seven unmatched.
  *  - D-3  the portal runs outside the compose stack: PORTAL_BASE_URL, no default, unset = FAIL.
  *  - D-7  the fee note is 4 h × R 2 000,00 + 15 % VAT = R 9 200,00; the fee transfer is R 8 500,00.
@@ -87,6 +89,8 @@ let M: ExitMonth;
 
 // ── Set-up names (§16.9.6; D-1 for G) ────────────────────────────────────────────────────────
 const G = "Mathebula & Partners Trust Account"; // compose/seed/lib/trust.sh — primary GENERAL
+/** G as every Phase 95 surface names it (`trustAccountLabel`, 679A; seed no. 0123456789). */
+const G_LABEL = "Mathebula & Partners Trust Account · ••••6789";
 const IA = { name: "Section 86(4) investment — Ndlovu", number: "62000000001" };
 const IB = { name: "Section 86(4) investment — Khumalo", number: "62000000002" };
 const NDLOVU = {
@@ -304,12 +308,16 @@ let bob: Page;
 
 // ── Spec-local helpers (UI) ──────────────────────────────────────────────────────────────────
 
-/** Trust → Transactions (the primary banking account = G), narrowed by URL filters. */
+/**
+ * Trust → Transactions with no ?account= — the account in view is the default (G, `isDefault`;
+ * D-1, 684A) — narrowed by URL filters.
+ */
 async function openTransactions(page: Page, filters: Record<string, string>): Promise<void> {
   await page.goto(`${BASE}/trust-accounting/transactions?${new URLSearchParams(filters)}`);
   await expect(page.getByRole("heading", { level: 1, name: "Transactions" })).toBeVisible({
     timeout: 30_000,
   });
+  await expect(page.getByTestId("trust-account-chip")).toContainText(G_LABEL);
 }
 
 /** The single row of `reference` on `date` (page reloaded: next@16.2.6 lost-ping), with `status`. */
@@ -336,6 +344,11 @@ async function recordClientPosting(
   await page.getByRole("menuitem", { name: `Record ${kind}`, exact: true }).click();
   const dialog = page.getByRole("dialog", { name: `Record ${kind}` });
   await expect(dialog).toBeVisible();
+  // D-1 (684A): every posting dialog names its account — a deposit goes Into G, a payment / refund
+  // comes From G
+  await expect(dialog.getByTestId("dialog-account-line")).toHaveText(
+    `${kind === "Deposit" ? "Into" : "From"}: ${G_LABEL}`
+  );
   const k = kind.toLowerCase();
   await dialog.getByTestId(`trust-${k}-customer-trigger`).click();
   await page.getByRole("option", { name: new RegExp(`^${escapeRegExp(o.client)}(\\s|$)`) }).click();
@@ -456,6 +469,8 @@ async function placeInvestment(
   await page.getByRole("button", { name: "Place Investment" }).first().click();
   const dialog = page.getByTestId("place-investment-dialog");
   await expect(dialog).toBeVisible();
+  // D-1 (684A): the placement is funded From the account in view (G)
+  await expect(dialog.getByTestId("dialog-account-line")).toHaveText(`From: ${G_LABEL}`);
   // Basis FIRST: changing it clears the account, client and matter (PlaceInvestmentDialog)
   await dialog
     .getByRole("radio", { name: "Section 86(4) — invested on a client's instruction" })
@@ -541,6 +556,17 @@ async function approveAndSend(page: Page): Promise<void> {
 
 // ── Reconciliation wizard ────────────────────────────────────────────────────────────────────
 
+/** The label (`trustAccountLabel`) of the account the wizard reconciles (set by `reconcile`). */
+let reconLabel: string | undefined;
+
+/** An account's label by its name: "{name} · ••••{last four of the number}". */
+function labelOf(name: string): string {
+  if (name === G) return G_LABEL;
+  const acct = [IA, IB].find((a) => a.name === name);
+  if (!acct) throw new Error(`labelOf: unknown account "${name}"`);
+  return `${acct.name} · ••••${acct.number.slice(-4)}`;
+}
+
 /**
  * Wizard steps 1–3 for `account` with period end = the month's last day: upload the statement,
  * run auto-match, open the review (step 4).
@@ -559,6 +585,7 @@ async function reconcile(
   await page.goto(`${BASE}/trust-accounting/reconciliation/new`);
   await expect(page.getByTestId("step-select")).toBeVisible({ timeout: 30_000 });
   await switchTrustAccount(page, o.account);
+  reconLabel = labelOf(o.account);
   await page.getByTestId("period-end-input").fill(M.d(31));
   await page.getByTestId("step-next-btn").click();
 
@@ -644,6 +671,8 @@ async function recordLine(
   await page.getByTestId(`record-btn-${lineId}`).click();
   const dialog = page.getByTestId("record-from-statement-dialog");
   await expect(dialog).toBeVisible();
+  // D-1 (684A): the record-from-statement dialog names the account reconciled ("On: …")
+  await expect(dialog.getByTestId("dialog-account-line")).toHaveText(`On: ${reconLabel}`);
   if (o.suggested) {
     await expect(dialog.locator(`#classification-${o.suggested}`)).toBeChecked();
     await expect(dialog.getByTestId("classification-suggested-note")).toBeVisible();
@@ -775,15 +804,22 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
   test("1 · fresh stack; set-up as Alice: I-A, I-B, two clients with matters and portal contacts, a sent fee note", async () => {
     test.setTimeout(300_000);
 
-    // D-1 / D-11 precondition: G is the seeded primary account, untouched (run once per fresh stack)
-    const accounts =
-      await apiOk<{ id: string; accountName: string; accountType: string; isPrimary: boolean }[]>(
-        "/api/trust-accounts"
-      );
+    // D-1 / D-11 precondition: G is the seeded primary account and the default (the account in
+    // view on every bank-side screen), untouched (run once per fresh stack)
+    const accounts = await apiOk<
+      {
+        id: string;
+        accountName: string;
+        accountType: string;
+        isPrimary: boolean;
+        isDefault: boolean;
+      }[]
+    >("/api/trust-accounts");
     const g = accounts.find((a) => a.accountName === G);
     expect(g, `the seeded trust account "${G}" — run on a fresh stack`).toBeDefined();
     expect(g!.accountType).toBe("GENERAL");
     expect(g!.isPrimary).toBe(true);
+    expect(g!.isDefault).toBe(true);
     state.gId = g!.id;
     const freshStack =
       "trust-balanced-month runs once per fresh stack: bash compose/scripts/e2e-down.sh && bash compose/scripts/e2e-up.sh";
@@ -819,6 +855,7 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
         investmentBasis: string | null;
         section: string;
         isPrimary: boolean;
+        isDefault: boolean;
       }[]
     >("/api/trust-accounts");
     for (const [key, acct] of [
@@ -831,10 +868,19 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
       expect(hit!.investmentBasis).toBe("CLIENT_INSTRUCTION");
       expect(hit!.section).toBe("S86_4");
       expect(hit!.isPrimary).toBe(false);
+      expect(hit!.isDefault).toBe(false);
       state[key] = hit!.id;
     }
-    // G is still the primary banking account every posting screen binds to
-    expect(after.find((a) => a.accountName === G)!.isPrimary).toBe(true);
+    // D-1 (684A): G is the primary and the default (isDefault) — the account in view on every
+    // bank-side screen opened without ?account=; the investment accounts are never the default
+    const gAfter = after.find((a) => a.accountName === G)!;
+    expect([gAfter.isPrimary, gAfter.isDefault]).toEqual([true, true]);
+    await alice.goto(`${BASE}/trust-accounting/transactions`);
+    await expect(alice.getByTestId("trust-account-chip")).toContainText(G_LABEL, {
+      timeout: 30_000,
+    });
+    // One banking account in this firm: no switcher on a banking screen (679A, §20.6.2)
+    await expect(alice.getByTestId("trust-account-switcher")).toHaveCount(0);
 
     // Clients (ACTIVE: the posting pickers list ACTIVE clients) and matters — API set-up; each
     // client's email becomes its portal contact (PortalContactAutoProvisioner)
@@ -910,6 +956,7 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
     await alice.getByRole("menuitem", { name: "Record Fee Transfer", exact: true }).click();
     const fee = alice.getByRole("dialog", { name: "Record Fee Transfer" });
     await expect(fee).toBeVisible();
+    await expect(fee.getByTestId("dialog-account-line")).toHaveText(`From: ${G_LABEL}`);
     await fee.getByLabel("Client ID", { exact: true }).fill(need("ndlovuId"));
     await fee.getByLabel("Fee note ID", { exact: true }).fill(need("feeNoteId"));
     await fee.getByLabel("Amount", { exact: true }).fill("8500");
@@ -940,6 +987,7 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
     await alice.getByRole("menuitem", { name: "Record Transfer", exact: true }).click();
     const transfer = alice.getByRole("dialog", { name: "Record Transfer" });
     await expect(transfer).toBeVisible();
+    await expect(transfer.getByTestId("dialog-account-line")).toHaveText(`On: ${G_LABEL}`);
     await transfer.getByLabel("Source Client ID", { exact: true }).fill(need("ndlovuId"));
     await transfer.getByLabel("Target Client ID", { exact: true }).fill(need("khumaloId"));
     await transfer.getByLabel("Source Matter", { exact: true }).fill(need("m1"));
@@ -1094,6 +1142,8 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
     await investment.getByRole("button", { name: "Withdraw", exact: true }).click();
     const withdraw = alice.getByTestId("withdraw-investment-dialog");
     await expect(withdraw).toBeVisible();
+    // D-1 (684A): the money returns to the banking account it was placed from — G
+    await expect(withdraw.getByTestId("dialog-account-line")).toHaveText(`On: ${G_LABEL}`);
     await expect(withdraw.getByTestId("withdrawal-amount")).toContainText(randIn(FIG.iAWithdrawal));
     // …and takes no amount: its one input is the withdrawal date (no amount field of any type)
     await expect(withdraw.getByLabel(/amount/i)).toHaveCount(0);
@@ -1358,6 +1408,8 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
     await cashItem.locator('[data-testid^="allocate-btn-"]').click();
     const allocate = alice.getByTestId("allocate-unidentified-dialog");
     await expect(allocate).toBeVisible();
+    // D-1 (684A): the deposit is held on G, the account in view
+    await expect(allocate.getByTestId("dialog-account-line")).toHaveText(`On: ${G_LABEL}`);
     await allocate.getByTestId("allocate-customer-trigger").click();
     await alice
       .getByRole("option", { name: new RegExp(`^${escapeRegExp(KHUMALO.client)}(\\s|$)`) })

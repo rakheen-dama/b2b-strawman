@@ -1,0 +1,16 @@
+# 684A 684.5 race and refusal demo (2026-12-02T11:44:01.244Z); today 2026-12-02; tenant tenant_7d218705360b
+  try 100: payment 201 AWAITING_APPROVAL | close 200 CLOSED
+  race: HIT on try 1
+  psql> select a.account_name, a.status, a.closed_date, t.reference, t.status from tenant_7d218705360b.trust_transactions t join tenant_7d218705360b.trust_accounts a on a.id=t.trust_account_id where t.id='33460844-cdd7-44bb-8251-35b874446ec7'
+    Obs Race 100 | CLOSED | 2026-12-02 | RC-100 | AWAITING_APPROVAL
+  API approve -> 400 {"title":"Insufficient trust balance","detail":"Insufficient trust balance for Mlambo Family Trust. Available: R0,00, Requested: R5,00"}
+FAIL [R3-2] Raise-vs-close race (Bob raises, Alice closes); Alice's approval refused on the closed account :: disabled true, approve 400, final REJECTED
+
+== psql after R3-2 (read-only)
+  psql> select a.account_name, a.status, t.reference, t.status from tenant_7d218705360b.trust_transactions t join tenant_7d218705360b.trust_accounts a on a.id=t.trust_account_id where t.reference like 'RC-%' order by t.created_at
+    Obs Race 0 | CLOSED | RC-0 | REJECTED
+    Obs Race 100 | CLOSED | RC-100 | REJECTED
+
+console/http problems (0):
+  
+checks: ["R3-2:FAIL"]

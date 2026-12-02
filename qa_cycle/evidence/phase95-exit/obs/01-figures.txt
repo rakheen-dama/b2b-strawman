@@ -1,0 +1,85 @@
+# 684A OBS 01 — figures, read-only (2026-12-02T11:35:21.450Z); periodEnd 2026-11-30; tenant tenant_7d218705360b
+state {"aId":"e59b4a76-3c35-496a-a78c-e004760e16c5","bId":"9b0aee77-7688-48fe-ae6b-e48648385f83","iId":"ea6a241c-002b-474e-b2f1-be23bfb5e110","clientId":"633890ed-cdc7-4018-bc91-92ad2c90b96c","matterId":"60a3c3be-8dc4-4b8b-ad8e-800ad018703f","feeNoteId":"d1deb1c5-d0df-40b8-9ad2-785aec932fc1","investmentId":"427b00f9-3730-4d10-9fc3-ea636c4966a8","invRef":"INV-427B00F9"}
+  account Second Banking Trust Account ••••9911 GENERAL ACTIVE primary=true default=true opened=2026-11-01 closed=
+  account Section 86(4) investment — Mlambo ••••0077 INVESTMENT ACTIVE primary=false default=false opened=2026-11-01 closed=
+  account Mathebula & Partners Trust Account ••••6789 GENERAL CLOSED primary=false default=false opened=2026-11-01 closed=2026-12-02
+PASS [678A-1] A closed, not primary :: ["CLOSED",false]
+PASS [678A-2] B active, primary and the default :: ["ACTIVE",true,true]
+PASS [678A-3] I investment (s86(4)), active :: ["INVESTMENT","CLIENT_INSTRUCTION","ACTIVE"]
+
+== /api/trust-creditors/all-accounts?periodEnd=2026-11-30: fullyLocked=true
+  Second Banking Trust Account ••••9911 ACTIVE source=LOCKED lockedOn=2026-12-02 creditorTotal=26500 moneySide=26500
+  Section 86(4) investment — Mlambo ••••0077 ACTIVE source=LOCKED lockedOn=2026-12-02 creditorTotal=20000 moneySide=20000
+  Mathebula & Partners Trust Account ••••6789 CLOSED source=LOCKED lockedOn=2026-12-02 creditorTotal=100000 moneySide=100000
+  comparison {"creditorTotal":146500,"bankTotal":126500,"investmentAccountTotal":20000,"difference":0,"trustCashNote":"Trust cash is not recorded in Kazi"}
+  row Mlambo Family Trust | CLIENT |  | general 125000 | invested 20000 | total 145000
+  row Legal Practitioners' Fidelity Fund — interest and charges | FUND |  | general 0 | invested 0 | total 0
+  row Legal Practitioners' Fidelity Fund — interest and charges | FUND |  | general 0 | invested 0 | total 0
+  row Legal Practitioners' Fidelity Fund — interest and charges | FUND |  | general 0 | invested 0 | total 0
+  row CASH DEPOSIT BRANCH 0099 | UNIDENTIFIED |  | general 0 | invested 0 | total 1500
+  by hand: Σ rows.total = 146500; Σ accounts.creditorTotal = 146500; Σ accounts.moneySide = 146500
+PASS [683-1] firm month fully locked (A, B, I) :: true
+PASS [683-2] Σ rows = trust creditors = 146 500,00 :: [146500,146500]
+
+== /api/trust-firm-monthly-lists -> [{"id":"717378f0-7e45-47c8-a7c1-f61139d46622","periodEnd":"2026-11-30","accountCount":3,"creditorTotal":146500,"lockedBy":"8ab8da00-d9c9-40d2-a9b9-708f1cb3e22d","lockedByName":"Alice Owner","lockedAt":"2026-12-02T11:34:07.368132Z","lockedOn":"2026-12-02"}]
+  monthly lists A: 2026-11-30 total=100000 locked=2026-12-02T11:34:06.378008Z
+  monthly lists B: 2026-11-30 total=26500 locked=2026-12-02T11:34:05.410955Z
+  monthly lists I: 2026-11-30 total=20000 locked=2026-12-02T11:34:07.333288Z
+
+== /api/clients/{client}/trust-balances -> {"clientId":"633890ed-cdc7-4018-bc91-92ad2c90b96c","asAt":null,"currency":"ZAR","accounts":[{"trustAccountId":"9b0aee77-7688-48fe-ae6b-e48648385f83","accountName":"Second Banking Trust Account","accountNumberLast4":"9911","accountType":"GENERAL","status":"ACTIVE","isPrimary":true,"generalBalance":25000,"investedBalance":20000,"totalHeld":45000,"lastTransactionDate":"2026-11-08"},{"trustAccountId":"e59b4a76-3c35-496a-a78c-e004760e16c5","accountName":"Mathebula & Partners Trust Account","accountNumberLast4":"6789","accountType":"GENERAL","status":"CLOSED","isPrimary":false,"generalBalance":0,"investedBalance":0,"totalHeld":0,"lastTransactionDate":"2026-12-02"}],"generalTotal":25000,"investedTotal":20000,"totalHeld":45000,"accountsHolding":1}
+
+== psql (read-only)
+  psql> select a.account_name, a.account_type, a.status, a.is_primary, a.opened_date, a.closed_date from tenant_7d218705360b.trust_accounts a order by a.created_at
+    Mathebula & Partners Trust Account | GENERAL | CLOSED | f | 2026-11-01 | 2026-12-02
+    Second Banking Trust Account | GENERAL | ACTIVE | t | 2026-11-01 | 
+    Section 86(4) investment — Mlambo | INVESTMENT | ACTIVE | f | 2026-11-01 |
+  psql> select a.account_name, t.reference, t.transaction_type, t.amount, t.status, t.transaction_date from tenant_7d218705360b.trust_transactions t join tenant_7d218705360b.trust_accounts a on a.id=t.trust_account_id order by t.transaction_date, t.created_at
+    Mathebula & Partners Trust Account | DEP-A-001 | DEPOSIT | 100000.00 | RECORDED | 2026-11-02
+    Second Banking Trust Account | DEP-B-001 | DEPOSIT | 60000.00 | RECORDED | 2026-11-03
+    Second Banking Trust Account | PAY-B-001 | PAYMENT | 10000.00 | APPROVED | 2026-11-05
+    Second Banking Trust Account | FT-B-001 | FEE_TRANSFER | 5000.00 | APPROVED | 2026-11-06
+    Second Banking Trust Account | INV-427B00F9 | INV_PLACE | 20000.00 | APPROVED | 2026-11-08
+    Section 86(4) investment — Mlambo | INV-427B00F9 | INV_RECEIVE | 20000.00 | APPROVED | 2026-11-08
+    Second Banking Trust Account | STMT-5-20261120 | UNIDENTIFIED_DEPOSIT | 1500.00 | RECORDED | 2026-11-20
+    Mathebula & Partners Trust Account | PAY-A-002 | PAYMENT | 100000.00 | APPROVED | 2026-12-02
+    Second Banking Trust Account | PAY-B-002 | PAYMENT | 1000.00 | REJECTED | 2026-12-02
+  psql> select a.account_name, coalesce(sum(t.cashbook_effect) filter (where t.posted_at is not null and t.transaction_date <= '2026-11-30'),0) from tenant_7d218705360b.trust_accounts a left join tenant_7d218705360b.trust_transactions t on t.trust_account_id=a.id group by 1 order by 1
+    Mathebula & Partners Trust Account | 100000.00
+    Second Banking Trust Account | 26500.00
+    Section 86(4) investment — Mlambo | 20000.00
+  psql> select coalesce(c.name,'(no client)'), a.account_name, t.transaction_type, sum(t.cashbook_effect) from tenant_7d218705360b.trust_transactions t join tenant_7d218705360b.trust_accounts a on a.id=t.trust_account_id left join tenant_7d218705360b.customers c on c.id=t.customer_id where t.posted_at is not null and t.transaction_date <= '2026-11-30' group by 1,2,3 order by 1,2,3
+    (no client) | Second Banking Trust Account | UNIDENTIFIED_DEPOSIT | 1500.00
+    Mlambo Family Trust | Mathebula & Partners Trust Account | DEPOSIT | 100000.00
+    Mlambo Family Trust | Second Banking Trust Account | DEPOSIT | 60000.00
+    Mlambo Family Trust | Second Banking Trust Account | FEE_TRANSFER | -5000.00
+    Mlambo Family Trust | Second Banking Trust Account | INV_PLACE | -20000.00
+    Mlambo Family Trust | Second Banking Trust Account | PAYMENT | -10000.00
+    Mlambo Family Trust | Section 86(4) investment — Mlambo | INV_RECEIVE | 20000.00
+  psql> select a.account_name, r.period_end, r.status, r.bank_balance, r.adjusted_bank_balance, r.cashbook_balance from tenant_7d218705360b.trust_reconciliations r join tenant_7d218705360b.trust_accounts a on a.id=r.trust_account_id order by 2,1
+    Mathebula & Partners Trust Account | 2026-11-30 | COMPLETED | 100000.00 | 100000.00 | 100000.00
+    Second Banking Trust Account | 2026-11-30 | COMPLETED | 26500.00 | 26500.00 | 26500.00
+    Section 86(4) investment — Mlambo | 2026-11-30 | COMPLETED | 20000.00 | 20000.00 | 20000.00
+  psql> select a.account_name, l.period_end, l.creditor_total, l.locked_at from tenant_7d218705360b.trust_monthly_lists l join tenant_7d218705360b.trust_accounts a on a.id=l.trust_account_id order by 2,1
+    Mathebula & Partners Trust Account | 2026-11-30 | 100000.00 | 2026-12-02 11:34:06.378008+00
+    Second Banking Trust Account | 2026-11-30 | 26500.00 | 2026-12-02 11:34:05.410955+00
+    Section 86(4) investment — Mlambo | 2026-11-30 | 20000.00 | 2026-12-02 11:34:07.333288+00
+  psql> select period_end, creditor_total, bank_total, investment_account_total, difference, locked_at from tenant_7d218705360b.trust_firm_monthly_lists order by 1
+    2026-11-30 | 146500.00 | 126500.00 | 20000.00 | 0.00 | 2026-12-02 11:34:07.368132+00
+  psql> select t.reference, i.principal, i.investment_basis, i.status, fa.account_name funding, ia.account_name invested_in from tenant_7d218705360b.trust_investments i left join tenant_7d218705360b.trust_transactions t on t.id=i.deposit_transaction_id left join tenant_7d218705360b.trust_accounts fa on fa.id=i.trust_account_id left join tenant_7d218705360b.trust_accounts ia on ia.id=i.investment_account_id
+    INV-427B00F9 | 20000.00 | CLIENT_INSTRUCTION | ACTIVE | Second Banking Trust Account | Section 86(4) investment — Mlambo
+
+== by hand (as at 2026-11-30)
+  cashbook A = 100000; B = 26500; I = 20000
+  banking = A + B = 126500; investment = I = 20000
+PASS [H-1] cashbook A / B / I as at the month end :: [100000,26500,20000]
+PASS [H-2] banking + investment = 146 500,00 = trust creditors (difference 0,00) :: 146500
+  per client/account/type rows:
+    (no client) | Second Banking Trust Account | UNIDENTIFIED_DEPOSIT | 1500.00
+    Mlambo Family Trust | Mathebula & Partners Trust Account | DEPOSIT | 100000.00
+    Mlambo Family Trust | Second Banking Trust Account | DEPOSIT | 60000.00
+    Mlambo Family Trust | Second Banking Trust Account | FEE_TRANSFER | -5000.00
+    Mlambo Family Trust | Second Banking Trust Account | INV_PLACE | -20000.00
+    Mlambo Family Trust | Second Banking Trust Account | PAYMENT | -10000.00
+    Mlambo Family Trust | Section 86(4) investment — Mlambo | INV_RECEIVE | 20000.00
+
+checks: ["678A-1:PASS","678A-2:PASS","678A-3:PASS","683-1:PASS","683-2:PASS","H-1:PASS","H-2:PASS"]

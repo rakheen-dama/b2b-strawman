@@ -1,0 +1,5 @@
+# legal-lifecycle — fresh stack L, head 0637bc8d0689ce7ea9dff1ec33eeeedb7cddec56, window 2026-12-02T11:46:07Z → 2026-12-02T11:49:03Z, exit 0
+# cmd: cd frontend && E2E_AUTH_MODE=mock PLAYWRIGHT_BASE_URL=http://localhost:3001 pnpm test:e2e:legal-lifecycle --reporter=line
+[104/105] [chromium] › e2e/tests/legal-lifecycle/matter-team.spec.ts:98:7 › Matter team — Team tab (add, transfer, remove) › Bob (Admin, not on the matter): transfers the lead to Carol
+[105/105] [chromium] › e2e/tests/legal-lifecycle/matter-team.spec.ts:126:7 › Matter team — Team tab (add, transfer, remove) › Carol (now lead): adds Bob, then removes him
+  105 passed (2.9m)

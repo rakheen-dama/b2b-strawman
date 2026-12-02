@@ -1,0 +1,4 @@
+# navigation (D-151) — fresh stack N, head 071a0e390dbfb05d9187a38258bdf09043b93175, window 2026-12-02T11:54:50Z → 2026-12-02T11:54:58Z, exit 0
+# cmd: cd frontend && E2E_AUTH_MODE=mock PLAYWRIGHT_BASE_URL=http://localhost:3001 pnpm test:e2e:navigation --reporter=line
+[17/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:78:7 › NAV-02: Sidebar zones › six zones in order with 29 items in order
+  17 passed (6.8s)

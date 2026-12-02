@@ -1,0 +1,35 @@
+{
+ "clientId": "633890ed-cdc7-4018-bc91-92ad2c90b96c",
+ "asAt": null,
+ "currency": "ZAR",
+ "accounts": [
+  {
+   "trustAccountId": "9b0aee77-7688-48fe-ae6b-e48648385f83",
+   "accountName": "Second Banking Trust Account",
+   "accountNumberLast4": "9911",
+   "accountType": "GENERAL",
+   "status": "ACTIVE",
+   "isPrimary": true,
+   "generalBalance": 25000,
+   "investedBalance": 20000,
+   "totalHeld": 45000,
+   "lastTransactionDate": "2026-11-08"
+  },
+  {
+   "trustAccountId": "e59b4a76-3c35-496a-a78c-e004760e16c5",
+   "accountName": "Mathebula & Partners Trust Account",
+   "accountNumberLast4": "6789",
+   "accountType": "GENERAL",
+   "status": "CLOSED",
+   "isPrimary": false,
+   "generalBalance": 0,
+   "investedBalance": 0,
+   "totalHeld": 0,
+   "lastTransactionDate": "2026-12-02"
+  }
+ ],
+ "generalTotal": 25000,
+ "investedTotal": 20000,
+ "totalHeld": 45000,
+ "accountsHolding": 1
+}

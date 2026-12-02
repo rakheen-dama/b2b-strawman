@@ -1,0 +1,129 @@
+--- page 1
+Section 35 Data Pack
+Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison.
+Generated: 02 Dec 2026 13:41
+  to Financial Year: 2025-12-01 2026-11-30
+Trust Receipts & Payments — Second Banking Trust Account · ••••9911
+ITEM AMOUNT
+2026-11-03 · DEP-B-001 · Mlambo Family Trust (Deposit) R 60 000,00
+2026-11-05 · PAY-B-001 · Mlambo Family Trust (Payment) -R 10 000,00
+2026-11-06 · FT-B-001 · Mlambo Family Trust (Fee transfer) -R 5 000,00
+2026-11-08 · INV-427B00F9 · Mlambo Family Trust (Placed in section 86(4) investment) — Section 86(4) 
+investment
+-R 20
+000,00
+2026-11-20 · STMT-5-20261120 · - (Unidentified deposit) — Unidentified deposits R 1 500,00
+Total R 26 500,00
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789
+ITEM AMOUNT
+2026-11-02 · DEP-A-001 · Mlambo Family Trust (Deposit) R 100 000,00
+Total R 100 000,00
+Trust creditors (Rule 54.15)
+Mathebula & Partners Trust Account · ••••6789: Locked 2 December 2026 by Alice Owner. Second Banking Trust Account · ••••9911: Locked 2 
+December 2026 by Alice Owner. Section 86(4) investment — Mlambo · ••••0077: Locked 2 December 2026 by Alice Owner.
+ITEM AMOUNT
+Mlambo Family Trust R 145 000,00
+Legal Practitioners' Fidelity Fund — interest and charges R 0,00
+Legal Practitioners' Fidelity Fund — interest and charges R 0,00
+Legal Practitioners' Fidelity Fund — interest and charges R 0,00
+CASH DEPOSIT BRANCH 0099 · received 20 November 2026 R 1 500,00
+Total R 146 500,00
+Trust creditors, all accounts R 146 500,00
+Trust banking accounts and investment accounts R 146 500,00
+Difference R 0,00
+Trust Reconciliation — Second Banking Trust Account · ••••9911
+--- page 2
+ITEM AMOUNT
+Bank balance per statement R 26 500,00
+Add: outstanding deposits R 0,00
+Less: outstanding payments R 0,00
+Adjusted bank balance R 26 500,00
+Cashbook balance R 26 500,00
+Difference (adjusted bank – cashbook) R 0,00
+Client ledgers R 25 000,00
+Section 86(4) investment creditors R 0,00
+Legal Practitioners' Fidelity Fund — interest and charges R 0,00
+Unidentified deposits R 1 500,00
+Section 86(3) placements (inter-account) R 0,00
+Trust creditors total R 26 500,00
+Difference (adjusted bank – trust creditors) R 0,00
+Difference (cashbook – trust creditors) R 0,00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789
+ITEM AMOUNT
+Bank balance per statement R 100 000,00
+Add: outstanding deposits R 0,00
+Less: outstanding payments R 0,00
+Adjusted bank balance R 100 000,00
+Cashbook balance R 100 000,00
+Difference (adjusted bank – cashbook) R 0,00
+Client ledgers R 100 000,00
+Section 86(4) investment creditors R 0,00
+Legal Practitioners' Fidelity Fund — interest and charges R 0,00
+Unidentified deposits R 0,00
+Section 86(3) placements (inter-account) R 0,00
+Trust creditors total R 100 000,00
+Difference (adjusted bank – trust creditors) R 0,00
+Difference (cashbook – trust creditors) R 0,00
+Section 86(4) Investments (Client Instruction)
+--- page 3
+ITEM AMOUNT
+Mlambo Family Trust · Standard Bank 62000000077 R 20 000,00
+Total R 20 000,00
+Interest and charges schedule (Rule 54.28)
+Year totals per trust account. Monthly figures: run the Interest and charges schedule (Rule 54.28) report for the year.
+ITEM AMOUNT
+Mathebula & Partners Trust Account · ••••6789 — Fund ledger brought forward R 0,00
+Mathebula & Partners Trust Account · ••••6789 — gross interest earned (in the cashbook) R 0,00
+Mathebula & Partners Trust Account · ••••6789 — gross interest earned (at source, memo) R 0,00
+Mathebula & Partners Trust Account · ••••6789 — gross charges levied (in the cashbook) R 0,00
+Mathebula & Partners Trust Account · ••••6789 — of which recoverable from the business account R 0,00
+Mathebula & Partners Trust Account · ••••6789 — of which VAT R 0,00
+Mathebula & Partners Trust Account · ••••6789 — gross charges levied (at source, memo) R 0,00
+Mathebula & Partners Trust Account · ••••6789 — VAT in charges at source (memo) R 0,00
+Mathebula & Partners Trust Account · ••••6789 — charges refunded R 0,00
+Mathebula & Partners Trust Account · ••••6789 — paid to the Fund R 0,00
+Mathebula & Partners Trust Account · ••••6789 — Fund ledger carried forward R 0,00
+Second Banking Trust Account · ••••9911 — Fund ledger brought forward R 0,00
+Second Banking Trust Account · ••••9911 — gross interest earned (in the cashbook) R 0,00
+Second Banking Trust Account · ••••9911 — gross interest earned (at source, memo) R 0,00
+Second Banking Trust Account · ••••9911 — gross charges levied (in the cashbook) R 0,00
+Second Banking Trust Account · ••••9911 — of which recoverable from the business account R 0,00
+Second Banking Trust Account · ••••9911 — of which VAT R 0,00
+Second Banking Trust Account · ••••9911 — gross charges levied (at source, memo) R 0,00
+Second Banking Trust Account · ••••9911 — VAT in charges at source (memo) R 0,00
+Second Banking Trust Account · ••••9911 — charges refunded R 0,00
+Second Banking Trust Account · ••••9911 — paid to the Fund R 0,00
+Second Banking Trust Account · ••••9911 — Fund ledger carried forward R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — Fund ledger brought forward R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — gross interest earned (in the cashbook) R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — gross interest earned (at source, memo) R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — client's share (section 86(4)) R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — Fund's 5% credited to the account R 0,00
+--- page 4
+Section 86(4) investment — Mlambo · ••••0077 — Fund's 5% paid at source R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — gross charges levied (in the cashbook) R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — of which recoverable from the business account R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — of which VAT R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — gross charges levied (at source, memo) R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — VAT in charges at source (memo) R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — charges refunded R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — paid to the Fund R 0,00
+Section 86(4) investment — Mlambo · ••••0077 — Fund ledger carried forward R 0,00
+Fund sweeps and their statement lines (Rule 54.14.16) — Second Banking Trust Account · 
+••••9911
+None in the financial year
+Fund sweeps with no statement line — Second Banking Trust Account · ••••9911
+None in the financial year
+Fund sweeps and their statement lines (Rule 54.14.16) — Mathebula & Partners Trust Account 
+· ••••6789
+None in the financial year
+Fund sweeps with no statement line — Mathebula & Partners Trust Account · ••••6789
+None in the financial year
+Fund sweeps and their statement lines (Rule 54.14.16) — Section 86(4) investment — Mlambo · 
+••••0077
+None in the financial year
+Fund sweeps with no statement line — Section 86(4) investment — Mlambo · ••••0077
+None in the financial year
+Client Ledger Statements
+Per-client ledger statements must be generated individually using the 'client-ledger-statement' report with customer_id parameter
+Generated 02 Dec 2026 13:41

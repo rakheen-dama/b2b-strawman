@@ -1,0 +1,75 @@
+--- page 1
+E2E Test Organization
+Client Trust Statement
+Client: Mlambo Family Trust
+Statement Date: 2 December 2026
+Trust Account: E2E Test Organization — Section 86(2) trust account
+Transaction Summary
+The following is a statement of all trust account transactions held on behalf of Mlambo Family 
+Trust, from the first transaction to the date of this statement.
+Trust accounts
+Account Opening balance General balance Invested (section 86 (4)) Total held in trust
+Second Banking Trust 
+Account · ••••9911 R0,00 R25 000,00 R20 000,00 R45 000,00
+Mathebula & Partners 
+Trust Account · ••••6789 R0,00 R0,00 R0,00 R0,00
+Total held in trust, all accounts: R45 000,00
+Account Date Type Reference Description Amount Balance
+Second Banking 
+Trust Account · 
+••••9911
+3 November 
+2026 Deposit DEP-B-001 R60 000,00 R60 000,00
+Second Banking 
+Trust Account · 
+••••9911
+5 November 
+2026 Payment PAY-B-001 R10 000,00 R50 000,00
+Second Banking 
+Trust Account · 
+••••9911
+6 November 
+2026 Fee transfer FT-B-001 R5 000,00 R45 000,00
+Second Banking 
+Trust Account · 
+••••9911
+8 November 
+2026
+Placed in 
+section 86(4) 
+investment
+INV-
+427B00F9
+Placed in 
+section 86(4) 
+investment at 
+Standard 
+Bank (Section 
+86(4) 
+investment — 
+Mlambo)
+R20 000,00 R25 000,00
+Mathebula & 
+Partners Trust 
+Account · ••••6789
+2 November 
+2026 Deposit DEP-A-001 R100 000,00 R100 000,00
+--- page 2
+Mathebula & 
+Partners Trust 
+Account · ••••6789
+2 December 
+2026 Payment PAY-A-002 R100 000,00 R0,00
+Section 86(4) investment
+Placed in section 86(4) investment: R20 000,00
+Gross interest: R0,00
+Fund share of section 86(4) interest (5%): R0,00
+Net interest: R0,00
+Investment returned to trust: R0,00
+Invested on your instruction (section 86(4)): R20 000,00
+Current Balance
+The current balance held in trust on your behalf is R45 000,00.
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal 
+Practice Council.
+Yours faithfully,
+E2E Test Organization

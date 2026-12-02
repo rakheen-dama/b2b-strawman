@@ -1,0 +1,26 @@
+
+> frontend@0.1.0 test:e2e:exit-month /Users/rakheendama/Projects/2026/worktree-epic-684A/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project exit-month --reporter=list
+
+
+Running 16 tests using 1 worker
+
+exit month: November 2026; evidence: /tmp/684A-fix/ev-exit-month-20261202T120908Z
+  ✓   1 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:804:7 › Phase 92 exit — one balanced month (§16.9.6) › 1 · fresh stack; set-up as Alice: I-A, I-B, two clients with matters and portal contacts, a sent fee note (11.3s)
+  ✓   2 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:924:7 › Phase 92 exit — one balanced month (§16.9.6) › 2 · postings #1–11 in date order (Alice records; her own approval refused; Bob approves) (29.6s)
+  ✓   3 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1069:7 › Phase 92 exit — one balanced month (§16.9.6) › 3 · after #11: Ndlovu general R 19 000,00 · invested R 50 000,00 · total R 69 000,00 (unchanged); then #12 (2.5s)
+  ✓   4 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1087:7 › Phase 92 exit — one balanced month (§16.9.6) › 4–6 · reconcile I-A to the 31st: interest gross (#13), Fund sweep, withdraw on the 30th (#14), match, complete; October list locks (5.1s)
+  ✓   5 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1185:7 › Phase 92 exit — one balanced month (§16.9.6) › 7 · reconcile I-B to the 31st: interest net (#15), complete; October list locks (2.0s)
+  ✓   6 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1220:7 › Phase 92 exit — one balanced month (§16.9.6) › 8 · payment #16 PAY-B-001 R 1 500,00 dated the 31st; Bob approves (not on the statement) (2.9s)
+  ✓   7 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1233:7 › Phase 92 exit — one balanced month (§16.9.6) › 9–11 · reconcile G: 19 lines, 12 matched / 7 unmatched; record six; one 400 (G1 + G4); record #18 → R 101 630,00 (6.7s)
+  ✓   8 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1381:7 › Phase 92 exit — one balanced month (§16.9.6) › 12–13 · other trust creditors: Fund R 0,00 with five rows, two held; allocate R 7 500,00 to Khumalo / M2 on the 27th (#24), Bob approves (3.7s)
+  ✓   9 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1480:7 › Phase 92 exit — one balanced month (§16.9.6) › 14 · trust position as at the 30th for G: 102 957,50 = 102 957,50; Fund −172,50 flagged; R 57,50 charges to refund flagged; balanced (1.3s)
+  ✓  10 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1526:7 › Phase 92 exit — one balanced month (§16.9.6) › 15 · back in G's reconciliation, recalculate: the expected table (G, I-A, I-B, firm); complete; G's October list locks (1.5s)
+  ✓  11 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1616:7 › Phase 92 exit — one balanced month (§16.9.6) › 16 · Rule 54.15 list for the 31st: the three locked lists; firm-wide 121 725,00 = 101 630,00 + 20 095,00 (1.3s)
+  ✓  12 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1752:7 › Phase 92 exit — one balanced month (§16.9.6) › 17 · Rule 54.28 schedule for the month: G, I-A, I-B; total gross interest 1 734,56; total gross charges 172,50 (799ms)
+  ✓  13 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1805:7 › Phase 92 exit — one balanced month (§16.9.6) › 18 · Section 35 data pack, year ending the 31st, per account (D-6): creditors, investments, schedule, the two Fund sweeps with file and line (2.8s)
+  ✓  14 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1899:7 › Phase 92 exit — one balanced month (§16.9.6) › 19 · portal: Ndlovu sees R 380,00 s86(4) interest only; Khumalo R 95,00, R 31 000,00 + R 20 095,00 = R 51 095,00; neither sees R 1 234,56 (1.2s)
+  ✓  15 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1979:7 › Phase 92 exit — one balanced month (§16.9.6) › 20 · trust dashboard: integrity card "Books balance" firm-wide; flags: none (516ms)
+  ✓  16 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1992:7 › Phase 92 exit — one balanced month (§16.9.6) › 21 · psql (read-only): per account Σ cashbook_effect = Σ ledger_effect to the 31st; the three locked lists hold the totals (448ms)
+
+  16 passed (1.3m)

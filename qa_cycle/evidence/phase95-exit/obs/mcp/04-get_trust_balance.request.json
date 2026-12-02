@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"get_trust_balance","arguments":{"customerId":"633890ed-cdc7-4018-bc91-92ad2c90b96c"}}}

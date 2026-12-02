@@ -1,0 +1,42 @@
+== precondition: enable the MCP connector (Alice)
+204
+01-initialize: HTTP/1.1 200  Content-Type: application/json
+session id: 57438f81…
+02-initialized: HTTP/1.1 202  
+03-list_trust_accounts: HTTP/1.1 200  Content-Type: text/event-stream
+04-get_trust_balance: HTTP/1.1 200  Content-Type: text/event-stream
+05-list_trust_transactions: HTTP/1.1 200  Content-Type: text/event-stream
+06-list_trust_transactions-default: HTTP/1.1 200  Content-Type: text/event-stream
+== full-number grep over the saved bodies (expect exit 1): 0123456789 6200009911 62000000077
+grep exit 1
+SET
+     event_type     | tool | outcome | count 
+--------------------+------+---------+-------
+ mcp.session.opened |      |         |     2
+ mcp.tool.invoked   |      |         |     5
+(2 rows)
+
+SET
+2026-12-02 11:35:41.556259+00|mcp.session.opened|{"actor_name": "Alice Owner", "clientName": "kazi-obs", "clientVersion": "1.0.0"}
+2026-12-02 11:35:41.640115+00|mcp.tool.invoked|{"tool": "list_trust_accounts", "params": {"includeClosed": true}, "rowCount": 3, "actor_name": "Alice Owner"}
+2026-12-02 11:35:41.688531+00|mcp.tool.invoked|{"tool": "get_trust_balance", "rowCount": 2, "actor_name": "Alice Owner", "entityRefs": ["9b0aee77-7688-48fe-ae6b-e48648385f83", "e59b4a76-3c35-496a-a78c-e004760e16c5", "633890ed-cdc7-4018-bc91-92ad2c
+2026-12-02 11:35:51.956754+00|mcp.session.opened|{"actor_name": "Alice Owner", "clientName": "kazi-obs", "clientVersion": "1.0.0"}
+2026-12-02 11:35:52.009518+00|mcp.tool.invoked|{"tool": "list_trust_accounts", "params": {"includeClosed": true}, "rowCount": 3, "actor_name": "Alice Owner"}
+2026-12-02 11:35:52.043652+00|mcp.tool.invoked|{"tool": "get_trust_balance", "rowCount": 2, "actor_name": "Alice Owner", "entityRefs": ["9b0aee77-7688-48fe-ae6b-e48648385f83", "e59b4a76-3c35-496a-a78c-e004760e16c5", "633890ed-cdc7-4018-bc91-92ad2c
+2026-12-02 11:35:52.108093+00|mcp.tool.invoked|{"tool": "list_trust_transactions", "params": {"accountDefaulted": true}, "rowCount": 5, "actor_name": "Alice Owner", "entityRefs": ["9b0aee77-7688-48fe-ae6b-e48648385f83", "633890ed-cdc7-4018-bc91-92
+
+# NOTE (684A review, 2026-12-02): annotation added after the run; the lines above are unchanged.
+# - Lines 1-11 are the output of ONE run of 02-mcp.sh. The script ran twice on stack O (11:35:41Z and
+#   11:35:51Z, the two mcp.session.opened rows above); which run lines 1-11 come from is not recorded
+#   (most likely the second, whose output replaced the first's). It writes fixed file names under
+#   mcp/, so the saved bodies are the second run's.
+# - Everything from the first "SET" on (the count table and the per-row lines) was NOT printed by
+#   02-mcp.sh as committed then: it came from an ad-hoc read-only psql run by hand after the two runs
+#   (SET default_transaction_read_only = on; SELECT only) and was appended here. The hand-typed command
+#   was not saved; 02-mcp.sh now ends with a reconstruction of it (same columns). The counts cover
+#   both runs: 2 sessions; 5 tool calls = run 1 list_trust_accounts + get_trust_balance, run 2
+#   list_trust_accounts + get_trust_balance + list_trust_transactions (accountDefaulted:true,
+#   rowCount 5). The 05 call without customerId ran in both runs and is refused by input validation
+#   without an audit row (ToolInputValidator WARN at 11:35:41.719Z and 11:35:52.068Z,
+#   ../run-of-record/backend-log-run-window.txt:120, :123).
+#   The empty tool / outcome columns are the ad-hoc query's (it read keys absent from details).

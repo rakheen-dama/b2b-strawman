@@ -1,0 +1,4 @@
+# two-accounts — fresh e2e stack, run window 2026-12-02T11:01:38Z → 2026-12-02T11:02:40Z; code = branch epic-684A/phase95-two-account-capstone working tree on base 79ec8cb8b, identical to this PR's commit (spec files unchanged after the run; files-sha256.txt)
+# command: cd frontend && E2E_AUTH_MODE=mock PLAYWRIGHT_BASE_URL=http://localhost:3001 EXIT_MONTH_EVIDENCE_DIR=/tmp/684A-two-accounts-130138 pnpm test:e2e:two-accounts --reporter=list
+  13 passed (51.9s)
+rc=0

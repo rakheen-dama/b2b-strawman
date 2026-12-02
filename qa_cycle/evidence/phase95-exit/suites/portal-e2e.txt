@@ -1,0 +1,4 @@
+# portal e2e — fresh stack P, production portal on :3002 (pnpm build with NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081, then pnpm start), head 071a0e390dbfb05d9187a38258bdf09043b93175, window 2026-12-02T11:53:13Z → 2026-12-02T11:53:29Z, exit 0
+# cmd: cd portal && pnpm test:e2e:portal --reporter=line   (no PLAYWRIGHT_BASE_URL in the env)
+[34/34] [portal-client-90day] › e2e/tests/portal-client-90day/day-85-90.spec.ts:110:7 › Day 85–90 — Portal Client Lifecycle (Checkpoints 10–11) › Day 90: Activity trail shows this run's submit and download
+  34 passed (14.3s)

@@ -18,10 +18,11 @@
  *            PLAYWRIGHT_BASE_URL=http://localhost:3001 pnpm test:e2e:take-on
  *          (TAKE_ON_EVIDENCE_DIR for the evidence dir; MAILPIT_URL defaults to the e2e :8026).
  *  - B-1 / D-259  the trust position is taken on into a NEW non-primary GENERAL account G (the
- *          seeded primary opens on the stack date, after any cutover two months back). The first
- *          month's "deposit" and "payment" are an unidentified deposit and the Fund sweep recorded
- *          from statement lines (option B): no UI posts a client deposit or payment to a
- *          non-primary account (F-657C-8 / FR-1, gap report).
+ *          seeded primary opens on the stack date, after any cutover two months back). Phase 95
+ *          684A removed the option-B workaround: the first month's client deposit and client
+ *          payment are posted from Trust → Transactions?account=G (the account in view, named in
+ *          each dialog) and auto-matched to their statement lines; statement-line posting stays
+ *          covered by trust-balanced-month.spec.ts.
  *  - B-2 / D-260  the dormancy JOB has no product trigger: the read-only "Check for Dormant
  *          Clients" is observed, the job run is a DEFERRED annotation (never a skip, never PASS).
  *  - B-3 / D-261  the CashDigest has no product trigger: the debtor book (Collections) is
@@ -43,7 +44,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { daysBetween, todayInSA } from "@b2mash/shared/date";
 import { apiOk } from "../../helpers/api";
-import { BASE, openClient, openGroupedTab } from "../../helpers/legal-depth-ii";
+import { BASE, escapeRegExp, openClient, openGroupedTab } from "../../helpers/legal-depth-ii";
 import { switchTrustAccount } from "../../helpers/legal-lifecycle";
 import {
   bankLine,
@@ -55,6 +56,7 @@ import {
   randExact,
   randIn,
   runReport,
+  txRowByRef,
 } from "../../helpers/trust-balanced-month";
 import {
   addTrustSource,
@@ -87,6 +89,8 @@ let D: TakeOnDates;
 const FIRM = "E2E Test Organization";
 const BANK = "Standard Bank";
 const G = { name: "Take-on Trust Banking Account", number: "6570001" };
+/** G as every Phase 95 surface names it (`trustAccountLabel`: "{name} · ••••{last four}"). */
+const G_LABEL = `${G.name} · ••••${G.number.slice(-4)}`;
 const I3 = {
   name: "Take-on Investment 6573001",
   number: "6573001",
@@ -233,6 +237,8 @@ const state: {
   mailpit: Record<string, { before: number; after: number }>;
   /** Mailpit at step 0: the last step asserts the whole run left it unchanged (R-3). */
   mailpitStart?: MailpitCount;
+  /** Mailpit right after step 15's two client postings (their two client emails, 684A). */
+  mailpitAfterPostings?: MailpitCount;
 } = { downloads: {}, mailpit: {} };
 
 // ── Small helpers ────────────────────────────────────────────────────────────────────────────
@@ -249,6 +255,92 @@ async function expectMailpitUnchanged(before: MailpitCount, label: string): Prom
   logEvidence(`[mailpit ${label}]`, { before, after });
   expect(after.total, `Mailpit total across ${label}`).toBe(before.total);
   expect(after.latest?.id, `latest Mailpit message across ${label}`).toBe(before.latest?.id);
+}
+
+/** Trust → Transactions?account=G, narrowed to one date; the chip names G (684A, B-1 removed). */
+async function openTransactionsOnG(page: Page, gId: string, date: string): Promise<void> {
+  await page.goto(
+    `${BASE}/trust-accounting/transactions?${new URLSearchParams({ account: gId, dateFrom: date, dateTo: date })}`
+  );
+  await expect(page.getByRole("heading", { level: 1, name: "Transactions" })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId("trust-account-chip")).toContainText(G_LABEL);
+}
+
+/**
+ * B-1 removed (684A): a client deposit or payment posted on the non-primary G from
+ * Transactions?account=G — the dialog names G — then read back with its status; returns its id.
+ */
+async function postOnG(
+  page: Page,
+  gId: string,
+  kind: "Deposit" | "Payment",
+  o: { client: string; matter: string; amount: string; reference: string; date: string }
+): Promise<string> {
+  await openTransactionsOnG(page, gId, o.date);
+  await page.getByTestId("record-transaction-button").click();
+  await page.getByRole("menuitem", { name: `Record ${kind}`, exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: `Record ${kind}` });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId("dialog-account-line")).toHaveText(
+    `${kind === "Deposit" ? "Into" : "From"}: ${G_LABEL}`
+  );
+  const k = kind.toLowerCase();
+  await dialog.getByTestId(`trust-${k}-customer-trigger`).click();
+  await page.getByRole("option", { name: new RegExp(`^${escapeRegExp(o.client)}(\\s|$)`) }).click();
+  const matterTrigger = dialog.getByTestId(`trust-${k}-matter-trigger`);
+  await expect(matterTrigger).toBeEnabled({ timeout: 15_000 });
+  await matterTrigger.click();
+  await page.getByRole("option", { name: new RegExp(escapeRegExp(o.matter)) }).click();
+  await dialog.getByLabel("Amount", { exact: true }).fill(o.amount);
+  await dialog.getByLabel("Reference", { exact: true }).fill(o.reference);
+  await dialog.getByLabel("Transaction Date").fill(o.date);
+  await expect(dialog.getByTestId("locked-month-warning")).toHaveCount(0);
+  await dialog.getByRole("button", { name: `Record ${kind}`, exact: true }).click();
+  await expect(dialog).toBeHidden({ timeout: 20_000 });
+  await openTransactionsOnG(page, gId, o.date);
+  const row = txRowByRef(page, o.reference);
+  await expect(row, `one transaction "${o.reference}" on ${o.date}`).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  // A deposit never waits for approval; a payment does
+  await expect(row).toContainText(kind === "Deposit" ? "RECORDED" : "AWAITING APPROVAL");
+  return idFromTestId(row, "transaction-row-");
+}
+
+const MAILPIT_URL = process.env.MAILPIT_URL || "http://localhost:8026";
+
+/**
+ * 684A (D-238): a client deposit recorded and a client payment approved each send the client's
+ * portal contact the "Trust account activity" email (PortalEmailNotificationChannel, the portal
+ * trust-activity nudge) — the option-B entries they replace were not client postings, so they sent
+ * none. Waits until exactly `count` messages arrived after `before`, all of them that email to
+ * `to`; returns Mailpit then.
+ */
+async function expectClientActivityEmails(
+  before: MailpitCount,
+  count: number,
+  to: string
+): Promise<MailpitCount> {
+  await expect
+    .poll(async () => (await mailpitTotal()).total, {
+      message: `${count} trust-activity emails to ${to}`,
+      timeout: 30_000,
+    })
+    .toBe(before.total + count);
+  const res = await fetch(`${MAILPIT_URL}/api/v1/messages?limit=${count}`);
+  expect(res.ok, `Mailpit ${MAILPIT_URL} → ${res.status}`).toBe(true);
+  const { messages } = (await res.json()) as {
+    messages: { Subject: string; To: { Address: string }[] }[];
+  };
+  expect(
+    messages.map((m) => [m.Subject, m.To.map((t) => t.Address).join(",")]),
+    "the newest messages: the client's trust-activity emails"
+  ).toEqual(Array(count).fill([`${FIRM}: Trust account activity`, to]));
+  const after = await mailpitTotal();
+  logEvidence(`[mailpit client activity]`, { before, after });
+  return after;
 }
 
 /** A Results-step stat card value. */
@@ -1069,10 +1161,52 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
   });
 
   // ── 15. The first post-cutover month ──────────────────────────────────────────────────────
-  test("15 · first month on G: statement imported, cutover items auto-matched, deposit / payment / interest / fee recorded, balanced, list locked", async () => {
+  test("15 · first month on G: client deposit and payment posted from Transactions?account=G, statement imported, four lines auto-matched, interest / fee recorded, balanced, list locked", async () => {
     test.setTimeout(300_000);
     const m = D.month;
     const before = await mailpitTotal();
+
+    // B-1 removed (684A): the first month's client deposit and client payment are posted on the
+    // non-primary G from Transactions?account=G (the dialog names G); Bob approves the payment
+    const accounts =
+      await apiOk<{ id: string; accountName: string; isPrimary: boolean }[]>("/api/trust-accounts");
+    const g = accounts.find((a) => a.accountName === G.name);
+    expect(g, G.name).toBeDefined();
+    expect(g!.isPrimary, "G stays non-primary").toBe(false);
+    const amahle = { client: "Amahle Zulu", matter: "Transfer of Erf 101 Brooklyn" };
+    await postOnG(alice, g!.id, "Deposit", {
+      ...amahle,
+      amount: "1000",
+      reference: "DEP-M-001",
+      date: m.d(10),
+    });
+    const pay = await postOnG(alice, g!.id, "Payment", {
+      ...amahle,
+      amount: "1250",
+      reference: "PAY-M-001",
+      date: m.d(20),
+    });
+    await openTransactionsOnG(bob, g!.id, m.d(20));
+    await bob
+      .getByTestId(`approval-actions-${pay}`)
+      .getByRole("button", { name: "Approve", exact: true })
+      .click();
+    await expect(bob.getByText("Transaction approved", { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await openTransactionsOnG(bob, g!.id, m.d(20));
+    await expect(bob.getByTestId(`transaction-row-${pay}`)).toContainText("APPROVED");
+    await expect(bob.getByTestId(`transaction-row-${pay}`)).not.toContainText("AWAITING");
+    await evidenceShot(bob, "15-first-month-postings-on-G");
+    // The two client postings email Amahle Zulu's portal contact (trust-activity nudge); nothing else
+    state.mailpitAfterPostings = await expectClientActivityEmails(
+      before,
+      2,
+      "amahle.zulu@example.test"
+    );
+    // From here the reconciliation itself sends no email (R-3)
+    const beforeRecon = state.mailpitAfterPostings;
+
     await alice.goto(`${BASE}/trust-accounting/reconciliation/new`);
     await expect(alice.getByTestId("step-select")).toBeVisible({ timeout: 30_000 });
     await switchTrustAccount(alice, G.name);
@@ -1095,27 +1229,27 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
     await expect(step3).toContainText("6 bank statement lines ready to match");
     await step3.getByTestId("auto-match-btn").click();
     const matched = alice.getByTestId("auto-match-result");
-    await expect(matched).toContainText("Auto-matched 2 lines", { timeout: 30_000 });
-    await expect(matched).toContainText("4 lines remaining for manual review");
+    // The cutover's deposit in transit and unpresented cheque (FD-3) and the two postings above
+    // (amount and exact date)
+    await expect(matched).toContainText("Auto-matched 4 lines", { timeout: 30_000 });
+    await expect(matched).toContainText("2 lines remaining for manual review");
     await step3.getByTestId("step-next-btn").click();
     await expect(alice.getByTestId("reconciliation-split-pane")).toBeVisible({ timeout: 30_000 });
     await expect(alice.getByTestId("balance-summary")).toBeVisible({ timeout: 30_000 });
     await expect(bankLine(alice, "Opening Balance")).toHaveCount(0);
     // FD-3: the take-on's deposit in transit and unpresented cheque join the matching pool
-    for (const d of ["EFT B-0001", "PAY-778"]) {
-      await expect(bankLine(alice, d)).not.toContainText("Unmatched");
+    for (const d of [
+      "EFT B-0001",
+      "PAY-778",
+      "CASH DEPOSIT BRANCH 0045",
+      "LPFF INTEREST TRANSFER",
+    ]) {
+      await expect(bankLine(alice, d), d).not.toContainText("Unmatched");
     }
     await evidenceShot(alice, "15-recon-after-auto-match");
 
-    // Option B (D-259): the deposit as an unidentified deposit, the payment as the Fund sweep
+    // The bank's own two lines: Fund interest and a recoverable bank charge
     const record: [string, string, string, boolean][] = [
-      ["CASH DEPOSIT BRANCH 0045", "UNIDENTIFIED_DEPOSIT", "Unidentified deposit", false],
-      [
-        "LPFF INTEREST TRANSFER",
-        "FUND_SWEEP",
-        "Interest paid to the Legal Practitioners' Fidelity Fund",
-        false,
-      ],
       [
         "INTEREST",
         "FUND_INTEREST",
@@ -1133,6 +1267,8 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
       await alice.getByTestId(`record-btn-${lineId}`).click();
       const dialog = alice.getByTestId("record-from-statement-dialog");
       await expect(dialog).toBeVisible();
+      // The bank's own lines are recorded on G, the account reconciled (not the primary)
+      await expect(dialog.getByTestId("dialog-account-line")).toHaveText(`On: ${G_LABEL}`);
       await dialog.locator(`label[for="classification-${classification}"]`).click();
       await expect(dialog.locator(`#classification-${classification}`)).toBeChecked();
       if (charge) {
@@ -1163,11 +1299,13 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
       randExact("0,00")
     );
     const creditors = alice.getByTestId("creditor-breakdown");
-    await expect(ddFor(creditors, "Client ledgers")).toHaveText(randExact("499 500,00"));
+    // 499 500,00 + 1 000,00 − 1 250,00 on Amahle Zulu; the Fund 1 250,00 at cutover + 312,40 −
+    // 85,00 (no sweep); the unidentified deposits as taken on (qa/fixtures/take-on/README.md)
+    await expect(ddFor(creditors, "Client ledgers")).toHaveText(randExact("499 250,00"));
     await expect(
       ddFor(creditors, "Legal Practitioners' Fidelity Fund — interest and charges")
-    ).toHaveText(randExact("227,40"));
-    await expect(ddFor(creditors, "Unidentified deposits")).toHaveText(randExact("3 750,00"));
+    ).toHaveText(randExact("1 477,40"));
+    await expect(ddFor(creditors, "Unidentified deposits")).toHaveText(randExact("2 750,00"));
     await expect(ddFor(creditors, "Placed in section 86(3) investment accounts")).toHaveText(
       randExact("-100 000,00")
     );
@@ -1199,7 +1337,7 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
     await expect(locked).toContainText(randIn("403 477,40"));
     await expect(locked).toContainText("agrees with the cashbook and the adjusted bank balance.");
     await evidenceShot(alice, "15-recon-complete");
-    await expectMailpitUnchanged(before, "first-month reconciliation");
+    await expectMailpitUnchanged(beforeRecon, "first-month reconciliation");
   });
 
   // ── 16. Receipts & Payments over C ─────────────────────────────────────────────────────────
@@ -1235,8 +1373,14 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
   });
 
   // ── 17. The whole run sent no email ────────────────────────────────────────────────────────
-  test("17 · Mailpit over the whole run: total and latest message unchanged since step 0 (R-3)", async () => {
+  test("17 · Mailpit over the whole run: only step 15's two client emails since step 0, nothing after them (R-3)", async () => {
     expect(state.mailpitStart, "step 0 read Mailpit").toBeDefined();
-    await expectMailpitUnchanged(state.mailpitStart!, "whole run");
+    expect(state.mailpitAfterPostings, "step 15 read Mailpit after its postings").toBeDefined();
+    // The take-on sent nothing: the only messages since step 0 are step 15's two client emails
+    // (684A, D-238), and nothing arrived after them
+    expect(state.mailpitAfterPostings!.total, "Mailpit since step 0").toBe(
+      state.mailpitStart!.total + 2
+    );
+    await expectMailpitUnchanged(state.mailpitAfterPostings!, "whole run");
   });
 });

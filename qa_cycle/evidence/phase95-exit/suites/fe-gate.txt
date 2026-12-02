@@ -1,0 +1,10 @@
+# FE-GATE — 684A branch working tree (base 79ec8cb8b), 2026-12-02T11:18:03Z, node v20.11.1
+# cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS="" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build
+LINT_OK
+TYPECHECK_OK
+FORMAT_OK
+ Test Files  591 passed (591)
+      Tests  6410 passed | 2 skipped (6412)
+TEST_OK
+BUILD_OK
+rc: rc=0

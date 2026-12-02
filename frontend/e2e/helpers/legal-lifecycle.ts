@@ -291,8 +291,9 @@ export const TRUST_ACCOUNT = {
 } as const;
 
 /**
- * Creates the primary GENERAL trust account if the firm has none (a second primary GENERAL account
- * is rejected by a unique index). Deterministic: waits for either state before branching.
+ * Creates the firm's trust account if the firm has none (since Phase 95 678A one primary among ACTIVE
+ * banking accounts is enforced by `uq_trust_accounts_one_primary`; the create dialog pre-ticks "Set
+ * as primary" only when the firm has none). Deterministic: waits for either state before branching.
  */
 export async function ensureTrustAccount(page: Page): Promise<void> {
   await page.goto(`${BASE}/trust-accounting`);

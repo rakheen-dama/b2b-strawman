@@ -1,0 +1,17 @@
+# HB-1 no-primary-fallback allow-list — worktree head 071a0e390, 2026-12-02T11:49:22Z, node v20.11.1
+## grep -rn 'no-primary-fallback' (outside node_modules/.next)
+../tasks/phase95-multiple-trust-accounts.md:283:   +--> 679B [PW]  bank-side pages + dialogs name the account; no-primary-fallback scan (allow-list 2)
+../tasks/phase95-multiple-trust-accounts.md:337:| HB-1 | **No `isPrimary ?? [0]` / `accounts[0]` / `banking[0]` in frontend trust code**; one resolver | `no-primary-fallback.test.ts`, allow-list 3 → 2
+../tasks/phase95-multiple-trust-accounts.md:463:| 679.12 | Scan | 679B | NEW `$FX/no-primary-fallback.test.ts`: the three §20.8.4 regexes over whole files in the five directories; allow-list: `TrustBa
+../tasks/phase95-multiple-trust-accounts.md:469:**Create:** `$FL/trust/*` (3), `$CT/{TrustAccountSwitcher,TrustAccountChip,AccountNotice}.tsx`, `$FX/no-primary-fallback.test.ts`, `$FX/trust/dialog-acc
+../tasks/phase95-multiple-trust-accounts.md:550:| 681.5 | Frontend tests | 681A | Six `trust-balance-card-*` / card files, `hero-tiles` (clients, matters), `client-header-card`, `ledger-totals-breakdo
+../tasks/phase95-multiple-trust-accounts.md:697:| 684.6 | Suites and exit regression | 684A | On fresh stacks, never overlapping Maven: two-accounts, legal-lifecycle, depth-ii, exit-month, take-on, po
+../architecture/phase95-multiple-trust-accounts.md:1336:- **Frontend scan** `no-primary-fallback.test.ts` (pattern of `no-terminology-remnants.test.ts`), run over each file's whole text (so a fallback
+../architecture/phase95-multiple-trust-accounts.md:1387:| `no-primary-fallback.test.ts` | scan | no `isPrimary ?? [0]` fallback outside the allow-list (§20.8.4) | 679B (lands with an allow-list that s
+../architecture/phase95-multiple-trust-accounts.md:1395:- [ ] No `isPrimary ?? [0]` / `accounts[0]` / `banking[0]` fallback left in frontend trust code outside the slice's allow-list (empty from 681A)
+../architecture/phase95-multiple-trust-accounts.md:1606:| **679B** | 679 (E2, E3 dialogs) | Bank-side screens + dialogs name the account | FE | Transactions, Client ledgers list/card/Print Statement, 
+## the allow-list
+38:const ALLOW: { file: string; until: string }[] = [];
+## run: pnpm exec vitest run __tests__/no-primary-fallback.test.ts
+ Test Files  1 passed (1)
+      Tests  28 passed (28)

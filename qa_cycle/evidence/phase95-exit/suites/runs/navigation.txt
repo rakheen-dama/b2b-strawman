@@ -1,0 +1,25 @@
+
+> frontend@0.1.0 test:e2e:navigation /Users/rakheendama/Projects/2026/worktree-epic-684A/frontend
+> playwright test --config e2e/playwright.config.ts e2e/tests/navigation/ --reporter=line
+
+
+Running 17 tests using 2 workers
+
+[1/17] [chromium] › e2e/tests/navigation/command-palette.spec.ts:41:7 › CMD-01: Command Palette › Cmd+K opens palette
+[2/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Home page loads
+[3/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › My work page loads
+[4/17] [chromium] › e2e/tests/navigation/command-palette.spec.ts:46:7 › CMD-01: Command Palette › Search navigates to page
+[5/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Diary page loads
+[6/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Matters page loads
+[7/17] [chromium] › e2e/tests/navigation/command-palette.spec.ts:58:7 › CMD-01: Command Palette › Escape closes palette
+[8/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Clients page loads
+[9/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › FICA & compliance page loads
+[10/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Fee notes page loads
+[11/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Profitability page loads
+[12/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Reports page loads
+[13/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Team page loads
+[14/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Notifications page loads
+[15/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Other trust creditors page loads
+[16/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:35:9 › NAV-01: Sidebar Navigation › Settings page loads
+[17/17] [chromium] › e2e/tests/navigation/sidebar-navigation.spec.ts:78:7 › NAV-02: Sidebar zones › six zones in order with 29 items in order
+  17 passed (6.8s)

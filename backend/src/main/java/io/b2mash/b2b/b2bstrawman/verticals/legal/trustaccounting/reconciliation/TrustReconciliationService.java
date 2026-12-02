@@ -1313,13 +1313,14 @@ public class TrustReconciliationService {
    * released (every AUTO_ / MANUALLY_MATCHED line goes back to {@code UNMATCHED}, its row unlinked
    * by {@code linkBankLine}; no money moves). EXCLUDED lines keep their exclusion. The statement is
    * then no longer in use, so its own discard and replace rules apply. Refused (400): a COMPLETED
-   * reconciliation (a record); and — as a statement's replace — a draft whose statement has a
+   * reconciliation (a record); and — as a statement's replace — a draft whose release would free a
    * RECORDED line: its entry is real money that only an unmatch of that line reverses (an
    * unidentified deposit or section 86(4) interest has no other way back), and a released line
    * would be matched back as an ordinary match or recorded a second time (review round 2, H1/H2).
    * The user unmatches it first (which reverses its entry), then discards. A statement another
-   * reconciliation also uses keeps its matches — they are that reconciliation's work too; only the
-   * draft goes.
+   * reconciliation also uses keeps every line as it is — matches and recorded lines are that
+   * reconciliation's work too — so such a draft is simply deleted, never refused (review round 3:
+   * beside a COMPLETED reconciliation the statement is RECONCILED and could not be unmatched).
    *
    * <p>Lock order as a statement's retirement ({@link #prepareRetirement}): every reconciliation on
    * the draft's statement, the draft included, each row locked (its first read) in id order, so two
@@ -1368,22 +1369,20 @@ public class TrustReconciliationService {
               + " try again.");
     }
 
-    // 2. Every line of the statement, locked; a RECORDED line refuses (unmatch it first)
-    var lines =
-        statementId == null
-            ? List.<BankStatementLine>of()
-            : bankStatementLineRepository.findByStatementIdForUpdate(statementId);
-    if (lines.stream().anyMatch(l -> "RECORDED".equals(l.getMatchStatus()))) {
-      throw new InvalidStateException(
-          "Cannot discard reconciliation",
-          "A line of this draft's statement was recorded from the statement. Unmatch it first"
-              + " (this reverses its entry), then discard the draft.");
-    }
-
     // Released in line order (the order the lines were locked in); audited by id
     var releasedLineIds = new LinkedHashSet<UUID>();
     if (statementId != null && onStatement.stream().allMatch(reconciliationId::equals)) {
-      // Matched lines are released (no reconciliation uses the statement any more)
+      // 2. No reconciliation uses the statement any more, so its lines would be released: every
+      // line locked; a RECORDED line refuses (unmatch it first). A shared statement releases
+      // nothing, so it never refuses (review round 3: a draft beside a completed reconciliation).
+      var lines = bankStatementLineRepository.findByStatementIdForUpdate(statementId);
+      if (lines.stream().anyMatch(l -> "RECORDED".equals(l.getMatchStatus()))) {
+        throw new InvalidStateException(
+            "Cannot discard reconciliation",
+            "A line of this draft's statement was recorded from the statement. Unmatch it first"
+                + " (this reverses its entry), then discard the draft.");
+      }
+      // Matched lines are released
       for (var line : lines) {
         var matchStatus = line.getMatchStatus();
         if (!"AUTO_MATCHED".equals(matchStatus) && !"MANUALLY_MATCHED".equals(matchStatus)) {

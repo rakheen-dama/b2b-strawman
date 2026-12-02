@@ -383,6 +383,17 @@ public class ClientLedgerService {
         .map(ClientLedgerService::toTransactionResponse);
   }
 
+  /**
+   * Every trust account the client has a transaction on, so a caller of {@link
+   * #getClientTransactionHistory} can ask for another account (Phase 95 682B, ADR-409). Unordered;
+   * an unknown client has none.
+   */
+  @Transactional(readOnly = true)
+  public List<UUID> clientAccountIds(UUID customerId) {
+    moduleGuard.requireModule(MODULE_ID);
+    return transactionRepository.findTrustAccountIdsByCustomerId(customerId);
+  }
+
   private static String blankToNull(String value) {
     return value == null || value.isBlank() ? null : value;
   }

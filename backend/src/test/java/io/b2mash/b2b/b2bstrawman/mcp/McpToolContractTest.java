@@ -89,7 +89,10 @@ class McpToolContractTest {
       """
       {"jsonrpc":"2.0","id":4,"method":"resources/templates/list","params":{}}""";
 
-  /** The 21 tools pinned at Phase 87 start (architecture §12.10.5), sorted. */
+  /**
+   * The 21 tools pinned at Phase 87 start (architecture §12.10.5) plus Phase 95 682B's {@code
+   * list_trust_accounts} (ADR-409) — 22, sorted.
+   */
   private static final List<String> EXPECTED_TOOLS =
       List.of(
           "attach_document",
@@ -109,6 +112,7 @@ class McpToolContractTest {
           "list_correspondence",
           "list_invoices",
           "list_matters",
+          "list_trust_accounts",
           "list_trust_transactions",
           "propose_task",
           "resolve_matter_by_email",
@@ -169,7 +173,7 @@ class McpToolContractTest {
     List<Object> resources = sortedNodes(resourcesResult.path("resources"), "uri");
     List<Object> templates = sortedNodes(templatesResult.path("resourceTemplates"), "uriTemplate");
 
-    assertThat(tools).as("ADR-343: 21 MCP tools").hasSize(21);
+    assertThat(tools).as("ADR-343 + ADR-409: 22 MCP tools").hasSize(22);
     assertThat(tools)
         .extracting(m -> (String) m.get("name"))
         .containsExactlyElementsOf(EXPECTED_TOOLS);

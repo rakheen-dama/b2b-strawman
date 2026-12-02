@@ -163,6 +163,9 @@ class McpReadOnlyRegistryTest {
     assertThat(toolNames)
         .as("at least the kazi_ping probe + catalogue tools registered")
         .isNotEmpty();
+    // Phase 95 682B (ADR-409): the new trust read tool is registered and held to the read rules
+    // below (a list_ verb, on the allow-listed TrustTools bean).
+    assertThat(toolNames).contains("list_trust_accounts");
 
     // (a) tool-name verb assertion: no name starts with a mutating verb.
     for (String name : toolNames) {

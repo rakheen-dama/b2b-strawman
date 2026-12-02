@@ -14,6 +14,7 @@ import io.b2mash.b2b.b2bstrawman.reporting.ReportDefinitionRepository;
 import io.b2mash.b2b.b2bstrawman.seeder.PackReconcileEntry;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * provisioning path, on the 625E shape (ADR-356), and never reaches profile-less tenants. Phase 92
  * 650C: the pack is at v4 — nine reports; an installed v3 pack gains the three new reports, loses
  * {@code interest-allocation} and has every shipped v3 field moved to the head, while firm edits
- * survive.
+ * survive. Phase 95 682A: the pack is at v5 — the optional account and {@code allOption} on six
+ * parameter schemas, and the Receipts &amp; Payments column and body; a v4 or v3 pack lands on the
+ * v5 head ({@link TrustReportsV4}).
  */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -99,7 +102,7 @@ class TrustReportPackSeederIntegrationTest {
             .schemaName();
   }
 
-  /** A fresh legal-za tenant gets the nine v4 reports (no interest-allocation) at v4. */
+  /** A fresh legal-za tenant gets the nine reports (no interest-allocation) at v5. */
   @Test
   @Order(1)
   void freshLegalZaTenant_hasNineTrustDefinitionsAndLedgerRow() {
@@ -120,11 +123,11 @@ class TrustReportPackSeederIntegrationTest {
 
           PackInstall row = packInstallRepository.findByPackId("trust-reports").orElseThrow();
           assertThat(row.getPackType()).isEqualTo(PackType.REPORT);
-          assertThat(row.getPackVersion()).isEqualTo("4");
+          assertThat(row.getPackVersion()).isEqualTo("5");
 
           assertThat(trustPackStatus())
               .singleElement()
-              .satisfies(e -> assertThat(((Number) e.get("version")).intValue()).isEqualTo(4));
+              .satisfies(e -> assertThat(((Number) e.get("version")).intValue()).isEqualTo(5));
           return null;
         });
   }
@@ -145,7 +148,7 @@ class TrustReportPackSeederIntegrationTest {
         });
   }
 
-  /** Second pass: no duplicate rows, no second status entry, ledger row untouched (v4 gate). */
+  /** Second pass: no duplicate rows, no second status entry, ledger row untouched (v5 gate). */
   @Test
   @Order(3)
   void secondPass_isANoOp() {
@@ -166,7 +169,7 @@ class TrustReportPackSeederIntegrationTest {
           assertThat(trustPackStatus()).hasSize(1);
           PackInstall after = packInstallRepository.findByPackId("trust-reports").orElseThrow();
           assertThat(after.getId()).isEqualTo(before.getId());
-          assertThat(after.getPackVersion()).isEqualTo("4");
+          assertThat(after.getPackVersion()).isEqualTo("5");
           return null;
         });
   }
@@ -204,50 +207,6 @@ class TrustReportPackSeederIntegrationTest {
   }
 
   /**
-   * Guard (no tenant needed): the v4 block is exactly three adds and one retire, then the ADR-356
-   * cumulative chain — for every (survivor, field) one entry from each prior shipped value that
-   * differs from the head ({@link TrustReportsV3} for every field; {@link TrustReportsV1} / {@link
-   * TrustReportsV2} for the section-35 body), each {@code to} the head. A {@code to} that is not
-   * the head is WARN-skipped at every tenant's boot, so this pins every literal.
-   */
-  @Test
-  @Order(5)
-  void reconcileBlock_isMembershipThenTheCumulativeFieldChain() {
-    assertThat(TrustReportPackSeeder.PACK_VERSION).isEqualTo(4);
-    var entries =
-        PackReconcileEntry.parse(TrustReportPackSeeder.PACK_ID, TrustReportPackSeeder.RECONCILE);
-    assertThat(entries).allMatch(e -> TrustReportPackSeeder.REPORT_ENTITY.equals(e.entity()));
-
-    var membership = entries.stream().filter(TrustReportPackSeeder::isMembership).toList();
-    var expectedMembership = new ArrayList<String>();
-    ADDED.forEach(s -> expectedMembership.add(s + ": null -> trust-reports"));
-    expectedMembership.add(RETIRED_SLUG + ": trust-reports -> retired");
-    assertThat(membership)
-        .extracting(e -> e.key() + ": " + e.from() + " -> " + e.to())
-        .containsExactlyElementsOf(expectedMembership);
-    // Membership entries come first (applied before every field entry)
-    assertThat(entries.subList(0, membership.size())).containsExactlyElementsOf(membership);
-
-    var fieldEntries =
-        entries.stream()
-            .filter(e -> !TrustReportPackSeeder.isMembership(e))
-            .map(e -> e.key() + "." + e.field() + ": " + e.from() + " -> " + e.to())
-            .toList();
-    var expected = new ArrayList<String>();
-    for (String slug : SURVIVORS) {
-      for (String field : FIELDS) {
-        Object head = value(TrustReportPackSeeder.shipped(slug), field);
-        for (Object prior : priorValues(slug, field)) {
-          if (!prior.equals(head)) {
-            expected.add(slug + "." + field + ": " + prior + " -> " + head);
-          }
-        }
-      }
-    }
-    assertThat(fieldEntries).containsExactlyInAnyOrderElementsOf(expected);
-  }
-
-  /**
    * OQ #10 (ruling #11): no foreign key references {@code report_definitions}, so the retired
    * {@code interest-allocation} row is deleted, not hidden. A future FK fails here and must be
    * re-decided (the retire step would have to hide the row instead).
@@ -276,7 +235,7 @@ class TrustReportPackSeederIntegrationTest {
     assertThat(fks).isZero();
   }
 
-  /** Installed at v1 (v1 body, ledger at 1) → the next pass reconciles the body to the v4 head. */
+  /** Installed at v1 (v1 body, ledger at 1) → the next pass reconciles the body to the head. */
   @Test
   @Order(7)
   void v1Section35Template_isReconciledToTheHead() {
@@ -290,7 +249,7 @@ class TrustReportPackSeederIntegrationTest {
         LEGAL_ORG_ID,
         () -> {
           assertThat(report("section-35-data-pack").getTemplateBody()).isEqualTo(shippedBody);
-          assertThat(ledgerVersion()).isEqualTo("4");
+          assertThat(ledgerVersion()).isEqualTo("5");
           assertThat(trustDefinitions()).hasSize(9);
           return null;
         });
@@ -313,7 +272,7 @@ class TrustReportPackSeederIntegrationTest {
           assertThat(shippedBody)
               .contains("'WHITESPACE', 2, 'COMMA'")
               .contains(TrustReportWords.TRUST_ASSETS_NOTE);
-          assertThat(ledgerVersion()).isEqualTo("4");
+          assertThat(ledgerVersion()).isEqualTo("5");
           return null;
         });
   }
@@ -333,7 +292,7 @@ class TrustReportPackSeederIntegrationTest {
         () -> {
           assertThat(report("section-35-data-pack").getTemplateBody())
               .isEqualTo("<html>firm edit</html>");
-          assertThat(ledgerVersion()).isEqualTo("4");
+          assertThat(ledgerVersion()).isEqualTo("5");
           var row = report("section-35-data-pack");
           row.updateTemplate(shippedBody);
           reportDefinitionRepository.save(row);
@@ -349,7 +308,7 @@ class TrustReportPackSeederIntegrationTest {
    */
   @Test
   @Order(10)
-  void installedAtV3_isReconciledToV4_membershipAndFields() {
+  void installedAtV3_isReconciledToV5_membershipAndFields() {
     simulateInstalledV3();
     in(
         legalSchema,
@@ -379,7 +338,7 @@ class TrustReportPackSeederIntegrationTest {
                 .isEqualTo(TrustReportPackSeeder.shipped(slug).getSortOrder());
             assertThat(report(slug).isSystem()).isTrue();
           }
-          assertThat(ledgerVersion()).isEqualTo("4");
+          assertThat(ledgerVersion()).isEqualTo("5");
           return null;
         });
 
@@ -465,7 +424,7 @@ class TrustReportPackSeederIntegrationTest {
             assertEqualsShipped(report(slug), slug);
           }
           assertThat(trustDefinitions()).hasSize(9);
-          assertThat(ledgerVersion()).isEqualTo("4");
+          assertThat(ledgerVersion()).isEqualTo("5");
 
           receipts.updateTemplate(
               TrustReportPackSeeder.shipped("trust-receipts-payments").getTemplateBody());
@@ -481,21 +440,64 @@ class TrustReportPackSeederIntegrationTest {
   }
 
   /**
-   * 682A commit 1 guard (replaced by the permanent hash pin once the pack moves to v5): {@link
-   * TrustReportsV4} is the verbatim v4 pack — on main every field of every report equals what the
-   * seeder ships.
+   * {@link TrustReportsV4} is the v4 pack the v5 entries move from: every v4 head hash the
+   * reconcile block carries (the {@code to} of a v4 entry, or the {@code from} of the v5 entry that
+   * moves it) is the hash of the matching {@link TrustReportsV4} field. Pinned literally, so the
+   * snapshot cannot drift.
    */
   @Test
   @Order(12)
-  void v4Snapshot_isTheShippedV4Pack() {
-    assertThat(TrustReportsV4.SLUGS).containsExactlyElementsOf(TrustReportPackSeeder.SLUGS);
-    for (String slug : TrustReportsV4.SLUGS) {
-      for (String field : FIELDS) {
-        assertThat(value(TrustReportsV4.bySlug(slug), field))
-            .as("%s.%s", slug, field)
-            .isEqualTo(value(TrustReportPackSeeder.shipped(slug), field));
-      }
-    }
+  void v4Snapshot_isTheV4HeadOfEveryEntry() {
+    var v4Heads = new LinkedHashMap<String, String>();
+    v4Heads.put(
+        "trust-receipts-payments.columnDefinitions",
+        "sha256:0725c1bebe52193bd2e708ff1e1a867aa475df5782971eca696a85ef8ccf83f3");
+    v4Heads.put(
+        "trust-receipts-payments.templateBody",
+        "sha256:7a2d8d2eec3939c3c352f9e15678ab0ed1cb38cf5afda2e3c32c9051f461b4d3");
+    v4Heads.put(
+        "client-trust-balances.parameterSchema",
+        "sha256:9862bea520f999d3b90ba6b491eff3c153d16e855ef5e8ad61ceb7072fef90ef");
+    v4Heads.put(
+        "client-trust-balances.columnDefinitions",
+        "sha256:393c048fcd415c488262104795d2a8a95cc0c82f16b01df8502ffd0f3a00b9a5");
+    v4Heads.put(
+        "client-trust-balances.templateBody",
+        "sha256:2b45db12ad684646f047f428b01ad4c29511a6c2950c31d36ac3c922dc287fb1");
+    v4Heads.put(
+        "client-ledger-statement.templateBody",
+        "sha256:4482088ddb901c18cc8e9957073a47f413e9c83452be494492daa8207edf4355");
+    v4Heads.put(
+        "trust-reconciliation.templateBody",
+        "sha256:28a7c6b54a3eb6061433b95d83c8ccbb52f9450835c2b05fdd52b82651d8d163");
+    v4Heads.put(
+        "investment-register.parameterSchema",
+        "sha256:5520f1869ad09d1d7772d93f644bfa990e0506326280a0c15b3a2dd53eee99cc");
+    v4Heads.put(
+        "investment-register.columnDefinitions",
+        "sha256:665866afa02edc0fa531484afc7cf536ff0da86dcb26bfccc91c54801d757d8e");
+    v4Heads.put(
+        "investment-register.templateBody",
+        "sha256:734f48721cb6883bfbd1af2568cb71c81199e5869e88eb33490805af78201dcc");
+    v4Heads.put(
+        "section-35-data-pack.templateBody",
+        "sha256:387591f0206a9e6b911a7e57590cd5bf98d00f7a1c83af64b9c252365bbab7da");
+
+    var entries =
+        PackReconcileEntry.parse(TrustReportPackSeeder.PACK_ID, TrustReportPackSeeder.RECONCILE);
+    v4Heads.forEach(
+        (slugField, hash) -> {
+          var slug = slugField.substring(0, slugField.indexOf('.'));
+          var field = slugField.substring(slugField.indexOf('.') + 1);
+          assertThat(value(TrustReportsV4.bySlug(slug), field)).as(slugField).isEqualTo(hash);
+          assertThat(entries)
+              .as("%s: the v4 head is in the reconcile block", slugField)
+              .anyMatch(
+                  e ->
+                      e.key().equals(slug)
+                          && e.field().equals(field)
+                          && (hash.equals(e.to()) || hash.equals(e.from())));
+        });
   }
 
   /**
@@ -624,7 +626,7 @@ class TrustReportPackSeederIntegrationTest {
 
   /**
    * Rewinds the tenant to an installed v3 pack: each survivor at its exact v3 values, the three v4
-   * reports absent, a v3 {@code interest-allocation} row, ledger 4 → 3.
+   * reports absent, a v3 {@code interest-allocation} row, ledger 5 → 3.
    */
   private void simulateInstalledV3() {
     in(
@@ -650,14 +652,14 @@ class TrustReportPackSeederIntegrationTest {
           }
           assertThat(
                   packInstallRepository.compareAndSetVersion(
-                      TrustReportPackSeeder.PACK_ID, "4", "3"))
-              .as("rewind trust-reports 4 -> 3")
+                      TrustReportPackSeeder.PACK_ID, "5", "3"))
+              .as("rewind trust-reports 5 -> 3")
               .isEqualTo(1);
           return null;
         });
   }
 
-  /** Sets the section-35 body to {@code body} and rewinds the ledger 4 → {@code version}. */
+  /** Sets the section-35 body to {@code body} and rewinds the ledger 5 → {@code version}. */
   private void simulateInstalledSection35(String body, String version) {
     in(
         legalSchema,
@@ -668,8 +670,8 @@ class TrustReportPackSeederIntegrationTest {
           reportDefinitionRepository.save(row);
           assertThat(
                   packInstallRepository.compareAndSetVersion(
-                      TrustReportPackSeeder.PACK_ID, "4", version))
-              .as("rewind trust-reports 4 -> %s", version)
+                      TrustReportPackSeeder.PACK_ID, "5", version))
+              .as("rewind trust-reports 5 -> %s", version)
               .isEqualTo(1);
           return null;
         });
@@ -716,17 +718,6 @@ class TrustReportPackSeederIntegrationTest {
       priors.add(value(TrustReportsV3.bySlug(slug), field));
     }
     priors.add(value(TrustReportsV4.bySlug(slug), field));
-    return List.copyOf(priors);
-  }
-
-  /** The reconcile representation of each prior shipped value of (slug, field), oldest first. */
-  private static List<Object> priorValues(String slug, String field) {
-    var priors = new LinkedHashSet<Object>();
-    if ("section-35-data-pack".equals(slug) && "templateBody".equals(field)) {
-      priors.add(hashRef(TrustReportsV1.SECTION_35_TEMPLATE));
-      priors.add(hashRef(TrustReportsV2.SECTION_35_TEMPLATE));
-    }
-    priors.add(value(TrustReportsV3.bySlug(slug), field));
     return List.copyOf(priors);
   }
 

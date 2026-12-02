@@ -1,0 +1,10 @@
+# Trust Receipts & Payments
+# Generated: {generatedAt}
+# Parameters: trust_account_id={A}, dateFrom=2026-03-01, dateTo=2026-03-31
+Date,Reference,Type,Ledger,Client,Credit,Debit,Balance
+2026-03-01,DEP-TB-{n},Deposit,Client,{client-one-name},5000.00,0.00,5000.00
+2026-03-02,DEP-TB-{n},Deposit,Client,{client-two-name},1200.00,0.00,6200.00
+2026-03-03,DEP-TB-{n},Deposit,Client,{client-two-name},300.00,0.00,6500.00
+2026-03-05,PAY-TB-{n},Payment,Client,{client-one-name},0.00,800.00,5700.00
+2026-03-06,INV-{investment},Placed in section 86(4) investment,Section 86(4) investment,{client-one-name},0.00,1000.00,4700.00
+2026-03-10,REV-DEP-TB-{n},Reversal,Client,{client-two-name},0.00,300.00,4400.00

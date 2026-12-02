@@ -1,0 +1,41 @@
+Red run, commit 1, on main's product code (no main file changed; base 85e8640a9): ./mvnw test -Dtest=ReceiptsPaymentsAllAccountsTest,Section35FirmLevelTest,TrustReportPackSeederIntegrationTest
+
+[ERROR] Tests run: 9, Failures: 1, Errors: 6, Skipped: 0, Time elapsed: 14.22 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReceiptsPaymentsAllAccountsTest
+[ERROR] Tests run: 9, Failures: 0, Errors: 7, Skipped: 0, Time elapsed: 2.258 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FirmLevelTest
+[ERROR] Tests run: 15, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 4.268 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest
+[ERROR] Tests run: 33, Failures: 4, Errors: 13, Skipped: 0
+
+[ERROR] Failures / errors (17 red, each for the reason the slice removes):
+[ERROR]   ReceiptsPaymentsAllAccountsTest.withAnAccount_everyRowNamesItsAccount:144 
+[ERROR]   TrustReportPackSeederIntegrationTest.installedAtV4_firmEditedFieldSurvives:593->simulateInstalledV4:683->in:793->lambda$in$0:793->lambda$in$1:793->lambda$simulateInstalledV4$0:691 [rewind trust-reports 5 -> 4] 
+[ERROR]   TrustReportPackSeederIntegrationTest.installedAtV4_isReconciledToV5_fieldsMove:551->simulateInstalledV4:683->in:793->lambda$in$0:793->lambda$in$1:793->lambda$simulateInstalledV4$0:691 [rewind trust-reports 5 -> 4] 
+[ERROR]   TrustReportPackSeederIntegrationTest.reconcileBlock_v5_isMembershipThenTheCumulativeChainOverEveryReport:511 
+[ERROR]   ReceiptsPaymentsAllAccountsTest.allBankingAccounts_closedBeforeThePeriod_isNotABlock:254->run:335->lambda$run$0:335 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   ReceiptsPaymentsAllAccountsTest.allBankingAccounts_eachBlockIsTheAccountsOwnJournal_broughtForwardInItsBlockOnly:213->run:335->lambda$run$0:335 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   ReceiptsPaymentsAllAccountsTest.allBankingAccounts_neverAnotherFirmsAccount:321->lambda$allBankingAccounts_neverAnotherFirmsAccount$0:321 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   ReceiptsPaymentsAllAccountsTest.allBankingAccounts_oneBlockPerAccount_inTheAccountOrder_grandTotalIsTheSum:165->run:335->lambda$run$0:335 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   ReceiptsPaymentsAllAccountsTest.allBankingAccounts_pdfAndCsvRender:283->run:335->lambda$run$0:335 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   ReceiptsPaymentsAllAccountsTest.allBankingAccounts_rowsNameTheirAccount_masked:263->run:335->lambda$run$0:335 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   Section35FirmLevelTest.firmLevel_creditorsAreTheFirmWideList_withTheClosingComparison:194->run:318->lambda$run$0:318 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   Section35FirmLevelTest.firmLevel_investmentsFirmWide_bySection_eachOnce:246->run:318->lambda$run$0:318 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   Section35FirmLevelTest.firmLevel_neverAnotherFirmsAccount:304->run:318->lambda$run$0:318 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   Section35FirmLevelTest.firmLevel_pdfAndCsvRender:280->run:318->lambda$run$0:318 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   Section35FirmLevelTest.firmLevel_perAccountParts_equalTheAccountsOwnPack:163->run:318->lambda$run$0:318 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   Section35FirmLevelTest.firmLevel_scheduleIsOneBlockPerAccount_rowsNamedWithTheLabel:259->run:318->lambda$run$0:318 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+[ERROR]   Section35FirmLevelTest.firmLevel_sectionsInPartOrder_perAccountPartsUnderTheAccountLabel:140->run:318->lambda$run$0:318 » InvalidState 400 BAD_REQUEST, ProblemDetail[type='null', title='Missing required parameter', status=400, detail='Parameter 'trust_account_id' is required'
+
+Green on main (16), and why:
+  ReceiptsPaymentsAllAccountsTest.withAnAccount_outputUnchanged   characterisation: golden rp-single.{txt,html.txt,csv} written on main (-Dgolden.reports.update=true), then green on main twice
+  ReceiptsPaymentsAllAccountsTest.foreignAccountId_listsNothing_asToday   isolation as today (another firm's id lists nothing, no 404)
+  Section35FirmLevelTest.withAnAccount_outputUnchanged            characterisation: golden s35-single.{txt,csv,html.txt} written on main, then green on main twice
+  Section35FirmLevelTest.foreignAccountId_isNotFound_asToday       isolation as today (404 from ClientTrustBalancesQuery)
+  TrustReportPackSeederIntegrationTest (11 existing v4 cases)      unchanged pack
+  TrustReportPackSeederIntegrationTest.v4Snapshot_isTheShippedV4Pack   guard: TrustReportsV4 equals shipped(slug) on every field of all nine reports (verbatim copy); replaced by the permanent hash pin in the pack commit
+
+Golden twice on main (no flag): ./mvnw test -Dtest='ReceiptsPaymentsAllAccountsTest#withAnAccount_outputUnchanged,Section35FirmLevelTest#withAnAccount_outputUnchanged' -> exit 0, exit 0
+
+Red messages (from the log):
+  R&P / Section 35 without an account on main: InvalidStateException 400 'Missing required parameter' / 'Parameter 'trust_account_id' is required'
+  withAnAccount_everyRowNamesItsAccount: rows carry no accountLabel on main (C-1 not built)
+  reconcileBlock_v5_…: PACK_VERSION expected 5, was 4
+  installedAtV4_…: ledger rewind 5 -> 4 updates 0 rows (the pack is at 4)

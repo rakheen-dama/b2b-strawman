@@ -1,0 +1,1068 @@
+rows [
+  {
+    "_section": "Trust Receipts & Payments"
+    "amount": BigDecimal(5000.00)
+    "balance": BigDecimal(5000.00)
+    "clientName": "{client-one-name}"
+    "credit": BigDecimal(5000.00)
+    "date": "2026-03-01"
+    "debit": BigDecimal(0)
+    "label": "2026-03-01 · DEP-TB-{n} · {client-one-name} (Deposit)"
+    "ledgerHeading": "Client"
+    "reference": "DEP-TB-{n}"
+    "type": "Deposit"
+  }
+  {
+    "_section": "Trust Receipts & Payments"
+    "amount": BigDecimal(1200.00)
+    "balance": BigDecimal(6200.00)
+    "clientName": "{client-two-name}"
+    "credit": BigDecimal(1200.00)
+    "date": "2026-03-02"
+    "debit": BigDecimal(0)
+    "label": "2026-03-02 · DEP-TB-{n} · {client-two-name} (Deposit)"
+    "ledgerHeading": "Client"
+    "reference": "DEP-TB-{n}"
+    "type": "Deposit"
+  }
+  {
+    "_section": "Trust Receipts & Payments"
+    "amount": BigDecimal(300.00)
+    "balance": BigDecimal(6500.00)
+    "clientName": "{client-two-name}"
+    "credit": BigDecimal(300.00)
+    "date": "2026-03-03"
+    "debit": BigDecimal(0)
+    "label": "2026-03-03 · DEP-TB-{n} · {client-two-name} (Deposit)"
+    "ledgerHeading": "Client"
+    "reference": "DEP-TB-{n}"
+    "type": "Deposit"
+  }
+  {
+    "_section": "Trust Receipts & Payments"
+    "amount": BigDecimal(-800.00)
+    "balance": BigDecimal(5700.00)
+    "clientName": "{client-one-name}"
+    "credit": BigDecimal(0)
+    "date": "2026-03-05"
+    "debit": BigDecimal(800.00)
+    "label": "2026-03-05 · PAY-TB-{n} · {client-one-name} (Payment)"
+    "ledgerHeading": "Client"
+    "reference": "PAY-TB-{n}"
+    "type": "Payment"
+  }
+  {
+    "_section": "Trust Receipts & Payments"
+    "amount": BigDecimal(-1000.00)
+    "balance": BigDecimal(4700.00)
+    "clientName": "{client-one-name}"
+    "credit": BigDecimal(0)
+    "date": "2026-03-06"
+    "debit": BigDecimal(1000.00)
+    "label": "2026-03-06 · INV-{investment} · {client-one-name} (Placed in section 86(4) investment) — Section 86(4) investment"
+    "ledgerHeading": "Section 86(4) investment"
+    "reference": "INV-{investment}"
+    "type": "Placed in section 86(4) investment"
+  }
+  {
+    "_section": "Trust Receipts & Payments"
+    "amount": BigDecimal(-300.00)
+    "balance": BigDecimal(4400.00)
+    "clientName": "{client-two-name}"
+    "credit": BigDecimal(0)
+    "date": "2026-03-10"
+    "debit": BigDecimal(300.00)
+    "label": "2026-03-10 · REV-DEP-TB-{n} · {client-two-name} (Reversal)"
+    "ledgerHeading": "Client"
+    "reference": "REV-DEP-TB-{n}"
+    "type": "Reversal"
+  }
+  {
+    "_section": "Trust Receipts & Payments"
+    "_total": Boolean(true)
+    "amount": BigDecimal(4400.00)
+    "label": "Total"
+  }
+  {
+    "_section": "Trust creditors (Rule 54.15)"
+    "amount": BigDecimal(3200.00)
+    "asOfDate": "2026-06-30"
+    "balance": BigDecimal(3200.00)
+    "bankDescription": null
+    "clientName": "{client-one-name}"
+    "customerId": UUID({client-one})
+    "generalBalance": BigDecimal(3200.00)
+    "investedBalance": BigDecimal(0)
+    "kind": "CLIENT"
+    "label": "{client-one-name}"
+    "lastTransactionDate": "2026-03-06"
+    "matters": [
+      {
+        "balance": BigDecimal(3200.00)
+        "matterId": UUID({matter-one})
+        "name": "{matter}"
+      }
+    ]
+    "name": "{client-one-name}"
+    "receivedDate": null
+    "source": "LIVE"
+    "sourceNote": "Not locked — this account's reconciliation for the month is not complete"
+    "totalBalance": BigDecimal(3200.00)
+    "totalDeposits": BigDecimal(5000.00)
+    "totalFeeTransfers": BigDecimal(0)
+    "totalInterestCredited": BigDecimal(0)
+    "totalPayments": BigDecimal(800.00)
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Trust creditors (Rule 54.15)"
+    "amount": BigDecimal(1200.00)
+    "asOfDate": "2026-06-30"
+    "balance": BigDecimal(1200.00)
+    "bankDescription": null
+    "clientName": "{client-two-name}"
+    "customerId": UUID({client-two})
+    "generalBalance": BigDecimal(1200.00)
+    "investedBalance": BigDecimal(0)
+    "kind": "CLIENT"
+    "label": "{client-two-name}"
+    "lastTransactionDate": "2026-03-10"
+    "matters": [
+      {
+        "balance": BigDecimal(1200.00)
+        "matterId": UUID({matter-two})
+        "name": "{matter}"
+      }
+    ]
+    "name": "{client-two-name}"
+    "receivedDate": null
+    "source": "LIVE"
+    "sourceNote": "Not locked — this account's reconciliation for the month is not complete"
+    "totalBalance": BigDecimal(1200.00)
+    "totalDeposits": BigDecimal(1200.00)
+    "totalFeeTransfers": BigDecimal(0)
+    "totalInterestCredited": BigDecimal(0)
+    "totalPayments": BigDecimal(0)
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Trust creditors (Rule 54.15)"
+    "amount": BigDecimal(0)
+    "asOfDate": "2026-06-30"
+    "balance": BigDecimal(0)
+    "bankDescription": null
+    "clientName": "Legal Practitioners' Fidelity Fund — interest and charges"
+    "customerId": null
+    "generalBalance": BigDecimal(0)
+    "investedBalance": BigDecimal(0)
+    "kind": "FUND"
+    "label": "Legal Practitioners' Fidelity Fund — interest and charges"
+    "lastTransactionDate": null
+    "matters": [
+    ]
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges"
+    "receivedDate": null
+    "source": "LIVE"
+    "sourceNote": "Not locked — this account's reconciliation for the month is not complete"
+    "totalBalance": BigDecimal(0)
+    "totalDeposits": BigDecimal(0)
+    "totalFeeTransfers": BigDecimal(0)
+    "totalInterestCredited": BigDecimal(0)
+    "totalPayments": BigDecimal(0)
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Trust creditors (Rule 54.15)"
+    "_total": Boolean(true)
+    "amount": BigDecimal(4400.00)
+    "label": "Total"
+  }
+  {
+    "_section": "Section 86(4) Investments (Client Instruction)"
+    "accountNumber": "INVACC-TB-{n}"
+    "amount": BigDecimal(1000.00)
+    "balance": BigDecimal(1000.00)
+    "basisLabel": "Section 86(4)"
+    "clientName": "{client-one-name}"
+    "depositDate": "2026-03-06"
+    "fundShare": BigDecimal(0)
+    "grossInterest": BigDecimal(0)
+    "institution": "Trust Books Bank"
+    "interestEarned": BigDecimal(0)
+    "interestRate": BigDecimal(0.0500)
+    "investmentAccountId": UUID({I})
+    "investmentAccountName": "Investment I"
+    "investmentBasis": "CLIENT_INSTRUCTION"
+    "investmentId": UUID({investment})
+    "label": "{client-one-name} · Trust Books Bank INVACC-TB-{n}"
+    "maturityDate": null
+    "principal": BigDecimal(1000.00)
+    "status": "ACTIVE"
+    "statusLabel": "Active"
+    "yearEndBalance": BigDecimal(1000.00)
+  }
+  {
+    "_section": "Section 86(4) Investments (Client Instruction)"
+    "_total": Boolean(true)
+    "amount": BigDecimal(1000.00)
+    "label": "Total"
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — Fund ledger brought forward"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — gross interest earned (in the cashbook)"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — gross interest earned (at source, memo)"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — gross charges levied (in the cashbook)"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — of which recoverable from the business account"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — of which VAT"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — gross charges levied (at source, memo)"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — VAT in charges at source (memo)"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — charges refunded"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — paid to the Fund"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Trust Account A — Fund ledger carried forward"
+    "trustAccountId": UUID({A})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — Fund ledger brought forward"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — gross interest earned (in the cashbook)"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — gross interest earned (at source, memo)"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — client's share (section 86(4))"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — Fund's 5% credited to the account"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — Fund's 5% paid at source"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — gross charges levied (in the cashbook)"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — of which recoverable from the business account"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — of which VAT"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — gross charges levied (at source, memo)"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — VAT in charges at source (memo)"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — charges refunded"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — paid to the Fund"
+    "trustAccountId": UUID({I})
+  }
+  {
+    "_section": "Interest and charges schedule (Rule 54.28)"
+    "amount": BigDecimal(0)
+    "label": "Investment I — Fund ledger carried forward"
+    "trustAccountId": UUID({I})
+  }
+]
+summary {
+  "financialYearEnd": "2026-06-30"
+  "financialYearStart": "2025-07-01"
+  "scopeNote": "Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison."
+  "sectionCount": Integer(8)
+  "sections": [
+    {
+      "headings": [
+        {
+          "heading": "Client"
+          "payments": BigDecimal(1100.00)
+          "receipts": BigDecimal(6500.00)
+        }
+        {
+          "heading": "Section 86(4) investment"
+          "payments": BigDecimal(1000.00)
+          "receipts": BigDecimal(0)
+        }
+      ]
+      "netMovement": BigDecimal(4400.00)
+      "rowCount": Integer(6)
+      "scopeNote": "Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison."
+      "sectionName": "Trust Receipts & Payments"
+      "totalPayments": BigDecimal(2100.00)
+      "totalReceipts": BigDecimal(6500.00)
+      "transactionCount": Integer(6)
+    }
+    {
+      "bankTotal": BigDecimal(4400.00)
+      "clientCount": Integer(2)
+      "creditorTotal": BigDecimal(4400.00)
+      "difference": BigDecimal(0.00)
+      "fullyLocked": Boolean(false)
+      "fundTotal": BigDecimal(0)
+      "investedTotal": BigDecimal(0)
+      "investmentAccountTotal": BigDecimal(0)
+      "note": "Not locked — this account's reconciliation for the month is not complete"
+      "rowCount": Integer(3)
+      "sectionName": "Trust creditors (Rule 54.15)"
+      "source": "Not locked"
+      "totalTrustBalance": BigDecimal(4400.00)
+      "unidentifiedTotal": BigDecimal(0)
+    }
+    {
+      "note": "No reconciliation found on or before financial year end"
+      "rowCount": Integer(0)
+      "sectionName": "Trust Reconciliation"
+    }
+    {
+      "investmentCount": Integer(1)
+      "rowCount": Integer(1)
+      "sectionName": "Section 86(4) Investments (Client Instruction)"
+      "totalBalance": BigDecimal(1000.00)
+    }
+    {
+      "accountCount": Integer(2)
+      "blocks": [
+        {
+          "accountName": "Trust Account A"
+          "chargesMemo": BigDecimal(0)
+          "chargesMemoVat": BigDecimal(0)
+          "chargesNonRecoverable": BigDecimal(0)
+          "chargesRecoverable": BigDecimal(0)
+          "chargesRefunded": BigDecimal(0)
+          "chargesVat": BigDecimal(0)
+          "check": "Balanced"
+          "clientShare": null
+          "fundBroughtForward": BigDecimal(0)
+          "fundCarriedForward": BigDecimal(0)
+          "fundShareCredited": null
+          "fundSharePaidAtSource": null
+          "grossInterestCashbook": BigDecimal(0)
+          "grossInterestMemo": BigDecimal(0)
+          "identityHolds": Boolean(true)
+          "months": [
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "July 2025"
+              "monthStart": "2025-07-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "August 2025"
+              "monthStart": "2025-08-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "September 2025"
+              "monthStart": "2025-09-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "October 2025"
+              "monthStart": "2025-10-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "November 2025"
+              "monthStart": "2025-11-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "December 2025"
+              "monthStart": "2025-12-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "January 2026"
+              "monthStart": "2026-01-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "February 2026"
+              "monthStart": "2026-02-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "March 2026"
+              "monthStart": "2026-03-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "April 2026"
+              "monthStart": "2026-04-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "May 2026"
+              "monthStart": "2026-05-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Trust Account A"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": null
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": null
+              "fundSharePaidAtSource": null
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "June 2026"
+              "monthStart": "2026-06-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(2) trust banking account"
+              "trustAccountId": UUID({A})
+              "unexplainedMovement": BigDecimal(0)
+            }
+          ]
+          "paidToFund": BigDecimal(0)
+          "sectionLabel": "Section 86(2) trust banking account"
+          "trustAccountId": UUID({A})
+          "unexplainedMovement": BigDecimal(0)
+        }
+        {
+          "accountName": "Investment I"
+          "chargesMemo": BigDecimal(0)
+          "chargesMemoVat": BigDecimal(0)
+          "chargesNonRecoverable": BigDecimal(0)
+          "chargesRecoverable": BigDecimal(0)
+          "chargesRefunded": BigDecimal(0)
+          "chargesVat": BigDecimal(0)
+          "check": "Balanced"
+          "clientShare": BigDecimal(0)
+          "fundBroughtForward": BigDecimal(0)
+          "fundCarriedForward": BigDecimal(0)
+          "fundShareCredited": BigDecimal(0)
+          "fundSharePaidAtSource": BigDecimal(0)
+          "grossInterestCashbook": BigDecimal(0)
+          "grossInterestMemo": BigDecimal(0)
+          "identityHolds": Boolean(true)
+          "months": [
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "July 2025"
+              "monthStart": "2025-07-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "August 2025"
+              "monthStart": "2025-08-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "September 2025"
+              "monthStart": "2025-09-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "October 2025"
+              "monthStart": "2025-10-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "November 2025"
+              "monthStart": "2025-11-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "December 2025"
+              "monthStart": "2025-12-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "January 2026"
+              "monthStart": "2026-01-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "February 2026"
+              "monthStart": "2026-02-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "March 2026"
+              "monthStart": "2026-03-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "April 2026"
+              "monthStart": "2026-04-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "May 2026"
+              "monthStart": "2026-05-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+            {
+              "accountName": "Investment I"
+              "chargesMemo": BigDecimal(0)
+              "chargesMemoVat": BigDecimal(0)
+              "chargesNonRecoverable": BigDecimal(0)
+              "chargesRecoverable": BigDecimal(0)
+              "chargesRefunded": BigDecimal(0)
+              "chargesVat": BigDecimal(0)
+              "check": "Balanced"
+              "clientShare": BigDecimal(0)
+              "fundBroughtForward": BigDecimal(0)
+              "fundCarriedForward": BigDecimal(0)
+              "fundShareCredited": BigDecimal(0)
+              "fundSharePaidAtSource": BigDecimal(0)
+              "grossInterestCashbook": BigDecimal(0)
+              "grossInterestMemo": BigDecimal(0)
+              "identityHolds": Boolean(true)
+              "month": "June 2026"
+              "monthStart": "2026-06-01"
+              "paidToFund": BigDecimal(0)
+              "sectionLabel": "Section 86(4) investment account"
+              "trustAccountId": UUID({I})
+              "unexplainedMovement": BigDecimal(0)
+            }
+          ]
+          "paidToFund": BigDecimal(0)
+          "sectionLabel": "Section 86(4) investment account"
+          "trustAccountId": UUID({I})
+          "unexplainedMovement": BigDecimal(0)
+        }
+      ]
+      "note": "Year totals per trust account. Monthly figures: run the Interest and charges schedule (Rule 54.28) report for the year."
+      "rowCount": Integer(25)
+      "sectionName": "Interest and charges schedule (Rule 54.28)"
+    }
+    {
+      "note": "None in the financial year"
+      "rowCount": Integer(0)
+      "sectionName": "Fund sweeps and their statement lines (Rule 54.14.16)"
+      "sweepCount": Integer(0)
+    }
+    {
+      "note": "None in the financial year"
+      "rowCount": Integer(0)
+      "sectionName": "Fund sweeps with no statement line"
+      "sweepCount": Integer(0)
+    }
+    {
+      "note": "Per-client ledger statements must be generated individually using the 'client-ledger-statement' report with customer_id parameter"
+      "reportSlug": "client-ledger-statement"
+      "rowCount": Integer(0)
+      "sectionName": "Client Ledger Statements"
+      "status": "AVAILABLE_INDIVIDUALLY"
+    }
+  ]
+  "totalTrustBalanceAtYearEnd": BigDecimal(4400.00)
+}

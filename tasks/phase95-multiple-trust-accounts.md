@@ -18,6 +18,8 @@
 
 **Founder 2026-12-02: "don't worry about existing client data".** There is no real-tenant data to protect, so existing data is not a reason for a `STOP` in this phase. This changes nothing else: migrations stay forward-only and tested on a populated schema (R-3), the books must stay correct for data the product creates, the FROZEN list and the gates hold, and no one deletes data outside local and e2e stacks on the strength of this line. The other two hard stops (security hole; legal question with no safe default) stand.
 
+**Founder ruling 2026-12-02 (after 683B): D-231 keep as is.** The firm-wide list is saved in the same transaction as the last account's lock (ADR-408, §20.3.9.3); an unexpected database failure there fails that completion, as it would fail the completion's own writes. No `AFTER_COMMIT` / `REQUIRES_NEW` change.
+
 **Slicing rule (founder ruling 2026-11-04; Phase 92/93 lesson).** One slice is one PR, built by one builder from a pre-written brief and sized by PR cost. File estimates are **main · test · frontend** from greps at `650cbca3b` (± 25 %; the commands are in [Cost estimate](#cost-estimate)). Each builder re-counts in its scout task and records the count in the PR body.
 
 **Shape.** 7 epics (678–684), **11 slices**, **9 certain backend verifies** + conditional ones (one per capstone defect-fix PR, outside the run order). Estimated **≈ 69 h** by the cost model (flagged above 40 h; M-1, M-2 and M-6 applied). TASKS.md carries the Phase 95 header row and rows 678–684.

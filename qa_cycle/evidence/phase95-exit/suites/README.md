@@ -2,17 +2,19 @@
 
 Each suite ran **alone on its own fresh e2e stack** (`bash compose/scripts/e2e-down.sh && bash
 compose/scripts/e2e-up.sh`), from the worktree, holding `/tmp/kazi-heavy.lock`, never overlapping a
-Maven verify. The code that ran is this PR's commit: `shasum -a 256 -c
-qa_cycle/evidence/phase95-exit/suites/files-sha256.txt` (taken after the last run) checks every
-changed spec, helper, config and `package.json`.
+Maven verify. `shasum -a 256 -c qa_cycle/evidence/phase95-exit/suites/files-sha256.txt` checks every
+changed spec, helper, config, `package.json` and the seed's `trust.sh` against the code of the
+**review-fix re-runs** (last section; refreshed after them). The builder's and the QA agent's runs
+below used the code before the review fixes (`-pre-fix` logs); the fixes add assertions and comments
+only, and the three suites they touch were re-run green on fresh stacks.
 
 ## Results
 
 | Suite (command) | Result | Run window (UTC) | Tail | Full log |
 |---|---|---|---|---|
-| two-accounts (`pnpm test:e2e:two-accounts`) — **new** | **13 passed**, 0 failed, 0 skipped (51.9 s) | 2026-12-02 11:01:38 → 11:02:40 | `two-accounts.txt` | `runs/two-accounts-run-of-record.txt` |
-| exit-month (`pnpm test:e2e:exit-month`, production portal on :3002) — D-1 rewritten | **16 passed** (1.2 min) | 11:04:05 → 11:05:22 | `exit-month.txt` | `runs/exit-month.txt` |
-| take-on (`pnpm test:e2e:take-on`) — B-1 removed | **17 passed** (2.6 min; its 2 DEFERRED annotations unchanged) | 11:11:33 → 11:14:20 | `take-on.txt` | `runs/take-on.txt` |
+| two-accounts (`pnpm test:e2e:two-accounts`) — **new** | **13 passed**, 0 failed, 0 skipped (51.9 s) | 2026-12-02 11:01:38 → 11:02:40 | `runs/two-accounts-tail-pre-fix.txt` | `runs/two-accounts-run-of-record-pre-fix.txt` |
+| exit-month (`pnpm test:e2e:exit-month`, production portal on :3002) — D-1 rewritten | **16 passed** (1.2 min) | 11:04:05 → 11:05:22 | `runs/exit-month-tail-pre-fix.txt` | `runs/exit-month-pre-fix.txt` |
+| take-on (`pnpm test:e2e:take-on`) — B-1 removed | **17 passed** (2.6 min; its 2 DEFERRED annotations unchanged) | 11:11:33 → 11:14:20 | `runs/take-on-tail-pre-fix.txt` | `runs/take-on-pre-fix.txt` |
 | FE-GATE (`lint`, `typecheck`, `format:check`, full vitest, `build`; node v20.11.1) | **green**: 591 files, **6410 passed + 2 skipped** | 11:18 | `fe-gate.txt` | — |
 
 Against the baseline (`qa_cycle/evidence/phase95/baseline/README.md`, latest floors 683B / 679B):
@@ -63,3 +65,27 @@ branch and not by the QA agent: `cd backend && ./mvnw clean -q && bash scripts/v
 0, 990 report files, **8 720 `<testcase>` / 0 failures / 0 errors / 55 skipped**, finished
 2026-12-02 12:25 SAST — equal to the 683B floor (8 720 / 0 / 0 / 55 @ `f41c16cef`). This PR touches
 nothing under `backend/`, so the run on `main` is the backend state this PR ships with.
+
+## Review-fix re-runs (PR #1924 review, 2026-12-02) — each on its own fresh stack
+
+The review fixes (H1, H2, CR-1: three new `dialog-account-line` assertions — exit-month's withdrawal
+and allocation dialogs, take-on's step-15 record dialogs on G — and Carol's Trust tab while A and B
+are both open; M1/M2: comments only) were re-run from this worktree on fresh stacks
+(`e2e-down.sh && e2e-up.sh`, containers in `runs/*-stack-containers.txt`), one at a time, holding
+`/tmp/kazi-heavy.lock` from 12:05 to 12:14 UTC, no Maven running; node v20.11.1; no `--` before
+flags; env vars scoped per command; the tree restored after each run. Code = `8d8671adc` + the
+review-fix commit (`files-sha256.txt`). The new assertions sit inside existing tests, so every count
+is unchanged.
+
+| Suite (command) | Result | Window (UTC) | Tail | Full log |
+|---|---|---|---|---|
+| two-accounts (`pnpm test:e2e:two-accounts`) | **13 passed** (55.7 s) — step 10 now asserts Alice's chooser and Carol's read-only view (both rows, total R 145 000,00, no chooser, no Record Deposit) while both accounts are open (`../two-accounts-run/screenshots/10-carol-client-trust-tab-two-open.png`) | 12:07:08 → 12:08:04 | `two-accounts.txt` | `runs/two-accounts.txt` |
+| exit-month (`pnpm test:e2e:exit-month`, production portal on :3002) | **16 passed** (1.3 min) — withdrawal and allocation dialogs show "On: Mathebula & Partners Trust Account · ••••6789" | 12:09:17 → 12:10:33 | `exit-month.txt` | `runs/exit-month.txt` |
+| take-on (`pnpm test:e2e:take-on`) | **17 passed** (2.6 min) — the INTEREST and SERVICE FEE record dialogs show "On: Take-on Trust Banking Account · ••••0001" | 12:11:17 → 12:13:56 | `take-on.txt` | `runs/take-on.txt` |
+
+Read-only psql after the two-accounts re-run, produced by the committed SELECT-only
+`../two-accounts-run/psql-check.sh` (review M4): `../two-accounts-run/psql-check-review-fix-rerun.txt`
+— same three tables and figures as the run of record's `psql-readonly.txt` (A CLOSED / B primary / I;
+firm list 146 500,00 = 126 500,00 + 20 000,00, difference 0,00; nine transactions), ids and
+timestamps aside.
+

@@ -1,6 +1,6 @@
-e2e-frontend 2026-12-02 13:03:11 +0200 SAST
-e2e-backend 2026-12-02 13:03:11 +0200 SAST
-e2e-localstack 2026-12-02 13:03:11 +0200 SAST
-e2e-postgres 2026-12-02 13:03:11 +0200 SAST
-e2e-mock-idp 2026-12-02 13:03:11 +0200 SAST
-e2e-mailpit 2026-12-02 13:03:11 +0200 SAST
+e2e-frontend 2026-12-02 14:08:35 +0200 SAST Up 12 seconds (healthy)
+e2e-backend 2026-12-02 14:08:35 +0200 SAST Up 27 seconds (healthy)
+e2e-postgres 2026-12-02 14:08:35 +0200 SAST Up 33 seconds (healthy)
+e2e-mock-idp 2026-12-02 14:08:35 +0200 SAST Up 33 seconds (healthy)
+e2e-localstack 2026-12-02 14:08:35 +0200 SAST Up 33 seconds (healthy)
+e2e-mailpit 2026-12-02 14:08:35 +0200 SAST Up 33 seconds (healthy)

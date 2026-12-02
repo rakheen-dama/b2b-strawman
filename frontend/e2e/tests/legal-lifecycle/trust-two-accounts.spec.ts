@@ -30,7 +30,9 @@
  * helpers/seed.ts; the client, matter, task and rate are API set-up (628F R-5, exit-month
  * precedent); every money, account, approval, reconciliation and close action is in the browser.
  *
- * Own Playwright project `two-accounts` (P-16), single-shot per stack:
+ * Own Playwright project `two-accounts` (P-16), single-shot per stack — fresh stack only; after
+ * this spec `e2e-reseed.sh` is unsupported (A is closed, B primary: the seed's trust step fails,
+ * D-245), so tear the stack down and bring it up again:
  *   bash compose/scripts/e2e-down.sh && bash compose/scripts/e2e-up.sh
  *   PLAYWRIGHT_BASE_URL=http://localhost:3001 EXIT_MONTH_EVIDENCE_DIR=<dir> pnpm test:e2e:two-accounts
  * Evidence (CSVs as generated, screenshots) goes to EXIT_MONTH_EVIDENCE_DIR (helpers/trust-balanced-month.ts).
@@ -970,7 +972,9 @@ test.describe.serial("Phase 95 exit — a balanced month with two trust accounts
   });
 
   // ── 10. The client's Trust tab, SoA and CTS: both accounts and the total ─────────────────
-  test("10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00", async () => {
+  test("10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00; Carol sees both read-only, no chooser", async ({
+    browser,
+  }, testInfo) => {
     test.setTimeout(300_000);
     const card = await openClientTrustTab(alice);
     await expect(card.getByTestId("trust-balance-primary")).toHaveText(randExact(FIG.client.total));
@@ -994,6 +998,25 @@ test.describe.serial("Phase 95 exit — a balanced month with two trust accounts
     await expect(tile).toContainText(`${A.label}: `);
     await expect(tile).toContainText(`${B.label}: `);
     await evidenceShot(alice, "10-client-trust-tab");
+    // Both banking accounts open: Alice (MANAGE_TRUST) is offered the account chooser…
+    await expect(card.getByTestId("trust-tab-account-chooser")).toBeVisible();
+
+    // …Carol (member, no MANAGE_TRUST) sees both accounts and the total, but no chooser and no
+    // posting actions (TrustBalanceCard: the chooser renders only with `canPost`)
+    carolCtx = await firmSession(browser, testInfo, "carol");
+    carol = await carolCtx.newPage();
+    const carolCard = await openClientTrustTab(carol, true);
+    await expect(carolCard.getByTestId("trust-balance-primary")).toHaveText(
+      randExact(FIG.client.total)
+    );
+    await expect(carolCard.locator('[data-testid^="trust-account-row-"]')).toHaveCount(2);
+    await expect(carolCard.getByTestId(`trust-account-row-${need("aId")}`)).toContainText(A.label);
+    await expect(carolCard.getByTestId(`trust-account-row-${need("bId")}`)).toContainText(B.label);
+    await expect(carolCard.getByTestId("trust-tab-account-chooser")).toHaveCount(0);
+    await expect(
+      carolCard.getByRole("button", { name: "Record Deposit", exact: true })
+    ).toHaveCount(0);
+    await evidenceShot(carol, "10-carol-client-trust-tab-two-open");
 
     const totalLine = new RegExp(
       `Total held in trust, all accounts:[\\s\\u00a0\\u202f]*${randIn(FIG.client.total).source}`
@@ -1208,8 +1231,11 @@ test.describe.serial("Phase 95 exit — a balanced month with two trust accounts
       date: TODAY,
     });
 
-    carolCtx = await firmSession(browser, testInfo, "carol");
-    carol = await carolCtx.newPage();
+    // Carol's session from step 10 (both accounts open then); a new one if run on its own
+    if (!carol || carol.isClosed()) {
+      carolCtx = await firmSession(browser, testInfo, "carol");
+      carol = await carolCtx.newPage();
+    }
     await openApprovals(carol);
     const row = carol.getByTestId(`pending-approval-row-${pending}`);
     await expect(row).toBeVisible({ timeout: 15_000 });

@@ -77,7 +77,7 @@ As at `M-31`:
 Filled from the spec's `two-accounts run state` console line (`suites/two-accounts.txt`).
 
 Run of record: 2026-12-02 11:01:38Z → 11:02:40Z, `M` = **November 2026**, today = 2026-12-02
-(`suites/runs/two-accounts-run-of-record.txt`, 13 passed in 51.9 s).
+(`suites/runs/two-accounts-run-of-record-pre-fix.txt`, 13 passed in 51.9 s).
 
 | Key | Id / value |
 |---|---|

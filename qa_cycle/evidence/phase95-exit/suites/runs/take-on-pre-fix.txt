@@ -1,0 +1,27 @@
+
+> frontend@0.1.0 test:e2e:take-on /Users/rakheendama/Projects/2026/worktree-epic-684A/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project take-on --reporter=list
+
+
+Running 17 tests using 1 worker
+
+take-on: C = 2026-10-31 (31 October 2026); first month November 2026; evidence /tmp/684A-take-on-131133
+  ✓   1 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:472:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 0 · fresh stack: only the seeded primary trust account, no take-on batch, no fixture client (101ms)
+  ✓   2 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:493:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 1 · Bob adds G (General, not primary) and the s86(3) / s86(4) investment accounts (4.9s)
+  ✓   3 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:544:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 2 · clients from the two-sheet XLSX: sheet step, cards, every designed row, attest, commit (no email) (28.5s)
+  ✓   4 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:649:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 3 · matters: the orphan refused with its exact text and not committed; the others linked to their clients (43.0s)
+  ✓   5 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:734:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 4 · trust position with C-003 in debit: 2 statutory blocks, exact texts, nothing to override (4.9s)
+  ✓   6 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:813:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 5 · corrected client file, cashbook off by R10,00: EQ-1 and EQ-2 blocks, exact texts (1.6s)
+  ✓   7 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:849:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 6 · clean position: Validated, 0 blocks, every equation R 0,00, one flag; Bob is sent to the Home page sign-off (2.8s)
+  ✓   8 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:875:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 7 · Alice signs the take-on off from her Home page (TAKEON-SIGNOFF-v1) (10.4s)
+  ✓   9 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:917:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 8 · Bob commits: the trust sentence, the report summary (every difference R 0,00), no email (13.8s)
+  ✓  10 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:959:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 9 · the report files: PDF and CSV from the Results step and from Trust → Reports, byte-identical (560ms)
+  ✓  11 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:996:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 10 · FICA review queue: the Unrated client first, then by next review date; each with its reason (674ms)
+  ✓  12 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:1016:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 11 · debtor opening balances: exact errors and warnings, commit from Validation, quiet SENT fee notes (17.9s)
+  ✓  13 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:1100:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 12–13 · collections reminders off; the debtor book lists the taken-on debtors in their buckets (CashDigest DEFERRED) (657ms)
+  ✓  14 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:1138:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 14 · dormancy check: no dormant clients; every imported client still Active (job run DEFERRED) (938ms)
+  ✓  15 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:1164:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 15 · first month on G: client deposit and payment posted from Transactions?account=G, statement imported, four lines auto-matched, interest / fee recorded, balanced, list locked (17.8s)
+  ✓  16 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:1342:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 16 · Receipts & Payments on G over C: one brought-forward line R 403 500,00 and its footnote (953ms)
+  ✓  17 [take-on] › e2e/tests/legal-lifecycle/take-on.spec.ts:1374:7 › Phase 93 exit — the take-on, observed end to end (660.3) › 17 · Mailpit over the whole run: only step 15's two client emails since step 0, nothing after them (R-3) (8.0s)
+
+  17 passed (2.6m)

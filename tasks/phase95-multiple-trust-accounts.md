@@ -725,7 +725,7 @@ the server-side wording of one 684.5 refusal is DEFERRED, one founder question i
 the release gates RG-1 / RG-2 are carried, not cleared. No new HIGH or MEDIUM finding; one carried
 HIGH (F-681B-19, pre-existing, template editor) and six carried MEDIUM stay open. It is not an
 unqualified PASS.** The month script ran twice on its own fresh stack, single-shot: the builder's
-run of record (13 / 13, `$X/suites/runs/two-accounts-run-of-record.txt`) and the QA re-run on stack O
+run of record (13 / 13, `$X/suites/runs/two-accounts-run-of-record-pre-fix.txt`) and the QA re-run on stack O
 (13 / 13, `$X/run-of-record/two-accounts-run.txt`), November 2026 as the month, with every figure
 re-added by hand against the ledgers (`$X/obs-per-epic.md`).
 
@@ -741,12 +741,12 @@ re-added by hand against the ledgers (`$X/obs-per-epic.md`).
 | 8 | The all-accounts view ties and the firm list is stored | **PASS, observed.** 146 500,00 = 126 500,00 + 20 000,00, difference 0,00; "Locked 02 Dec 2026"; one `trust_firm_monthly_lists` row; per-account lists 100 000 + 26 500 + 20 000 | spec 9; `$X/obs/03-browser.txt` [683-1]; `$X/obs/01-figures.txt` |
 | 9 | SoA and CTS show both accounts and the total | **PASS, observed.** Previews (spec 10) and PDFs: SoA November "Total held in trust, all accounts: R145 000,00" (PDF over the API, D-242); CTS downloaded in the browser after the close (B 45 000,00, A 0,00) | `$X/obs/docs/soa-november.pdf.txt`, `cts-mlambo.pdf.txt` |
 | 10 | B made primary; A refused while a client holds money, accepted at zero, visible read-only | **PASS, observed.** Close refused with two blockers (client ledger "Mlambo Family Trust", cashbook R 100 000,00); paid out today, Bob approves; "Close account"; row "Closed on 2 Dec 2026", no actions; closed notice on every bank-side screen | spec 11–12; `$X/obs/shots/679-2…679-5` |
-| 11 | D-1 rewritten ("the account in view defaults to the primary; every posting dialog names its account") | **PASS.** exit-month 16 / 16 (builder, fresh stack, portal :3002) | `$X/suites/runs/exit-month.txt` |
-| 12 | B-1 removed (take-on's first month posted from `transactions?account=G`) | **PASS.** take-on 17 / 17 (builder, fresh stack); closes Phase 93's **G93-1** | `$X/suites/runs/take-on.txt`; `$X/gap-report.md` § C |
+| 11 | D-1 rewritten ("the account in view defaults to the primary; every posting dialog names its account") | **PASS.** exit-month 16 / 16 (builder, fresh stack, portal :3002); after review H1 every posting dialog of the month asserts its `dialog-account-line`, including the s86(4) withdrawal and the unidentified-deposit allocation ("On: {G}") — re-run 16 / 16 on a fresh stack | `$X/suites/runs/exit-month-pre-fix.txt`, `$X/suites/runs/exit-month.txt` |
+| 12 | B-1 removed (take-on's first month posted from `transactions?account=G`) | **PASS.** take-on 17 / 17 (builder, fresh stack); after review H2 step 15's record dialogs on G assert "On: {G}" — re-run 17 / 17 on a fresh stack; closes Phase 93's **G93-1** | `$X/suites/runs/take-on-pre-fix.txt`, `$X/suites/runs/take-on.txt`; `$X/gap-report.md` § C |
 | 13 | Every suite green, counts ≥ baseline | **PASS.** C.2 | `$X/suites/README.md` |
 | 14 | 684.4 observed per epic (documents, MCP, figures by hand) | **PASS with 4 rows DEFERRED** (22 PASS): closed-matter refusal (680A), a matter with two clients (681A), single-account PDF byte-identical (681B), "one account locked, then both" (683B) | `$X/obs-per-epic.md` |
 | 15 | 684.5 race and refusal demo (two browsers) | **PASS** — make-primary conflict from a stale tab; close refused while a payment is pending, then allowed; auto-promotion toast; raise-vs-close race hit on the first try, approval refused (UI disabled "Trust account is closed", server 400). **Sub-check DEFERRED**: the server's own "Trust account is closed" wording (the cover check answers first; needs money on a closed account) — dec D-240 | `$X/race-demo/README.md` |
-| 16 | Gap report and closure report | **Done.** 0 new HIGH / MEDIUM; G95-1 LOW, F-684A-1 LOW | `$X/gap-report.md`; this section |
+| 16 | Gap report and closure report | **Done.** 0 new HIGH / MEDIUM; G95-1 LOW, F-684A-1 LOW, F-684A-2 LOW (review M3, helper refactor follow-up) | `$X/gap-report.md`; this section |
 
 ### C.2 Gates, suites and markers
 
@@ -757,11 +757,11 @@ from the worktree, under `/tmp/kazi-heavy.lock`, never overlapping a Maven run.
 |---|---|---|---|
 | BE-VERIFY (exit regression) | 8 407 / 0 F / 0 E / 55 skipped | 8 720 / 0 / 0 / 55 @ `f41c16cef` (683B) | **8 720 / 0 / 0 / 55, exit 0**, 990 report files — **on `main` @ `79ec8cb8b`**, run by the orchestrator (`./mvnw clean -q && bash scripts/verify.sh -q`), finished 2026-12-02 12:25 SAST. 684A touches no backend file |
 | FE-GATE (`rm -rf .next`; lint, typecheck, format:check, test, build; node 20.11.1) | 565 files / 5 805 + 2 skipped | 591 / 6 410 + 2 (683B) | **all exit 0; 591 files / 6 410 passed + 2 skipped** — builder, on the branch (base `79ec8cb8b`), 2026-12-02 11:18Z (`$X/suites/fe-gate.txt`). Not re-run on `main` (dec D-243) |
-| two-accounts (new, `pnpm test:e2e:two-accounts`) | — | — | **13 passed** (builder run of record, 51.9 s) and **13 passed** (QA, stack O, 53.1 s) |
+| two-accounts (new, `pnpm test:e2e:two-accounts`) | — | — | **13 passed** (builder run of record, 51.9 s), **13 passed** (QA, stack O, 53.1 s) and **13 passed** (review-fix re-run, 55.7 s; step 10 adds Carol's read-only view with both accounts open) |
 | E2E-LEGAL lifecycle | 105 | 105 | **105 passed** (2.9 min; stack L; `0637bc8d0`) |
 | E2E-LEGAL depth-ii | 40 + 4 skipped | 40 + 4 | **40 passed / 4 skipped** (1.8 min; stack D; the known `test.fixme` + 3 opt-in probes) |
-| exit-month (portal :3002), D-1 rewritten | 16 | 16 | **16 passed** (builder; 1.2 min) |
-| take-on, B-1 removed | 17 | 17 (679B) | **17 passed** (builder; 2.6 min; steps unchanged in number, D-235) |
+| exit-month (portal :3002), D-1 rewritten | 16 | 16 | **16 passed** (builder; 1.2 min); **16 passed** (review-fix re-run, H1; 1.3 min) |
+| take-on, B-1 removed | 17 | 17 (679B) | **17 passed** (builder; 2.6 min; steps unchanged in number, D-235); **17 passed** (review-fix re-run, H2; 2.6 min) |
 | portal e2e (production portal :3002) | 34 | 34 | **34 passed** (14.3 s; stack P) |
 | navigation (D-151) | — | 17 | **17 passed** (6.8 s; stack N) |
 | HB-1 `no-primary-fallback` | — (the scan lands in 679B with an allow-list) | empty since 681A | **`const ALLOW … = [];`** (`frontend/__tests__/no-primary-fallback.test.ts:38`), **28 passed**; grep evidence `$X/suites/no-primary-fallback.txt` |
@@ -843,12 +843,13 @@ Both are attorney + founder sign-offs before release to a real firm (Non-scope o
 - **Phase 95 LOW backlog**: D-37 (help text after unticking "Set as primary"); D-118 / F-680A-1 (a dual
   account's first approval accepted on a closed account; the final one is refused); D-120 / F-680A-3
   (approval notifications don't name the account); F-684A-1 (`evidenceShot` unbounded scroll wait,
-  `frontend/e2e/helpers/trust-balanced-month.ts:265`); 682B obs #3 (MCP "structuredContent does not
+  `frontend/e2e/helpers/trust-balanced-month.ts:265`); F-684A-2 (review M3: the D-234 copied posting /
+  reconciliation helpers in three specs → account-aware exported helpers in `helpers/trust-balanced-month.ts`); 682B obs #3 (MCP "structuredContent does not
   match tool outputSchema" wording for a missing `customerId`, framework text).
 
 ### C.8 Gap-report findings and their follow-up
 
-`$X/gap-report.md`: **0 new HIGH, 0 new MEDIUM**, 2 new LOW (G95-1, F-684A-1), 5 DEFERRED sub-clauses
+`$X/gap-report.md`: **0 new HIGH, 0 new MEDIUM**, 3 new LOW (G95-1, F-684A-1, F-684A-2), 5 DEFERRED sub-clauses
 (D-684-1 … D-684-5), Phase 93's **G93-1 closed** (the B-1 removal is its proof). No 684A finding needs a
 reproduce-first PR; G95-1 waits for a founder / RG-2 ruling (D-241).
 
@@ -890,6 +891,8 @@ take-on R-3 expects exactly the two client-activity emails (D-238).
 dec **D-239 … D-244** (QA): OBS and race on stack O after the spec (D-239); 684.5 R3 PASS for "refused",
 server wording DEFERRED (D-240); G95-1 LOW to the founder list (D-241); SoA PDF over the API (D-242);
 FE-GATE not re-run on `main`, navigation on its own stack (D-243); MCP enable precondition (D-244).
+dec **D-245** (PR #1924 review M2): `e2e-reseed.sh` unsupported after the two-accounts spec (fresh stack
+only); seed unchanged.
 All Status DEFAULT.
 
 ### C.10 Evidence paths

@@ -14,11 +14,12 @@ What differed from the brief, each resolved against the product's own code (not 
 | N-4 | take-on step 15 / 17 Mailpit (R-3) | "Mailpit unchanged" | the client deposit (recorded) and the client payment (approved) each send the portal contact "E2E Test Organization: Trust account activity" (`PortalEmailNotificationChannel`, pre-existing) | exactly those two emails (subject + recipient), then silence (D-238; take-on attempt 1) |
 | N-5 | SoA / CTS previews | rows named by the account label | the per-account "Trust accounts" table **and** the activity tables both name the account in their rows | rows of the table with a "Total held in trust" column, cell by cell (attempts 1–3) |
 
-Test-helper note (LOW, test quality; not fixed here — the helper is exit-month's):
+Test-helper notes (LOW, test quality; not fixed in 684A — F-684A-1's helper is exit-month's):
 
 | ID | Sev | What | Where | Disposition |
 |---|---|---|---|---|
 | F-684A-1 | LOW (test quality) | `evidenceShot` hung until the 300 s test timeout on Settings → Trust accounting after the "Show closed accounts" switch was clicked: its `waitForFunction(() => window.scrollY === 0 && window.scrollX === 0)` has no timeout and never settled there (reproduced once, attempt 6; likely a fractional scroll offset at `deviceScaleFactor: 2` — not investigated further) | `frontend/e2e/helpers/trust-balanced-month.ts:265` | the two-accounts spec takes a plain `page.screenshot` for that one capture; follow-up: bound the wait or compare with a tolerance |
+| F-684A-2 | LOW (test quality, refactor) | PR #1924 review M3: the D-234 copies duplicate the posting / reconciliation helpers across the trust specs — `recordClientPosting`, `rowId`, `bobApproves`, `openTransactions`, `reconcile`, `expectRecon`, `completeAndLock` in both `trust-balanced-month.spec.ts` and `trust-two-accounts.spec.ts` (`approveAndSend` also in `day-30-billing.spec.ts`); take-on's `openTransactionsOnG` / `postOnG` are the same pattern again; `MAILPIT_URL` is redefined in `take-on.spec.ts:312` beside `helpers/take-on.ts:51`; A's label literal is in both `TWO_ACCOUNTS.a.label` (`helpers/seed.ts:43`) and exit-month's `G_LABEL` (`trust-balanced-month.spec.ts:93`) | the three specs above | Follow-up PR (not in 684A, D-234 kept): export account-aware helpers (`?account=<id>` + the expected `dialog-account-line`) from `helpers/trust-balanced-month.ts`, import them in the three specs, import `MAILPIT_URL` from `helpers/take-on.ts`, derive `G_LABEL` from `TWO_ACCOUNTS.a.label`; re-run exit-month, two-accounts and take-on on fresh stacks |
 
 Environment note: attempt 4 never reached the app — the Docker VM disk was full
 ("initdb: … No space left on device" in `e2e-postgres`); dangling images and build cache older than

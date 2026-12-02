@@ -9,6 +9,11 @@
 # (uq_trust_accounts_one_primary); the default seed stays single-account (684A: the two-account
 # fixture is created in the browser by trust-two-accounts.spec.ts), and a differently named ACTIVE
 # GENERAL account before the seed runs is still a hard failure.
+#
+# e2e-reseed.sh is NOT supported after trust-two-accounts.spec.ts (684A, D-245): that spec closes A
+# (this account) and makes B primary; GET /api/trust-accounts omits CLOSED accounts by default, so
+# this step misses A, finds B (ACTIVE GENERAL, another name) and [FAIL]s under `set -eu`. After that
+# spec use a fresh stack only: bash compose/scripts/e2e-down.sh && bash compose/scripts/e2e-up.sh.
 
 TRUST_ACCOUNT_NAME="Mathebula & Partners Trust Account"
 

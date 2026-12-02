@@ -1142,6 +1142,8 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
     await investment.getByRole("button", { name: "Withdraw", exact: true }).click();
     const withdraw = alice.getByTestId("withdraw-investment-dialog");
     await expect(withdraw).toBeVisible();
+    // D-1 (684A): the money returns to the banking account it was placed from — G
+    await expect(withdraw.getByTestId("dialog-account-line")).toHaveText(`On: ${G_LABEL}`);
     await expect(withdraw.getByTestId("withdrawal-amount")).toContainText(randIn(FIG.iAWithdrawal));
     // …and takes no amount: its one input is the withdrawal date (no amount field of any type)
     await expect(withdraw.getByLabel(/amount/i)).toHaveCount(0);
@@ -1406,6 +1408,8 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
     await cashItem.locator('[data-testid^="allocate-btn-"]').click();
     const allocate = alice.getByTestId("allocate-unidentified-dialog");
     await expect(allocate).toBeVisible();
+    // D-1 (684A): the deposit is held on G, the account in view
+    await expect(allocate.getByTestId("dialog-account-line")).toHaveText(`On: ${G_LABEL}`);
     await allocate.getByTestId("allocate-customer-trigger").click();
     await alice
       .getByRole("option", { name: new RegExp(`^${escapeRegExp(KHUMALO.client)}(\\s|$)`) })

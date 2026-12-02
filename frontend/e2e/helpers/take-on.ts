@@ -185,7 +185,7 @@ export function renderFixture(name: string, d: TakeOnDates): UploadFile {
   return { name, mimeType: MIME[ext] ?? "application/octet-stream", buffer: raw };
 }
 
-// ── The first post-cutover statement (660.2, B-1 option B — D-259) ───────────────────────────
+// ── The first post-cutover statement (660.2; 684A: B-1 removed, D-235) ───────────────────────
 
 /** The statement file name (as uploaded and as kept in the evidence). */
 export const FIRST_MONTH_CSV = "first-month-statement.csv";
@@ -195,7 +195,8 @@ export const FIRST_MONTH_CSV = "first-month-statement.csv";
  * needs "STANDARD BANK" in the first line). The zero "Opening Balance" row is not a line: it gives
  * the opening, 418 500,00 = the take-on bank balance B (no OPENING_DIFFERS_FROM_TAKE_ON). Lines:
  * the two cutover items (auto-matched to the take-on's deposit in transit / unpresented cheque),
- * one deposit (recorded as an unidentified deposit), one payment (the Fund sweep), the Fund
+ * the M-10 deposit and the M-20 payment (auto-matched, amount + exact date, to the client deposit
+ * DEP-M-001 and client payment PAY-M-001 posted on G in step 15 — 684A, B-1 removed), the Fund
  * interest and the service fee. Closing 403 477,40.
  */
 export function firstMonthStatementCsv(d: TakeOnDates, accountNumber: string): UploadFile {

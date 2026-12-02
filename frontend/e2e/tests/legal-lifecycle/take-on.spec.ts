@@ -1267,6 +1267,8 @@ test.describe.serial("Phase 93 exit — the take-on, observed end to end (660.3)
       await alice.getByTestId(`record-btn-${lineId}`).click();
       const dialog = alice.getByTestId("record-from-statement-dialog");
       await expect(dialog).toBeVisible();
+      // The bank's own lines are recorded on G, the account reconciled (not the primary)
+      await expect(dialog.getByTestId("dialog-account-line")).toHaveText(`On: ${G_LABEL}`);
       await dialog.locator(`label[for="classification-${classification}"]`).click();
       await expect(dialog.locator(`#classification-${classification}`)).toBeChecked();
       if (charge) {

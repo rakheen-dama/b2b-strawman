@@ -94,6 +94,11 @@ import org.springframework.transaction.annotation.Transactional;
  * account: a payment raised while its account is being closed is not prevented, and its approval is
  * refused in {@link #postedNow}.
  *
+ * <p>Phase 95 (683B, ADR-408), the stored firm-wide monthly list: completing a month-end
+ * reconciliation takes the per-tenant advisory lock {@code kazi:trust-firm-list:<schema>} after the
+ * account row ({@code TrustMonthlyListService.lock}), and takes no row lock after it — the
+ * firm-list advisory lock comes after the account row and takes no row lock; no posting takes it.
+ *
  * <p>Closed matters (founder ruling 2026-11-29): a CLOSED or ARCHIVED matter takes no trust money
  * until it is reopened — closing needs a zero matter balance ({@code TrustBalanceZeroGate}), and a
  * posting after it would put the closed file out of balance. Every path calls {@link

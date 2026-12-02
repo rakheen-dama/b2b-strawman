@@ -920,8 +920,9 @@ export interface FirmCreditorComparison {
 }
 
 /**
- * Mirrors `FirmCreditorListResponse.FirmCreditorRow` — a person over every account, or one
- * account's line. `trustAccountId` null: a person on several accounts (`accountCount`).
+ * Mirrors `FirmCreditorRow` (books; also the stored list's jsonb row) — a person over every
+ * account, or one account's line. `trustAccountId` null: a person on several accounts
+ * (`accountCount`).
  */
 export interface FirmCreditorRow {
   kind: CreditorLineKind;
@@ -962,6 +963,56 @@ export interface FirmCreditorList {
   };
   afterLock: FirmCreditorAfterLockEntry[];
   interAccountNote: string | null;
+  /** 683B: the month's stored firm-wide list, null when none. */
+  storedList: FirmMonthlyListSummary | null;
+  /** 683B (P-1 (a)): why nothing is stored though every account is locked — render as sent. */
+  notStoredReason: string | null;
+}
+
+// The stored firm-wide monthly list (683B, §20.3.9.3, ADR-408) — mirror backend
+// `books.FirmMonthlyListResponse` and `books.FirmMonthlyListAccount` (key order = Java order).
+
+/** Mirrors `FirmMonthlyListAccount` — one account as frozen with the stored list; never a full number. */
+export interface FirmMonthlyListAccount {
+  trustAccountId: string;
+  accountName: string;
+  accountNumberLast4: string | null;
+  accountType: TrustAccountType;
+  investmentBasis: InvestmentBasis | null;
+  monthlyListId: string;
+  /** ISO date of the account's lock (frozen as text). */
+  lockedOn: string;
+  moneySide: number;
+  creditorTotal: number;
+}
+
+/** Mirrors `FirmMonthlyListResponse.FirmMonthlyListSummary` — a stored list without its rows. */
+export interface FirmMonthlyListSummary {
+  id: string;
+  periodEnd: string;
+  accountCount: number;
+  creditorTotal: number;
+  lockedBy: string;
+  lockedByName: string | null;
+  lockedAt: string;
+  /** ISO date (SA) the list was stored. */
+  lockedOn: string;
+}
+
+/** `GET /api/trust-firm-monthly-lists/{id}` — rows are a Spring `PagedModel` (`{content, page}`). */
+export interface FirmMonthlyList {
+  id: string;
+  periodEnd: string;
+  accounts: FirmMonthlyListAccount[];
+  comparison: FirmCreditorComparison;
+  rows: {
+    content: FirmCreditorRow[];
+    page: { size: number; number: number; totalElements: number; totalPages: number };
+  };
+  lockedBy: string;
+  lockedByName: string | null;
+  lockedAt: string;
+  lockedOn: string;
 }
 
 /** Counts only — mirrors backend `TrustReconciliationService.MatchResult`. The updated lines come from `GET /api/bank-statements/{id}`. */

@@ -26,7 +26,7 @@ public class FirmCreditorListController {
   @RequiresCapability("VIEW_TRUST")
   public ResponseEntity<FirmCreditorListResponse> get(
       @RequestParam(required = false) LocalDate periodEnd,
-      @PageableDefault(size = FirmCreditorListService.DEFAULT_PAGE_SIZE) Pageable pageable) {
+      @PageableDefault(size = FirmCreditorRows.DEFAULT_PAGE_SIZE) Pageable pageable) {
     return ResponseEntity.ok(firmCreditorListService.get(periodEnd, pageable));
   }
 }

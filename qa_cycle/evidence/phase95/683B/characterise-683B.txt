@@ -1,0 +1,43 @@
+683.6 characterisation, commit 1, on main's product code (no main file changed; base e5ccd4e49):
+  ./mvnw test -Dtest="FirmMonthlyListLockIntegrationTest" -q
+(GET /api/trust-creditors/all-accounts?periodEnd=2026-03-31, the endpoint the page reads; each case its own firm)
+
+<testsuite name="...books.FirmMonthlyListLockIntegrationTest" time="25.94" tests="2" errors="0" skipped="0" failures="0">
+  <testcase name="characterise_s86_4_placementBetweenTwoLocks_balancedButCountedTwice" time="2.063">
+  <testcase name="characterise_s86_3_placementBetweenTwoLocks_firmDifferenceIsNotZero" time="0.904"/>
+exit 0  (both characterisations hold on main: P-1 / AC-8 reproduced)
+
+characterise_s86_3_placementBetweenTwoLocks_firmDifferenceIsNotZero
+  Setup: A (GENERAL, primary), I3 (INVESTMENT, FIRM_DISCRETION).
+         A's March list locked (client deposit R1 000 on 1 March, statement line matched, completed).
+         THEN a section 86(3) placement A -> I3, R600, dated 2026-03-20, approved (A: cashbook -600 / inter-account -600;
+         I3: cashbook +600 / inter-account +600). THEN I3's March list locked (empty statement, closing 0.00).
+  Observed (main):
+    I3 completion                    status COMPLETED, monthlyListId set
+    fullyLocked                      true
+    comparison.creditorTotal         1000.00   (A's frozen client line; I3's inter-account line dropped firm-wide)
+    comparison.bankTotal             1000.00   (A's frozen adjusted bank balance)
+    comparison.investmentAccountTotal 600.00   (I3's money side)
+    comparison.difference            -600.00   <-- NOT 0: a firm-wide list frozen with CHECK (difference = 0) would refuse here,
+                                                   inside TrustMonthlyListService.lock(), and I3's reconciliation could not complete
+    afterLock                        [A: the placement's A-side row, cashbookEffect -600.00]
+    interAccountNote                 set
+
+characterise_s86_4_placementBetweenTwoLocks_balancedButCountedTwice
+  Setup: A (GENERAL, primary), I4 (INVESTMENT, CLIENT_INSTRUCTION).
+         Client X deposits R1 000 on A (1 March); A's March list locked.
+         THEN a section 86(4) placement for X, A -> I4, R600, dated 2026-03-20, approved (A: cashbook/client -600;
+         I4: cashbook/investment +600). THEN I4's March list locked (empty statement, closing 0.00).
+  Observed (main):
+    I4 completion                    status COMPLETED
+    fullyLocked                      true
+    comparison.difference            0         <-- balanced ...
+    X's row generalBalance           1000.00   (frozen on A, before the placement)
+    X's row investedBalance           600.00   (I4's list)
+    X's row total                    1600.00   <-- ... but X holds R1 000 in total: R600 counted twice on both sides
+    afterLock                        non-empty (the placement's A-side row)
+
+Conclusion: P-1 holds on main. Storing the firm-wide list whenever every account is locked would either block the last
+reconciliation (s86(3): CHECK fails) or freeze a wrong list (s86(4): double-counted). 683B builds ruling (a): store only
+when the totals tie AND no in-scope list has an entry recorded after its lock; otherwise store nothing, never refuse the
+completion, and show the "Not stored: ..." line on the all-accounts page.

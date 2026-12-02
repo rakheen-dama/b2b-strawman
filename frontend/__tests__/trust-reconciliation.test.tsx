@@ -453,6 +453,15 @@ describe("Trust Reconciliation", () => {
     vi.clearAllMocks();
     // FU-6b: the list page also lists the statements not yet reconciled
     mockFetchBankStatements.mockResolvedValue([]);
+    // D-97: the wizard page reads the account's reconciliations for a draft; none unless a test
+    // says so (a DRAFT left by an earlier test's list would open the wizard on its card)
+    mockFetchReconciliations.mockResolvedValue({
+      content: [],
+      totalElements: 0,
+      totalPages: 0,
+      pageSize: 20,
+      pageNumber: 0,
+    });
   });
 
   afterEach(() => {

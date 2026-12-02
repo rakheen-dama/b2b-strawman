@@ -1,0 +1,42 @@
+ Trust Receipts & Payments Generated: 02 Dec 2026 04:08
+ Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison.
+ Period: 2026-12-01 to 2026-12-02
+ Mathebula & Partners Trust Account · ••••6789
+ DATE REFERENCE TYPE LEDGER CLIENT CREDIT DEBIT BALANCE
+ 2026- OBS-A-R1 Deposit Client Acme R 10 R 0,00 R 10
+ 12-02 Corp 000,00 000,00
+ 2026- OBS-A-R2 Deposit Client Acme R 2 R 0,00 R 12
+ 12-02 Corp 500,00 500,00
+ 2026- OBS-A-P1 Payment Client Acme R 0,00 R 1 R 11
+ 12-02 Corp 200,00 300,00
+ 2026- INV- Placed in section 86(3) Section 86(3) - R 0,00 R 3 R 8
+ 12-02 4C6A7872 investment investment 000,00 300,00
+ Total R 12 R 4
+ 500,00 200,00
+ By ledger
+ LEDGER RECEIPTS PAYMENTS
+ Client R 12 500,00 R 1 200,00
+ Section 86(3) investment R 0,00 R 3 000,00
+ Conveyancing Trust Account · ••••6543
+ DATE REFERENCE TYPE LEDGER CLIENT CREDIT DEBIT BALANCE
+ 2026-12-02 OBS-B-R1 Deposit Client Acme Corp R 7 000,00 R 0,00 R 7 000,00
+ 2026-12-02 OBS-B-R2 Deposit Client Acme Corp R 800,00 R 0,00 R 7 800,00
+ 2026-12-02 OBS-B-P1 Payment Client Acme Corp R 0,00 R 450,00 R 7 350,00
+ Total R 7 800,00 R 450,00
+ By ledger
+ LEDGER RECEIPTS PAYMENTS
+ Client R 7 800,00 R 450,00
+ Estates Trust Account · ••••2321
+ DATE REFERENCE TYPE LEDGER CLIENT CREDIT DEBIT BALANCE
+ 2026-12-02 OBS-C-R1 Deposit Client Acme Corp R 1 500,00 R 0,00 R 1 500,00
+ 2026-12-02 OBS-C-P1 Payment Client Acme Corp R 0,00 R 1 500,00 R 0,00
+ Total R 1 500,00 R 1 500,00
+ By ledger
+ LEDGER RECEIPTS PAYMENTS
+ Client R 1 500,00 R 1 500,00
+ All banking accounts
+ LEDGER RECEIPTS PAYMENTS
+ Client R 21 800,00 R 3 150,00
+ Section 86(3) investment R 0,00 R 3 000,00
+ Total R 21 800,00 R 6 150,00
+ Generated 02 Dec 2026 04:08

@@ -1,0 +1,13 @@
+# Trust Receipts & Payments
+# Generated: 2026-12-02T02:08:04.406146463Z
+# Parameters: dateFrom=2026-12-01, dateTo=2026-12-02
+Trust Account,Date,Reference,Type,Ledger,Client,Credit,Debit,Balance
+Mathebula & Partners Trust Account · ••••6789,2026-12-02,OBS-A-R1,Deposit,Client,Acme Corp,10000.00,0.00,10000.00
+Mathebula & Partners Trust Account · ••••6789,2026-12-02,OBS-A-R2,Deposit,Client,Acme Corp,2500.00,0.00,12500.00
+Mathebula & Partners Trust Account · ••••6789,2026-12-02,OBS-A-P1,Payment,Client,Acme Corp,0.00,1200.00,11300.00
+Mathebula & Partners Trust Account · ••••6789,2026-12-02,INV-4C6A7872,Placed in section 86(3) investment,Section 86(3) investment,'-,0.00,3000.00,8300.00
+Conveyancing Trust Account · ••••6543,2026-12-02,OBS-B-R1,Deposit,Client,Acme Corp,7000.00,0.00,7000.00
+Conveyancing Trust Account · ••••6543,2026-12-02,OBS-B-R2,Deposit,Client,Acme Corp,800.00,0.00,7800.00
+Conveyancing Trust Account · ••••6543,2026-12-02,OBS-B-P1,Payment,Client,Acme Corp,0.00,450.00,7350.00
+Estates Trust Account · ••••2321,2026-12-02,OBS-C-R1,Deposit,Client,Acme Corp,1500.00,0.00,1500.00
+Estates Trust Account · ••••2321,2026-12-02,OBS-C-P1,Payment,Client,Acme Corp,0.00,1500.00,0.00

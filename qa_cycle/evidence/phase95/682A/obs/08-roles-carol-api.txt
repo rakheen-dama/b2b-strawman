@@ -1,0 +1,67 @@
+Check 8 — Carol (member) mock token, backend :8081, firm-wide (no trust_account_id) R&P and Section 35
+--- carol POST /api/report-definitions/trust-receipts-payments/execute {"parameters":{"trust_account_id":"","dateFrom":"2026-12-01","dateTo":"2026-12-02"},"page":0,"size":25} 
+
+HTTP 000
+
+--- carol POST /api/report-definitions/section-35-data-pack/execute {"parameters":{"trust_account_id":"","financial_year_end":"2026-12-02"},"page":0,"size":25} 
+
+HTTP 000
+
+--- carol GET /api/report-definitions/trust-receipts-payments/export/csv?dateFrom=2026-12-01&dateTo=2026-12-02 
+
+HTTP 000
+
+HTTP 403
+
+--- carol GET /api/report-definitions/trust-receipts-payments/export/pdf?dateFrom=2026-12-01&dateTo=2026-12-02 
+
+HTTP 000
+
+HTTP 403
+
+--- carol GET /api/report-definitions/section-35-data-pack/export/csv?financial_year_end=2026-12-02 
+
+HTTP 000
+
+HTTP 403
+
+--- carol GET /api/report-definitions/section-35-data-pack/export/pdf?financial_year_end=2026-12-02 
+
+HTTP 000
+
+HTTP 403
+
+
+=== Carol re-assigned (via API, Alice's token) to custom role 'Finance viewer (no trust)': capabilities [FINANCIAL_VISIBILITY] only (no VIEW_TRUST)
+{"capabilities":["FINANCIAL_VISIBILITY"],"role":"Finance viewer (no trust)","isAdmin":false,"isOwner":false,"memberId":"0d274592-44db-4d50-b532-817257101271"}
+HTTP 200
+--- carol POST /trust-receipts-payments/execute body={"parameters":{"trust_account_id":"","dateFrom":"2026-12-01","dateTo":"2026-12-02"},"page":0,"size":25}
+{"detail":"This report requires the VIEW_TRUST capability","instance":"/api/report-definitions/trust-receipts-payments/execute","status":403,"title":"Insufficient permissions"}
+HTTP 403
+--- carol POST /section-35-data-pack/execute body={"parameters":{"trust_account_id":"","financial_year_end":"2026-12-02"},"page":0,"size":25}
+{"detail":"This report requires the VIEW_TRUST capability","instance":"/api/report-definitions/section-35-data-pack/execute","status":403,"title":"Insufficient permissions"}
+HTTP 403
+--- carol GET /trust-receipts-payments/export/csv?dateFrom=2026-12-01&dateTo=2026-12-02 
+HTTP 403 content-type=application/problem+json
+{"detail":"This report requires the VIEW_TRUST capability","instance":"/api/report-definitions/trust-receipts-payments/export/csv","status":403,"title":"Insufficient permissions"}
+
+--- carol GET /trust-receipts-payments/export/pdf?dateFrom=2026-12-01&dateTo=2026-12-02 
+HTTP 403 content-type=application/problem+json
+{"detail":"This report requires the VIEW_TRUST capability","instance":"/api/report-definitions/trust-receipts-payments/export/pdf","status":403,"title":"Insufficient permissions"}
+
+--- carol GET /section-35-data-pack/export/csv?financial_year_end=2026-12-02 
+HTTP 403 content-type=application/problem+json
+{"detail":"This report requires the VIEW_TRUST capability","instance":"/api/report-definitions/section-35-data-pack/export/csv","status":403,"title":"Insufficient permissions"}
+
+--- carol GET /section-35-data-pack/export/pdf?financial_year_end=2026-12-02 
+HTTP 403 content-type=application/problem+json
+{"detail":"This report requires the VIEW_TRUST capability","instance":"/api/report-definitions/section-35-data-pack/export/pdf","status":403,"title":"Insufficient permissions"}
+
+
+=== Control: Alice (owner, VIEW_TRUST + FINANCIAL_VISIBILITY) same firm-wide calls (status only)
+POST trust-receipts-payments/execute -> 200
+POST section-35-data-pack/execute -> 200
+GET trust-receipts-payments/export/csv?dateFrom=2026-12-01&dateTo=2026-12-02 -> 200
+GET trust-receipts-payments/export/pdf?dateFrom=2026-12-01&dateTo=2026-12-02 -> 200
+GET section-35-data-pack/export/csv?financial_year_end=2026-12-02 -> 200
+GET section-35-data-pack/export/pdf?financial_year_end=2026-12-02 -> 200

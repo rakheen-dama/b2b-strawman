@@ -1,0 +1,85 @@
+# Section 35 Data Pack
+# Generated: 2026-12-02T02:09:43.244370467Z
+# Parameters: financial_year_end=2026-12-02
+Section,Item,Amount
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789,2026-12-02 · OBS-A-R1 · Acme Corp (Deposit),10000.00
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789,2026-12-02 · OBS-A-R2 · Acme Corp (Deposit),2500.00
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789,2026-12-02 · OBS-A-P1 · Acme Corp (Payment),-1200.00
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789,2026-12-02 · INV-4C6A7872 · - (Placed in section 86(3) investment) — Section 86(3) investment,-3000.00
+Trust Receipts & Payments — Mathebula & Partners Trust Account · ••••6789,Total,8300.00
+Trust Receipts & Payments — Conveyancing Trust Account · ••••6543,2026-12-02 · OBS-B-R1 · Acme Corp (Deposit),7000.00
+Trust Receipts & Payments — Conveyancing Trust Account · ••••6543,2026-12-02 · OBS-B-R2 · Acme Corp (Deposit),800.00
+Trust Receipts & Payments — Conveyancing Trust Account · ••••6543,2026-12-02 · OBS-B-P1 · Acme Corp (Payment),-450.00
+Trust Receipts & Payments — Conveyancing Trust Account · ••••6543,Total,7350.00
+Trust Receipts & Payments — Estates Trust Account · ••••2321,2026-12-02 · OBS-C-R1 · Acme Corp (Deposit),1500.00
+Trust Receipts & Payments — Estates Trust Account · ••••2321,2026-12-02 · OBS-C-P1 · Acme Corp (Payment),-1500.00
+Trust Receipts & Payments — Estates Trust Account · ••••2321,Total,0.00
+Trust creditors (Rule 54.15),Acme Corp,18650.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Total,18650.00
+Trust creditors (Rule 54.15),"Trust creditors, all accounts",18650.00
+Trust creditors (Rule 54.15),Trust banking accounts and investment accounts,18600.00
+Trust creditors (Rule 54.15),Difference,50.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Bank balance per statement,-50.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Add: outstanding deposits,12500.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Less: outstanding payments,-4200.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Adjusted bank balance,8250.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Cashbook balance,8300.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Difference (adjusted bank – cashbook),-50.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Client ledgers,11300.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Section 86(4) investment creditors,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Unidentified deposits,0.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Section 86(3) placements (inter-account),-3000.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Trust creditors total,8300.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Difference (adjusted bank – trust creditors),-50.00
+Trust Reconciliation — Mathebula & Partners Trust Account · ••••6789,Difference (cashbook – trust creditors),0.00
+Section 86(3) Investments (Firm Discretion),Firm (section 86(3)) · Investec CD-0099,3000.00
+Section 86(3) Investments (Firm Discretion),Total,3000.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Conveyancing Trust Account · ••••6543 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Conveyancing Trust Account · ••••6543 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Conveyancing Trust Account · ••••6543 — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Estates Trust Account · ••••2321 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Estates Trust Account · ••••2321 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Estates Trust Account · ••••2321 — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Mathebula & Partners Trust Account · ••••6789 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Mathebula & Partners Trust Account · ••••6789 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account · ••••6789 — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Call Deposit Investment · ••••7888 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Call Deposit Investment · ••••7888 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Call Deposit Investment · ••••7888 — Fund ledger carried forward,0.00

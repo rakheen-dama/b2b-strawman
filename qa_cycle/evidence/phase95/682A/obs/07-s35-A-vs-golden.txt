@@ -1,0 +1,34 @@
+Check 7 — Section 35 for A only (browser run, trust_account_id=A, FYE 2026-12-02) vs golden backend/src/test/resources/golden/reports/s35-single.* (written on main)
+
+Section order, observed CSV (07-s35-A-only.csv):
+  Trust Receipts & Payments
+  Trust creditors (Rule 54.15)
+  Trust Reconciliation
+  Section 86(3) Investments (Firm Discretion)
+  Interest and charges schedule (Rule 54.28)
+Section order, golden s35-single.csv:
+  Trust Receipts & Payments
+  Trust creditors (Rule 54.15)
+  Section 86(4) Investments (Client Instruction)
+  Interest and charges schedule (Rule 54.28)
+
+PDF headings, observed (07-s35-A-only.pdf via gs txtwrite):
+  Trust Receipts & Payments
+  Trust creditors (Rule 54.15)
+  Trust Reconciliation
+  Section 86(3) Investments (Firm Discretion)
+  Interest and charges schedule (Rule 54.28)
+  Fund sweeps and their statement lines (Rule 54.14.16)
+  Fund sweeps with no statement line
+  Client Ledger Statements
+PDF/HTML headings, golden s35-single.html.txt:
+   Trust Receipts & Payments
+   Trust creditors (Rule 54.15)
+   Trust Reconciliation
+   Section 86(4) Investments (Client Instruction)
+   Interest and charges schedule (Rule 54.28)
+   Fund sweeps and their statement lines (Rule 54.14.16)
+   Fund sweeps with no statement line
+   Client Ledger Statements
+
+Differences: golden fixture holds a section 86(4) investment (heading 'Section 86(4) Investments (Client Instruction)'); this OBS fixture holds a section 86(3) one. Golden has no reconciliation section rows in CSV (no reconciliation in its fixture; PDF prints 'No reconciliation found…'); this fixture has one. Otherwise identical: part names carry no account label, schedule rows use the bare account name (no ••••), creditors part is A's own (Acme 11 300,00 + 'Placed in section 86(3) investment accounts' -3 000,00 = 8 300,00), sweeps parts print 'None in the financial year'. No firm-level comparison rows in the per-account pack.

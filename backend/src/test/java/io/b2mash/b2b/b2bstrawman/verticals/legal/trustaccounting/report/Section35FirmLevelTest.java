@@ -4,7 +4,11 @@ import static io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.R
 import static io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReportFirms.label;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import io.b2mash.b2b.b2bstrawman.TestcontainersConfiguration;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.provisioning.TenantProvisioningService;
@@ -13,6 +17,8 @@ import io.b2mash.b2b.b2bstrawman.reporting.ReportResult;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture.Client;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -29,15 +35,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * Phase 95 682A (§20.3.10, FD-7, AC-7/AC-8/AC-9/AC-12): the Section 35 data pack with no account is
- * the firm's pack — parts (1), (3) and (6) once per in-scope banking account under the part's name
- * and the account label; part (2) the firm-wide Rule 54.15 list with the closing comparison (X3);
- * part (4) firm-wide by section, each investment once; part (5) one schedule block per account;
- * part (7) once. With an account the pack is the one {@code main} printed (golden, P-13).
+ * the firm's pack — parts (1) and (3) once per in-scope banking account under the part's name and
+ * the account label; part (2) the firm-wide Rule 54.15 list with the closing comparison (X3); part
+ * (4) firm-wide by section, each investment once; part (5) one schedule block per account; part (6)
+ * once per account of part (5), each sweep once (D-198); part (7) once. Equal labels are told apart
+ * in the part names (D-199). With an account the pack is the one {@code main} printed (golden,
+ * P-13).
  *
  * <p>P-10: until 683A fixes the firm-wide list's scope, this firm has no closed account.
  */
@@ -57,6 +67,7 @@ class Section35FirmLevelTest {
   @Autowired private Section35DataPackQuery query;
   @Autowired private ClientTrustBalancesQuery clientBalancesQuery;
   @Autowired private ReportRenderingService renderingService;
+  @Autowired private TrustAccountRepository trustAccountRepository;
 
   private ReportFirms.Books firm;
   private UUID a;
@@ -66,6 +77,7 @@ class Section35FirmLevelTest {
   private UUID investmentFromA;
   private UUID investmentFromB;
   private UUID firmInvestment;
+  private UUID sweep;
 
   private ReportFirms.Books foreign;
   private UUID x;
@@ -73,7 +85,10 @@ class Section35FirmLevelTest {
   /**
    * A (primary) and B (GENERAL); section 86(4) account I4 holding one investment funded from A and
    * one from B; section 86(3) account I3 holding the firm's placement from B. No closed account
-   * (P-10).
+   * (P-10). Through the statement endpoints: I4's April statement — gross interest on the
+   * investment from A, then the bank's debit of the Fund's 5% recorded as a Fund sweep; A's June
+   * statement — an R 50 bank charge the cashbook does not have, reconciled at the year end, so A's
+   * adjusted bank balance is R 50 below its cashbook and the firm's closing Difference is R 50.
    */
   @BeforeAll
   void firms() throws Exception {
@@ -96,6 +111,38 @@ class Section35FirmLevelTest {
     investmentFromA = ReportFirms.place(firm, a, i4, one, "1000.00", LocalDate.of(2026, 3, 6));
     investmentFromB = ReportFirms.place(firm, b, i4, two, "500.00", LocalDate.of(2026, 3, 7));
     firmInvestment = ReportFirms.place(firm, b, i3, null, "600.00", LocalDate.of(2026, 3, 8));
+
+    var april =
+        importStatement(
+            firm,
+            i4,
+            "i4-april.csv",
+            """
+            FNB Trust Account Statement
+            Date,Description,Amount,Balance,Reference
+            01/04/2026,Opening Balance,0.00,1500.00,
+            30/04/2026,Interest,100.00,1600.00,INT-APR
+            30/04/2026,LPFF transfer,-5.00,1595.00,LPFF-APR
+            """);
+    record(
+        firm,
+        lineId(april, 1),
+        "{\"classification\":\"INVESTMENT_INTEREST\",\"investmentId\":\"%s\",\"presentation\":\"GROSS\"}"
+            .formatted(investmentFromA));
+    sweep = record(firm, lineId(april, 2), "{\"classification\":\"FUND_SWEEP\"}");
+
+    var june =
+        importStatement(
+            firm,
+            a,
+            "a-june.csv",
+            """
+            FNB Trust Account Statement
+            Date,Description,Amount,Balance,Reference
+            01/06/2026,Opening Balance,0.00,0.00,
+            30/06/2026,Service fee,-50.00,-50.00,CHG-JUN
+            """);
+    reconcile(firm, a, LocalDate.parse(FYE), UUID.fromString(JsonPath.read(june, "$.id")));
 
     foreign = ReportFirms.books(mockMvc, provisioningService, fixture, "org_s35fl_foreign");
     x = foreign.firm().account("Foreign X", "GENERAL", true, "2026-01-01");
@@ -134,12 +181,21 @@ class Section35FirmLevelTest {
 
   // --- the firm's pack ------------------------------------------------------------------------
 
-  /** The parts in order: (1) per account, (2), (3) per account, (4), (5), (6) per account, (7). */
+  /**
+   * The parts in order: (1) per banking account, (2), (3) per banking account, (4), (5), (6) per
+   * account of (5) — the banking accounts, then the investment accounts in the account order
+   * (D-198) — and (7).
+   */
   @Test
   void firmLevel_sectionsInPartOrder_perAccountPartsUnderTheAccountLabel() {
     var names = sections(run(params(null))).stream().map(s -> s.get("sectionName")).toList();
     String la = label("Account A");
     String lb = label("Account B");
+    var investments =
+        firm.tenant().read(() -> trustAccountRepository.findAllOrdered(true)).stream()
+            .filter(acc -> acc.getId().equals(i3) || acc.getId().equals(i4))
+            .map(TrustAccountLabels::label)
+            .toList();
     assertThat(names)
         .containsExactly(
             Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH + la,
@@ -154,10 +210,19 @@ class Section35FirmLevelTest {
             Section35DataPackQuery.UNMATCHED_SWEEPS_SECTION + DASH + la,
             Section35DataPackQuery.SWEEPS_SECTION + DASH + lb,
             Section35DataPackQuery.UNMATCHED_SWEEPS_SECTION + DASH + lb,
+            Section35DataPackQuery.SWEEPS_SECTION + DASH + investments.get(0),
+            Section35DataPackQuery.UNMATCHED_SWEEPS_SECTION + DASH + investments.get(0),
+            Section35DataPackQuery.SWEEPS_SECTION + DASH + investments.get(1),
+            Section35DataPackQuery.UNMATCHED_SWEEPS_SECTION + DASH + investments.get(1),
             Section35DataPackQuery.LEDGER_STATEMENTS_SECTION);
   }
 
-  /** AC-8: each account's parts (1), (3), (6) are exactly that account's own pack's parts. */
+  /**
+   * AC-8 as amended by D-198: each banking account's parts (1) and (3) are exactly that account's
+   * own pack's parts. Part (6) is not: an account's own pack also lists the sweeps of the
+   * investment accounts holding its investments, so the firm's pack lists each account's own sweeps
+   * under that account ({@link #firmLevel_sweepOnASharedInvestmentAccount_isPrintedOnce}).
+   */
   @Test
   void firmLevel_perAccountParts_equalTheAccountsOwnPack() {
     var pack = run(params(null));
@@ -167,9 +232,7 @@ class Section35FirmLevelTest {
       for (var part :
           List.of(
               Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION,
-              Section35DataPackQuery.RECONCILIATION_SECTION,
-              Section35DataPackQuery.SWEEPS_SECTION,
-              Section35DataPackQuery.UNMATCHED_SWEEPS_SECTION)) {
+              Section35DataPackQuery.RECONCILIATION_SECTION)) {
         assertThat(lines(pack, part + suffix)).as(part + suffix).isEqualTo(lines(own, part));
         var meta = new LinkedHashMap<>(section(pack, part + suffix));
         var ownMeta = new LinkedHashMap<>(section(own, part));
@@ -182,6 +245,77 @@ class Section35FirmLevelTest {
             lines(
                 pack, Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH + label("Account A")))
         .isNotEmpty();
+    assertThat(
+            lines(pack, Section35DataPackQuery.RECONCILIATION_SECTION + DASH + label("Account A")))
+        .isNotEmpty();
+  }
+
+  /**
+   * F1 / D-198: the Fund sweep on I4 — an investment account holding investments funded from both A
+   * and B, so each of their own packs lists it — is printed once in the firm's pack, under I4, in
+   * the rows, the PDF path and the CSV; the sweep parts together total the year's sweeps on every
+   * account of the pack (the schedule's "paid to the Fund").
+   */
+  @Test
+  @SuppressWarnings("unchecked")
+  void firmLevel_sweepOnASharedInvestmentAccount_isPrintedOnce() throws Exception {
+    // each banking account's own pack lists I4's sweep (single-account pack unchanged)
+    for (var account : List.of(a, b)) {
+      assertThat(run(params(account)).rows())
+          .filteredOn(r -> sweep.equals(r.get("transactionId")))
+          .hasSize(1);
+    }
+
+    var params = params(null);
+    var pack = run(params);
+    String i4Label = TrustAccountLabels.label("Investment I4", "77000004444");
+    assertThat(pack.rows())
+        .filteredOn(r -> sweep.equals(r.get("transactionId")))
+        .singleElement()
+        .satisfies(
+            r -> {
+              assertThat(r.get("_section"))
+                  .isEqualTo(Section35DataPackQuery.SWEEPS_SECTION + DASH + i4Label);
+              assertThat((BigDecimal) r.get("amount")).isEqualByComparingTo("-5.00");
+            });
+    assertThat(lines(pack, Section35DataPackQuery.SWEEPS_SECTION + DASH + i4Label))
+        .hasSize(2)
+        .last()
+        .isEqualTo("Total | -5.00 | total");
+
+    var sweepParts =
+        sections(pack).stream()
+            .filter(
+                s -> {
+                  var name = (String) s.get("sectionName");
+                  return name.startsWith(Section35DataPackQuery.SWEEPS_SECTION + DASH)
+                      || name.startsWith(Section35DataPackQuery.UNMATCHED_SWEEPS_SECTION + DASH);
+                })
+            .toList();
+    assertThat(sweepParts.stream().mapToInt(s -> (Integer) s.get("sweepCount")).sum()).isEqualTo(1);
+    var sweepTotals =
+        pack.rows().stream()
+            .filter(r -> r.get("_total") != null)
+            .filter(
+                r ->
+                    sweepParts.stream()
+                        .anyMatch(s -> s.get("sectionName").equals(r.get("_section"))))
+            .map(r -> (BigDecimal) r.get("amount"))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    var blocks =
+        (List<Map<String, Object>>)
+            section(pack, Section35DataPackQuery.SCHEDULE_SECTION).get("blocks");
+    var paidToFund =
+        blocks.stream()
+            .map(bl -> (BigDecimal) bl.get("paidToFund"))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    assertThat(paidToFund).isEqualByComparingTo("5.00");
+    assertThat(sweepTotals).isEqualByComparingTo(paidToFund.negate());
+
+    var definition = TrustReportPackSeeder.shipped("section-35-data-pack");
+    String html = firm.tenant().read(() -> renderingService.renderHtml(definition, pack, params));
+    assertThat(occurrences(html, "LPFF-APR")).isEqualTo(1);
+    assertThat(occurrences(csv(firm, pack, params), "LPFF-APR")).isEqualTo(1);
   }
 
   /**
@@ -223,7 +357,11 @@ class Section35FirmLevelTest {
             "Difference");
     assertThat((BigDecimal) tail.get(1).get("amount")).isEqualByComparingTo(creditors);
     assertThat((BigDecimal) tail.get(2).get("amount")).isEqualByComparingTo(held);
+    // F2: A's statement holds an R 50 charge the cashbook does not: the trust creditors exceed the
+    // money held by R 50, and the Difference is the list's own
+    assertThat((BigDecimal) s.get("difference")).isEqualByComparingTo("50.00");
     assertThat((BigDecimal) tail.get(3).get("amount"))
+        .isEqualByComparingTo("50.00")
         .isEqualByComparingTo(creditors.subtract(held))
         .isEqualByComparingTo((BigDecimal) s.get("difference"));
     assertThat((BigDecimal) tail.get(0).get("amount"))
@@ -312,7 +450,136 @@ class Section35FirmLevelTest {
         .containsExactly(x);
   }
 
+  /**
+   * F3 / D-199: two banking accounts with the same name and last four (FD-12) — the later one's
+   * parts carry " (2)", so each account's rows print under exactly one heading.
+   */
+  @Test
+  void firmLevel_twoAccountsWithTheSameLabel_eachRowUnderOneHeading() throws Exception {
+    var twins = ReportFirms.books(mockMvc, provisioningService, fixture, "org_s35fl_twins");
+    var first = twins.firm().account("Twin Trust", "GENERAL", true, "2026-01-01");
+    var second = twins.firm().account("Twin Trust", "GENERAL", null, "2026-01-01");
+    var client = twins.tenant().newClient("s35fl twin");
+    twins.tenant().deposit(first, client, "111.00", LocalDate.of(2026, 3, 1));
+    twins.tenant().deposit(second, client, "222.00", LocalDate.of(2026, 3, 2));
+    var params = params(null);
+    var pack = twins.tenant().read(() -> query.executeAll(params));
+
+    String twin = label("Twin Trust");
+    String rp = Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH;
+    assertThat(sections(pack).stream().map(s -> (String) s.get("sectionName")))
+        .contains(rp + twin, rp + twin + " (2)")
+        .doesNotHaveDuplicates();
+    var firstRows = movements(pack, rp + twin);
+    var secondRows = movements(pack, rp + twin + " (2)");
+    assertThat(firstRows)
+        .singleElement()
+        .satisfies(r -> assertThat((BigDecimal) r.get("amount")).isEqualByComparingTo("111.00"));
+    assertThat(secondRows)
+        .singleElement()
+        .satisfies(r -> assertThat((BigDecimal) r.get("amount")).isEqualByComparingTo("222.00"));
+    // each heading holds exactly its account's own part
+    for (var twinPart :
+        List.of(Map.entry(first, rp + twin), Map.entry(second, rp + twin + " (2)"))) {
+      var own = twins.tenant().read(() -> query.executeAll(params(twinPart.getKey())));
+      assertThat(lines(pack, twinPart.getValue()))
+          .isEqualTo(lines(own, Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION));
+    }
+
+    // the PDF path matches rows to a heading by the part name: each deposit prints once
+    var definition = TrustReportPackSeeder.shipped("section-35-data-pack");
+    String html = twins.tenant().read(() -> renderingService.renderHtml(definition, pack, params));
+    String csv = csv(twins, pack, params);
+    for (var row : List.of(firstRows.getFirst(), secondRows.getFirst())) {
+      String line = (String) row.get("label");
+      assertThat(occurrences(html, line)).as(line).isEqualTo(1);
+      assertThat(occurrences(csv, line)).as(line).isEqualTo(1);
+    }
+  }
+
   // --- helpers ------------------------------------------------------------------------------
+
+  /** A part's rows that are not its Total. */
+  private static List<Map<String, Object>> movements(ReportResult pack, String section) {
+    return pack.rows().stream()
+        .filter(r -> section.equals(r.get("_section")))
+        .filter(r -> r.get("_total") == null)
+        .toList();
+  }
+
+  private static int occurrences(String text, String part) {
+    int count = 0;
+    for (int i = text.indexOf(part); i >= 0; i = text.indexOf(part, i + part.length())) {
+      count++;
+    }
+    return count;
+  }
+
+  /** Imports {@code csv} as a bank statement of {@code account} (201); returns the response. */
+  private String importStatement(ReportFirms.Books books, UUID account, String fileName, String csv)
+      throws Exception {
+    var file =
+        new MockMultipartFile("file", fileName, "text/csv", csv.getBytes(StandardCharsets.UTF_8));
+    return mockMvc
+        .perform(
+            multipart("/api/trust-accounts/{accountId}/bank-statements", account)
+                .file(file)
+                .with(books.firm().owner()))
+        .andExpect(status().isCreated())
+        .andReturn()
+        .getResponse()
+        .getContentAsString();
+  }
+
+  private static UUID lineId(String statement, int lineNumber) {
+    List<String> ids =
+        JsonPath.read(statement, "$.lines[?(@.lineNumber == " + lineNumber + ")].id");
+    assertThat(ids).hasSize(1);
+    return UUID.fromString(ids.getFirst());
+  }
+
+  /** Records the line as {@code json} classifies it (201); returns its first row's id. */
+  private UUID record(ReportFirms.Books books, UUID lineId, String json) throws Exception {
+    var body =
+        mockMvc
+            .perform(
+                post("/api/bank-statement-lines/{lineId}/record", lineId)
+                    .with(books.firm().owner())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    return UUID.fromString(JsonPath.read(body, "$.transactions[0].id"));
+  }
+
+  /** Starts the reconciliation of {@code account} at {@code periodEnd} and calculates it. */
+  private void reconcile(ReportFirms.Books books, UUID account, LocalDate periodEnd, UUID statement)
+      throws Exception {
+    var body =
+        mockMvc
+            .perform(
+                post("/api/trust-accounts/{accountId}/reconciliations", account)
+                    .with(books.firm().owner())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        "{\"periodEnd\":\"%s\",\"bankStatementId\":\"%s\"}"
+                            .formatted(periodEnd, statement)))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    mockMvc
+        .perform(
+            post(
+                    "/api/trust-reconciliations/{id}/calculate",
+                    UUID.fromString(JsonPath.read(body, "$.id")))
+                .with(books.firm().owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"expectedBankStatementId\":\"%s\"}".formatted(statement)))
+        .andExpect(status().isOk());
+  }
 
   private ReportResult run(Map<String, Object> params) {
     return firm.tenant().read(() -> query.executeAll(params));

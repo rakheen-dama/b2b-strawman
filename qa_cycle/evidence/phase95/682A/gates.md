@@ -38,7 +38,7 @@ One product line changed at a time, `ReceiptsPaymentsAllAccountsTest,Section35Fi
 | M4 all-mode rows without `trustAccountId` | killed | 2 | eachBlockIsTheAccountsOwnJournal_…, rowsNameTheirAccount_masked |
 | M5 no top-level brought-forward with one block | killed | 1 | eachBlockIsTheAccountsOwnJournal_broughtForwardInItsBlockOnly |
 | M6 running balance not started at 0 | killed | 3 | eachBlockIsTheAccountsOwnJournal_…, both golden cases |
-| M7 comparison `Difference` sign flipped | **survived** | 0 | the fixture's books are balanced and no bank statement is known, so creditors = banking + investment and the difference is 0 either way; killing it needs a bank statement that differs from the cashbook (an import through the API) — follow-up, not a product defect |
+| M7 comparison `Difference` sign flipped | **survived** (killed in the fix round below) | 0 | the fixture's books are balanced and no bank statement is known, so creditors = banking + investment and the difference is 0 either way; killing it needs a bank statement that differs from the cashbook (an import through the API) — follow-up, not a product defect |
 | M8 creditors part for the first account, not firm-wide | killed | 1 | firmLevel_creditorsAreTheFirmWideList_withTheClosingComparison |
 | M9 per-account part names without the label | killed | 3 | firmLevel_sectionsInPartOrder_…, perAccountParts_…, pdfAndCsvRender |
 | M10 `allOption` on a required parameter (investment-register) | killed | 4 | reconcileBlock_v5_…, installedAtV4_isReconciledToV5_fieldsMove |
@@ -57,3 +57,28 @@ One product line changed at a time, `ReceiptsPaymentsAllAccountsTest,Section35Fi
 | `ReportAuditRowsIntegrationTest.refusedPdfExport_writesNoRow` | the 400 now comes from the missing `financial_year_end` (the account is optional, D-197); same intent: a refused export writes no audit row |
 | `TrustReportQueryIntegrationTest.everyV4Template_…` → `everyTemplate_…` | the nine per-account parameter sets unchanged, plus the two firm-wide sets; also asserts no raw `${` |
 | `reports-api.test.ts` | old label "Main Trust ••••6789" and URL `/api/trust-accounts` → shared label "Main Trust · ••••7890", " (Closed)", `?includeClosed=true`, the two-account fixture; the no-full-number assertion kept for every account |
+
+## Fix round — PR #1920 review (F1, F2, F3; 2026-12-02)
+
+Product: `Section35DataPackQuery` only (firm mode). F1 (D-198): part (6) once per account of part (5)'s list (banking accounts, then the investment accounts in `findAllOrdered` order), each with that account's own sweeps. F2: the "Difference" row is the list's own `summary.difference`. F3 (D-199): `partLabels` appends " (2)", " (3)", … to a later account whose label equals an earlier one's. Single-account path untouched; golden files and `ReportGolden` untouched (`git status` clean under `backend/src/test/resources/golden`). `TrustReportPackSeeder` unchanged (pack 5 chain as before).
+
+Fixture additions in `Section35FirmLevelTest` through the HTTP endpoints only (no SQL): I4's April statement imported (`POST /api/trust-accounts/{id}/bank-statements`), line 1 recorded as `INVESTMENT_INTEREST` GROSS on the investment funded from A, line 2 recorded as `FUND_SWEEP` (R 5.00; `POST /api/bank-statement-lines/{id}/record`); A's June statement with an R 50 service fee the cashbook does not have, reconciliation created and calculated at the year end (`POST /api/trust-accounts/{id}/reconciliations`, `POST /api/trust-reconciliations/{id}/calculate`) → A's adjusted bank balance R 50 below its cashbook, firm Difference R 50.00. F2 was pinned through the API route (not the unit-test fallback). New tests: `firmLevel_sweepOnASharedInvestmentAccount_isPrintedOnce`, `firmLevel_twoAccountsWithTheSameLabel_eachRowUnderOneHeading` (own firm `org_s35fl_twins`). Amended: `firmLevel_perAccountParts_equalTheAccountsOwnPack` (parts (1), (3) only, per D-198), `firmLevel_sectionsInPartOrder_…` (I4 / I3 sweep parts), `firmLevel_creditorsAreTheFirmWideList_withTheClosingComparison` (Difference = 50.00 = creditors − held = list `difference`).
+
+| Gate | Fix round |
+|---|---|
+| Tier 1 | spotless:apply, compile, test-compile: exit 0 |
+| Tier 2a (15 classes, brief §12) | exit 0, **166 `<testcase>`** (164 + 2 new), 0 failures, 0 errors, 29 skipped (all `TrustInterestChargesFundGroupTest`, as in line 1) |
+| Tier 2b line 1 | exit 0, **1266 `<testcase>`** (1264 + 2), 0 failures, 0 errors, 29 skipped (`TrustInterestChargesFundGroupTest`) |
+| Tier 2b line 2 | exit 0, **345 `<testcase>`**, 0 failures, 0 errors, 0 skipped |
+| Tier 2b line 3 | not run: the change is inside `report/**` (calls the existing `TrustAccountRepository.findAllOrdered`, no class outside `report/**` changed) |
+| Full backend verify | orchestrator (Tier 3) |
+
+### Fix-round mutations (`Section35FirmLevelTest`, one at a time, file restored from a copy; `diff` clean afterwards) — 5 of 5 killed
+
+| Mutation | Result | Failing test |
+|---|---|---|
+| MF1 part (6) of a banking account back to `scheduleAccounts(account, investments)` (the pre-fix de-dup gap) | killed | firmLevel_sweepOnASharedInvestmentAccount_isPrintedOnce (the sweep row 3×: A, B, I4) |
+| M7a `Difference` = list `difference` negated | killed | firmLevel_creditorsAreTheFirmWideList_withTheClosingComparison |
+| M7b `Difference` = held − creditors (the review's sign flip) | killed | firmLevel_creditorsAreTheFirmWideList_withTheClosingComparison |
+| M7c `Difference` from the wrong key (`creditorTotal`) | killed | firmLevel_creditorsAreTheFirmWideList_withTheClosingComparison |
+| MF3 no " (n)" suffix on an equal label | killed | firmLevel_twoAccountsWithTheSameLabel_eachRowUnderOneHeading |

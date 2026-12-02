@@ -206,16 +206,31 @@ public class Section35DataPackQuery implements ReportQuery {
   }
 
   /**
-   * The firm's pack (Phase 95 682A, §20.3.10): parts (1), (3) and (6) once per banking account in
-   * scope ({@link TrustReportAccounts}), each exactly that account's own part under the part's name
-   * and the account label; part (2) the firm-wide Rule 54.15 list (today's firm-wide mode of {@code
+   * The firm's pack (Phase 95 682A, §20.3.10): parts (1) and (3) once per banking account in scope
+   * ({@link TrustReportAccounts}), each exactly that account's own part under the part's name and
+   * the account label; part (2) the firm-wide Rule 54.15 list (today's firm-wide mode of {@code
    * client-trust-balances}, P-10) and the closing comparison (X3); part (4) firm-wide by section,
-   * each investment once; part (5) one schedule block per account; part (7) once.
+   * each investment once; part (5) one schedule block per account; part (6) once per account of
+   * part (5) — the banking accounts, then the investment accounts — each with that account's own
+   * sweeps only, so a sweep on an investment account funded from two banking accounts is printed
+   * once (D-198); part (7) once. Two accounts with the same label are told apart in the part names
+   * by " (2)", " (3)", … (D-199).
    */
   private ReportResult executeFirmLevel(LocalDate financialYearStart, LocalDate financialYearEnd) {
     var allRows = new ArrayList<Map<String, Object>>();
     var sectionSummaries = new ArrayList<Map<String, Object>>();
     var accounts = reportAccounts.bankingAccountsInUse(financialYearStart, financialYearEnd);
+
+    // The investments on the books at the year end, each once (part (4)), and the accounts of the
+    // pack: the banking accounts, then each investment account holding one of them (parts (5), (6))
+    var investments = new LinkedHashMap<Object, Map<String, Object>>();
+    for (var account : accounts) {
+      investmentsOnTheBooks(account.getId(), financialYearEnd)
+          .forEach(r -> investments.putIfAbsent(r.get(InvestmentRegisterQuery.INVESTMENT_ID), r));
+    }
+    var firmInvestments = List.copyOf(investments.values());
+    var packAccounts = packAccounts(accounts, firmInvestments);
+    var labels = partLabels(packAccounts);
 
     // (1) Trust Receipts & Payments, per account
     for (var account : accounts) {
@@ -227,14 +242,14 @@ public class Section35DataPackQuery implements ReportQuery {
       addSection(
           allRows,
           sectionSummaries,
-          accountPart(RECEIPTS_PAYMENTS_SECTION, account),
+          accountPart(RECEIPTS_PAYMENTS_SECTION, labels.get(account.getId())),
           receiptsPaymentsQuery.executeAll(rpParams),
           Section35DataPackQuery::receiptPaymentLine);
     }
 
     // (2) The firm's trust creditors (Rule 54.15) as at the year end, then the closing comparison
     var list = clientBalancesQuery.executeAll(Map.of("asOfDate", financialYearEnd.toString()));
-    var cbResult = creditorsSection(list, firmCreditorsNote(list.summary()));
+    var cbResult = creditorsSection(list, firmCreditorsNote(list.summary(), labels));
     addSection(
         allRows,
         sectionSummaries,
@@ -248,48 +263,34 @@ public class Section35DataPackQuery implements ReportQuery {
       assembleReconciliationSection(
           account.getId(),
           financialYearEnd,
-          accountPart(RECONCILIATION_SECTION, account),
+          accountPart(RECONCILIATION_SECTION, labels.get(account.getId())),
           allRows,
           sectionSummaries);
     }
 
     // (4) Investments on the books at the year end, firm-wide by section, each investment once
-    var perAccount = new LinkedHashMap<UUID, List<Map<String, Object>>>();
-    var investments = new LinkedHashMap<Object, Map<String, Object>>();
-    for (var account : accounts) {
-      var own = investmentsOnTheBooks(account.getId(), financialYearEnd);
-      perAccount.put(account.getId(), own);
-      own.forEach(r -> investments.putIfAbsent(r.get(InvestmentRegisterQuery.INVESTMENT_ID), r));
-    }
-    var firmInvestments = List.copyOf(investments.values());
     addInvestmentSections(allRows, sectionSummaries, firmInvestments);
 
-    // (5) The schedule: one block per banking account and per investment account holding a part
-    // (4) investment
-    var scheduleIds = new LinkedHashSet<UUID>();
-    accounts.forEach(a -> scheduleIds.add(a.getId()));
-    firmInvestments.stream()
-        .map(r -> (UUID) r.get(InvestmentRegisterQuery.INVESTMENT_ACCOUNT_ID))
-        .filter(Objects::nonNull)
-        .forEach(scheduleIds::add);
+    // (5) The schedule: one block per account of the pack
     assembleScheduleSection(
-        trustAccountRepository.findAllById(scheduleIds),
+        packAccounts,
         financialYearStart,
         financialYearEnd,
         allRows,
         sectionSummaries,
-        TrustAccountLabels::label);
+        a -> labels.get(a.getId()));
 
-    // (6) Fund sweeps, per account: exactly what that account's own pack prints
-    for (var account : accounts) {
+    // (6) Fund sweeps, per account of the pack, each with that account's own sweeps (D-198)
+    for (var account : packAccounts) {
+      String label = labels.get(account.getId());
       assembleSweepSections(
-          scheduleAccounts(account.getId(), perAccount.get(account.getId())),
+          List.of(account),
           financialYearStart,
           financialYearEnd,
           allRows,
           sectionSummaries,
-          accountPart(SWEEPS_SECTION, account),
-          accountPart(UNMATCHED_SWEEPS_SECTION, account));
+          accountPart(SWEEPS_SECTION, label),
+          accountPart(UNMATCHED_SWEEPS_SECTION, label));
     }
 
     // (7) Client Ledger Statements, once
@@ -307,9 +308,45 @@ public class Section35DataPackQuery implements ReportQuery {
     return new ReportResult(allRows, summary);
   }
 
-  /** A per-account part's name: the part, then the account label (the account heading). */
-  private static String accountPart(String part, TrustAccount account) {
-    return part + " — " + TrustAccountLabels.label(account);
+  /**
+   * The accounts of the firm's pack: the banking accounts in scope, then each investment account
+   * holding one of {@code investments}, in the account order ({@code findAllOrdered}).
+   */
+  private List<TrustAccount> packAccounts(
+      List<TrustAccount> bankingAccounts, List<Map<String, Object>> investments) {
+    var holding =
+        investments.stream()
+            .map(r -> (UUID) r.get(InvestmentRegisterQuery.INVESTMENT_ACCOUNT_ID))
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+    var packAccounts = new ArrayList<>(bankingAccounts);
+    if (!holding.isEmpty()) {
+      trustAccountRepository.findAllOrdered(true).stream()
+          .filter(a -> !a.isBanking() && holding.contains(a.getId()))
+          .forEach(packAccounts::add);
+    }
+    return List.copyOf(packAccounts);
+  }
+
+  /**
+   * Each account's name in the firm's part names: its label; a later account with the label of an
+   * earlier one (FD-12 allows the same name and last four) gets " (2)", " (3)", … so every part
+   * name is unique (D-199).
+   */
+  private static Map<UUID, String> partLabels(List<TrustAccount> accounts) {
+    var seen = new HashMap<String, Integer>();
+    var labels = new LinkedHashMap<UUID, String>();
+    for (var account : accounts) {
+      String label = TrustAccountLabels.label(account);
+      int n = seen.merge(label, 1, Integer::sum);
+      labels.put(account.getId(), n == 1 ? label : label + " (" + n + ")");
+    }
+    return labels;
+  }
+
+  /** A per-account part's name: the part, then the account's label (the account heading). */
+  private static String accountPart(String part, String accountLabel) {
+    return part + " — " + accountLabel;
   }
 
   private static Map<String, Object> ledgerStatementsMeta() {
@@ -414,10 +451,11 @@ public class Section35DataPackQuery implements ReportQuery {
 
   /**
    * The firm's list note (682A): each account's source after its label, as the {@code
-   * client-trust-balances} report prints them, then the entries made after the lock.
+   * client-trust-balances} report prints them (an account of the pack: its name in the part names,
+   * {@code labels}), then the entries made after the lock.
    */
   @SuppressWarnings("unchecked")
-  private String firmCreditorsNote(Map<String, Object> s) {
+  private String firmCreditorsNote(Map<String, Object> s, Map<UUID, String> labels) {
     var accounts =
         (List<Map<String, Object>>) s.getOrDefault(ClientTrustBalancesQuery.ACCOUNTS, List.of());
     var ids = accounts.stream().map(a -> (UUID) a.get("trustAccountId")).toList();
@@ -428,11 +466,14 @@ public class Section35DataPackQuery implements ReportQuery {
         accounts.stream()
             .map(
                 a -> {
-                  var account = byId.get((UUID) a.get("trustAccountId"));
+                  var id = (UUID) a.get("trustAccountId");
+                  var account = byId.get(id);
                   String label =
-                      account != null
-                          ? TrustAccountLabels.label(account)
-                          : String.valueOf(a.get("accountName"));
+                      labels.containsKey(id)
+                          ? labels.get(id)
+                          : account != null
+                              ? TrustAccountLabels.label(account)
+                              : String.valueOf(a.get("accountName"));
                   return label + ": " + a.get(ClientTrustBalancesQuery.SOURCE_NOTE) + ".";
                 })
             .collect(Collectors.joining(" "));
@@ -468,8 +509,8 @@ public class Section35DataPackQuery implements ReportQuery {
 
   /**
    * The firm-level closing comparison under part (2) (§20.3.10, X3): the firm's trust creditors
-   * against its trust banking and investment accounts, and the difference — printed, never totalled
-   * ({@code _comparison}).
+   * against its trust banking and investment accounts, and the list's own difference — printed,
+   * never totalled ({@code _comparison}).
    */
   private static void appendClosingComparison(
       List<Map<String, Object>> allRows, Map<String, Object> s) {
@@ -477,7 +518,7 @@ public class Section35DataPackQuery implements ReportQuery {
     var held = money(s, "bankTotal").add(money(s, "investmentAccountTotal"));
     allRows.add(comparisonRow(FIRM_CREDITORS_LINE, creditors));
     allRows.add(comparisonRow(FIRM_HELD_LINE, held));
-    allRows.add(comparisonRow(DIFFERENCE_LINE, creditors.subtract(held)));
+    allRows.add(comparisonRow(DIFFERENCE_LINE, money(s, "difference")));
   }
 
   private static Map<String, Object> comparisonRow(String label, BigDecimal amount) {

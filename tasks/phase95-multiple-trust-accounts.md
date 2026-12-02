@@ -198,7 +198,7 @@ Each slice is one gap of one requirement epic as cut in §20.11, which the found
 | 680 | Firm-Wide Approvals — Awaiting Approval Page, Panel and Home Count (E3) | Backend + Frontend (together) | 679A | M | 680A (1 verify) | **Done** (PR #1917) |
 | 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | **Done** (681A PR #1918, 681B PR #1919) |
 | 682 | Reports and MCP Across Accounts (E5) | Backend + Frontend; Backend | 678A; 681A for 682B | M | 682A, 682B (2 verifies) | **Done** (682A PR #1920, 682B PR #1921) |
-| 683 | Trust Creditors, All Accounts — Monthly View and Stored Firm List (E6) | Backend + Frontend (together) | 678A, 679A | M | 683A, 683B (2 verifies) | |
+| 683 | Trust Creditors, All Accounts — Monthly View and Stored Firm List (E6) | Backend + Frontend (together) | 678A, 679A | M | 683A, 683B (2 verifies) | In progress (683A PR #1922; 683B next) |
 | 684 | QA Capstone — A Balanced Month With Two Accounts (E7) | e2e + QA / Docs | every slice merged | L | 684A (0 verifies; +1 per defect-fix PR) | |
 
 **Slice count: 11. Full backend verifies: 9 certain** (678A, 679A, 680A, 681A, 681B, 682A, 682B, 683A, 683B) **+ conditional: one per capstone defect-fix PR** (reproduce-first, outside the run order). No backend verify: 679B, 684A (684A runs BE-VERIFY once on `main` as an exit regression: a gate run, not a slice verify).
@@ -321,7 +321,7 @@ Cross-slice facts a builder must not rediscover:
 | **3 — Approvals** | 680A **Done** (PR #1917) | BE-VERIFY · FE-GATE · (no E2E-LEGAL, M-6) · OBS: payment raised on B approved from the page and from the panel; Carol sees it without buttons; closed-matter item refused with the message, then rejected | 680A ∥ 679B |
 | **4 — Clients** | 681A **Done** (PR #1918) → 681B **Done** (PR #1919) | BE-VERIFY ×2 · FE-GATE (681A) · **E2E-LEGAL (681A, checkpoint, covers 680A)** · OBS: client with money on A and B: tile, tab, chooser default, matter with two clients; SoA and CTS PDFs with both accounts, single-account PDF unchanged | 681B ∥ 682A |
 | **5 — Reports and MCP** | 682A **Done** (PR #1920) → 682B **Done** (PR #1921) | BE-VERIFY ×2 · FE-GATE (682A; no E2E-LEGAL, M-6) · OBS: R&P all banking accounts, firm-level Section 35 exported; MCP calls over the real transport, bodies saved | 682A ∥ 682B (tests share no pack) |
-| **6 — Firm month** | 683A → 683B | BE-VERIFY ×2 · FE-GATE ×2 · **E2E-LEGAL at 683B only (checkpoint, covers 682A, 683A)** · OBS: month with one account locked, then both; stored row shown; totals tie to the per-account lists | — |
+| **6 — Firm month** | 683A **Done** (PR #1922) → 683B | BE-VERIFY ×2 · FE-GATE ×2 · **E2E-LEGAL at 683B only (checkpoint, covers 682A, 683A)** · OBS: month with one account locked, then both; stored row shown; totals tie to the per-account lists | — |
 | **7 — Capstone** | 684A | fresh stacks: two-accounts spec + the five suites green; BE-VERIFY once on `main`; gap report; closure | Serial, last |
 
 Merge-conflict hotspots (the serial order removes them; a rebase re-greps): `TrustAccountService.java` (678A, 681A); `TrustLedgerQueryRepository.java` (681A; posting side untouched); `TrustTransactionService.java` (680A); `ClientTrustBalancesQuery.java` (683A, read by 682A); `AuditEventTypeRegistryTest` (678A, 683B, and 671A); `$TRES/wire/trust-contract.json` + `trust-wire-shapes.test.ts` (678A, 679A, 680A, 681A, 683A, 683B); `$FA/trust-accounting/page.tsx` (679A, 680A); `TrustBalanceCard.tsx` (679B, 681A); `trust-position-widget.tsx` (679A, 680A); `lib/types/trust.ts` (every FE slice); `TrustTools.java`, `tool-contract.json` (682B and 674A/674B); `legal-za/pack.json` (681B and 676A).
@@ -633,7 +633,7 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 
 | Slice | Scope | Delivers | Files (est.) main · test · FE | Migration | Verify | PW / OBS | Depends on |
 |-------|-------|----------|-------------------------------|-----------|--------|----------|------------|
-| **683A** | Scope fix + `assembleFirmWide` (AU-2); `FirmCreditorListService`; `GET /api/trust-creditors/all-accounts`; page | E6 view | ≈ 6 · 10 · 10 = ≈ 26 | — | **yes** | (no E2E-LEGAL, M-6); OBS | 678A, 679A |
+| **683A** | Scope fix + `assembleFirmWide` (AU-2); `FirmCreditorListService`; `GET /api/trust-creditors/all-accounts`; page | E6 view | ≈ 6 · 10 · 10 = ≈ 26 | — | **yes** | (no E2E-LEGAL, M-6); OBS | 678A, 679A · **Done** (PR #1922) |
 | **683B** | `trust_firm_monthly_lists`; `FirmMonthlyListService.lockIfComplete` from `TrustMonthlyListService.lock`; reads; page shows the stored row; audit (stores only under the P-1 (a) conditions) | E6 record | ≈ 10 · 8 · 6 = ≈ 24 | tenant next free (P-2) | **yes** | ✓ **E2E-LEGAL (checkpoint)** incl. exit-month; OBS | 683A, P-1 |
 
 ### Tasks
@@ -662,6 +662,7 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 - **The view is the existing firm-wide assembly with its scope fixed, not a second query** ([ADR-408](../adr/ADR-408-firm-wide-monthly-trust-creditor-position.md)).
 - **The stored list is written once, from locked lists only, by the completion that locks the last account** (FD-1).
 - **Note from 683A review (D-219):** do not inject `FirmMonthlyListService` into `TrustMonthlyListService` — `lock()` → `lockIfComplete` → `ClientTrustBalancesQuery.assembleFirmWide` → `TrustMonthlyListService` is a constructor cycle. `lock()` publishes an in-transaction event (e.g. `TrustMonthlyListLockedEvent`, handled by `FirmMonthlyListService` via `@EventListener` / `@TransactionalEventListener(phase = BEFORE_COMMIT)`) or injects `ObjectProvider<FirmMonthlyListService>`; `lockIfComplete` still never fails a completion (ADR-408, HB-12). No further `books → report` imports (D-211).
+- **Note from 683A delta review (D-222):** the allowed `books → report` surface is `ClientTrustBalancesQuery.assembleFirmWide` plus its public records/constants (`FirmWideList`, `AccountPart`, `Totals`, row keys); `FirmMonthlyListService` may use exactly that and nothing else from `report`. HB-12 inside the completion transaction: a Postgres SQL error aborts the whole transaction and a deferred INSERT fails at commit outside any try/catch, so `lockIfComplete` flushes inside its try (or uses a savepoint) and relies on the advisory lock so the unique-key backstop is never hit; `REQUIRES_NEW` cannot see the uncommitted last lock.
 
 ### Non-scope
 - Any change to per-account lists or their lock; reopening a month; backfill (P-12); a user action to lock the firm list.

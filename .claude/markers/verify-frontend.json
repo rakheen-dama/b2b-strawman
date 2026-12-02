@@ -1,7 +1,7 @@
 {
-  "commit": "797fac1a6",
+  "commit": "a294a0db7",
   "command": "rm -rf .next && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build",
   "exit": 0,
-  "ts": "2026-12-02T03:09:32Z",
-  "summary": "PR #1920 (682A): lint 0 errors (74 warnings), typecheck, format:check, vitest 589 files / 6343 passed / 2 skipped, build 0 (node v20.11.1)"
+  "ts": "2026-12-02T06:50:41Z",
+  "summary": "PR #1922 (683A): lint 0 errors (74 warnings), typecheck, format:check, vitest 591 files / 6399 passed / 2 skipped, build 0 (node v20.11.1); head 3c93569d0 adds evidence only; CI Frontend pass at head"
 }

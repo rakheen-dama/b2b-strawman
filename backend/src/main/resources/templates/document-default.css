@@ -52,6 +52,40 @@ table td.num {
     white-space: nowrap;
 }
 
+/*
+ * A loop table with a "wrap": true column (Phase 95 681B): as wide as the page whatever its cells
+ * hold. Text breaks, a long word too; figures keep the line of td.num and their column holds
+ * R9 999 999 999,99. Widths are without padding; columns without one share the rest.
+ */
+table.wrap-table {
+    table-layout: fixed;
+    font-size: 8pt;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+table.wrap-table th,
+table.wrap-table td {
+    padding: 5px 4px;
+}
+
+/* a label of several lines stays with its figures */
+table.wrap-table tr {
+    page-break-inside: avoid;
+}
+
+table.wrap-table th.wrap {
+    width: 78pt;
+}
+
+table.wrap-table th.num {
+    width: 70pt;
+}
+
+table.wrap-table th.date {
+    width: 54pt;
+}
+
 h1, h2, h3 {
     color: #1a1a2e;
     margin-top: 20px;

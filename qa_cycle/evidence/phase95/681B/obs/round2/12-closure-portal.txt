@@ -1,0 +1,35 @@
+== closure
+   dlamini-second statements [["2026-12-02","2026-12-02",49500,true]]
+PASS [7 closure] closure SoA: table, both accounts, total, held :: Trust accounts
+ Invested (section 86
+Account Opening balance General balance Total held in trust
+ (4))
+
+Mathebula & Partners
+ R42 000,00 R42 000,00 R100 000,00 R142 000,00
+Trust Account · ••••6789
+
+Obs B Trust · ••••2222 R7 500,00 R7 500,00 R0,00 R7 500,00
+
+
+
+Total held in trust, all accounts: R149 500,00
+
+Trust Activity
+
+Deposits
+
+Account Date Type Reference Description Amount
+
+
+
+Payments
+
+Account Date Type Reference Description
+   closing statements [["2026-12-02","2026-12-02",0,true],["2026-11-01","2026-11-30",0,true],["2026-11-01","2026-11-30",0,true]]
+PASS [7 closure] client emptied on both accounts, closed in a period without entries: one account, zeros :: Period: 2 December 2026 — 2 December 2026
+== documents tab
+   shared SoA 201 1165afae423284f2 5853
+   [[0,200,"application/pdf","2026-12-01 23:17:55.389167+00"],[19,200,"application/pdf","2026-12-01 23:41:07.321402+00"]]
+PASS [7 documents tab] browser download 200 of a document made on S (documents made on M are gone with the recreated LocalStack)
+== portal

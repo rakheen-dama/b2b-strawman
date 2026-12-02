@@ -267,7 +267,11 @@ public class VariableMetadataRegistry {
                     "trust.invested.closing_balance",
                     "Invested on your instruction (section 86(4))",
                     "currency"),
-                new VariableInfo("trust.invested.total_held", "Held in trust", "currency"))));
+                new VariableInfo("trust.invested.total_held", "Held in trust", "currency"),
+                // 681B (ADR-407): present only for a client with several accounts to print
+                new VariableInfo("trust.account_count", "Number of trust accounts", "number"),
+                new VariableInfo(
+                    "trust.total_held", "Total held in trust, all accounts", "currency"))));
 
     staticGroupsByType.put(TemplateEntityType.CUSTOMER, List.copyOf(groups));
 
@@ -297,7 +301,8 @@ public class VariableMetadataRegistry {
                     "reference",
                     "description",
                     "amount",
-                    "runningBalance")),
+                    "runningBalance",
+                    "accountLabel")),
             new LoopSource(
                 "tags", "Tags", List.of("PROJECT", "CUSTOMER"), List.of("name", "color")),
             // 648F (R-F): the client trust statement's section 86(4) interest table — appended
@@ -306,7 +311,19 @@ public class VariableMetadataRegistry {
                 "trust.invested.interest_entries",
                 "Section 86(4) interest entries",
                 List.of("CUSTOMER"),
-                List.of("entryDate", "grossAmount", "fundShareAmount", "netAmount"))));
+                List.of(
+                    "entryDate", "grossAmount", "fundShareAmount", "netAmount", "accountLabel")),
+            // 681B: one row per account, with several accounts to print — appended last too
+            new LoopSource(
+                "trust.accounts",
+                "Trust accounts",
+                List.of("CUSTOMER"),
+                List.of(
+                    "account_label",
+                    "opening_balance",
+                    "closing_balance",
+                    "invested_balance",
+                    "total_held"))));
   }
 
   private void registerInvoiceVariables() {

@@ -40,6 +40,12 @@ class TrustAccountLabelsTest {
     assertThat(TrustAccountLabels.label(account("Main Trust", "4821"))).isEqualTo("Main Trust");
   }
 
+  @Test
+  void labelOf_isTheSameLabelFromTheLastFour() {
+    assertThat(TrustAccountLabels.labelOf("Main Trust", "4821")).isEqualTo("Main Trust · ••••4821");
+    assertThat(TrustAccountLabels.labelOf("Main Trust", null)).isEqualTo("Main Trust");
+  }
+
   private static TrustAccount account(String name, String number) {
     return new TrustAccount(
         name,

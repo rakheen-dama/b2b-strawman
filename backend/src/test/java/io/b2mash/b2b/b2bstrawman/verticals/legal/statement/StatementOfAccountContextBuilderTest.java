@@ -1,6 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.statement;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
@@ -38,8 +39,7 @@ import io.b2mash.b2b.b2bstrawman.timeentry.TimeEntryRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.disbursement.DisbursementCategory;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.disbursement.DisbursementService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.disbursement.dto.DisbursementStatementDto;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustDataVisibility;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustSnapshotReads;
@@ -48,7 +48,9 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLe
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.InvestedStatement;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.LedgerStatementLine;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.LedgerStatementResponse;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService.AccountActivity;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesService.AccountBalance;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionType;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -80,7 +82,7 @@ class StatementOfAccountContextBuilderTest {
   @Mock private TimeEntryRepository timeEntryRepository;
   @Mock private DisbursementService disbursementService;
   @Mock private ClientLedgerService clientLedgerService;
-  @Mock private TrustAccountRepository trustAccountRepository;
+  @Mock private ClientTrustBalancesService clientTrustBalancesService;
   @Mock private InvoiceRepository invoiceRepository;
   @Mock private InvoiceLineRepository invoiceLineRepository;
   @Mock private OrgSettingsRepository orgSettingsRepository;
@@ -89,7 +91,6 @@ class StatementOfAccountContextBuilderTest {
   @Mock private TemplateContextHelper templateContextHelper;
   @Mock private TrustDataVisibility trustDataVisibility;
   @Mock private TaxRateRepository taxRateRepository;
-  @Mock private TrustTransactionRepository trustTransactionRepository;
 
   // FU-3: the trust reads run inside the snapshot runner; here it just runs them
   @Mock private TrustSnapshotReads snapshotReads;
@@ -132,7 +133,7 @@ class StatementOfAccountContextBuilderTest {
             timeEntryRepository,
             disbursementService,
             clientLedgerService,
-            trustAccountRepository,
+            clientTrustBalancesService,
             new MatterFeeNoteTotals(
                 invoiceRepository,
                 invoiceLineRepository,
@@ -143,7 +144,6 @@ class StatementOfAccountContextBuilderTest {
             trustDataVisibility,
             objectMapper,
             taxRateRepository,
-            trustTransactionRepository,
             snapshotReads,
             clock);
     lenient()
@@ -157,25 +157,14 @@ class StatementOfAccountContextBuilderTest {
     // Default: no default tax rate configured → VAT computes to ZERO. Individual VAT-aware
     // tests override this to assert the populated-rate path.
     lenient().when(taxRateRepository.findByIsDefaultTrue()).thenReturn(Optional.empty());
-    // GAP-L-94: SoA now resolves the trust account from the customer's actual activity.
+    // GAP-L-94 / 681B: SoA resolves the trust accounts from the customer's own money and entries.
     // Default empty list mirrors a customer with no trust activity; tests that exercise the
-    // trust block override this with the trust-account id(s) the test scenario expects.
-    lenient()
-        .when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(any()))
-        .thenReturn(List.of());
+    // trust block override this with the account rows the test scenario expects.
+    lenient().when(clientTrustBalancesService.read(any(), any(), any())).thenReturn(List.of());
     // 648F: no section 86(4) investment by default — the trust block carries no invested block.
     lenient()
         .when(clientLedgerService.getClientInvestedStatement(any(), any(), any(), any()))
         .thenReturn(InvestedStatement.NONE);
-    // 652D: a multi-account customer's account is chosen by where the money is at periodEnd. By
-    // default no account holds anything, so the primary-GENERAL-else-first tie-break decides.
-    lenient()
-        .when(clientLedgerService.getClientBalanceAsOfDate(any(), any(), any()))
-        .thenReturn(BigDecimal.ZERO);
-    // 652D D-2: money invested under section 86(4) counts too — none by default.
-    lenient()
-        .when(clientLedgerService.getClientInvestedBalanceAsOfDate(any(), any(), any()))
-        .thenReturn(BigDecimal.ZERO);
   }
 
   @Test
@@ -216,8 +205,7 @@ class StatementOfAccountContextBuilderTest {
         .thenReturn(List.of(d1, d2));
 
     // Trust: opening 100, two deposits totalling 500, one payment of 200, closing 400.
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     var dep1 = ledgerLine("DEPOSIT", new BigDecimal("300.00"));
     var dep2 = ledgerLine("DEPOSIT", new BigDecimal("200.00"));
     var pay1 = ledgerLine("PAYMENT", new BigDecimal("200.00"));
@@ -330,8 +318,7 @@ class StatementOfAccountContextBuilderTest {
     when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
         .thenReturn(List.of());
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
 
     var lines =
         List.of(
@@ -380,8 +367,7 @@ class StatementOfAccountContextBuilderTest {
         .thenReturn(List.of());
     when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
         .thenReturn(List.of());
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
 
     var payment =
         new LedgerStatementLine(
@@ -507,8 +493,7 @@ class StatementOfAccountContextBuilderTest {
     when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
         .thenReturn(List.of());
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     // LZKC-030: opening/closing come from the ledger statement response (self-reconciling),
     // not from separate as-of-date balance queries.
     when(clientLedgerService.getClientLedgerStatement(
@@ -751,10 +736,9 @@ class StatementOfAccountContextBuilderTest {
 
     // Crucially, the ClientLedgerService is never hit — avoids ModuleNotEnabledException (403).
     verifyNoInteractions(clientLedgerService);
-    // TrustTransaction + TrustAccount lookups are also skipped (the module-guard short-circuit
-    // sits before the customer-activity lookup introduced in GAP-L-94).
-    verifyNoInteractions(trustTransactionRepository);
-    verify(trustAccountRepository, never()).findByAccountTypeAndPrimaryTrue(any());
+    // The read that decides which accounts print is also skipped (the visibility short-circuit
+    // sits before it).
+    verifyNoInteractions(clientTrustBalancesService);
   }
 
   // ---------- GAP-L-71 regression: typed DTO lists must be converted to List<Map> ----------
@@ -788,8 +772,7 @@ class StatementOfAccountContextBuilderTest {
     when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
         .thenReturn(List.of(disb));
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     when(clientLedgerService.getClientLedgerStatement(
             customerId, trustAccountId, periodStart, periodEnd))
         .thenReturn(
@@ -878,8 +861,7 @@ class StatementOfAccountContextBuilderTest {
     when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
         .thenReturn(List.of(disb));
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     var dep =
         new ClientLedgerService.LedgerStatementLine(
             UUID.randomUUID(),
@@ -992,8 +974,7 @@ class StatementOfAccountContextBuilderTest {
     when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
         .thenReturn(List.of());
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     when(clientLedgerService.getClientLedgerStatement(
             customerId, trustAccountId, periodStart, periodEnd))
         .thenReturn(
@@ -1185,8 +1166,8 @@ class StatementOfAccountContextBuilderTest {
   @Test
   void buildTrustBlock_resolvesAccountFromCustomerActivity_returnsAllRecordedDeposits() {
     // Customer has activity on a single trust account that is NOT necessarily the primary
-    // GENERAL — the SoA must still surface it. Pre-fix `findByAccountTypeAndPrimaryTrue` would
-    // either return null or a different id, hiding the trust activity.
+    // GENERAL — the SoA must still surface it. Pre-fix (GAP-L-94) the firm-wide primary account
+    // was printed: null or a different id, hiding the trust activity.
     var project = projectWithCustomer("Sipho RAF", customerId);
     when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
     when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer("Sipho")));
@@ -1197,8 +1178,7 @@ class StatementOfAccountContextBuilderTest {
         .thenReturn(List.of());
     when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     var dep1 = ledgerLine("DEPOSIT", new BigDecimal("50000.00"));
     var dep2 = ledgerLine("DEPOSIT", new BigDecimal("100.00"));
     var dep3 = ledgerLine("DEPOSIT", new BigDecimal("20000.00"));
@@ -1236,8 +1216,7 @@ class StatementOfAccountContextBuilderTest {
         .thenReturn(List.of());
     when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
     // Default lenient stub returns empty list — explicit here for clarity.
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of());
+    stubAccounts();
 
     var context = builder.build(projectId, periodStart, periodEnd);
 
@@ -1253,123 +1232,87 @@ class StatementOfAccountContextBuilderTest {
   }
 
   @Test
-  void buildTrustBlock_multiAccountCustomer_prefersPrimaryGeneralWhenItHasActivity() {
-    // Customer holds funds on two accounts — primary GENERAL and a secondary. The SoA must pick
-    // the primary GENERAL when the customer has activity on it (matches the operational shape
-    // ZA Section 86 firms expect: a primary trust account holds the bulk of client funds).
+  @SuppressWarnings("unchecked")
+  void buildTrustBlock_multiAccountCustomer_printsEveryIncludedAccount_inTheReadsOrder() {
+    // 681B (ADR-407): no account is picked. Both are printed in the order the balances read gives,
+    // every figure is the sum of the two, every movement names its account.
     UUID secondaryAccountId = UUID.randomUUID();
-    var project = projectWithCustomer("Multi-Account", customerId);
-    when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
-    when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer("Client")));
-    when(timeEntryRepository.findByFilters(eq(projectId), eq(null), eq(periodStart), eq(periodEnd)))
-        .thenReturn(List.of());
-    when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
-        .thenReturn(List.of());
-    when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
-
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(secondaryAccountId, trustAccountId));
-    var primaryGeneral = trustAccountWithId(trustAccountId);
-    when(trustAccountRepository.findByAccountTypeAndPrimaryTrue(TrustAccountType.GENERAL))
-        .thenReturn(Optional.of(primaryGeneral));
-    when(clientLedgerService.getClientLedgerStatement(
-            customerId, trustAccountId, periodStart, periodEnd))
-        .thenReturn(
-            new LedgerStatementResponse(
-                BigDecimal.ZERO,
-                new BigDecimal("500.00"),
-                List.of(ledgerLine("DEPOSIT", new BigDecimal("500.00")))));
+    stubEmptyPeriod();
+    stubAccounts(
+        holding(trustAccountId, "Main", "500.00"), holding(secondaryAccountId, "Second", "250.00"));
+    stubStatement(
+        trustAccountId, "100.00", "500.00", ledgerLine("DEPOSIT", new BigDecimal("400.00")));
+    stubStatement(
+        secondaryAccountId,
+        "0",
+        "250.00",
+        ledgerLine("DEPOSIT", new BigDecimal("300.00")),
+        ledgerLine("PAYMENT", new BigDecimal("50.00")));
 
     var context = builder.build(projectId, periodStart, periodEnd);
 
-    // Primary GENERAL was preferred → balance pulled from THAT account, not the secondary.
-    @SuppressWarnings("unchecked")
-    Map<String, Object> trust = (Map<String, Object>) context.get("trust");
-    assertThat((BigDecimal) trust.get("closing_balance"))
-        .isEqualByComparingTo(new BigDecimal("500.00"));
-    // Verify the ledger query targeted the primary GENERAL id, not the secondary.
+    var trust = (Map<String, Object>) context.get("trust");
+    assertThat(trust.get("multi_account")).isEqualTo("yes");
+    assertThat(trust.get("account_count")).isEqualTo(2);
+    assertThat((BigDecimal) trust.get("opening_balance")).isEqualByComparingTo("100.00");
+    assertThat((BigDecimal) trust.get("closing_balance")).isEqualByComparingTo("750.00");
+    assertThat((BigDecimal) trust.get("total_held")).isEqualByComparingTo("750.00");
+    assertThat((List<Map<String, Object>>) trust.get("accounts"))
+        .extracting(row -> row.get("account_label"))
+        .containsExactly("Main · ••••1111", "Second · ••••1111");
+    assertThat((List<Map<String, Object>>) trust.get("deposits"))
+        .extracting(row -> row.get("accountLabel"))
+        .containsExactly("Main · ••••1111", "Second · ••••1111");
+    assertThat((List<Map<String, Object>>) trust.get("payments"))
+        .extracting(row -> row.get("accountLabel"))
+        .containsExactly("Second · ••••1111");
+    var summary = (Map<String, Object>) context.get("summary");
+    assertThat((BigDecimal) summary.get("trust_balance_held")).isEqualByComparingTo("750.00");
     verify(clientLedgerService)
         .getClientLedgerStatement(customerId, trustAccountId, periodStart, periodEnd);
+    verify(clientLedgerService)
+        .getClientLedgerStatement(customerId, secondaryAccountId, periodStart, periodEnd);
   }
 
   @Test
-  void buildTrustBlock_multiAccountCustomer_fallsBackToFirstWhenNoPrimaryGeneral() {
-    // No primary GENERAL exists (or it is not in the customer's activity set). Fall back to
-    // the first account id returned. Section 86 compliance still surfaces the activity.
+  @SuppressWarnings("unchecked")
+  void buildTrustBlock_multiAccountCustomer_printsBothWithoutAnyPrimary() {
     UUID firstAccountId = UUID.randomUUID();
     UUID secondAccountId = UUID.randomUUID();
-    var project = projectWithCustomer("Multi-Account-NoGeneral", customerId);
-    when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
-    when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer("Client")));
-    when(timeEntryRepository.findByFilters(eq(projectId), eq(null), eq(periodStart), eq(periodEnd)))
-        .thenReturn(List.of());
-    when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
-        .thenReturn(List.of());
-    when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
+    stubEmptyPeriod();
+    // one with an entry in the period, one only holding money
+    stubAccounts(active(firstAccountId), holding(secondAccountId, "Second", "10.00"));
+    stubStatement(firstAccountId, "250.00", "0", ledgerLine("PAYMENT", new BigDecimal("250.00")));
+    stubStatement(secondAccountId, "10.00", "10.00");
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(firstAccountId, secondAccountId));
-    when(trustAccountRepository.findByAccountTypeAndPrimaryTrue(TrustAccountType.GENERAL))
-        .thenReturn(Optional.empty());
-    when(clientLedgerService.getClientLedgerStatement(
-            customerId, firstAccountId, periodStart, periodEnd))
-        .thenReturn(
-            new LedgerStatementResponse(
-                BigDecimal.ZERO,
-                new BigDecimal("250.00"),
-                List.of(ledgerLine("DEPOSIT", new BigDecimal("250.00")))));
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
 
-    var context = builder.build(projectId, periodStart, periodEnd);
-
-    @SuppressWarnings("unchecked")
-    Map<String, Object> trust = (Map<String, Object>) context.get("trust");
-    assertThat((BigDecimal) trust.get("closing_balance"))
-        .isEqualByComparingTo(new BigDecimal("250.00"));
-    verify(clientLedgerService)
-        .getClientLedgerStatement(customerId, firstAccountId, periodStart, periodEnd);
+    assertThat((BigDecimal) trust.get("opening_balance")).isEqualByComparingTo("260.00");
+    assertThat((BigDecimal) trust.get("closing_balance")).isEqualByComparingTo("10.00");
+    assertThat((List<?>) trust.get("accounts")).hasSize(2);
+    assertThat((List<?>) trust.get("deposits")).isEmpty();
+    assertThat((List<?>) trust.get("payments")).hasSize(1);
   }
 
   @Test
-  void buildTrustBlock_primaryGeneralExistsButCustomerNeverUsedIt_fallsBackToFirstId() {
+  @SuppressWarnings("unchecked")
+  void buildTrustBlock_primaryGeneralExistsButCustomerNeverUsedIt_onlyTheUsedAccountsPrint() {
     // A tenant-wide primary GENERAL exists, but the customer's deposits live on different
-    // accounts entirely. The previous resolver wrongly used the primary GENERAL (silently
-    // returning empty trust activity for THIS customer). The fix prefers the customer's
-    // first activity account when the primary's id is not in the customer's set.
+    // accounts entirely. The first resolver (GAP-L-94) wrongly used the primary GENERAL, silently
+    // returning empty trust activity for THIS customer: the read never names it.
     UUID primaryGeneralId = UUID.randomUUID();
     UUID firstAccountId = UUID.randomUUID();
     UUID secondAccountId = UUID.randomUUID();
-    var project = projectWithCustomer("Primary-Not-Used", customerId);
-    when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
-    when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer("Client")));
-    when(timeEntryRepository.findByFilters(eq(projectId), eq(null), eq(periodStart), eq(periodEnd)))
-        .thenReturn(List.of());
-    when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
-        .thenReturn(List.of());
-    when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
+    stubEmptyPeriod();
+    stubAccounts(
+        holding(firstAccountId, "First", "750.00"), holding(secondAccountId, "Second", "50.00"));
+    stubStatement(firstAccountId, "0", "750.00", ledgerLine("DEPOSIT", new BigDecimal("750.00")));
+    stubStatement(secondAccountId, "0", "50.00", ledgerLine("DEPOSIT", new BigDecimal("50.00")));
 
-    // Customer activity is on firstAccountId + secondAccountId; primary GENERAL is a different
-    // account entirely (e.g., tenant rolled over to a new primary mid-engagement, or the
-    // customer's funds were never moved to the primary).
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(firstAccountId, secondAccountId));
-    var primaryGeneral = trustAccountWithId(primaryGeneralId);
-    when(trustAccountRepository.findByAccountTypeAndPrimaryTrue(TrustAccountType.GENERAL))
-        .thenReturn(Optional.of(primaryGeneral));
-    when(clientLedgerService.getClientLedgerStatement(
-            customerId, firstAccountId, periodStart, periodEnd))
-        .thenReturn(
-            new LedgerStatementResponse(
-                BigDecimal.ZERO,
-                new BigDecimal("750.00"),
-                List.of(ledgerLine("DEPOSIT", new BigDecimal("750.00")))));
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
 
-    var context = builder.build(projectId, periodStart, periodEnd);
-
-    // Closing balance comes from firstAccountId activity, NOT the primaryGeneralId.
-    @SuppressWarnings("unchecked")
-    Map<String, Object> trust = (Map<String, Object>) context.get("trust");
-    assertThat((BigDecimal) trust.get("closing_balance"))
-        .isEqualByComparingTo(new BigDecimal("750.00"));
+    assertThat((BigDecimal) trust.get("closing_balance")).isEqualByComparingTo("800.00");
+    assertThat((List<?>) trust.get("accounts")).hasSize(2);
     verify(clientLedgerService)
         .getClientLedgerStatement(customerId, firstAccountId, periodStart, periodEnd);
     verify(clientLedgerService, never())
@@ -1377,40 +1320,25 @@ class StatementOfAccountContextBuilderTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
   void buildTrustBlock_multiAccountCustomer_accountHoldingTheBalanceAtPeriodEndWinsOverPrimary() {
     // 652D: the primary GENERAL was closed after the customer's money moved off it — it holds R0
-    // for them at periodEnd while a second account holds R10 000. The SoA prints the account
-    // holding the money, not the closed primary.
+    // for them at periodEnd and had no entry in the period, while a second account holds R10 000.
+    // The SoA prints the account holding the money, not the closed primary; one account: no new
+    // key.
     UUID replacementAccountId = UUID.randomUUID();
-    var project = projectWithCustomer("Closed-Primary", customerId);
-    when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
-    when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer("Client")));
-    when(timeEntryRepository.findByFilters(eq(projectId), eq(null), eq(periodStart), eq(periodEnd)))
-        .thenReturn(List.of());
-    when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
-        .thenReturn(List.of());
-    when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
+    stubEmptyPeriod();
+    stubAccounts(
+        idle(trustAccountId, LocalDate.of(2026, 3, 1)),
+        holding(replacementAccountId, "Replacement", "10000.00"));
+    stubStatement(
+        replacementAccountId, "0", "10000.00", ledgerLine("DEPOSIT", new BigDecimal("10000.00")));
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId, replacementAccountId));
-    when(trustAccountRepository.findByAccountTypeAndPrimaryTrue(TrustAccountType.GENERAL))
-        .thenReturn(Optional.of(trustAccountWithId(trustAccountId)));
-    when(clientLedgerService.getClientBalanceAsOfDate(customerId, replacementAccountId, periodEnd))
-        .thenReturn(new BigDecimal("10000.00"));
-    when(clientLedgerService.getClientLedgerStatement(
-            customerId, replacementAccountId, periodStart, periodEnd))
-        .thenReturn(
-            new LedgerStatementResponse(
-                BigDecimal.ZERO,
-                new BigDecimal("10000.00"),
-                List.of(ledgerLine("DEPOSIT", new BigDecimal("10000.00")))));
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
 
-    var context = builder.build(projectId, periodStart, periodEnd);
-
-    @SuppressWarnings("unchecked")
-    Map<String, Object> trust = (Map<String, Object>) context.get("trust");
     assertThat((BigDecimal) trust.get("closing_balance"))
         .isEqualByComparingTo(new BigDecimal("10000.00"));
+    assertSingleAccount(trust);
     verify(clientLedgerService)
         .getClientLedgerStatement(customerId, replacementAccountId, periodStart, periodEnd);
     verify(clientLedgerService, never())
@@ -1418,40 +1346,27 @@ class StatementOfAccountContextBuilderTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
   void buildTrustBlock_multiAccountCustomer_accountWhoseMoneyIsAllInvestedWinsOverClosedPrimary() {
     // 652D D-2: the closed primary GENERAL holds R0 for the customer at periodEnd; on the second
     // account the customer's general balance is R0 too, because all R8 000 was placed in a
     // section 86(4) investment from it. The money is on the second account: the SoA prints it
     // (and its invested block), not the closed primary.
     UUID fundingAccountId = UUID.randomUUID();
-    var project = projectWithCustomer("All-Invested", customerId);
-    when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
-    when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer("Client")));
-    when(timeEntryRepository.findByFilters(eq(projectId), eq(null), eq(periodStart), eq(periodEnd)))
-        .thenReturn(List.of());
-    when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
-        .thenReturn(List.of());
-    when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
+    stubEmptyPeriod();
+    stubAccounts(
+        idle(trustAccountId, LocalDate.of(2026, 3, 1)),
+        account(fundingAccountId, "Funding", "0", "8000.00", 0, null));
+    stubStatement(
+        fundingAccountId,
+        "0",
+        "0",
+        ledgerLine("DEPOSIT", new BigDecimal("8000.00")),
+        ledgerLine("INV_PLACE", new BigDecimal("8000.00")));
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId, fundingAccountId));
-    when(trustAccountRepository.findByAccountTypeAndPrimaryTrue(TrustAccountType.GENERAL))
-        .thenReturn(Optional.of(trustAccountWithId(trustAccountId)));
-    when(clientLedgerService.getClientInvestedBalanceAsOfDate(
-            customerId, fundingAccountId, periodEnd))
-        .thenReturn(new BigDecimal("8000.00"));
-    when(clientLedgerService.getClientLedgerStatement(
-            customerId, fundingAccountId, periodStart, periodEnd))
-        .thenReturn(
-            new LedgerStatementResponse(
-                BigDecimal.ZERO,
-                BigDecimal.ZERO,
-                List.of(
-                    ledgerLine("DEPOSIT", new BigDecimal("8000.00")),
-                    ledgerLine("INV_PLACE", new BigDecimal("8000.00")))));
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
 
-    builder.build(projectId, periodStart, periodEnd);
-
+    assertSingleAccount(trust);
     verify(clientLedgerService)
         .getClientLedgerStatement(customerId, fundingAccountId, periodStart, periodEnd);
     verify(clientLedgerService)
@@ -1461,44 +1376,152 @@ class StatementOfAccountContextBuilderTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
   void buildTrustBlock_multiAccountCustomer_historicalPeriodPicksTheAccountThatHeldTheMoneyThen() {
-    // 652D: for a period before the money moved, the old account (here the primary) held it at
-    // periodEnd and the replacement held nothing yet — the SoA prints the old account.
+    // 652D: for a period before the money moved, the old account held it at periodEnd and the
+    // replacement held nothing yet — the SoA prints the old account. The read is as at periodEnd.
     UUID replacementAccountId = UUID.randomUUID();
-    var project = projectWithCustomer("Before-The-Move", customerId);
-    when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
-    when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer("Client")));
-    when(timeEntryRepository.findByFilters(eq(projectId), eq(null), eq(periodStart), eq(periodEnd)))
-        .thenReturn(List.of());
-    when(disbursementService.listForStatement(projectId, periodStart, periodEnd))
-        .thenReturn(List.of());
-    when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
+    stubEmptyPeriod();
+    stubAccounts(idle(replacementAccountId, null), holding(trustAccountId, "Old", "4000.00"));
+    stubStatement(trustAccountId, "0", "4000.00", ledgerLine("DEPOSIT", new BigDecimal("4000.00")));
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(replacementAccountId, trustAccountId));
-    when(trustAccountRepository.findByAccountTypeAndPrimaryTrue(TrustAccountType.GENERAL))
-        .thenReturn(Optional.empty());
-    when(clientLedgerService.getClientBalanceAsOfDate(customerId, trustAccountId, periodEnd))
-        .thenReturn(new BigDecimal("4000.00"));
-    when(clientLedgerService.getClientLedgerStatement(
-            customerId, trustAccountId, periodStart, periodEnd))
-        .thenReturn(
-            new LedgerStatementResponse(
-                BigDecimal.ZERO,
-                new BigDecimal("4000.00"),
-                List.of(ledgerLine("DEPOSIT", new BigDecimal("4000.00")))));
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
 
-    var context = builder.build(projectId, periodStart, periodEnd);
-
-    @SuppressWarnings("unchecked")
-    Map<String, Object> trust = (Map<String, Object>) context.get("trust");
     assertThat((BigDecimal) trust.get("closing_balance"))
         .isEqualByComparingTo(new BigDecimal("4000.00"));
-    // Not the first id (the replacement, R0 at this periodEnd): the account holding the money.
+    assertSingleAccount(trust);
+    verify(clientTrustBalancesService).read(customerId, periodEnd, periodStart);
     verify(clientLedgerService)
         .getClientLedgerStatement(customerId, trustAccountId, periodStart, periodEnd);
     verify(clientLedgerService, never())
         .getClientLedgerStatement(customerId, replacementAccountId, periodStart, periodEnd);
+  }
+
+  // --- 681B: nothing held and no entry in the period ------------------------------------------
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void buildTrustBlock_nothingQualifies_printsTheAccountUsedLast() {
+    UUID usedLast = UUID.randomUUID();
+    UUID usedLater = UUID.randomUUID();
+    stubEmptyPeriod();
+    // neither the first nor the last row; an account only used after the period has no date
+    stubAccounts(
+        idle(trustAccountId, LocalDate.of(2026, 1, 10)),
+        idle(usedLast, LocalDate.of(2026, 2, 10)),
+        idle(usedLater, null));
+    stubStatement(usedLast, "0", "0");
+
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
+
+    assertSingleAccount(trust);
+    verify(clientLedgerService)
+        .getClientLedgerStatement(customerId, usedLast, periodStart, periodEnd);
+    verify(clientLedgerService, times(1)).getClientLedgerStatement(any(), any(), any(), any());
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void buildTrustBlock_periodBeforeTheFirstUse_noDates_theGreatestIdAsText() {
+    // as text (D-157): as UUIDs, 8… would compare below 1…
+    UUID smaller = UUID.fromString("10000000-0000-4000-8000-000000000000");
+    UUID greater = UUID.fromString("80000000-0000-4000-8000-000000000000");
+    stubEmptyPeriod();
+    stubAccounts(idle(greater, null), idle(smaller, null));
+    stubStatement(greater, "0", "0");
+
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
+
+    assertSingleAccount(trust);
+    verify(clientLedgerService)
+        .getClientLedgerStatement(customerId, greater, periodStart, periodEnd);
+    verify(clientLedgerService, times(1)).getClientLedgerStatement(any(), any(), any(), any());
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void buildTrustBlock_severalAccounts_investedBlockIsTheirSum_entriesInAccountOrder() {
+    UUID secondAccountId = UUID.randomUUID();
+    stubEmptyPeriod();
+    stubAccounts(
+        account(trustAccountId, "Main", "100.00", "1095.00", 1, null),
+        account(secondAccountId, "Second", "200.00", "2190.00", 1, null));
+    stubStatement(trustAccountId, "0", "100.00");
+    stubStatement(secondAccountId, "0", "200.00");
+    when(clientLedgerService.getClientInvestedStatement(
+            customerId, trustAccountId, periodStart, periodEnd))
+        .thenReturn(investedStatement("1000.00", "100.00", "5.00", "95.00", "1095.00", 20));
+    when(clientLedgerService.getClientInvestedStatement(
+            customerId, secondAccountId, periodStart, periodEnd))
+        .thenReturn(investedStatement("2000.00", "200.00", "10.00", "190.00", "2190.00", 10));
+
+    var trust = (Map<String, Object>) builder.build(projectId, periodStart, periodEnd).get("trust");
+
+    var invested = (Map<String, Object>) trust.get("invested");
+    assertThat((BigDecimal) invested.get("capital_placed")).isEqualByComparingTo("3000.00");
+    assertThat((BigDecimal) invested.get("interest_gross")).isEqualByComparingTo("300.00");
+    assertThat((BigDecimal) invested.get("interest_fund_share")).isEqualByComparingTo("15.00");
+    assertThat((BigDecimal) invested.get("interest_net")).isEqualByComparingTo("285.00");
+    assertThat((BigDecimal) invested.get("closing_balance")).isEqualByComparingTo("3285.00");
+    assertThat((BigDecimal) invested.get("total_held")).isEqualByComparingTo("3585.00");
+    assertThat((BigDecimal) trust.get("total_held")).isEqualByComparingTo("3585.00");
+    assertThat((List<Map<String, Object>>) invested.get("interest_entries"))
+        .extracting(row -> row.get("accountLabel"), row -> row.get("entryDate"))
+        .containsExactly(
+            tuple("Main · ••••1111", LocalDate.of(2026, 4, 20)),
+            tuple("Second · ••••1111", LocalDate.of(2026, 4, 10)));
+  }
+
+  @Test
+  void computeSummary_severalAccounts_sumsTheGeneralMoney_andNeverReadsTheInvestedBlock() {
+    UUID secondAccountId = UUID.randomUUID();
+    stubEmptyPeriod();
+    stubAccounts(
+        holding(trustAccountId, "Main", "100.00"), holding(secondAccountId, "Second", "200.00"));
+    stubStatement(trustAccountId, "0", "100.00");
+    stubStatement(secondAccountId, "0", "200.00");
+
+    assertThat(builder.computeSummary(projectId, periodStart, periodEnd).trustBalanceHeld())
+        .isEqualByComparingTo("300.00");
+    verify(clientLedgerService, never()).getClientInvestedStatement(any(), any(), any(), any());
+  }
+
+  private void stubStatement(
+      UUID accountId, String opening, String closing, LedgerStatementLine... lines) {
+    when(clientLedgerService.getClientLedgerStatement(
+            customerId, accountId, periodStart, periodEnd))
+        .thenReturn(
+            new LedgerStatementResponse(
+                new BigDecimal(opening), new BigDecimal(closing), List.of(lines)));
+  }
+
+  private static InvestedStatement investedStatement(
+      String placed, String gross, String fundShare, String net, String closing, int april) {
+    return new InvestedStatement(
+        BigDecimal.ZERO,
+        new BigDecimal(placed),
+        new BigDecimal(gross),
+        new BigDecimal(fundShare),
+        new BigDecimal(net),
+        BigDecimal.ZERO,
+        new BigDecimal(closing),
+        List.of(
+            new InvestedInterestLine(
+                LocalDate.of(2026, 4, april),
+                new BigDecimal(gross),
+                new BigDecimal(fundShare),
+                new BigDecimal(net))));
+  }
+
+  /** One account to print: none of the keys and labels several accounts add. */
+  @SuppressWarnings("unchecked")
+  private static void assertSingleAccount(Map<String, Object> trust) {
+    assertThat(trust)
+        .doesNotContainKeys("multi_account", "account_count", "accounts", "total_held");
+    for (var key : List.of("deposits", "payments")) {
+      assertThat((List<Map<String, Object>>) trust.get(key))
+          .allSatisfy(row -> assertThat(row).doesNotContainKey("accountLabel"));
+    }
   }
 
   // ---------- LZKC-030: opening balance must exclude period-start-day transactions ----------
@@ -1528,8 +1551,7 @@ class StatementOfAccountContextBuilderTest {
         .thenReturn(List.of());
     when(invoiceRepository.findByProjectId(projectId)).thenReturn(List.of());
 
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     // Date-inclusive as-of balances (the buggy source): periodStart already includes the
     // same-day deposit. Lenient because the fixed builder must never call this method.
     lenient()
@@ -1607,8 +1629,7 @@ class StatementOfAccountContextBuilderTest {
   /** An April statement for a client whose investment was returned to trust on 20 April. */
   private void stubInvestmentReturnedInApril(InvestedStatement invested) {
     stubEmptyPeriod();
-    when(trustTransactionRepository.findDistinctTrustAccountIdsByCustomerId(customerId))
-        .thenReturn(List.of(trustAccountId));
+    stubAccounts(active(trustAccountId));
     var returned = ledgerLine("INV_RETURN", new BigDecimal("30285.00"), LocalDate.of(2026, 4, 20));
     when(clientLedgerService.getClientLedgerStatement(
             customerId, trustAccountId, periodStart, periodEnd))
@@ -1893,21 +1914,44 @@ class StatementOfAccountContextBuilderTest {
     return te;
   }
 
-  private TrustAccount trustAccountWithId(UUID id) {
-    var ta =
-        new TrustAccount(
-            "General Trust",
-            "Bank",
-            "001",
-            "1234567",
+  /** The customer's account rows, as the balances read returns them for this period. */
+  private void stubAccounts(AccountActivity... rows) {
+    when(clientTrustBalancesService.read(customerId, periodEnd, periodStart))
+        .thenReturn(List.of(rows));
+  }
+
+  /** Nothing held at the period's end, an entry in the period. */
+  private static AccountActivity active(UUID id) {
+    return account(id, "Trust " + id, "0", "0", 1, null);
+  }
+
+  /** {@code general} held at the period's end. */
+  private static AccountActivity holding(UUID id, String name, String general) {
+    return account(id, name, general, "0", 0, null);
+  }
+
+  /** Nothing held, no entry in the period; last used on {@code lastUsed}. */
+  private static AccountActivity idle(UUID id, LocalDate lastUsed) {
+    return account(id, "Trust " + id, "0", "0", 0, lastUsed);
+  }
+
+  private static AccountActivity account(
+      UUID id, String name, String general, String invested, long activity, LocalDate lastUsed) {
+    var generalBalance = new BigDecimal(general);
+    var investedBalance = new BigDecimal(invested);
+    return new AccountActivity(
+        new AccountBalance(
+            id,
+            name,
+            "1111",
             TrustAccountType.GENERAL,
-            true,
+            TrustAccountStatus.ACTIVE,
             false,
-            null,
-            LocalDate.of(2024, 1, 1),
-            null);
-    TestIds.withId(ta, id);
-    return ta;
+            generalBalance,
+            investedBalance,
+            generalBalance.add(investedBalance),
+            lastUsed),
+        activity);
   }
 
   private LedgerStatementLine ledgerLine(String type, BigDecimal amount) {

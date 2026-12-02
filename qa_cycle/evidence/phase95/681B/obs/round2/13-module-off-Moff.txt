@@ -1,0 +1,19 @@
+before legal-za | ["court_calendar", "conflict_check", "lssa_tariff", "trust_accounting", "disbursements", "matter_closure", "deadlines", "information_requests", "bulk_billing"]
+off 200 | ["information_requests", "bulk_billing"]
+dl SoA 2026-11-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/b60c0cb9-eeb0-4bff-a3f6-0f3a1c2085fa/statements","sta
+dl SoA 2026-11-11 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/b60c0cb9-eeb0-4bff-a3f6-0f3a1c2085fa/statements","sta
+dl SoA 2026-12-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/b60c0cb9-eeb0-4bff-a3f6-0f3a1c2085fa/statements","sta
+dl CTS pdf 200 1572
+old SoA 2026-11-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/78c41933-5c05-4af5-a3a8-6f0b9b3b4279/statements","st
+old SoA 2026-03-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/78c41933-5c05-4af5-a3a8-6f0b9b3b4279/statements","st
+old SoA 2026-03-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/78c41933-5c05-4af5-a3a8-6f0b9b3b4279/statements","st
+old CTS pdf 200 1569
+solo SoA 2026-08-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/40ebb20c-3dd9-4bc9-84ae-f40faa56d032/statements","s
+solo SoA 2026-10-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/40ebb20c-3dd9-4bc9-84ae-f40faa56d032/statements","s
+solo SoA 2026-07-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/40ebb20c-3dd9-4bc9-84ae-f40faa56d032/statements","s
+solo CTS pdf 200 1570
+word SoA 2026-09-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/ba93b8f4-c4af-492f-8fa7-ff41828678d4/statements","s
+word SoA 2026-11-01 403 {"detail":"This feature is not enabled for your organization. An admin can enable it in Settings → Features.","instance":"/api/matters/ba93b8f4-c4af-492f-8fa7-ff41828678d4/statements","s
+word CTS pdf 200 1571
+
+on 200 legal-za | ["court_calendar", "conflict_check", "lssa_tariff", "trust_accounting", "disbursements", "matter_closure", "deadlines", "information_requests", "bulk_billing"]

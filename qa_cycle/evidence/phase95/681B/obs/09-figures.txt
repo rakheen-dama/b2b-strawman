@@ -1,0 +1,249 @@
+PASS [cts-ConvOne] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 3675000 inv 0
+PASS [cts-ConvTwo] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R2 475 000,00","R0,00","R2 475 000,00"],["Obs B Trust · ••••2222","R0,00","R1 200 000,00","R0,00","R1 200 000,00"]]
+PASS [cts-ConvTwo] total line = Σ rows :: R3 675 000,00
+PASS [cts-ConvTwo] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-101","R2 350 000,00","R2 350 000,00"],["Mathebula & Partners Trust Account · ••••6789","29 September 2026","DEP-102","R125 000,00","R2 475 000,00"],["Obs B Trust · ••••2222","30 September 2026","DEP-103","R1 200 000,00","R1 200 000,00"]]
+PASS [cts-ConvTwo] Current Balance sentence
+PASS [cts-ConvTwo] no s86(4) block
+PASS [cts-OneHundredMillion] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 197530864.2 inv 0
+PASS [cts-OneTwelveMillion] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 24691357.8 inv 0
+PASS [cts-SmallTwo] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R25 000,00","R0,00","R25 000,00"],["Obs B Trust · ••••2222","R0,00","R12 000,00","R0,00","R12 000,00"]]
+PASS [cts-SmallTwo] total line = Σ rows :: R37 000,00
+PASS [cts-SmallTwo] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-201","R25 000,00","R25 000,00"],["Obs B Trust · ••••2222","29 September 2026","DEP-202","R12 000,00","R12 000,00"]]
+PASS [cts-SmallTwo] Current Balance sentence
+PASS [cts-SmallTwo] no s86(4) block
+PASS [cts-TwoHundredK] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R100 000,00","R0,00","R100 000,00"],["Obs B Trust · ••••2222","R0,00","R100 000,00","R0,00","R100 000,00"]]
+PASS [cts-TwoHundredK] total line = Σ rows :: R200 000,00
+PASS [cts-TwoHundredK] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R100 000,00","R100 000,00"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R100 000,00","R100 000,00"]]
+PASS [cts-TwoHundredK] Current Balance sentence
+PASS [cts-TwoHundredK] no s86(4) block
+PASS [cts-TwoNinetyNineK] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R99 999,99","R0,00","R99 999,99"],["Obs B Trust · ••••2222","R0,00","R99 999,99","R0,00","R99 999,99"]]
+PASS [cts-TwoNinetyNineK] total line = Σ rows :: R199 999,98
+PASS [cts-TwoNinetyNineK] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R99 999,99","R99 999,99"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R99 999,99","R99 999,99"]]
+PASS [cts-TwoNinetyNineK] Current Balance sentence
+PASS [cts-TwoNinetyNineK] no s86(4) block
+PASS [cts-TwoOneMillion] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R1 000 000,00","R0,00","R1 000 000,00"],["Obs B Trust · ••••2222","R0,00","R1 000 000,00","R0,00","R1 000 000,00"]]
+PASS [cts-TwoOneMillion] total line = Σ rows :: R2 000 000,00
+PASS [cts-TwoOneMillion] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R1 000 000,00","R1 000 000,00"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R1 000 000,00","R1 000 000,00"]]
+PASS [cts-TwoOneMillion] Current Balance sentence
+PASS [cts-TwoOneMillion] no s86(4) block
+PASS [cts-TwoTwelveMillion] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R12 345 678,90","R0,00","R12 345 678,90"],["Obs B Trust · ••••2222","R0,00","R12 345 678,90","R0,00","R12 345 678,90"]]
+PASS [cts-TwoTwelveMillion] total line = Σ rows :: R24 691 357,80
+PASS [cts-TwoTwelveMillion] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R12 345 678,90","R12 345 678,90"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R12 345 678,90","R12 345 678,90"]]
+PASS [cts-TwoTwelveMillion] Current Balance sentence
+PASS [cts-TwoTwelveMillion] no s86(4) block
+PASS [cts-TwoTwelveShortNames] accounts table: accounts, order, opening, general, invested, total :: [["Obs B Trust · ••••2222","R0,00","R12 345 678,90","R0,00","R12 345 678,90"],["Obs S Section 86 · ••••9999","R0,00","R12 345 678,90","R0,00","R12 345 678,90"]]
+PASS [cts-TwoTwelveShortNames] total line = Σ rows :: R24 691 357,80
+PASS [cts-TwoTwelveShortNames] lines, order, running balance per account :: [["Obs B Trust · ••••2222","28 September 2026","DEP-301","R12 345 678,90","R12 345 678,90"],["Obs S Section 86 · ••••9999","29 September 2026","DEP-302","R12 345 678,90","R12 345 678,90"]]
+PASS [cts-TwoTwelveShortNames] Current Balance sentence
+PASS [cts-TwoTwelveShortNames] no s86(4) block
+PASS [cts-big] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R9 999 999,99","R0,00","R9 999 999,99"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","R0,00","R1 345 678,90","R10 000 000,00","R11 345 678,90"],["XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX Y · ••••6767","R0,00","R123 456 789,01","R0,00","R123 456 789,01"]]
+PASS [cts-big] total line = Σ rows :: R144 802 467,90
+PASS [cts-big] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","BIG-A1","R9 999 999,99","R9 999 999,99"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","3 November 2026","BIG-L1","R12 345 678,90","R12 345 678,90"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","6 November 2026","BIG-L2","R1 000 000,00","R11 345 678,90"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","7 November 2026","INV-9AACA2ED","R10 000 000,00","R1 345 678,90"],["XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX Y · ••••6767","4 November 2026","BIG-W1-REFERENCE-LONG-0001","R123 456 789,01","R123 456 789,01"]]
+PASS [cts-big] Current Balance sentence
+PASS [cts-big] s86(4) block: closing, placed, net :: R10 000 000,00
+PASS [cts-closing] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R0,00","R0,00","R0,00"],["Obs B Trust · ••••2222","R0,00","R0,00","R0,00","R0,00"]]
+PASS [cts-closing] total line = Σ rows :: R0,00
+PASS [cts-closing] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","CL-A1","R1 250,75","R1 250,75"],["Mathebula & Partners Trust Account · ••••6789","20 November 2026","CL-A2","R1 250,75","R0,00"],["Obs B Trust · ••••2222","4 November 2026","CL-B1","R2 000,50","R2 000,50"],["Obs B Trust · ••••2222","21 November 2026","CL-B2","R2 000,50","R0,00"]]
+PASS [cts-closing] Current Balance sentence
+PASS [cts-closing] no s86(4) block
+PASS [cts-dl] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R42 000,00","R100 000,00","R142 000,00"],["Obs B Trust · ••••2222","R0,00","R7 500,00","R0,00","R7 500,00"]]
+PASS [cts-dl] total line = Σ rows :: R149 500,00
+PASS [cts-dl] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","2 November 2026","DL-A1","R142 000,00","R142 000,00"],["Mathebula & Partners Trust Account · ••••6789","10 November 2026","INV-09E30EB0","R100 000,00","R42 000,00"],["Obs B Trust · ••••2222","5 November 2026","DL-B1","R8 000,00","R8 000,00"],["Obs B Trust · ••••2222","11 November 2026","DL-B2","R500,00","R7 500,00"],["Obs B Trust · ••••2222","12 November 2026","DL-B3","R300,00","R7 200,00"],["Obs B Trust · ••••2222","13 November 2026","REV-DL-B3","R300,00","R7 500,00"]]
+PASS [cts-dl] Current Balance sentence
+PASS [cts-dl] s86(4) block: closing, placed, net :: R100 000,00
+PASS [cts-esc] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R11,00","R0,00","R11,00"],["Tom & Jerry <b>Bold</b> O'Brien \"Q\" · ••••1212","R0,00","R22,50","R0,00","R22,50"]]
+PASS [cts-esc] total line = Σ rows :: R33,50
+PASS [cts-esc] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","ESC-A","R11,00","R11,00"],["Tom & Jerry <b>Bold</b> O'Brien \"Q\" · ••••1212","4 November 2026","ESC-H","R22,50","R22,50"]]
+PASS [cts-esc] Current Balance sentence
+PASS [cts-esc] no s86(4) block
+PASS [cts-fut] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 100 inv 0
+PASS [cts-gone] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R0,00","R0,00","R0,00"],["Obs B Trust · ••••2222","R0,00","R0,00","R0,00","R0,00"]]
+PASS [cts-gone] total line = Σ rows :: R0,00
+PASS [cts-gone] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","3 February 2026","GO-A1","R60,00","R60,00"],["Mathebula & Partners Trust Account · ••••6789","4 February 2026","GO-A2","R60,00","R0,00"],["Obs B Trust · ••••2222","3 May 2026","GO-B1","R70,00","R70,00"],["Obs B Trust · ••••2222","4 May 2026","GO-B2","R70,00","R0,00"]]
+PASS [cts-gone] Current Balance sentence
+PASS [cts-gone] no s86(4) block
+PASS [cts-long] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R98 765 432,10","R0,00","R98 765 432,10"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","R0,00","R2 345 678,90","R11 172 839,50","R13 518 518,40"],["Vandermerwe-Mahlangu-Nkosi Conveyancingdepartment Trust · ••••4321","R0,00","R111 222 333,44","R0,00","R111 222 333,44"]]
+PASS [cts-long] total line = Σ rows :: R223 506 283,94
+PASS [cts-long] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","29 September 2026","LG-A1","R98 765 432,10","R98 765 432,10"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","28 September 2026","DEPOSIT/2026/000123456","R12 345 678,90","R12 345 678,90"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","7 October 2026","INV-95DE693C","R10 000 000,00","R2 345 678,90"],["Vandermerwe-Mahlangu-Nkosi Conveyancingdepartment Trust · ••••4321","30 September 2026","LG-N1","R111 222 333,44","R111 222 333,44"]]
+PASS [cts-long] Current Balance sentence
+PASS [cts-long] s86(4) block: closing, placed, net :: R11 172 839,50
+PASS [cts-none] one account or none: single layout :: 0 account(s) - open 0 close 0 inv 0
+PASS [cts-old] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R10 000,00","R0,00","R10 000,00"],["Old Emptied Trust · ••••3131","R0,00","R0,00","R0,00","R0,00"],["Closed Since Trust · ••••7777","R0,00","R0,00","R0,00","R0,00"]]
+PASS [cts-old] total line = Σ rows :: R10 000,00
+PASS [cts-old] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","5 October 2026","OLD-A1","R10 000,00","R10 000,00"],["Old Emptied Trust · ••••3131","5 March 2026","OLD-E1","R5 000,00","R5 000,00"],["Old Emptied Trust · ••••3131","20 March 2026","OLD-E2","R5 000,00","R0,00"],["Closed Since Trust · ••••7777","5 April 2026","OLD-C1","R700,00","R700,00"],["Closed Since Trust · ••••7777","20 April 2026","OLD-C2","R700,00","R0,00"]]
+PASS [cts-old] Current Balance sentence
+PASS [cts-old] no s86(4) block
+PASS [cts-oneB] one account or none: single layout :: 1 account(s) Obs B Trust · ••••2222 open 0 close 3179.75 inv 0
+PASS [cts-onlyS] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R500,00","R0,00","R500,00"],["Obs S Section 86 · ••••9999","R0,00","R400,00","R0,00","R400,00"]]
+PASS [cts-onlyS] total line = Σ rows :: R900,00
+PASS [cts-onlyS] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","S8-A1","R500,00","R500,00"],["Obs S Section 86 · ••••9999","3 November 2026","S8-S1","R400,00","R400,00"]]
+PASS [cts-onlyS] Current Balance sentence
+PASS [cts-onlyS] no s86(4) block
+PASS [cts-plain] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 1000 inv 0
+PASS [cts-rv] one account or none: single layout :: 1 account(s) Obs B Trust · ••••2222 open 0 close 0 inv 0
+PASS [cts-rv2] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R900,00","R0,00","R900,00"],["Obs B Trust · ••••2222","R0,00","R0,00","R0,00","R0,00"]]
+PASS [cts-rv2] total line = Σ rows :: R900,00
+PASS [cts-rv2] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","R2-A1","R900,00","R900,00"],["Obs B Trust · ••••2222","3 November 2026","R2-B1","R55,00","R55,00"],["Obs B Trust · ••••2222","5 November 2026","REV-R2-B1","R55,00","R0,00"]]
+PASS [cts-rv2] Current Balance sentence
+PASS [cts-rv2] no s86(4) block
+PASS [cts-solo] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 49034.5 inv 0
+PASS [cts-two] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R15 200,00","R5 047,50","R20 247,50"],["Obs B Trust · ••••2222","R0,00","R22 800,00","R7 134,26","R29 934,26"]]
+PASS [cts-two] total line = Σ rows :: R50 181,76
+PASS [cts-two] lines, order, running balance per account :: [["Mathebula & Partners Trust Account · ••••6789","3 August 2026","TW-A1","R20 000,00","R20 000,00"],["Mathebula & Partners Trust Account · ••••6789","10 August 2026","INV-4B27F29F","R5 000,00","R15 000,00"],["Mathebula & Partners Trust Account · ••••6789","15 September 2026","TW-A2","R100,00","R14 900,00"],["Mathebula & Partners Trust Account · ••••6789","16 September 2026","TW-A3","R300,00","R15 200,00"],["Obs B Trust · ••••2222","3 August 2026","TW-B1","R30 000,00","R30 000,00"],["Obs B Trust · ••••2222","10 August 2026","INV-6FA0B645","R7 000,00","R23 000,00"],["Obs B Trust · ••••2222","14 September 2026","TW-B2","R200,00","R22 800,00"]]
+PASS [cts-two] Current Balance sentence
+PASS [cts-two] s86(4) block: closing, placed, net :: R12 181,76
+PASS [soa-ConvOne] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 3675000 inv 0
+PASS [soa-ConvOne] opening, closing, trust balance held
+PASS [soa-ConvTwo] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R2 475 000,00","R0,00","R2 475 000,00"],["Obs B Trust · ••••2222","R0,00","R1 200 000,00","R0,00","R1 200 000,00"]]
+PASS [soa-ConvTwo] total line = Σ rows :: R3 675 000,00
+PASS [soa-ConvTwo] Trust balance held = Σ general :: R3 675 000,00
+PASS [soa-ConvTwo] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-101","R2 350 000,00"],["Mathebula & Partners Trust Account · ••••6789","29 September 2026","DEP-102","R125 000,00"],["Obs B Trust · ••••2222","30 September 2026","DEP-103","R1 200 000,00"]]
+PASS [soa-ConvTwo] Payments :: []
+PASS [soa-ConvTwo] no s86(4) block
+PASS [soa-OneHundredMillion] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 197530864.2 inv 0
+PASS [soa-OneHundredMillion] opening, closing, trust balance held
+PASS [soa-OneTwelveMillion] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 24691357.8 inv 0
+PASS [soa-OneTwelveMillion] opening, closing, trust balance held
+PASS [soa-SmallTwo] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R25 000,00","R0,00","R25 000,00"],["Obs B Trust · ••••2222","R0,00","R12 000,00","R0,00","R12 000,00"]]
+PASS [soa-SmallTwo] total line = Σ rows :: R37 000,00
+PASS [soa-SmallTwo] Trust balance held = Σ general :: R37 000,00
+PASS [soa-SmallTwo] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-201","R25 000,00"],["Obs B Trust · ••••2222","29 September 2026","DEP-202","R12 000,00"]]
+PASS [soa-SmallTwo] Payments :: []
+PASS [soa-SmallTwo] no s86(4) block
+PASS [soa-TwoHundredK] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R100 000,00","R0,00","R100 000,00"],["Obs B Trust · ••••2222","R0,00","R100 000,00","R0,00","R100 000,00"]]
+PASS [soa-TwoHundredK] total line = Σ rows :: R200 000,00
+PASS [soa-TwoHundredK] Trust balance held = Σ general :: R200 000,00
+PASS [soa-TwoHundredK] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R100 000,00"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R100 000,00"]]
+PASS [soa-TwoHundredK] Payments :: []
+PASS [soa-TwoHundredK] no s86(4) block
+PASS [soa-TwoNinetyNineK] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R99 999,99","R0,00","R99 999,99"],["Obs B Trust · ••••2222","R0,00","R99 999,99","R0,00","R99 999,99"]]
+PASS [soa-TwoNinetyNineK] total line = Σ rows :: R199 999,98
+PASS [soa-TwoNinetyNineK] Trust balance held = Σ general :: R199 999,98
+PASS [soa-TwoNinetyNineK] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R99 999,99"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R99 999,99"]]
+PASS [soa-TwoNinetyNineK] Payments :: []
+PASS [soa-TwoNinetyNineK] no s86(4) block
+PASS [soa-TwoOneMillion] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R1 000 000,00","R0,00","R1 000 000,00"],["Obs B Trust · ••••2222","R0,00","R1 000 000,00","R0,00","R1 000 000,00"]]
+PASS [soa-TwoOneMillion] total line = Σ rows :: R2 000 000,00
+PASS [soa-TwoOneMillion] Trust balance held = Σ general :: R2 000 000,00
+PASS [soa-TwoOneMillion] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R1 000 000,00"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R1 000 000,00"]]
+PASS [soa-TwoOneMillion] Payments :: []
+PASS [soa-TwoOneMillion] no s86(4) block
+PASS [soa-TwoTwelveMillion] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R12 345 678,90","R0,00","R12 345 678,90"],["Obs B Trust · ••••2222","R0,00","R12 345 678,90","R0,00","R12 345 678,90"]]
+PASS [soa-TwoTwelveMillion] total line = Σ rows :: R24 691 357,80
+PASS [soa-TwoTwelveMillion] Trust balance held = Σ general :: R24 691 357,80
+PASS [soa-TwoTwelveMillion] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","28 September 2026","DEP-301","R12 345 678,90"],["Obs B Trust · ••••2222","29 September 2026","DEP-302","R12 345 678,90"]]
+PASS [soa-TwoTwelveMillion] Payments :: []
+PASS [soa-TwoTwelveMillion] no s86(4) block
+PASS [soa-TwoTwelveShortNames] accounts table: accounts, order, opening, general, invested, total :: [["Obs B Trust · ••••2222","R0,00","R12 345 678,90","R0,00","R12 345 678,90"],["Obs S Section 86 · ••••9999","R0,00","R12 345 678,90","R0,00","R12 345 678,90"]]
+PASS [soa-TwoTwelveShortNames] total line = Σ rows :: R24 691 357,80
+PASS [soa-TwoTwelveShortNames] Trust balance held = Σ general :: R24 691 357,80
+PASS [soa-TwoTwelveShortNames] Deposits :: [["Obs B Trust · ••••2222","28 September 2026","DEP-301","R12 345 678,90"],["Obs S Section 86 · ••••9999","29 September 2026","DEP-302","R12 345 678,90"]]
+PASS [soa-TwoTwelveShortNames] Payments :: []
+PASS [soa-TwoTwelveShortNames] no s86(4) block
+PASS [soa-big-2026-11-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R9 999 999,99","R0,00","R9 999 999,99"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","R0,00","R1 345 678,90","R10 000 000,00","R11 345 678,90"],["XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX Y · ••••6767","R0,00","R123 456 789,01","R0,00","R123 456 789,01"]]
+PASS [soa-big-2026-11-01_11-30] total line = Σ rows :: R144 802 467,90
+PASS [soa-big-2026-11-01_11-30] Trust balance held = Σ general :: R134 802 467,90
+PASS [soa-big-2026-11-01_11-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","BIG-A1","R9 999 999,99"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","3 November 2026","BIG-L1","R12 345 678,90"],["XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX Y · ••••6767","4 November 2026","BIG-W1-REFERENCE-LONG-0001","R123 456 789,01"]]
+PASS [soa-big-2026-11-01_11-30] Payments :: [["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","6 November 2026","BIG-L2","R1 000 000,00"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","7 November 2026","INV-9AACA2ED","R10 000 000,00"]]
+PASS [soa-big-2026-11-01_11-30] s86(4) block: closing, placed, net :: R10 000 000,00
+PASS [soa-closing-2026-11-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R0,00","R0,00","R0,00"],["Obs B Trust · ••••2222","R0,00","R0,00","R0,00","R0,00"]]
+PASS [soa-closing-2026-11-01_11-30] total line = Σ rows :: R0,00
+PASS [soa-closing-2026-11-01_11-30] Trust balance held = Σ general :: R0,00
+PASS [soa-closing-2026-11-01_11-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","CL-A1","R1 250,75"],["Obs B Trust · ••••2222","4 November 2026","CL-B1","R2 000,50"]]
+PASS [soa-closing-2026-11-01_11-30] Payments :: [["Mathebula & Partners Trust Account · ••••6789","20 November 2026","CL-A2","R1 250,75"],["Obs B Trust · ••••2222","21 November 2026","CL-B2","R2 000,50"]]
+PASS [soa-closing-2026-11-01_11-30] no s86(4) block
+PASS [soa-dl-2026-11-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R42 000,00","R100 000,00","R142 000,00"],["Obs B Trust · ••••2222","R0,00","R7 500,00","R0,00","R7 500,00"]]
+PASS [soa-dl-2026-11-01_11-30] total line = Σ rows :: R149 500,00
+PASS [soa-dl-2026-11-01_11-30] Trust balance held = Σ general :: R49 500,00
+PASS [soa-dl-2026-11-01_11-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","2 November 2026","DL-A1","R142 000,00"],["Obs B Trust · ••••2222","5 November 2026","DL-B1","R8 000,00"],["Obs B Trust · ••••2222","13 November 2026","REV-DL-B3","R300,00"]]
+PASS [soa-dl-2026-11-01_11-30] Payments :: [["Mathebula & Partners Trust Account · ••••6789","10 November 2026","INV-09E30EB0","R100 000,00"],["Obs B Trust · ••••2222","11 November 2026","DL-B2","R500,00"],["Obs B Trust · ••••2222","12 November 2026","DL-B3","R300,00"]]
+PASS [soa-dl-2026-11-01_11-30] s86(4) block: closing, placed, net :: R100 000,00
+PASS [soa-dl-2026-11-11_11-12] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R42 000,00","R42 000,00","R100 000,00","R142 000,00"],["Obs B Trust · ••••2222","R8 000,00","R7 200,00","R0,00","R7 200,00"]]
+PASS [soa-dl-2026-11-11_11-12] total line = Σ rows :: R149 200,00
+PASS [soa-dl-2026-11-11_11-12] Trust balance held = Σ general :: R49 200,00
+PASS [soa-dl-2026-11-11_11-12] Deposits :: []
+PASS [soa-dl-2026-11-11_11-12] Payments :: [["Obs B Trust · ••••2222","11 November 2026","DL-B2","R500,00"],["Obs B Trust · ••••2222","12 November 2026","DL-B3","R300,00"]]
+PASS [soa-dl-2026-11-11_11-12] s86(4) block: closing, placed, net :: R100 000,00
+PASS [soa-dl-2026-12-01_12-02] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R42 000,00","R42 000,00","R100 000,00","R142 000,00"],["Obs B Trust · ••••2222","R7 500,00","R7 500,00","R0,00","R7 500,00"]]
+PASS [soa-dl-2026-12-01_12-02] total line = Σ rows :: R149 500,00
+PASS [soa-dl-2026-12-01_12-02] Trust balance held = Σ general :: R49 500,00
+PASS [soa-dl-2026-12-01_12-02] Deposits :: []
+PASS [soa-dl-2026-12-01_12-02] Payments :: []
+PASS [soa-dl-2026-12-01_12-02] s86(4) block: closing, placed, net :: R100 000,00
+PASS [soa-esc-2026-11-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R11,00","R0,00","R11,00"],["Tom & Jerry <b>Bold</b> O'Brien \"Q\" · ••••1212","R0,00","R22,50","R0,00","R22,50"]]
+PASS [soa-esc-2026-11-01_11-30] total line = Σ rows :: R33,50
+PASS [soa-esc-2026-11-01_11-30] Trust balance held = Σ general :: R33,50
+PASS [soa-esc-2026-11-01_11-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","ESC-A","R11,00"],["Tom & Jerry <b>Bold</b> O'Brien \"Q\" · ••••1212","4 November 2026","ESC-H","R22,50"]]
+PASS [soa-esc-2026-11-01_11-30] Payments :: []
+PASS [soa-esc-2026-11-01_11-30] no s86(4) block
+PASS [soa-fut-2026-11-01_11-30] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 100 inv 0
+PASS [soa-fut-2026-11-01_11-30] opening, closing, trust balance held
+PASS [soa-gone-2026-01-01_01-31] one account or none: single layout :: 0 account(s) - open 0 close 0 inv 0
+PASS [soa-gone-2026-02-01_05-31] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R0,00","R0,00","R0,00"],["Obs B Trust · ••••2222","R0,00","R0,00","R0,00","R0,00"]]
+PASS [soa-gone-2026-02-01_05-31] total line = Σ rows :: R0,00
+PASS [soa-gone-2026-02-01_05-31] Trust balance held = Σ general :: R0,00
+PASS [soa-gone-2026-02-01_05-31] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","3 February 2026","GO-A1","R60,00"],["Obs B Trust · ••••2222","3 May 2026","GO-B1","R70,00"]]
+PASS [soa-gone-2026-02-01_05-31] Payments :: [["Mathebula & Partners Trust Account · ••••6789","4 February 2026","GO-A2","R60,00"],["Obs B Trust · ••••2222","4 May 2026","GO-B2","R70,00"]]
+PASS [soa-gone-2026-02-01_05-31] no s86(4) block
+PASS [soa-gone-2026-11-01_11-30] one account or none: single layout :: 0 account(s) - open 0 close 0 inv 0
+PASS [soa-long-2026-08-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R98 765 432,10","R0,00","R98 765 432,10"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","R0,00","R2 345 678,90","R11 172 839,50","R13 518 518,40"],["Vandermerwe-Mahlangu-Nkosi Conveyancingdepartment Trust · ••••4321","R0,00","R111 222 333,44","R0,00","R111 222 333,44"]]
+PASS [soa-long-2026-08-01_11-30] total line = Σ rows :: R223 506 283,94
+PASS [soa-long-2026-08-01_11-30] Trust balance held = Σ general :: R212 333 444,44
+PASS [soa-long-2026-08-01_11-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","29 September 2026","LG-A1","R98 765 432,10"],["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","28 September 2026","DEPOSIT/2026/000123456","R12 345 678,90"],["Vandermerwe-Mahlangu-Nkosi Conveyancingdepartment Trust · ••••4321","30 September 2026","LG-N1","R111 222 333,44"]]
+PASS [soa-long-2026-08-01_11-30] Payments :: [["The Very Long Named Attorneys Conveyancers Notaries and Administrators of Estates Trust Account Cape · ••••5656","7 October 2026","INV-95DE693C","R10 000 000,00"]]
+PASS [soa-long-2026-08-01_11-30] s86(4) block: closing, placed, net :: R11 172 839,50
+PASS [soa-none-2026-08-01_11-30] one account or none: single layout :: 0 account(s) - open 0 close 0 inv 0
+PASS [soa-old-2026-03-01_03-31] one account or none: single layout :: 1 account(s) Old Emptied Trust · ••••3131 open 0 close 0 inv 0
+PASS [soa-old-2026-03-01_03-31] opening, closing, trust balance held
+PASS [soa-old-2026-03-01_10-31] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R10 000,00","R0,00","R10 000,00"],["Old Emptied Trust · ••••3131","R0,00","R0,00","R0,00","R0,00"],["Closed Since Trust · ••••7777","R0,00","R0,00","R0,00","R0,00"]]
+PASS [soa-old-2026-03-01_10-31] total line = Σ rows :: R10 000,00
+PASS [soa-old-2026-03-01_10-31] Trust balance held = Σ general :: R10 000,00
+PASS [soa-old-2026-03-01_10-31] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","5 October 2026","OLD-A1","R10 000,00"],["Old Emptied Trust · ••••3131","5 March 2026","OLD-E1","R5 000,00"],["Closed Since Trust · ••••7777","5 April 2026","OLD-C1","R700,00"]]
+PASS [soa-old-2026-03-01_10-31] Payments :: [["Old Emptied Trust · ••••3131","20 March 2026","OLD-E2","R5 000,00"],["Closed Since Trust · ••••7777","20 April 2026","OLD-C2","R700,00"]]
+PASS [soa-old-2026-03-01_10-31] no s86(4) block
+PASS [soa-old-2026-11-01_11-30] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 10000 close 10000 inv 0
+PASS [soa-old-2026-11-01_11-30] opening, closing, trust balance held
+PASS [soa-oneB-2026-11-01_11-30] one account or none: single layout :: 1 account(s) Obs B Trust · ••••2222 open 0 close 3179.75 inv 0
+PASS [soa-oneB-2026-11-01_11-30] opening, closing, trust balance held
+PASS [soa-onlyS-2026-11-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R500,00","R0,00","R500,00"],["Obs S Section 86 · ••••9999","R0,00","R400,00","R0,00","R400,00"]]
+PASS [soa-onlyS-2026-11-01_11-30] total line = Σ rows :: R900,00
+PASS [soa-onlyS-2026-11-01_11-30] Trust balance held = Σ general :: R900,00
+PASS [soa-onlyS-2026-11-01_11-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","S8-A1","R500,00"],["Obs S Section 86 · ••••9999","3 November 2026","S8-S1","R400,00"]]
+PASS [soa-onlyS-2026-11-01_11-30] Payments :: []
+PASS [soa-onlyS-2026-11-01_11-30] no s86(4) block
+PASS [soa-plain-2026-08-01_08-31] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 1000 inv 0
+PASS [soa-plain-2026-08-01_08-31] opening, closing, trust balance held
+PASS [soa-plain-2026-11-01_11-30] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 1000 close 1000 inv 0
+PASS [soa-plain-2026-11-01_11-30] opening, closing, trust balance held
+PASS [soa-rv-2026-11-01_11-30] one account or none: single layout :: 1 account(s) Obs B Trust · ••••2222 open 0 close 0 inv 0
+PASS [soa-rv-2026-11-01_11-30] opening, closing, trust balance held
+PASS [soa-rv2-2026-11-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R900,00","R0,00","R900,00"],["Obs B Trust · ••••2222","R0,00","R0,00","R0,00","R0,00"]]
+PASS [soa-rv2-2026-11-01_11-30] total line = Σ rows :: R900,00
+PASS [soa-rv2-2026-11-01_11-30] Trust balance held = Σ general :: R900,00
+PASS [soa-rv2-2026-11-01_11-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","3 November 2026","R2-A1","R900,00"],["Obs B Trust · ••••2222","3 November 2026","R2-B1","R55,00"]]
+PASS [soa-rv2-2026-11-01_11-30] Payments :: [["Obs B Trust · ••••2222","5 November 2026","REV-R2-B1","R55,00"]]
+PASS [soa-rv2-2026-11-01_11-30] no s86(4) block
+PASS [soa-solo-2026-07-01_07-31] one account or none: single layout :: 0 account(s) - open 0 close 0 inv 0
+PASS [soa-solo-2026-08-01_09-30] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 0 close 18749.5 inv 30095
+PASS [soa-solo-2026-08-01_09-30] opening, closing, trust balance held
+PASS [soa-solo-2026-10-01_10-31] one account or none: single layout :: 1 account(s) Mathebula & Partners Trust Account · ••••6789 open 18749.5 close 49034.5 inv 0
+PASS [soa-solo-2026-10-01_10-31] opening, closing, trust balance held
+PASS [soa-two-2026-08-01_08-31] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R0,00","R15 000,00","R5 000,00","R20 000,00"],["Obs B Trust · ••••2222","R0,00","R23 000,00","R7 066,50","R30 066,50"]]
+PASS [soa-two-2026-08-01_08-31] total line = Σ rows :: R50 066,50
+PASS [soa-two-2026-08-01_08-31] Trust balance held = Σ general :: R38 000,00
+PASS [soa-two-2026-08-01_08-31] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","3 August 2026","TW-A1","R20 000,00"],["Obs B Trust · ••••2222","3 August 2026","TW-B1","R30 000,00"]]
+PASS [soa-two-2026-08-01_08-31] Payments :: [["Mathebula & Partners Trust Account · ••••6789","10 August 2026","INV-4B27F29F","R5 000,00"],["Obs B Trust · ••••2222","10 August 2026","INV-6FA0B645","R7 000,00"]]
+PASS [soa-two-2026-08-01_08-31] s86(4) block: closing, placed, net :: R12 066,50
+PASS [soa-two-2026-09-01_09-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R15 000,00","R15 200,00","R5 047,50","R20 247,50"],["Obs B Trust · ••••2222","R23 000,00","R22 800,00","R7 134,26","R29 934,26"]]
+PASS [soa-two-2026-09-01_09-30] total line = Σ rows :: R50 181,76
+PASS [soa-two-2026-09-01_09-30] Trust balance held = Σ general :: R38 000,00
+PASS [soa-two-2026-09-01_09-30] Deposits :: [["Mathebula & Partners Trust Account · ••••6789","16 September 2026","TW-A3","R300,00"]]
+PASS [soa-two-2026-09-01_09-30] Payments :: [["Mathebula & Partners Trust Account · ••••6789","15 September 2026","TW-A2","R100,00"],["Obs B Trust · ••••2222","14 September 2026","TW-B2","R200,00"]]
+PASS [soa-two-2026-09-01_09-30] s86(4) block: closing, placed, net :: R12 181,76
+PASS [soa-two-2026-11-01_11-30] accounts table: accounts, order, opening, general, invested, total :: [["Mathebula & Partners Trust Account · ••••6789","R15 200,00","R15 200,00","R5 047,50","R20 247,50"],["Obs B Trust · ••••2222","R22 800,00","R22 800,00","R7 134,26","R29 934,26"]]
+PASS [soa-two-2026-11-01_11-30] total line = Σ rows :: R50 181,76
+PASS [soa-two-2026-11-01_11-30] Trust balance held = Σ general :: R38 000,00
+PASS [soa-two-2026-11-01_11-30] Deposits :: []
+PASS [soa-two-2026-11-01_11-30] Payments :: []
+PASS [soa-two-2026-11-01_11-30] s86(4) block: closing, placed, net :: R12 181,76
+TOTAL 248/248

@@ -1,0 +1,5 @@
+"Trust balance held: R49 500,00\n\nUnbilled work in progress (n"
+download undefined
+dialog text:  portal contact. | No email is sent if the client has no portal contact, or if they were already emailed about this kind of document on this matter in the last 5 minutes. | Save as internal draft — the client will not see it. | Failed to download document. | Close | Download PDF | Regenerate | Close
+[]
+[]

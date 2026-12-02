@@ -331,6 +331,12 @@ public class TiptapRenderer {
     return VariableFormatter.format(current, typeHint, renderLocale);
   }
 
+  /**
+   * A column with {@code "wrap": true} opts its table into {@code table.wrap-table} of
+   * document-default.css (Phase 95 681B): a fixed layout that fits the page, in which text breaks
+   * and a figure never does. Its headers carry what the column widths need. Every other table is
+   * rendered without a class, as it always was.
+   */
   @SuppressWarnings("unchecked")
   private void renderLoopTable(
       Map<String, Object> attrs, Map<String, Object> context, StringBuilder sb) {
@@ -339,11 +345,15 @@ public class TiptapRenderer {
 
     List<Map<String, Object>> rows = resolveDataSource(dataSource, context);
 
-    sb.append("<table>");
+    boolean wrapTable = columns.stream().anyMatch(TiptapRenderer::isWrapColumn);
+    sb.append(wrapTable ? "<table class=\"wrap-table\">" : "<table>");
     sb.append("<thead><tr>");
     for (var col : columns) {
       String header = (String) col.getOrDefault("header", "");
-      sb.append("<th>").append(HtmlUtils.htmlEscape(header)).append("</th>");
+      String headerClass = wrapTable ? wrapHeaderClass(col) : "";
+      sb.append(headerClass.isEmpty() ? "<th>" : "<th class=\"" + headerClass + "\">")
+          .append(HtmlUtils.htmlEscape(header))
+          .append("</th>");
     }
     sb.append("</tr></thead>");
     sb.append("<tbody>");
@@ -357,14 +367,31 @@ public class TiptapRenderer {
           Object val = colKey != null ? row.get(colKey) : null;
           String cellText = VariableFormatter.format(val, colFormat, renderLocale);
           // G88-M8: money/quantity cells carry class="num" so document-default.css keeps them
-          // on one line (a narrow VAT column used to wrap "R270," / "00"). Headers stay bare (D5).
-          boolean numeric = "currency".equals(colFormat) || "number".equals(colFormat);
-          sb.append(numeric ? "<td class=\"num\">" : "<td>").append(cellText).append("</td>");
+          // on one line (a narrow VAT column used to wrap "R270," / "00"). Headers stay bare (D5),
+          // except in a wrap table.
+          sb.append(isNumericFormat(colFormat) ? "<td class=\"num\">" : "<td>")
+              .append(cellText)
+              .append("</td>");
         }
         sb.append("</tr>");
       }
     }
     sb.append("</tbody></table>");
+  }
+
+  private static boolean isWrapColumn(Map<String, Object> column) {
+    return Boolean.TRUE.equals(column.get("wrap"));
+  }
+
+  private static boolean isNumericFormat(Object format) {
+    return "currency".equals(format) || "number".equals(format);
+  }
+
+  private static String wrapHeaderClass(Map<String, Object> column) {
+    Object format = column.get("format");
+    if (isWrapColumn(column)) return "wrap";
+    if (isNumericFormat(format)) return "num";
+    return "date".equals(format) ? "date" : "";
   }
 
   @SuppressWarnings("unchecked")

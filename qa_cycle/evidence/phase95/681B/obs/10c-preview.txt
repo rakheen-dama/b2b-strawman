@@ -1,0 +1,2 @@
+PASS [Alice (Owner)] SoA preview in the browser: table heading, total, Trust balance held
+PASS [Bob (Admin)] SoA preview in the browser: table heading, total, Trust balance held

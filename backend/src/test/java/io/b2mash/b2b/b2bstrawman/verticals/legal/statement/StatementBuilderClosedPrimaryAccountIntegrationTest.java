@@ -1,6 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.statement;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -32,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.util.HtmlUtils;
 
 /**
  * Phase 92 slice 652D (task 652.10; §16.6.4, §16.9.3, §16.14.4): the E8 report that the two client
@@ -57,16 +60,16 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       out, account closed): both documents generate, print {@code K}'s history and R0,00.
  *   <li><b>(b)</b> client B's money was on the tenant's primary {@code GENERAL} account {@code P};
  *       it was paid out, {@code P} was closed, and R10 000 was deposited on a replacement account
- *       {@code R}: both documents must print {@code R} and R10 000,00 — the account that holds the
- *       client's money — not the closed primary with R0,00.
+ *       {@code R}: both documents must print {@code R} and R10 000,00, and since 681B (ADR-407)
+ *       {@code P} too, with its history and R0,00.
  *   <li><b>(d)</b> (review D-2) client D's money was on {@code P} too and was paid out before the
  *       close; R8 000 was then deposited on {@code R} and placed in full in a section 86(4)
  *       investment, so client D's <i>general</i> balance is R0 on both {@code P} and {@code R}:
- *       both documents must still print {@code R}, whose invested block holds the R8 000.
+ *       both documents must print {@code R}, whose invested block holds the R8 000, and {@code P}.
  *   <li><b>(c) observation only</b> (§16.14.4: the demo seeder's main account is a primary {@code
- *       SECTION_86} account while the builders look for a primary {@code GENERAL}): client C's only
- *       account is a primary {@code SECTION_86} account holding R7 000. Recorded, not part of the
- *       652D trigger.
+ *       SECTION_86} account, and until 681B the builders looked for a primary {@code GENERAL}):
+ *       client C's only account is a primary {@code SECTION_86} account holding R7 000. Recorded,
+ *       not part of the 652D trigger.
  * </ul>
  *
  * Every posting goes through {@code TrustBooksHarness.assertMoves} (the fixture); the class ends
@@ -92,6 +95,8 @@ class StatementBuilderClosedPrimaryAccountIntegrationTest {
   private static final String CLOSED_ONLY_ACCOUNT = "CPA Closed Only Trust Account";
   private static final String CLOSED_PRIMARY_ACCOUNT = "CPA Closed Primary Trust Account";
   private static final String REPLACEMENT_ACCOUNT = "CPA Replacement Trust Account";
+  private static final String CLOSED_PRIMARY_LABEL = CLOSED_PRIMARY_ACCOUNT + " · ••••5202";
+  private static final String REPLACEMENT_LABEL = REPLACEMENT_ACCOUNT + " · ••••5203";
   private static final String SECTION_86_MAIN_ACCOUNT = "CPA Trust Account Main s86";
 
   @Autowired private MockMvc mockMvc;
@@ -271,7 +276,7 @@ class StatementBuilderClosedPrimaryAccountIntegrationTest {
 
   @Test
   @SuppressWarnings("unchecked")
-  void b_primaryClosed_statementOfAccount_readsTheAccountHoldingTheMoney() {
+  void b_primaryClosed_statementOfAccount_printsBothAccounts() {
     var context = soaContext(clientB);
     var trust = (Map<String, Object>) context.get("trust");
 
@@ -281,12 +286,17 @@ class StatementBuilderClosedPrimaryAccountIntegrationTest {
             "SoA trust closing balance: client B holds R10 000 on the replacement account; the"
                 + " closed primary holds R0 for them")
         .isEqualByComparingTo("10000.00");
-    assertThat((List<Map<String, Object>>) trust.get("payments"))
-        .as("no payment was made from the account that holds client B's money")
-        .isEmpty();
-    assertThat((List<Map<String, Object>>) trust.get("deposits"))
-        .extracting(row -> row.get("transactionType"))
-        .containsExactly("DEPOSIT");
+    assertThat((List<?>) trust.get("accounts")).hasSize(2);
+    assertThat(amount(accountRow(trust, CLOSED_PRIMARY_LABEL).get("total_held")))
+        .isEqualByComparingTo("0");
+    assertThat(amount(accountRow(trust, REPLACEMENT_LABEL).get("total_held")))
+        .isEqualByComparingTo("10000.00");
+    assertThat(amount(trust.get("total_held"))).isEqualByComparingTo("10000.00");
+    assertThat(labelledTypes(trust, "payments"))
+        .containsExactly(tuple(CLOSED_PRIMARY_LABEL, "PAYMENT"));
+    assertThat(labelledTypes(trust, "deposits"))
+        .containsExactlyInAnyOrder(
+            tuple(CLOSED_PRIMARY_LABEL, "DEPOSIT"), tuple(REPLACEMENT_LABEL, "DEPOSIT"));
     var summary = (Map<String, Object>) context.get("summary");
     assertThat(amount(summary.get("trust_balance_held")))
         .as("SoA summary trust balance held")
@@ -294,70 +304,79 @@ class StatementBuilderClosedPrimaryAccountIntegrationTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
-  void b_primaryClosed_clientTrustStatement_readsTheAccountHoldingTheMoney() {
+  void b_primaryClosed_clientTrustStatement_printsBothAccounts() {
     var block = inTenant(() -> clientTrustStatementContext.buildFor(clientB.id())).orElseThrow();
 
     assertThat(block.get("status")).isEqualTo("available");
-    assertThat(block.get("account_name"))
-        .as("Client Trust Statement account: the open account holding client B's money")
-        .isEqualTo(REPLACEMENT_ACCOUNT);
+    assertThat(block.get("account_name")).isEqualTo("2 trust accounts");
     assertThat(amount(block.get("closing_balance")))
         .as("Client Trust Statement closing balance")
         .isEqualByComparingTo("10000.00");
-    assertThat((List<Map<String, Object>>) block.get("lines"))
-        .extracting(line -> line.get("transactionType"))
-        .containsExactly("DEPOSIT");
+    assertThat(amount(accountRow(block, CLOSED_PRIMARY_LABEL).get("total_held")))
+        .isEqualByComparingTo("0");
+    assertThat(amount(accountRow(block, REPLACEMENT_LABEL).get("total_held")))
+        .isEqualByComparingTo("10000.00");
+    assertThat(labelledTypes(block, "lines"))
+        .containsExactlyInAnyOrder(
+            tuple(CLOSED_PRIMARY_LABEL, "DEPOSIT"),
+            tuple(CLOSED_PRIMARY_LABEL, "PAYMENT"),
+            tuple(REPLACEMENT_LABEL, "DEPOSIT"));
   }
 
   @Test
   void b_primaryClosed_bothDocumentsRender_withTheMoneyHeld() throws Exception {
     assertThat(soaHtml(clientB))
         .contains("Trust Activity")
-        .contains("Closing balance: </strong>" + currency("10000.00"));
+        .contains("Total held in trust, all accounts: </strong>" + currency("10000.00"))
+        .contains(HtmlUtils.htmlEscape(REPLACEMENT_LABEL))
+        .contains(HtmlUtils.htmlEscape(CLOSED_PRIMARY_LABEL));
     assertThat(ctsHtml(clientB))
-        .contains(REPLACEMENT_ACCOUNT)
-        .doesNotContain(CLOSED_PRIMARY_ACCOUNT);
+        .contains("Total held in trust, all accounts:</strong> " + currency("10000.00"))
+        .contains(HtmlUtils.htmlEscape(REPLACEMENT_LABEL))
+        .contains(HtmlUtils.htmlEscape(CLOSED_PRIMARY_LABEL));
   }
 
   // --- (d) review D-2: the primary is closed, the client's money on R is all invested -------
 
   @Test
   @SuppressWarnings("unchecked")
-  void d_primaryClosed_moneyAllInvested_statementOfAccount_readsTheFundingAccount() {
+  void d_primaryClosed_moneyAllInvested_statementOfAccount_printsBothAccounts() {
     var trust = (Map<String, Object>) soaContext(clientD).get("trust");
 
     assertThat(trust.get("status")).isEqualTo("available");
     assertThat(trust)
-        .as(
-            "SoA invested block: client D's R8 000 is invested from the replacement account; the"
-                + " closed primary funded no investment")
+        .as("SoA invested block: client D's R8 000 is invested from the replacement account")
         .containsKey("invested");
     var invested = (Map<String, Object>) trust.get("invested");
     assertThat(amount(invested.get("capital_placed"))).isEqualByComparingTo("8000.00");
     assertThat(amount(invested.get("closing_balance"))).isEqualByComparingTo("8000.00");
     assertThat(amount(invested.get("total_held"))).isEqualByComparingTo("8000.00");
     assertThat(amount(trust.get("closing_balance"))).isEqualByComparingTo("0");
-    assertThat((List<Map<String, Object>>) trust.get("payments"))
-        .as("the closed primary's payment is not on the account holding client D's money")
-        .extracting(row -> row.get("transactionType"))
-        .doesNotContain("PAYMENT");
+    assertThat(amount(trust.get("total_held"))).isEqualByComparingTo("8000.00");
+    assertThat(amount(accountRow(trust, REPLACEMENT_LABEL).get("invested_balance")))
+        .isEqualByComparingTo("8000.00");
+    assertThat(amount(accountRow(trust, CLOSED_PRIMARY_LABEL).get("invested_balance")))
+        .isEqualByComparingTo("0");
+    assertThat(labelledTypes(trust, "payments"))
+        .as("the closed primary's payment is listed on the closed primary")
+        .containsExactlyInAnyOrder(
+            tuple(CLOSED_PRIMARY_LABEL, "PAYMENT"), tuple(REPLACEMENT_LABEL, "INV_PLACE"));
   }
 
   @Test
   @SuppressWarnings("unchecked")
-  void d_primaryClosed_moneyAllInvested_clientTrustStatement_readsTheFundingAccount() {
+  void d_primaryClosed_moneyAllInvested_clientTrustStatement_printsBothAccounts() {
     var block = inTenant(() -> clientTrustStatementContext.buildFor(clientD.id())).orElseThrow();
 
     assertThat(block.get("status")).isEqualTo("available");
-    assertThat(block.get("account_name"))
-        .as("Client Trust Statement account: the open account client D's money is invested from")
-        .isEqualTo(REPLACEMENT_ACCOUNT);
+    assertThat(block.get("account_name")).isEqualTo("2 trust accounts");
     assertThat(block).containsKey("invested");
     var invested = (Map<String, Object>) block.get("invested");
     assertThat(amount(invested.get("closing_balance"))).isEqualByComparingTo("8000.00");
     assertThat(amount(invested.get("total_held"))).isEqualByComparingTo("8000.00");
     assertThat(amount(block.get("closing_balance"))).isEqualByComparingTo("0");
+    assertThat(amount(accountRow(block, REPLACEMENT_LABEL).get("total_held")))
+        .isEqualByComparingTo("8000.00");
   }
 
   // --- (c) observation: the main account is a primary SECTION_86 account (§16.14.4) ---------
@@ -450,6 +469,19 @@ class StatementBuilderClosedPrimaryAccountIntegrationTest {
             .andExpect(status().isOk())
             .andReturn();
     return JsonPath.read(result.getResponse().getContentAsString(), "$.html");
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> accountRow(Map<String, Object> trust, String label) {
+    return ((List<Map<String, Object>>) trust.get("accounts"))
+        .stream().filter(row -> label.equals(row.get("account_label"))).findFirst().orElseThrow();
+  }
+
+  /** The rows' account and type; the two accounts' order is by id, so no order is asserted. */
+  @SuppressWarnings("unchecked")
+  private static List<Tuple> labelledTypes(Map<String, Object> trust, String key) {
+    return ((List<Map<String, Object>>) trust.get(key))
+        .stream().map(row -> tuple(row.get("accountLabel"), row.get("transactionType"))).toList();
   }
 
   private static BigDecimal amount(Object value) {

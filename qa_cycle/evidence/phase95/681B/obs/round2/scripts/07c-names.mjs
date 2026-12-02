@@ -1,0 +1,3 @@
+// conveyancing / threshold clients (created on M) captured on S
+import path from "node:path"; import { DIR, sql, S } from "./lib.mjs"; import * as D from "./docs.mjs";
+for (const n of ["ConvTwo", "ConvOne", "SmallTwo", "TwoTwelveMillion", "OneTwelveMillion", "OneHundredMillion", "TwoNinetyNineK", "TwoHundredK", "TwoOneMillion", "TwoTwelveShortNames"]) { const c = sql(`select id from ${S}.customers where name='${n} Client'`), m = sql(`select id from ${S}.projects where customer_id='${c}'`); D.save(path.join(DIR, "S"), `soa-${n}`, await D.soa("alice", m, "2026-09-01", "2026-11-30")); D.save(path.join(DIR, "S"), `cts-${n}`, await D.cts("alice", c)); }

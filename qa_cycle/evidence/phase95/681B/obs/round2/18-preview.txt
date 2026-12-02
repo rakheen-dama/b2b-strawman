@@ -1,0 +1,14 @@
+   dialog {"x":464,"y":112,"width":512,"height":676}
+PASS [cts-dl] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+PASS [soa-dl] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["",778,false,true],["",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+   dialog {"x":464,"y":112,"width":512,"height":676}
+PASS [cts-word] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+PASS [soa-word] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["",778,false,true],["",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+   dialog {"x":464,"y":112,"width":512,"height":676}
+PASS [cts-ConvTwo] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+PASS [soa-ConvTwo] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["",778,false,true],["",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+   dialog {"x":464,"y":112,"width":512,"height":676}
+PASS [cts-long] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["wrap-table",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+PASS [soa-long] iframe: no table wider than the page, no cell overflows, no sideways scroll :: {"iw":794,"sw":794,"tables":[["",778,false,true],["",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true],["wrap-table",778,false,true]]}
+console ["[Alice (Owner)] warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://l"]
+PASS [solo CTS from the dialog] glyph positions = M's PDF

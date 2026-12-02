@@ -1,0 +1,9 @@
+// node 02-capture.mjs <dir> <keys...> : SoA per period and CTS of the clients; HTML, PDF, poppler text. Same script on M and S.
+import path from "node:path"; import { DIR, state, note } from "./lib.mjs"; import * as D from "./docs.mjs";
+const P = { solo: [["2026-08-01", "2026-09-30"], ["2026-10-01", "2026-10-31"], ["2026-07-01", "2026-07-31"]], plain: [["2026-08-01", "2026-08-31"], ["2026-11-01", "2026-11-30"]], none: [["2026-08-01", "2026-11-30"]],
+  dl: [["2026-11-01", "2026-11-30"], ["2026-11-11", "2026-11-12"], ["2026-12-01", "2026-12-02"]], oneB: [["2026-11-01", "2026-11-30"]], old: [["2026-11-01", "2026-11-30"], ["2026-03-01", "2026-03-31"], ["2026-03-01", "2026-10-31"]], esc: [["2026-11-01", "2026-11-30"]], big: [["2026-11-01", "2026-11-30"]],
+  two: [["2026-08-01", "2026-08-31"], ["2026-09-01", "2026-09-30"], ["2026-11-01", "2026-11-30"]], gone: [["2026-11-01", "2026-11-30"], ["2026-02-01", "2026-05-31"], ["2026-01-01", "2026-01-31"]], rv: [["2026-11-01", "2026-11-30"]], rv2: [["2026-11-01", "2026-11-30"]], fut: [["2026-11-01", "2026-11-30"]], closing: [["2026-11-01", "2026-11-30"]], onlyS: [["2026-11-01", "2026-11-30"]], long: [["2026-08-01", "2026-11-30"]] };
+const [dir, ...keys] = process.argv.slice(2); const st = state.get(); const out = path.join(DIR, dir);
+for (const k of keys.length ? keys : Object.keys(P).filter((k) => st[k])) { const c = st[k];
+  for (const [f, t] of P[k]) { const r = await D.soa("alice", c.m, f, t); if (r.status !== 201) { note(`${k} SoA ${f} ${r.status} ${JSON.stringify(r.data)}`); continue; } D.save(out, `soa-${k}-${f}_${t.slice(5)}`, r); note(`${k} SoA ${f}..${t} pdf ${r.pdfStatus} ${r.pdf?.length} trustData ${r.trust} summary ${JSON.stringify(r.summary)}`); }
+  const r = await D.cts("alice", c.id); if (r.status !== 200) { note(`${k} CTS ${r.status} ${JSON.stringify(r.data)}`); continue; } D.save(out, `cts-${k}`, r); note(`${k} CTS pdf ${r.pdfStatus} ${r.pdf.length}`); }

@@ -31,7 +31,14 @@ public final class TrustAccountLabels {
 
   /** As {@link #label(TrustAccount)}, for anything with a name and an account number. */
   public static String label(String name, String accountNumber) {
-    String last4 = maskedLast4(accountNumber);
+    return labelOf(name, maskedLast4(accountNumber));
+  }
+
+  /**
+   * As {@link #label(TrustAccount)}, where only the last four are at hand ({@link #maskedLast4};
+   * null: the name alone).
+   */
+  public static String labelOf(String name, String last4) {
     return last4 == null ? name : name + " · " + MASK + last4;
   }
 }

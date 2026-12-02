@@ -1,0 +1,20 @@
+row: Client Trust Statement | Statement of trust account transactions and balances for a specific client. | Tiptap	Client	Platform	Active
+url http://localhost:3001/org/obs-foreign-681b/settings/documents/templates/7474ca5f-d460-462e-9cbc-b851f9cf31b5/edit toasts []
+client-trust-statement | Client Trust Statement | PLATFORM | t | 3
+client-trust-statement-custom | Client Trust Statement (Custom) | ORG_CUSTOM | t | 3
+save: Save
+toasts [] url http://localhost:3001/org/obs-foreign-681b/settings/documents/templates/7474ca5f-d460-462e-9cbc-b851f9cf31b5/edit
+FAIL [client-trust-statement] edit stored, wrap columns kept :: ["client-trust-statement-custom","t","0"]
+FAIL [clone17-cts-dl] wrap tables and the edit in the HTML :: ["<table>","<table>","<table>","<table>","<table>"]
+PASS [one] one account: no wrap table
+row: Statement of Account | Statement of account summarising fees, disbursements, trust activity, and balance for a matter period. | Generated from its own flow | Ti
+url http://localhost:3001/org/obs-foreign-681b/settings/documents/templates/65f2f579-b47b-4fc5-b96d-500683625318/edit toasts []
+statement-of-account | Statement of Account | PLATFORM | t | 4
+statement-of-account-custom | Statement of Account (Custom) | ORG_CUSTOM | t | 4
+save: Save
+toasts [] url http://localhost:3001/org/obs-foreign-681b/settings/documents/templates/65f2f579-b47b-4fc5-b96d-500683625318/edit
+FAIL [statement-of-account] edit stored, wrap columns kept :: ["statement-of-account-custom","t","0"]
+FAIL [clone17-soa-dl] wrap tables and the edit in the HTML :: ["<table>","<table>","<table>","<table>","<table>","<table>","<table>","<table>","<table>"]
+PASS [one] one account: no wrap table
+console []
+TOTAL 2/6

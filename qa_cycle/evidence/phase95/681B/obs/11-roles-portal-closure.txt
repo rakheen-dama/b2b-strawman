@@ -1,0 +1,31 @@
+== 6 withheld
+PASS [6] stored two-account SoA marked containsTrustData
+   assign 200
+   caps {"capabilities":["PROJECT_MANAGEMENT","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","TEAM_OVERSIGHT","CUSTOMER_MANAGEMENT"],"role":"Obs No Trust 681B","isAdmin":false,"isOwner":false,"memberId":"4c7b1eec-59a5-4d8a-9638-29c6d90bead4"}
+   carol SoA 201 {"totalFees":0,"totalDisbursements":0,"previousBalanceOwing":0,"paymentsReceived":0,"closingBalanceOwing":0,"trustBalanceHeld":null,"trustWithheld":true} pdf 200 trust false
+PASS [6 SoA] withheld text, no label, no amount, no table :: Trust details are not available.
+PASS [6 SoA] no Trust balance held line, summary withheld :: {"totalFees":0,"totalDisbursements":0,"previousBalanceOwing":0,"paymentsReceived":0,"closingBalanceOwing":0,"trustBalanceHeld":null,"trustWithheld":true}
+   carol CTS 200 pdf 200
+PASS [6 CTS] no label, no amount :: E2E Test Organization
+Client Trust Statement
+Client: Dlamini Client
+Statement Date: 2 December 2026
+Trust Account: E2E Test Organization &mdash; Section 86(2) trust account
+Transaction Summary
+Current Balance
+Trust details are not available.
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal Practice Council.
+Yours faithfully,
+E2E Test Organization
+PASS [6 stored] download of the stored two-account SoA refused :: 403
+   {"detail":"This document contains trust account details, which your role cannot view.","instance":"/api/generated-documents/f93253ad-bf6a-465d-b3de-dcdeb79b84c0/download","status":403,"title":"Trust details are not available"}
+   GET statement by id 200 html null pdfUrl /api/generated-documents/f93253ad-bf6a-465d-b3de-dcdeb79b84c0/download
+PASS [6 stored] GET by id gives no label or amount :: 200
+   row: 2 Dec 2026	R 0,00	Withheld | Download
+PASS [6 UI] listed, Download disabled (locked) :: [1,true]
+PASS [6 UI] Carol's own preview withheld
+   assign 200
+== stored = generated; Documents tab download in the browser
+PASS [7 stored] stored document, read twice: same bytes :: cc4c1e0856576726
+FAIL [7 documents tab] browser download 200 pdf :: {"got":[404,false],"want":[200,true]}
+== 7 closure

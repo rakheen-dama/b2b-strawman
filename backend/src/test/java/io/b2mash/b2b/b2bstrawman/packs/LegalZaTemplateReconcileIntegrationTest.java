@@ -56,12 +56,13 @@ import tools.jackson.databind.ObjectMapper;
  * a v14 tenant's statement of account reaches the trust Payments Type label column on the same
  * terms (a v13 tenant lands on the v15 head through the re-pointed v13 entry). Phase 92 v16 (648F):
  * a v15 tenant's statement of account and client trust statement reach the "Section 86(4)
- * investment" bodies on the same terms (every older tenant lands on the v16 heads through the
- * re-pointed entries).
+ * investment" bodies on the same terms. Phase 95 v17 (681B): a v16 tenant's two client statements
+ * reach the several-accounts bodies on the same terms (every older tenant lands on the v17 heads
+ * through the re-pointed entries).
  *
  * <p>A v7 (v8) tenant is simulated by writing each rewritten row's exact v7 (v8) body (test fixture
  * copied from git before the edit) with its install-time hash pinned (pristine), then rewinding
- * {@code pack_install.pack_version} by one. Each test re-runs the simulation, so tests are
+ * {@code pack_install.pack_version} to 7 (8). Each test re-runs the simulation, so tests are
  * order-independent; assertions target this tenant's rows by pack key only (no global counts).
  */
 @SpringBootTest
@@ -72,7 +73,7 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   private static final String ORG_ID = "org_legal_za_template_reconcile_test";
   private static final String PACK_ID = "legal-za";
-  private static final String CURRENT_VERSION = "16";
+  private static final String CURRENT_VERSION = "17";
   private static final List<String> RECONCILED_KEYS =
       List.of(
           "engagement-letter-litigation",
@@ -138,6 +139,13 @@ class LegalZaTemplateReconcileIntegrationTest {
       List.of("statement-of-account", "client-trust-statement");
 
   /**
+   * The bodies re-edited in v17 (Phase 95 681B: every included trust account on both client
+   * statements), from their v16 body.
+   */
+  private static final List<String> V17_EDITED_KEYS =
+      List.of("statement-of-account", "client-trust-statement");
+
+  /**
    * A legal-za template outside the reconcile block with no clause links: deleted to force a
    * create.
    */
@@ -165,10 +173,10 @@ class LegalZaTemplateReconcileIntegrationTest {
    * Shared cleanup, after each test's own assertions: a test that rewinds the install version and
    * then fails before {@code internalInstall} advances it would leave the tenant at the old
    * version, and every later rewind's compare-and-set would miss. Put the version back on the head,
-   * and the v16 statement bodies back on their shipped (pristine) body.
+   * and the two statement bodies (re-edited in v16 and v17) back on their shipped (pristine) body.
    */
   @AfterEach
-  void restoreInstallVersionAndV16Bodies() {
+  void restoreInstallVersionAndStatementBodies() {
     inTenantTx(
         () -> {
           String installed = installedVersion();
@@ -177,7 +185,7 @@ class LegalZaTemplateReconcileIntegrationTest {
           }
           return null;
         });
-    V16_EDITED_KEYS.forEach(this::restorePristineShippedBody);
+    V17_EDITED_KEYS.forEach(this::restorePristineShippedBody);
   }
 
   /** (a) Pristine v7 rows reach the shipped bodies, hashes re-pinned, nothing reads as edited. */
@@ -1132,7 +1140,8 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   /**
    * (y) Phase 92 v16 (648F): a pristine v15 tenant's statement of account and client trust
-   * statement reach the v16 bodies (the "Section 86(4) investment" block) and stay pristine.
+   * statement reach the v16 bodies (the "Section 86(4) investment" block) and stay pristine. Since
+   * v17 they land on the v17 heads.
    */
   @Test
   void pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine() {
@@ -1145,7 +1154,7 @@ class LegalZaTemplateReconcileIntegrationTest {
           for (String key : V16_EDITED_KEYS) {
             var row = packRow(key);
             assertThat(ContentHashUtil.hashOf(row.getContent()))
-                .as("%s carries the shipped v16 body", key)
+                .as("%s carries the shipped body", key)
                 .isEqualTo(ContentHashUtil.hashOf(shippedBody(key)));
             assertThat(row.getContentHash())
                 .as("%s stays pristine", key)
@@ -1176,7 +1185,8 @@ class LegalZaTemplateReconcileIntegrationTest {
           cts.updateContent(cts.getName(), cts.getDescription(), edited, null);
         },
         true);
-    // body + version restored by restoreInstallVersionAndV16Bodies (also when this fails early)
+    // body + version restored by restoreInstallVersionAndStatementBodies (also when this fails
+    // early)
     var logs = captureSeederLogs(() -> packInstallService.internalInstall(PACK_ID, schema));
 
     inTenantTx(
@@ -1211,7 +1221,8 @@ class LegalZaTemplateReconcileIntegrationTest {
           pinned.add(row.getContentHash()); // the v15 (body, null css) hash, stored with the edit
         },
         true);
-    // body + version restored by restoreInstallVersionAndV16Bodies (also when this fails early)
+    // body + version restored by restoreInstallVersionAndStatementBodies (also when this fails
+    // early)
     var logs = captureSeederLogs(() -> packInstallService.internalInstall(PACK_ID, schema));
 
     inTenantTx(
@@ -1240,14 +1251,14 @@ class LegalZaTemplateReconcileIntegrationTest {
   }
 
   /**
-   * (bb) Equal version at v16: the gate stays closed — the v15 bodies stay, and nothing is written
-   * (each row's body hash, stored content_hash and updatedAt are unchanged).
+   * (bb) Equal version (the head): the gate stays closed — the v15 bodies stay, and nothing is
+   * written (each row's body hash, stored content_hash and updatedAt are unchanged).
    */
   @Test
-  void equalVersionV16_isANoOp_forTheV15StatementBodies() {
+  void equalVersion_isANoOp_forTheV15StatementBodies() {
     simulateV15Tenant(rows -> {}, false);
-    // bodies restored by restoreInstallVersionAndV16Bodies
-    Map<String, RowSnapshot> before = inTenantTx(this::v16RowSnapshots);
+    // bodies restored by restoreInstallVersionAndStatementBodies
+    Map<String, RowSnapshot> before = inTenantTx(this::statementRowSnapshots);
 
     packInstallService.internalInstall(PACK_ID, schema);
 
@@ -1258,7 +1269,145 @@ class LegalZaTemplateReconcileIntegrationTest {
                 .as("%s untouched at equal version", key)
                 .isEqualTo(ContentHashUtil.hashOf(v15Body(key)));
           }
-          assertThat(v16RowSnapshots()).as("no row written at equal version").isEqualTo(before);
+          assertThat(statementRowSnapshots())
+              .as("no row written at equal version")
+              .isEqualTo(before);
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+  }
+
+  /**
+   * (cc) Phase 95 v17 (681B): a pristine v16 tenant's statement of account and client trust
+   * statement reach the v17 bodies (every included trust account) and stay pristine.
+   */
+  @Test
+  void pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine() {
+    simulateV16Tenant(rows -> {}, true);
+
+    packInstallService.internalInstall(PACK_ID, schema);
+
+    inTenantTx(
+        () -> {
+          for (String key : V17_EDITED_KEYS) {
+            var row = packRow(key);
+            assertThat(ContentHashUtil.hashOf(row.getContent()))
+                .as("%s carries the shipped v17 body", key)
+                .isEqualTo(ContentHashUtil.hashOf(shippedBody(key)));
+            assertThat(row.getContentHash())
+                .as("%s stays pristine", key)
+                .isEqualTo(
+                    templatePackInstaller.computeContentHash(row.getContent(), row.getCss()));
+            assertThat(row.getContent().toString())
+                .contains("trust.multi_account")
+                .contains("trust.total_held");
+          }
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+  }
+
+  /**
+   * (dd) A firm-edited v16 client trust statement keeps its body and is logged at INFO; the
+   * statement of account still moves.
+   */
+  @Test
+  void firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo() {
+    Map<String, Object> edited =
+        withExtraParagraph(v16Body("client-trust-statement"), "Our own account wording");
+    simulateV16Tenant(
+        rows -> {
+          var cts = rows.get("client-trust-statement");
+          cts.updateContent(cts.getName(), cts.getDescription(), edited, null);
+        },
+        true);
+    // body + version restored by restoreInstallVersionAndStatementBodies (also when this fails
+    // early)
+    var logs = captureSeederLogs(() -> packInstallService.internalInstall(PACK_ID, schema));
+
+    inTenantTx(
+        () -> {
+          assertThat(ContentHashUtil.hashOf(packRow("client-trust-statement").getContent()))
+              .isEqualTo(ContentHashUtil.hashOf(edited));
+          assertThat(ContentHashUtil.hashOf(packRow("statement-of-account").getContent()))
+              .isEqualTo(ContentHashUtil.hashOf(shippedBody("statement-of-account")));
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+    assertThat(logs)
+        .anyMatch(
+            m ->
+                m.startsWith("Reconcile skipped (edited)")
+                    && m.contains("'client-trust-statement' field content"));
+  }
+
+  /**
+   * (ee) A css-edited v16 statement of account is skipped by the refresh pass; the new v16 → v17
+   * {@code content} entry applies the body and keeps the css — and the row is not re-pinned (its
+   * stored {@code content_hash} stays the v16 install hash, so it still reads as tenant-edited).
+   */
+  @Test
+  void cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned() {
+    String css = "p { line-height: 1.6; }";
+    var pinned = new ArrayList<String>();
+    simulateV16Tenant(
+        rows -> {
+          var row = rows.get("statement-of-account");
+          row.updateContent(row.getName(), row.getDescription(), row.getContent(), css);
+          pinned.add(row.getContentHash()); // the v16 (body, null css) hash, stored with the edit
+        },
+        true);
+    // body + version restored by restoreInstallVersionAndStatementBodies (also when this fails
+    // early)
+    var logs = captureSeederLogs(() -> packInstallService.internalInstall(PACK_ID, schema));
+
+    inTenantTx(
+        () -> {
+          var row = packRow("statement-of-account");
+          assertThat(ContentHashUtil.hashOf(row.getContent()))
+              .isEqualTo(ContentHashUtil.hashOf(shippedBody("statement-of-account")));
+          assertThat(row.getCss()).isEqualTo(css);
+          assertThat(pinned.getFirst())
+              .as("the fixture pinned the v16 install hash")
+              .isEqualTo(
+                  templatePackInstaller.computeContentHash(v16Body("statement-of-account"), null));
+          assertThat(row.getContentHash())
+              .as("a tenant-edited row is never re-pinned")
+              .isEqualTo(pinned.getFirst())
+              .isNotEqualTo(
+                  templatePackInstaller.computeContentHash(row.getContent(), row.getCss()));
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+    assertThat(logs)
+        .anyMatch(
+            m ->
+                m.startsWith("Reconcile applied")
+                    && m.contains("'statement-of-account' field content"));
+  }
+
+  /**
+   * (ff) Equal version at v17: the gate stays closed — the v16 bodies stay, and nothing is written
+   * (each row's body hash, stored content_hash and updatedAt are unchanged).
+   */
+  @Test
+  void equalVersionV17_isANoOp_forTheV16StatementBodies() {
+    simulateV16Tenant(rows -> {}, false);
+    // bodies restored by restoreInstallVersionAndStatementBodies
+    Map<String, RowSnapshot> before = inTenantTx(this::statementRowSnapshots);
+
+    packInstallService.internalInstall(PACK_ID, schema);
+
+    inTenantTx(
+        () -> {
+          for (String key : V17_EDITED_KEYS) {
+            assertThat(ContentHashUtil.hashOf(packRow(key).getContent()))
+                .as("%s untouched at equal version", key)
+                .isEqualTo(ContentHashUtil.hashOf(v16Body(key)));
+          }
+          assertThat(statementRowSnapshots())
+              .as("no row written at equal version")
+              .isEqualTo(before);
           assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
           return null;
         });
@@ -1268,9 +1417,9 @@ class LegalZaTemplateReconcileIntegrationTest {
   private record RowSnapshot(
       UUID id, String bodyHash, String storedContentHash, java.time.Instant updatedAt) {}
 
-  private Map<String, RowSnapshot> v16RowSnapshots() {
+  private Map<String, RowSnapshot> statementRowSnapshots() {
     var snapshots = new LinkedHashMap<String, RowSnapshot>();
-    for (String key : V16_EDITED_KEYS) {
+    for (String key : V17_EDITED_KEYS) {
       var row = packRow(key);
       snapshots.put(
           key,
@@ -1342,18 +1491,19 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   /**
    * Writes the v7 body into every rewritten pack row with its install-time hash pinned (pristine),
-   * applies {@code firmEdits}, then (optionally) rewinds the recorded install version by one.
+   * applies {@code firmEdits}, then (optionally) rewinds the recorded install version to 7.
    */
   private void simulateV7Tenant(Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
-    simulateTenant(LegalZaTemplateReconcileIntegrationTest::v7Body, firmEdits, rewind);
+    simulateTenant("7", LegalZaTemplateReconcileIntegrationTest::v7Body, firmEdits, rewind);
   }
 
   /**
    * A v8 tenant: the three v9-re-edited rows carry their v8 body, every other rewritten row its
-   * shipped body (unchanged since v8); hashes pinned, then (optionally) rewound by one version.
+   * shipped body (unchanged since v8); hashes pinned, then (optionally) rewound to 8.
    */
   private void simulateV8Tenant(Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
     simulateTenant(
+        "8",
         key ->
             V9_EDITED_KEYS.contains(key)
                 ? v8Body(key)
@@ -1474,7 +1624,7 @@ class LegalZaTemplateReconcileIntegrationTest {
   /**
    * A v15 tenant: the statement of account and client trust statement carry their v15 body
    * (pristine, fixtures copied before the v16 edit), every other rewritten row its shipped body;
-   * {@code firmEdits} applied, then (optionally) rewound 16 → 15.
+   * {@code firmEdits} applied, then (optionally) rewound to 15.
    */
   private void simulateV15Tenant(
       Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
@@ -1498,6 +1648,33 @@ class LegalZaTemplateReconcileIntegrationTest {
         });
   }
 
+  /**
+   * A v16 tenant: the statement of account and client trust statement carry their v16 body
+   * (pristine, fixtures copied before the v17 edit), every other rewritten row its shipped body;
+   * {@code firmEdits} applied, then (optionally) rewound to 16.
+   */
+  private void simulateV16Tenant(
+      Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
+    inTenantTx(
+        () -> {
+          var rows = new LinkedHashMap<String, DocumentTemplate>();
+          for (String key : V17_EDITED_KEYS) {
+            rows.put(key, packRowWithPinnedBody(key, v16Body(key)));
+          }
+          for (String key : RECONCILED_KEYS) {
+            rows.computeIfAbsent(key, k -> packRowWithPinnedBody(k, shippedBody(k)));
+          }
+          firmEdits.accept(rows);
+          documentTemplateRepository.saveAll(rows.values());
+          if (rewind) {
+            assertThat(packInstallRepository.compareAndSetVersion(PACK_ID, CURRENT_VERSION, "16"))
+                .as("rewind %s %s -> 16", PACK_ID, CURRENT_VERSION)
+                .isEqualTo(1);
+          }
+          return null;
+        });
+  }
+
   private DocumentTemplate packRowWithPinnedBody(String key, Map<String, Object> body) {
     var row = packRow(key);
     row.updateContent(row.getName(), row.getDescription(), body, null);
@@ -1515,6 +1692,7 @@ class LegalZaTemplateReconcileIntegrationTest {
   }
 
   private void simulateTenant(
+      String version,
       java.util.function.Function<String, Map<String, Object>> bodyFor,
       Consumer<Map<String, DocumentTemplate>> firmEdits,
       boolean rewind) {
@@ -1532,10 +1710,9 @@ class LegalZaTemplateReconcileIntegrationTest {
           documentTemplateRepository.saveAll(rows.values());
 
           if (rewind) {
-            String current = installedVersion();
-            String previous = String.valueOf(Integer.parseInt(current) - 1);
-            assertThat(packInstallRepository.compareAndSetVersion(PACK_ID, current, previous))
-                .as("rewind %s %s -> %s", PACK_ID, current, previous)
+            assertThat(
+                    packInstallRepository.compareAndSetVersion(PACK_ID, CURRENT_VERSION, version))
+                .as("rewind %s %s -> %s", PACK_ID, CURRENT_VERSION, version)
                 .isEqualTo(1);
           }
           return null;
@@ -1600,6 +1777,10 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   private static Map<String, Object> v15Body(String key) {
     return readBody("fixtures/template-packs/legal-za-v15/" + key + ".json");
+  }
+
+  private static Map<String, Object> v16Body(String key) {
+    return readBody("fixtures/template-packs/legal-za-v16/" + key + ".json");
   }
 
   private static Map<String, Object> shippedBody(String key) {

@@ -1,0 +1,8 @@
+before: attrs count, length 78 | 13292
+server action body 2 chars; "$T" markers 0; attrs objects 0; sample []
+server action body 40 chars; "$T" markers 0; attrs objects 0; sample ["ef79dc1d-81db-4680-9f44-170c71473ea7"]
+server action body 8410 chars; "$T" markers 78; attrs objects 0; sample ["e2e-test-org","ef79dc1d-81db-4680-9f44-170c71473ea7",{"name":"Statement of Account (Custom)","description":"Statement of account summarising fees, disbursements, trust activity, and balance for a matter period.","content":{"type":"doc","content":[{"type":"conditionalBlock","attrs":"$T","content":[{"type":"paragraph","content":[{"type":"variable","attrs":"$T"}]}]},{"type":"heading","attrs":"$T","content":[{"type":"v
+after: 0 | 7800
+console ["[Alice (Owner)] warning [tiptap warn]: Duplicate extension names found: ['link', 'underline']. This can lead to issues. @ http://localhost:3001/org/e2e-test-org/settings/documents/templates/ef79dc1d-81db-4680-9f44-170c71473ea7/edit"]
+server action body 2 chars; "$T" markers 0; attrs objects 0; sample []
+server action body 40 chars; "$T" markers 0; attrs objects 0; sample ["ef79dc1d-81db-4680-9f44-170c71473ea7"]

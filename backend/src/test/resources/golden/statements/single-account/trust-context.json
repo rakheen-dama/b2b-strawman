@@ -1,0 +1,142 @@
+{
+  "soa" : {
+    "opening_balance" : 0,
+    "deposits" : [ {
+      "id" : "{id}",
+      "transactionDate" : "2026-02-10",
+      "transactionType" : "DEPOSIT",
+      "transactionTypeLabel" : "Deposit",
+      "amount" : 50000.00,
+      "reference" : "GLD-DEP-1",
+      "description" : "Deposit on instruction"
+    }, {
+      "id" : "{id}",
+      "transactionDate" : "2026-02-20",
+      "transactionType" : "REVERSAL",
+      "transactionTypeLabel" : "Reversal",
+      "amount" : 400.00,
+      "reference" : "REV-GLD-PAY-1",
+      "description" : "Reversal — REV-GLD-PAY-1"
+    } ],
+    "payments" : [ {
+      "id" : "{id}",
+      "transactionDate" : "2026-02-12",
+      "transactionType" : "PAYMENT",
+      "transactionTypeLabel" : "Payment",
+      "amount" : 400.00,
+      "reference" : "GLD-PAY-1",
+      "description" : "Payment to sheriff"
+    }, {
+      "id" : "{id}",
+      "transactionDate" : "2026-03-02",
+      "transactionType" : "PAYMENT",
+      "transactionTypeLabel" : "Payment",
+      "amount" : 1250.50,
+      "reference" : "GLD-PAY-2",
+      "description" : "Counsel's fees"
+    }, {
+      "id" : "{id}",
+      "transactionDate" : "2026-03-05",
+      "transactionType" : "INV_PLACE",
+      "transactionTypeLabel" : "Placed in section 86(4) investment",
+      "amount" : 30000.00,
+      "reference" : "INV-{investment}",
+      "description" : "Placed in section 86(4) investment at Investec (Golden Section 86(4) Investments)"
+    } ],
+    "closing_balance" : 18749.50,
+    "status" : "available",
+    "invested" : {
+      "opening_balance" : 0,
+      "capital_placed" : 30000.00,
+      "interest_gross" : 100.00,
+      "interest_fund_share" : 5.00,
+      "interest_net" : 95.00,
+      "returned_to_trust" : 0,
+      "closing_balance" : 30095.00,
+      "total_held" : 48844.50,
+      "interest_entries" : [ {
+        "entryDate" : "2026-03-10",
+        "grossAmount" : 100.00,
+        "fundShareAmount" : 5.00,
+        "netAmount" : 95.00
+      } ]
+    }
+  },
+  "cts" : {
+    "status" : "available",
+    "account_name" : "Golden Trust Account",
+    "statement_date" : "{date}",
+    "opening_balance" : 0,
+    "closing_balance" : 49034.50,
+    "lines" : [ {
+      "transactionDate" : "2026-02-10",
+      "type" : "Deposit",
+      "transactionType" : "DEPOSIT",
+      "reference" : "GLD-DEP-1",
+      "description" : "Deposit on instruction",
+      "amount" : 50000.00,
+      "runningBalance" : 50000.00
+    }, {
+      "transactionDate" : "2026-02-12",
+      "type" : "Payment",
+      "transactionType" : "PAYMENT",
+      "reference" : "GLD-PAY-1",
+      "description" : "Payment to sheriff",
+      "amount" : 400.00,
+      "runningBalance" : 49600.00
+    }, {
+      "transactionDate" : "2026-02-20",
+      "type" : "Reversal",
+      "transactionType" : "REVERSAL",
+      "reference" : "REV-GLD-PAY-1",
+      "description" : "Reversal — REV-GLD-PAY-1",
+      "amount" : 400.00,
+      "runningBalance" : 50000.00
+    }, {
+      "transactionDate" : "2026-03-02",
+      "type" : "Payment",
+      "transactionType" : "PAYMENT",
+      "reference" : "GLD-PAY-2",
+      "description" : "Counsel's fees",
+      "amount" : 1250.50,
+      "runningBalance" : 48749.50
+    }, {
+      "transactionDate" : "2026-03-05",
+      "type" : "Placed in section 86(4) investment",
+      "transactionType" : "INV_PLACE",
+      "reference" : "INV-{investment}",
+      "description" : "Placed in section 86(4) investment at Investec (Golden Section 86(4) Investments)",
+      "amount" : 30000.00,
+      "runningBalance" : 18749.50
+    }, {
+      "transactionDate" : "2026-04-20",
+      "type" : "Investment returned to trust",
+      "transactionType" : "INV_RETURN",
+      "reference" : "INV-WD-{investment}",
+      "description" : "Investment returned to trust from Investec",
+      "amount" : 30285.00,
+      "runningBalance" : 49034.50
+    } ],
+    "invested" : {
+      "opening_balance" : 0,
+      "capital_placed" : 30000.00,
+      "interest_gross" : 300.00,
+      "interest_fund_share" : 15.00,
+      "interest_net" : 285.00,
+      "returned_to_trust" : 30285.00,
+      "closing_balance" : 0.00,
+      "total_held" : 49034.50,
+      "interest_entries" : [ {
+        "entryDate" : "2026-03-10",
+        "grossAmount" : 100.00,
+        "fundShareAmount" : 5.00,
+        "netAmount" : 95.00
+      }, {
+        "entryDate" : "2026-04-10",
+        "grossAmount" : 200.00,
+        "fundShareAmount" : 10.00,
+        "netAmount" : 190.00
+      } ]
+    }
+  }
+}

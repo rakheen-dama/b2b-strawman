@@ -214,6 +214,104 @@ class TrustReconciliationDiscardDraftIntegrationTest {
         .andExpect(jsonPath("$.status").value("RETIRED"));
   }
 
+  // --- review round 2 red reproductions (H1a, H1b, H2): a recorded line must not be released -----
+
+  /** The refusal while a line of the draft's statement is RECORDED (orchestrator ruling). */
+  private static final String RECORDED_REFUSAL =
+      "A line of this draft's statement was recorded from the statement. Unmatch it first (this"
+          + " reverses its entry), then discard the draft.";
+
+  /**
+   * H1(a): two identical bank charges on one day, no bank reference, both recorded. Had the discard
+   * released them, auto-match could not tell the two kept rows apart (tiers 2/3 ambiguous), the
+   * lines would stay unmatched and Record would post both charges a second time. The discard is
+   * refused while a line is recorded, so the cashbook keeps exactly the two charges.
+   */
+  @Test
+  void twoIdenticalRecordedCharges_areNeverPostedTwice() throws Exception {
+    var account = books.freshAccount(false);
+    var statement =
+        importStatement(
+            account,
+            "fu952-h1a.csv",
+            "05/03/2026,Service fee,-10.00,-10.00,",
+            "05/03/2026,Service fee,-10.00,-20.00,");
+    var draft = createAndCalculate(account, MARCH_END, statement.id());
+    var first = statement.lines().get(0).id();
+    var second = statement.lines().get(1).id();
+    recordHttp(first, BANK_CHARGE).andExpect(status().isCreated());
+    recordHttp(second, BANK_CHARGE).andExpect(status().isCreated());
+
+    var refused = discard(draft.id()).andReturn().getResponse();
+    // What the user does next: auto-match, then record whatever is still unmatched
+    autoMatch(statement.id());
+    recordHttp(first, BANK_CHARGE);
+    recordHttp(second, BANK_CHARGE);
+
+    assertThat(cashbookOf(account)).as("two charges, never four").isEqualByComparingTo("-20.00");
+    assertThat(refused.getStatus()).as("the discard is refused").isEqualTo(400);
+    assertThat(refused.getContentAsString()).contains(RECORDED_REFUSAL);
+  }
+
+  /**
+   * H1(b): a recorded charge with a reference. Had the discard released it, auto-match would link
+   * the kept row back as AUTO_MATCHED (not RECORDED), so Unmatch would only unlink it and Record
+   * would post the charge again. With the discard refused, Unmatch reverses the recorded charge and
+   * a new Record replaces it: still one charge.
+   */
+  @Test
+  void aRecordedCharge_unmatchedAndRecordedAgain_isOneCharge() throws Exception {
+    var account = books.freshAccount(false);
+    var statement =
+        importStatement(account, "fu952-h1b.csv", "06/03/2026,Service fee,-15.00,-15.00,FU952-H1B");
+    var draft = createAndCalculate(account, MARCH_END, statement.id());
+    var line = statement.lines().getFirst().id();
+    recordHttp(line, BANK_CHARGE).andExpect(status().isCreated());
+
+    var refused = discard(draft.id()).andReturn().getResponse();
+    autoMatch(statement.id());
+    mockMvc.perform(post("/api/bank-statement-lines/{id}/unmatch", line).with(owner()));
+    recordHttp(line, BANK_CHARGE);
+
+    assertThat(cashbookOf(account)).as("one charge, never two").isEqualByComparingTo("-15.00");
+    assertThat(refused.getStatus()).as("the discard is refused").isEqualTo(400);
+    assertThat(lineState(line)).isEqualTo("RECORDED/BANK_CHARGE");
+  }
+
+  /**
+   * H2: an unidentified deposit is reversed only by unmatching its RECORDED line (reversal rule
+   * OWNER). Had the discard released the line, the deposit could never be reversed. With the
+   * discard refused, Unmatch reverses the deposit and its item, and the draft then discards.
+   */
+  @Test
+  void aRecordedUnidentifiedDeposit_staysReversible() throws Exception {
+    var account = books.freshAccount(false);
+    var statement =
+        importStatement(account, "fu952-h2.csv", "08/03/2026,Cash deposit,60.00,60.00,FU952-H2");
+    var draft = createAndCalculate(account, MARCH_END, statement.id());
+    var line = statement.lines().getFirst().id();
+    recordHttp(line, "{\"classification\":\"UNIDENTIFIED_DEPOSIT\"}")
+        .andExpect(status().isCreated());
+    var row = linkedRow(line);
+
+    var refused = discard(draft.id()).andReturn().getResponse();
+    var unmatched =
+        mockMvc
+            .perform(post("/api/bank-statement-lines/{id}/unmatch", line).with(owner()))
+            .andReturn()
+            .getResponse();
+
+    assertThat(books.statusOf(row)).as("the deposit can still be reversed").isEqualTo("REVERSED");
+    assertThat(unmatched.getStatus()).isEqualTo(200);
+    assertThat(itemStatusOfLine(line)).isEqualTo("REVERSED");
+    assertThat(refused.getStatus()).as("the discard was refused").isEqualTo(400);
+    assertThat(refused.getContentAsString())
+        .contains("Cannot discard reconciliation")
+        .contains(RECORDED_REFUSAL);
+    discard(draft.id()).andExpect(status().isNoContent());
+    assertThat(cashbookOf(account)).isEqualByComparingTo("0.00");
+  }
+
   // --- after the discard ---------------------------------------------------------------------
 
   /**
@@ -514,6 +612,28 @@ class TrustReconciliationDiscardDraftIntegrationTest {
 
   private org.springframework.test.web.servlet.request.RequestPostProcessor owner() {
     return TestJwtFactory.ownerJwt(ORG_ID, OWNER);
+  }
+
+  /** A non-recoverable bank charge with no VAT (647A record request). */
+  private static final String BANK_CHARGE =
+      "{\"classification\":\"BANK_CHARGE\",\"chargeRecoverable\":false,\"chargeVatAmount\":0}";
+
+  private ResultActions recordHttp(UUID lineId, String body) throws Exception {
+    return mockMvc.perform(
+        post("/api/bank-statement-lines/{id}/record", lineId)
+            .with(owner())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body));
+  }
+
+  /** The account's cashbook: Σ cashbook_effect of its posted rows (read-only evidence). */
+  private BigDecimal cashbookOf(UUID account) {
+    return jdbc.queryForObject(
+        "SELECT coalesce(sum(cashbook_effect), 0) FROM \"%s\".trust_transactions"
+                .formatted(books.schema())
+            + " WHERE trust_account_id = ? AND posted_at IS NOT NULL",
+        BigDecimal.class,
+        account);
   }
 
   private ResultActions discard(UUID reconciliationId) throws Exception {

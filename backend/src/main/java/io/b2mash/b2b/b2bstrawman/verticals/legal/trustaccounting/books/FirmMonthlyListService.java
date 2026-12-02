@@ -7,8 +7,6 @@ import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse.FirmCreditorComparison;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse.FirmCreditorRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse.FirmMonthlyListSummary;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery.AccountPart;
@@ -17,16 +15,12 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,21 +40,31 @@ import org.springframework.transaction.annotation.Transactional;
  *       read by the same {@link #decide} as the hook; nothing extra is persisted.
  * </ul>
  *
- * <p>HB-12 holds by construction, not by catching: Postgres aborts the transaction on any SQL
- * error, and an exception through any {@code @Transactional} proxy marks the completion
- * rollback-only even if caught (no savepoints: the JPA transaction manager does not allow nested
- * transactions). So every predictable failure is made unreachable before the insert — the firm-list
- * advisory lock first, then "a row exists already" (so the UNIQUE backstop is never hit), then
- * "every in-scope account locked" (so the assembly reads locked lists only, never the heavier live
- * list), then the late-entry and difference checks (so the {@code difference = 0} CHECK never
- * fires) — and the insert is flushed inside the handler, so nothing is deferred to the commit. The
- * {@code catch} in {@link #onMonthlyListLocked} is the last line only.
+ * <p>HB-12 holds by ordering, not by catching. The hook runs inside the completing lock's
+ * transaction (ADR-408, §20.3.9.3; D-219, D-223). Postgres aborts the transaction on any SQL error,
+ * and an exception through any Spring proxy ({@code @Transactional} services, Spring Data
+ * repositories) marks the completion rollback-only even if caught (no savepoints: the JPA
+ * transaction manager does not allow nested transactions). So every predictable failure is ordered
+ * out before the insert — the firm-list advisory lock first, then "a row exists already" (so the
+ * UNIQUE constraint is never hit), then "every in-scope account locked" (so the assembly reads
+ * locked lists only, never the heavier live list), then the late-entry and difference checks (so
+ * the {@code difference = 0} CHECK never fires); the UNIQUE constraint and the CHECK are backstops,
+ * and reaching either would fail the completion. The firm row is flushed inside the handler; its
+ * audit row is flushed with the completion's own audit rows (the same exposure as those). An
+ * unpredictable database failure inside the shared transaction (connection loss, an engine error)
+ * fails the completion exactly as it would fail the completion's own writes (D-231). The {@code
+ * catch} in {@link #onMonthlyListLocked} handles only a plain Java exception thrown outside a
+ * Spring proxy (for example in the mapping); anything through a proxy fails the completion.
  *
  * <p>Lock order (HB-7, P-6): the completion holds the reconciliation, the statement and the account
  * row ({@code FOR UPDATE}); the firm-list advisory lock comes after the account row and no row lock
  * is taken after it. No posting takes it. Two completions locking the month's last two accounts at
  * once: the first holds the advisory lock to its commit and sees the other's list uncommitted (not
  * locked yet), so it stores nothing; the second waits, then sees both lists and stores the row.
+ *
+ * <p>Rows, paging, the account order and the comparison come from {@link FirmCreditorRows}, shared
+ * with the live view; this class does not call {@link FirmCreditorListService} (that one reads
+ * {@link #storedSummary} and {@link #notStoredReason}, one direction only).
  *
  * <p>The only {@code report} dependency is the {@link ClientTrustBalancesQuery#assembleFirmWide}
  * surface and its public records and constants (D-211, D-222). Unlike the page's reads, the hook
@@ -152,8 +156,10 @@ public class FirmMonthlyListService {
 
   /**
    * Runs on the completing thread, in the completion transaction, as soon as the account's list is
-   * locked (synchronous; the app has no async event multicaster). Never throws into the completion
-   * (HB-12): see the class comment; the catch only logs, ids only.
+   * locked (synchronous; the app has no async event multicaster). Does not throw into the
+   * completion (HB-12): see the class comment — the catch logs (ids only) a plain Java exception
+   * thrown outside a Spring proxy; a failure through a proxy has already marked the shared
+   * transaction rollback-only and fails the completion (D-231).
    */
   @EventListener
   @Transactional(propagation = Propagation.MANDATORY)
@@ -162,7 +168,8 @@ public class FirmMonthlyListService {
       lockIfComplete(event.periodEnd(), event.lockedBy());
     } catch (RuntimeException e) {
       log.error(
-          "Firm monthly list for {} not stored after list {} locked: unexpected failure",
+          "Firm monthly list for {} not stored after list {} locked: unexpected failure outside a"
+              + " Spring proxy (a failure through a proxy would fail the completion, D-231)",
           event.periodEnd(),
           event.monthlyListId(),
           e);
@@ -261,23 +268,12 @@ public class FirmMonthlyListService {
         repository
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("TrustFirmMonthlyList", id));
-    var page = FirmCreditorListService.pageOf(pageable);
-    var all = stored.getLines();
-    int from = (int) Math.min(page.getOffset(), all.size());
-    int to = (int) Math.min(page.getOffset() + page.getPageSize(), all.size());
-    var rows = new PagedModel<>(new PageImpl<>(all.subList(from, to), page, all.size()));
-    var comparison =
-        new FirmCreditorComparison(
-            stored.getCreditorTotal(),
-            stored.getBankTotal(),
-            stored.getInvestmentAccountTotal(),
-            stored.getDifference(),
-            ClientTrustBalancesQuery.TRUST_CASH_NOTE);
+    var rows = FirmCreditorRows.page(stored.getLines(), FirmCreditorRows.pageOf(pageable));
     return new FirmMonthlyListResponse(
         stored.getId(),
         stored.getPeriodEnd(),
         stored.getAccounts(),
-        comparison,
+        FirmCreditorRows.comparison(stored),
         rows,
         stored.getLockedBy(),
         memberNameResolver.resolveNameOrNull(stored.getLockedBy()),
@@ -311,32 +307,25 @@ public class FirmMonthlyListService {
 
   /** The in-scope accounts as frozen, in the product account order (D-216); last four only. */
   private List<FirmMonthlyListAccount> frozenAccounts(FirmWideList list) {
-    Map<UUID, AccountPart> parts =
-        list.accounts().stream()
-            .collect(Collectors.toMap(AccountPart::trustAccountId, Function.identity()));
-    return trustAccountRepository.findAllOrdered(true).stream()
-        .filter(a -> parts.containsKey(a.getId()))
-        .map(
-            a -> {
-              var part = parts.get(a.getId());
-              return new FirmMonthlyListAccount(
-                  a.getId(),
-                  a.getAccountName(),
-                  TrustAccountLabels.maskedLast4(a.getAccountNumber()),
-                  a.getAccountType(),
-                  a.getInvestmentBasis(),
-                  part.monthlyListId(),
-                  part.lockedOn().toString(),
-                  part.moneySide(),
-                  part.creditorTotal());
-            })
-        .toList();
+    return FirmCreditorRows.inProductOrder(
+        trustAccountRepository,
+        list.accounts(),
+        (a, part) ->
+            new FirmMonthlyListAccount(
+                a.getId(),
+                a.getAccountName(),
+                TrustAccountLabels.maskedLast4(a.getAccountNumber()),
+                a.getAccountType(),
+                a.getInvestmentBasis(),
+                part.monthlyListId(),
+                part.lockedOn().toString(),
+                part.moneySide(),
+                part.creditorTotal()));
   }
 
   /** Every firm-wide row (not a page), typed as the view types them. */
   private static List<FirmCreditorRow> frozenLines(FirmWideList list) {
-    var accountCounts = FirmCreditorListService.accountCounts(list.accounts());
-    return list.rows().stream().map(r -> FirmCreditorListService.row(r, accountCounts)).toList();
+    return list.rows().stream().map(FirmCreditorRows.rowMapper(list.accounts())).toList();
   }
 
   private static List<UUID> idsOf(FirmWideList list) {

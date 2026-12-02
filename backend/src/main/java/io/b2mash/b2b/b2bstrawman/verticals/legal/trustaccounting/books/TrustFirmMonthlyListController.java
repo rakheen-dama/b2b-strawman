@@ -35,7 +35,7 @@ public class TrustFirmMonthlyListController {
   @RequiresCapability("VIEW_TRUST")
   public ResponseEntity<FirmMonthlyListResponse> get(
       @PathVariable UUID id,
-      @PageableDefault(size = FirmCreditorListService.DEFAULT_PAGE_SIZE) Pageable pageable) {
+      @PageableDefault(size = FirmCreditorRows.DEFAULT_PAGE_SIZE) Pageable pageable) {
     return ResponseEntity.ok(firmMonthlyListService.get(id, pageable));
   }
 }

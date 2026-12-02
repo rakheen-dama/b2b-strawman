@@ -1,6 +1,5 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books;
 
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse.FirmCreditorRow;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

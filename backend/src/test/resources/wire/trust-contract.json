@@ -565,7 +565,7 @@
       "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorComparison"
     }, {
       "name" : "rows",
-      "type" : "org.springframework.data.web.PagedModel<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorRow>"
+      "type" : "org.springframework.data.web.PagedModel<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorRow>"
     }, {
       "name" : "afterLock",
       "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorAfterLockEntry>"
@@ -695,7 +695,7 @@
       "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorComparison"
     }, {
       "name" : "rows",
-      "type" : "org.springframework.data.web.PagedModel<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorRow>"
+      "type" : "org.springframework.data.web.PagedModel<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorRow>"
     }, {
       "name" : "lockedBy",
       "type" : "java.util.UUID"

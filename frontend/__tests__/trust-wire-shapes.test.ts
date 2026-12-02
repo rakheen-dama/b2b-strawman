@@ -1126,7 +1126,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
     expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorComparison));
   });
 
-  it("FirmCreditorRow ↔ FirmCreditorListResponse.FirmCreditorRow (683A)", () => {
+  it("FirmCreditorRow ↔ books.FirmCreditorRow (683A; 683B stored lines)", () => {
     const literal: Required<FirmCreditorRow> = {
       kind: "CLIENT",
       name: null,

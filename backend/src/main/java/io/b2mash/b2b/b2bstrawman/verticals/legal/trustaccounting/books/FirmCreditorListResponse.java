@@ -14,9 +14,10 @@ import org.springframework.data.web.PagedModel;
 /**
  * "Trust creditors, all accounts" (Phase 95 683A, §20.3.9.2, §20.4.6, ADR-408): the firm-wide Rule
  * 54.15 list for a month end — each in-scope account's status and money side, the comparison, one
- * page of the creditor rows (the totals cover every row) and the entries made after a lock. Derived
- * on read (the live view). Never a full account number (HB-10). {@code interAccountNote} is set
- * when section 86(3) placements were left out of the rows (they net to nil across the accounts).
+ * page of the creditor rows ({@link FirmCreditorRow}; the totals cover every row) and the entries
+ * made after a lock. Derived on read (the live view). Never a full account number (HB-10). {@code
+ * interAccountNote} is set when section 86(3) placements were left out of the rows (they net to nil
+ * across the accounts).
  *
  * <p>683B (§20.3.9.3, P-1 (a)): {@code storedList} is the month's stored firm-wide list, null when
  * none; {@code notStoredReason} is set only when there is none and every in-scope account is locked
@@ -60,24 +61,6 @@ public record FirmCreditorListResponse(
       BigDecimal investmentAccountTotal,
       BigDecimal difference,
       String trustCashNote) {}
-
-  /**
-   * One creditor: a person (general + invested over every account, {@code accountCount} accounts),
-   * or one account's Fund or unidentified-deposit line. {@code trustAccountId} is the row's
-   * account, null for a person on several accounts.
-   */
-  public record FirmCreditorRow(
-      CreditorLine.Kind kind,
-      String name,
-      UUID clientId,
-      UUID trustAccountId,
-      int accountCount,
-      BigDecimal generalBalance,
-      BigDecimal investedBalance,
-      BigDecimal total,
-      String receivedDate,
-      String bankDescription,
-      String source) {}
 
   /** An entry posted after an account's list was locked and dated on or before its period end. */
   public record FirmCreditorAfterLockEntry(

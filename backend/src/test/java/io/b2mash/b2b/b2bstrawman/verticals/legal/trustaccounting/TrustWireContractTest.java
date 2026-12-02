@@ -8,6 +8,7 @@ import io.b2mash.b2b.b2bstrawman.dashboard.dto.TrustBalanceTrendResponse;
 import io.b2mash.b2b.b2bstrawman.dashboard.dto.TrustPositionResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.CreditorLine;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListAccount;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FlagSubject;
@@ -153,7 +154,7 @@ class TrustWireContractTest {
           FirmCreditorListResponse.class,
           FirmCreditorListResponse.FirmCreditorAccount.class,
           FirmCreditorListResponse.FirmCreditorComparison.class,
-          FirmCreditorListResponse.FirmCreditorRow.class,
+          FirmCreditorRow.class,
           FirmCreditorListResponse.FirmCreditorAfterLockEntry.class,
           // 683B: the stored firm-wide monthly list (P-1 (a)); FirmCreditorListResponse + 2
           FirmMonthlyListResponse.class,

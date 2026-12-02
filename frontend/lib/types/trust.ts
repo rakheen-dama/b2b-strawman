@@ -920,8 +920,9 @@ export interface FirmCreditorComparison {
 }
 
 /**
- * Mirrors `FirmCreditorListResponse.FirmCreditorRow` — a person over every account, or one
- * account's line. `trustAccountId` null: a person on several accounts (`accountCount`).
+ * Mirrors `FirmCreditorRow` (books; also the stored list's jsonb row) — a person over every
+ * account, or one account's line. `trustAccountId` null: a person on several accounts
+ * (`accountCount`).
  */
 export interface FirmCreditorRow {
   kind: CreditorLineKind;

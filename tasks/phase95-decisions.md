@@ -12,6 +12,8 @@ Defaults applied by builders under the standing protocol (no founder stop). The 
 
 **Founder ruling 2026-12-02:** D-231 RULED, keep as is (same-transaction save, ADR-408). Full text: task-file header.
 
+**Founder rulings 2026-12-02, after closure:** D-166 relabel (own PR, RG-2) · G95-1 masked with the XC-2 family (one PR) · D-184, D-187, D-199 ACCEPTED · follow-up order 1–10 in the task-file header.
+
 | # | Slice | Decision | Default applied | Source | Status |
 |---|---|---|---|---|---|
 | D-1 | 678A | `isDefault` on single-account responses (get / create / update / make-primary / close) | true when the id equals `TrustAccountDefaults.defaultBankingAccount()`, read after the write was flushed | B-1 | DEFAULT |

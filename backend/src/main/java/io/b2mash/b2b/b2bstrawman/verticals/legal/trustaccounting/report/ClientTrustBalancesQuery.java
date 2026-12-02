@@ -32,9 +32,15 @@ import org.springframework.stereotype.Component;
  * {@code receivedDate}, {@code bankDescription} and {@code sourceNote}; every v3 key is still on
  * every row (callers and tests read them), and no code ({@code kind}, {@code source}) is a column.
  *
- * <p>Parameters: {@code trust_account_id} (optional — omitted means firm-wide, every trust account
- * of the firm) and {@code asOfDate} (optional, today when absent; a month end to obtain locked
- * lists).
+ * <p>Parameters: {@code trust_account_id} (optional — omitted means firm-wide) and {@code asOfDate}
+ * (optional, today when absent; a month end to obtain locked lists).
+ *
+ * <p>Firm-wide scope (Phase 95 683A, §20.3.9.2, FD-11, AU-2): every trust account of the firm, of
+ * any type, ACTIVE or CLOSED, except one closed before the month of the date began (the close guard
+ * proved it empty) or opened after the date with no posted entry dated on or before it ({@link
+ * TrustAccountRepository#findInScopeForMonth}); accounts by name, then id. With an account the list
+ * is that account's, whatever its dates. {@link #assembleFirmWide} is the firm-wide list for a
+ * service ("Trust creditors, all accounts", 683A; the stored firm list, 683B).
  *
  * <p>Source per account: the locked {@code trust_monthly_lists} row for that account and date where
  * one exists ("Locked {date} by {member}"), otherwise the live list as at the date ("Not locked —
@@ -117,7 +123,49 @@ public class ClientTrustBalancesQuery implements ReportQuery {
     return new ReportResult(assembled.rows(), assembled.summary());
   }
 
-  private record Assembled(List<Map<String, Object>> rows, Map<String, Object> summary) {}
+  /**
+   * One in-scope account's part of the firm-wide list (683A): plain data, no entity, so it can
+   * leave a {@code TrustSnapshotReads} read. {@code creditorTotal} is the sum of the account's own
+   * lines (its section 86(3) line included), i.e. its own list's creditor total.
+   */
+  public record AccountPart(
+      UUID trustAccountId,
+      String source,
+      String sourceNote,
+      UUID monthlyListId,
+      LocalDate lockedOn,
+      BigDecimal moneySide,
+      boolean bankKnown,
+      BigDecimal creditorTotal,
+      List<CreditorLine> lines,
+      List<AdjustmentEntry> afterLock) {}
+
+  /**
+   * The firm-wide Rule 54.15 list as at {@code asOf}: the report's rows and summary (exactly what
+   * {@link #executeAll} returns without an account) and each in-scope account's part.
+   */
+  public record FirmWideList(
+      LocalDate asOf,
+      List<Map<String, Object>> rows,
+      Map<String, Object> summary,
+      List<AccountPart> accounts) {}
+
+  /**
+   * The firm-wide list as at {@code asOf} for a service (683A, §20.3.9.2; 683B's stored firm list
+   * reuses it). Reads in the caller's transaction: run it inside one {@code TrustSnapshotReads}
+   * read so every account's list, the money sides and the rows are one snapshot.
+   */
+  public FirmWideList assembleFirmWide(LocalDate asOf) {
+    var assembled = assemble(null, asOf);
+    return new FirmWideList(
+        asOf,
+        assembled.rows(),
+        assembled.summary(),
+        assembled.lists().stream().map(this::part).toList());
+  }
+
+  private record Assembled(
+      List<Map<String, Object>> rows, Map<String, Object> summary, List<AccountList> lists) {}
 
   /** One account's list: its lines, where they came from, and its money side. */
   private record AccountList(
@@ -155,13 +203,18 @@ public class ClientTrustBalancesQuery implements ReportQuery {
   private Assembled assemble(Map<String, Object> parameters) {
     var accountId = ReportParamUtils.parseUuid(parameters, "trust_account_id");
     var parsedDate = ReportParamUtils.parseDate(parameters, "asOfDate");
-    var asOf = parsedDate != null ? parsedDate : LocalDate.now(clock);
+    return assemble(accountId, parsedDate != null ? parsedDate : LocalDate.now(clock));
+  }
+
+  /** {@code accountId} null: firm-wide, the accounts in scope for {@code asOf} (AU-2). */
+  private Assembled assemble(UUID accountId, LocalDate asOf) {
     boolean firmWide = accountId == null;
 
     List<TrustAccount> accounts;
     if (firmWide) {
+      // the same order as before the scope fix: by name (case-insensitive), then id
       accounts =
-          trustAccountRepository.findAll().stream()
+          trustAccountRepository.findInScopeForMonth(asOf).stream()
               .sorted(
                   Comparator.comparing(TrustAccount::getAccountName, String.CASE_INSENSITIVE_ORDER)
                       .thenComparing(TrustAccount::getId))
@@ -220,7 +273,23 @@ public class ClientTrustBalancesQuery implements ReportQuery {
     others.sort(Comparator.comparing(r -> kindOrder((String) r.get("kind"))));
     rows.addAll(others);
 
-    return new Assembled(List.copyOf(rows), summary(rows, lists, firmWide, interAccountOmitted));
+    return new Assembled(
+        List.copyOf(rows), summary(rows, lists, firmWide, interAccountOmitted), lists);
+  }
+
+  private AccountPart part(AccountList list) {
+    var locked = list.locked();
+    return new AccountPart(
+        list.account().getId(),
+        list.source(),
+        list.sourceNote(),
+        locked != null ? locked.getId() : null,
+        locked != null ? LocalDate.ofInstant(locked.getLockedAt(), clock.getZone()) : null,
+        list.moneySide(),
+        list.bankKnown(),
+        list.lines().stream().map(CreditorLine::balance).reduce(BigDecimal.ZERO, BigDecimal::add),
+        List.copyOf(list.lines()),
+        List.copyOf(list.afterLock()));
   }
 
   private AccountList accountList(TrustAccount account, LocalDate asOf) {

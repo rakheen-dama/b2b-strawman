@@ -1,0 +1,33 @@
+F-681B-19 OBS (fixed) 2026-12-02T14:59:42.276Z schema tenant_7d218705360b
+matter for renders: 899d76b6-abd7-4296-bc4e-33d53085d968 Website Redesign
+signed in as the default mock user (Alice, owner) -> http://localhost:3001/org/e2e-test-org/dashboard
+cloned "Statement of Account" in the UI -> http://localhost:3001/org/e2e-test-org/settings/documents/templates/e1d19a7c-2834-4d2f-9323-55d72bfe0546/edit
+[soa] stored before Save: 98 nodes with attrs {"conditionalBlock":28,"variable":50,"heading":11,"loopTable":9}
+[soa] editor before Save: {"variableChips":196,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":9},"tables":9}
+[soa] Save -> saved
+[soa] save request body 17049 chars; "$T" markers 0; "attrs":{ objects 98 (saved as soa-save-request-body.txt)
+PASS [soa] save request carries no "$T" and one attrs object per node :: {"tMarkers":0,"attrsObjects":98,"nodes":98}
+[soa] stored after Save: 98 nodes with attrs {"conditionalBlock":28,"variable":50,"heading":11,"loopTable":9}
+PASS [soa] edit stored
+PASS [soa] every node attr stored before Save is stored unchanged after Save :: 98 nodes compared
+[soa] editor after reload: {"variableChips":196,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":9},"tables":9}
+PASS [soa] after reload the editor shows the same variable chips, headings and tables :: {"before":{"variableChips":196,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":9},"tables":9},"after":{"variableChips":196,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":9},"tables":9}}
+[soa] API render status platform 201, clone 201
+[soa] render text: platform 874 chars, clone 878 chars; unresolved placeholders in clone []
+PASS [soa] the clone renders the same text as the platform template plus the " OBS" edit :: identical apart from the edit
+cloned "Founding Affidavit" in the UI -> http://localhost:3001/org/e2e-test-org/settings/documents/templates/2f1dc763-9ea9-4111-93f6-5048fd1876f9/edit
+[affidavit] stored before Save: 14 nodes with attrs {"heading":6,"variable":6,"conditionalBlock":2}
+[affidavit] editor before Save: {"variableChips":12,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":4},"tables":0}
+[affidavit] Save -> saved
+[affidavit] save request body 3700 chars; "$T" markers 0; "attrs":{ objects 14 (saved as affidavit-save-request-body.txt)
+PASS [affidavit] save request carries no "$T" and one attrs object per node :: {"tMarkers":0,"attrsObjects":14,"nodes":14}
+[affidavit] stored after Save: 14 nodes with attrs {"heading":6,"variable":6,"conditionalBlock":2}
+PASS [affidavit] edit stored
+PASS [affidavit] every node attr stored before Save is stored unchanged after Save :: 14 nodes compared
+[affidavit] editor after reload: {"variableChips":12,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":4},"tables":0}
+PASS [affidavit] after reload the editor shows the same variable chips, headings and tables :: {"before":{"variableChips":12,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":4},"tables":0},"after":{"variableChips":12,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":4},"tables":0}}
+[affidavit] render text: platform 1111 chars, clone 1115 chars; unresolved placeholders in clone []
+PASS [affidavit] the clone renders the same text as the platform template plus the " OBS" edit :: identical apart from the edit
+PASS [affidavit] Save to Documents stores a generated document from the clone :: {"docsBefore":"0","docsAfter":"1"}
+console ["warning [tiptap warn]: Duplicate extension names found: ['link', 'underline']. This can lead to issues.","warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}."]
+TOTAL 11/11 PASS

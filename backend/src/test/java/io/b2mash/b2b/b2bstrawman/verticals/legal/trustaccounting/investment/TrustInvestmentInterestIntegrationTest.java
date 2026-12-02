@@ -723,6 +723,8 @@ class TrustInvestmentInterestIntegrationTest {
    */
   private void recordFromLine(
       UUID account, Expected expected, UUID lineId, StatementLineClassification classification) {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(
         ownerId,
         () ->

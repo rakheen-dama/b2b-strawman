@@ -54,6 +54,7 @@ class TrustReconciliationServiceMatchingTest {
   @Autowired private OrgSettingsService orgSettingsService;
   @Autowired private TransactionTemplate transactionTemplate;
   @Autowired private TrustReconciliationService reconciliationService;
+  @Autowired private io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture fixture;
   @Autowired private BankStatementRepository bankStatementRepository;
   @Autowired private BankStatementLineRepository bankStatementLineRepository;
   @Autowired private TrustTransactionRepository trustTransactionRepository;
@@ -539,6 +540,7 @@ class TrustReconciliationServiceMatchingTest {
                   return line.getId();
                 });
 
+    fixture.draftOnLine(tenantSchema, lineId); // FU-95-2b: a draft uses the statement
     for (var legId : legIds) {
       assertThatThrownBy(
               () ->
@@ -578,6 +580,7 @@ class TrustReconciliationServiceMatchingTest {
                 });
 
     // Manual match
+    fixture.draftOnLine(tenantSchema, lineId); // FU-95-2b: a draft uses the statement
     ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
         .run(() -> reconciliationService.manualMatch(lineId, UUID.fromString(depositId)));
 
@@ -623,6 +626,7 @@ class TrustReconciliationServiceMatchingTest {
                   return lines.getFirst().getId();
                 });
 
+    fixture.draftOnLine(tenantSchema, lineId); // FU-95-2b: a draft uses the statement
     ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
         .run(() -> reconciliationService.manualMatch(lineId, UUID.fromString(depositId)));
 
@@ -708,6 +712,7 @@ class TrustReconciliationServiceMatchingTest {
                   return lines.getFirst().getId();
                 });
 
+    fixture.draftOnLine(tenantSchema, lineId1); // FU-95-2b: a draft uses the statement
     ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
         .run(() -> reconciliationService.manualMatch(lineId1, UUID.fromString(depositId)));
 
@@ -784,6 +789,7 @@ class TrustReconciliationServiceMatchingTest {
             27/03/2026,Credit interest,246.81,250094.32,INT-MAR-647A
             """);
     UUID lineId = firstLineOf(statementId);
+    fixture.draftOnLine(tenantSchema, lineId); // FU-95-2b: a draft uses the statement
     var recorded =
         mockMvc
             .perform(
@@ -842,6 +848,7 @@ class TrustReconciliationServiceMatchingTest {
             21/03/2026,Deposit,4321.09,254415.41,UNMATCH-647A
             """);
     UUID lineId = firstLineOf(statementId);
+    fixture.draftOnLine(tenantSchema, lineId); // FU-95-2b: a draft uses the statement
     ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
         .run(() -> reconciliationService.manualMatch(lineId, UUID.fromString(depositId)));
 

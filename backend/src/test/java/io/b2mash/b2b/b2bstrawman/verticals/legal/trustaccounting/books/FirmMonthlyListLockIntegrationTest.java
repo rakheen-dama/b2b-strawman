@@ -754,7 +754,7 @@ class FirmMonthlyListLockIntegrationTest {
     var statement = new BankStatementResponse[1];
     tenant.as(owner, () -> statement[0] = reconciliationService.importBankStatement(account, file));
     var lineId = statement[0].lines().getFirst().id();
-    tenant.as(owner, () -> reconciliationService.manualMatch(lineId, deposit));
+    // FU-95-2b: as the wizard does, the draft first, then the match on its statement
     var draft = new TrustReconciliationResponse[1];
     tenant.as(
         owner,
@@ -762,6 +762,7 @@ class FirmMonthlyListLockIntegrationTest {
           var created =
               reconciliationService.createReconciliation(
                   account, MARCH_END_DATE, statement[0].id());
+          reconciliationService.manualMatch(lineId, deposit);
           draft[0] =
               reconciliationService.calculateReconciliation(
                   created.id(), created.bankStatementId());

@@ -287,6 +287,7 @@ class TrustOpeningPostingIntegrationTest {
         books
             .unmatchedLine(takeOn.g(), takeOn.cutover().plusDays(3), "-20000.00", "PAY-778")
             .lineId();
+    books.draftOnLine(debit); // FU-95-2b: matched on a statement a draft uses
     books.as(
         ownerId,
         () ->

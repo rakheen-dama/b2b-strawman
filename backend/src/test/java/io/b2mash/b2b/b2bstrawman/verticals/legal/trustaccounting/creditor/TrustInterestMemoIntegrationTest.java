@@ -744,11 +744,15 @@ class TrustInterestMemoIntegrationTest {
 
   private void match(BankStatementResponse statement, int index, UUID transactionId) {
     var lineId = statement.lines().get(index).id();
+    // FU-95-2b: the wizard matches only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(ownerId, () -> reconciliationService.manualMatch(lineId, transactionId));
   }
 
   private TrustReconciliationResponse reconcile(
       UUID account, LocalDate periodEnd, UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    books.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     books.as(
         ownerId,

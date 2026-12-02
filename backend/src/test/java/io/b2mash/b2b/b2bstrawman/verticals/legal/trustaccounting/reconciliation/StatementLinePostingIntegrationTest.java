@@ -1378,6 +1378,8 @@ class StatementLinePostingIntegrationTest {
   }
 
   private ResultActions record(UUID lineId, String json) throws Exception {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     return mockMvc.perform(
         post("/api/bank-statement-lines/{lineId}/record", lineId)
             .with(TestJwtFactory.ownerJwt(ORG_ID, OWNER))

@@ -51,6 +51,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import org.springframework.context.annotation.Profile;
@@ -86,6 +87,9 @@ public final class TrustBooksFixture {
   public static final String INTEREST_REVERSAL_REASON = "trust books fixture: interest reversed";
 
   private final AtomicInteger sequence = new AtomicInteger();
+
+  /** The drafts {@link #draftOn} inserted (FU-95-2b), so {@link #draftAsAt} re-dates only those. */
+  private final Set<UUID> placeholderDrafts = ConcurrentHashMap.newKeySet();
 
   private final TrustBooksHarness harness;
   private final TransactionTemplate transactionTemplate;
@@ -140,6 +144,125 @@ public final class TrustBooksFixture {
     this.trustAccountRepository = trustAccountRepository;
     this.unidentifiedDepositRepository = unidentifiedDepositRepository;
     this.trustInvestmentRepository = trustInvestmentRepository;
+  }
+
+  /**
+   * FU-95-2b: the wizard records or manually matches a statement line only while a DRAFT
+   * reconciliation uses the line's statement (it creates the draft at "Review Matches", before step
+   * 4 shows Record and Match). A test that records or matches a line without driving the wizard
+   * first puts a draft on the statement with this helper. Idempotent: returns the DRAFT already on
+   * {@code statementId}, else inserts one straight into the table (as the other {@code *Direct}
+   * helpers do: no period rules, nothing calculated) as at the statement's period end, or the first
+   * later day the account has no reconciliation to (one per account and period end). Plain JDBC in
+   * {@code schema}, so a test without a {@link Tenant} can call it. Returns the draft's id.
+   */
+  public UUID draftOn(String schema, UUID statementId) {
+    var existing =
+        jdbc.queryForList(
+            ("SELECT id FROM \"%s\".trust_reconciliations WHERE bank_statement_id = ?"
+                    + " AND status = 'DRAFT' ORDER BY id LIMIT 1")
+                .formatted(schema),
+            UUID.class,
+            statementId);
+    if (!existing.isEmpty()) {
+      return existing.getFirst();
+    }
+    var statement =
+        jdbc.queryForMap(
+            "SELECT trust_account_id, period_end FROM \"%s\".bank_statements WHERE id = ?"
+                .formatted(schema),
+            statementId);
+    var account = (UUID) statement.get("trust_account_id");
+    var periodEnd = ((java.sql.Date) statement.get("period_end")).toLocalDate();
+    while (Boolean.TRUE.equals(
+        jdbc.queryForObject(
+            ("SELECT EXISTS (SELECT 1 FROM \"%s\".trust_reconciliations"
+                    + " WHERE trust_account_id = ? AND period_end = ?)")
+                .formatted(schema),
+            Boolean.class,
+            account,
+            periodEnd))) {
+      periodEnd = periodEnd.plusDays(1);
+    }
+    var id = UUID.randomUUID();
+    jdbc.update(
+        """
+        INSERT INTO "%s".trust_reconciliations (id, trust_account_id, period_end,
+            bank_statement_id, bank_balance, cashbook_balance, client_ledger_total,
+            adjusted_bank_balance, status)
+        VALUES (?, ?, ?, ?, 0, 0, 0, 0, 'DRAFT')
+        """
+            .formatted(schema),
+        id,
+        account,
+        periodEnd,
+        statementId);
+    placeholderDrafts.add(id);
+    return id;
+  }
+
+  /**
+   * FU-95-2b: the test is about to start its reconciliation of the statement as at {@code
+   * periodEnd} ({@code createReconciliation}) after it matched or recorded lines through {@link
+   * #draftOn}. In the wizard there is one draft, made first; so the draft {@link #draftOn} put on
+   * the statement takes {@code periodEnd} here (when the account has no reconciliation to that date
+   * yet), and the create then continues it instead of starting a second draft on the statement. A
+   * draft the test made itself is never touched. No-op when there is no such draft.
+   */
+  public void draftAsAt(String schema, UUID statementId, LocalDate periodEnd) {
+    var drafts =
+        jdbc.queryForList(
+            ("SELECT id FROM \"%s\".trust_reconciliations WHERE bank_statement_id = ?"
+                    + " AND status = 'DRAFT' ORDER BY id")
+                .formatted(schema),
+            UUID.class,
+            statementId);
+    for (var id : drafts) {
+      if (!placeholderDrafts.contains(id)) {
+        continue;
+      }
+      jdbc.update(
+          ("UPDATE \"%s\".trust_reconciliations r SET period_end = ? WHERE r.id = ?"
+                  + " AND NOT EXISTS (SELECT 1 FROM \"%s\".trust_reconciliations o"
+                  + " WHERE o.trust_account_id = r.trust_account_id AND o.period_end = ?)")
+              .formatted(schema, schema),
+          periodEnd,
+          id,
+          periodEnd);
+      return;
+    }
+  }
+
+  /**
+   * FU-95-2b: the {@link #draftOn} draft leaves statement {@code statementId} with its matches
+   * still on the statement's lines — the state a re-point of the draft to another statement leaves
+   * (652C D-5: matches belong to the lines and are not released by a re-point). Written straight to
+   * the table, as the draft was; only a draft {@link #draftOn} made is removed.
+   */
+  public void draftLeaves(String schema, UUID statementId) {
+    var drafts =
+        jdbc.queryForList(
+            ("SELECT id FROM \"%s\".trust_reconciliations WHERE bank_statement_id = ?"
+                    + " AND status = 'DRAFT'")
+                .formatted(schema),
+            UUID.class,
+            statementId);
+    assertThat(drafts).as("only the fixture's own draft uses the statement").hasSize(1);
+    assertThat(placeholderDrafts).as("a draft draftOn made").contains(drafts.getFirst());
+    jdbc.update(
+        "DELETE FROM \"%s\".trust_reconciliations WHERE id = ?".formatted(schema),
+        drafts.getFirst());
+  }
+
+  /** {@link #draftOn(String, UUID)} for the statement of line {@code lineId}. */
+  public UUID draftOnLine(String schema, UUID lineId) {
+    return draftOn(
+        schema,
+        jdbc.queryForObject(
+            "SELECT bank_statement_id FROM \"%s\".bank_statement_lines WHERE id = ?"
+                .formatted(schema),
+            UUID.class,
+            lineId));
   }
 
   /** Enables the {@code trust_accounting} module for the tenant (needed by the services). */
@@ -1288,6 +1411,26 @@ public final class TrustBooksFixture {
           "UPDATE \"%s\".trust_investments SET principal = ? WHERE id = ?".formatted(schema),
           new BigDecimal(principal),
           investmentId);
+    }
+
+    /** {@link TrustBooksFixture#draftOn(String, UUID)} in this tenant (FU-95-2b). */
+    public UUID draftOn(UUID statementId) {
+      return TrustBooksFixture.this.draftOn(schema, statementId);
+    }
+
+    /** {@link TrustBooksFixture#draftAsAt(String, UUID, LocalDate)} in this tenant (FU-95-2b). */
+    public void draftAsAt(UUID statementId, LocalDate periodEnd) {
+      TrustBooksFixture.this.draftAsAt(schema, statementId, periodEnd);
+    }
+
+    /** {@link TrustBooksFixture#draftLeaves(String, UUID)} in this tenant (FU-95-2b). */
+    public void draftLeaves(UUID statementId) {
+      TrustBooksFixture.this.draftLeaves(schema, statementId);
+    }
+
+    /** {@link TrustBooksFixture#draftOnLine(String, UUID)} in this tenant (FU-95-2b). */
+    public UUID draftOnLine(UUID lineId) {
+      return TrustBooksFixture.this.draftOnLine(schema, lineId);
     }
 
     /**

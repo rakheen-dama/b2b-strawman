@@ -393,8 +393,9 @@ class TrustIntegrityServiceIntegrationTest {
     books.as(
         memberId,
         () -> {
-          reconciliationService.manualMatch(statement.lines().getFirst().id(), depositId);
+          // FU-95-2b: as the wizard does, the draft first, then the match on its statement
           reconciliationService.createReconciliation(account, MARCH_END, statement.id());
+          reconciliationService.manualMatch(statement.lines().getFirst().id(), depositId);
         });
 
     var report = check(books, memberId, account, MARCH_END, null);
@@ -791,8 +792,9 @@ class TrustIntegrityServiceIntegrationTest {
     books.as(
         memberId,
         () -> {
-          reconciliationService.manualMatch(march.lines().getFirst().id(), depositId);
+          // FU-95-2b: as the wizard does, the draft first, then the match on its statement
           var created = reconciliationService.createReconciliation(account, MARCH_END, march.id());
+          reconciliationService.manualMatch(march.lines().getFirst().id(), depositId);
           reconciliationService.calculateReconciliation(created.id(), created.bankStatementId());
           listId[0] =
               reconciliationService
@@ -907,6 +909,8 @@ class TrustIntegrityServiceIntegrationTest {
   }
 
   private void recordCharge(UUID lineId, boolean recoverable) {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(
         memberId,
         () ->

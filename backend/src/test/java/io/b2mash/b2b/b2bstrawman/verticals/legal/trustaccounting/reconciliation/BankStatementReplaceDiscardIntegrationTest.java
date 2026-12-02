@@ -372,6 +372,7 @@ class BankStatementReplaceDiscardIntegrationTest {
     var a =
         importStatement(account, "fu6b-rec.csv", "05/03/2026,Interest earned,5.00,5.00,FU6B-INT");
     var lineId = a.lines().getFirst().id();
+    books.draftOnLine(lineId); // FU-95-2b: the wizard records under a draft
     books.as(
         memberId,
         () ->
@@ -404,6 +405,8 @@ class BankStatementReplaceDiscardIntegrationTest {
                                 + " trust entries. Unmatch it first, which reverses those"
                                 + " entries.");
                   });
+          // FU-95-2b: a line is recorded only under a draft, and that draft refuses the discard
+          // first (prepareRetirement checks the reconciliations before the lines)
           assertThatThrownBy(() -> reconciliationService.discardBankStatement(a.id(), "wrong"))
               .satisfies(
                   e ->
@@ -411,9 +414,9 @@ class BankStatementReplaceDiscardIntegrationTest {
                           e,
                           400,
                           "Cannot discard statement",
-                          "1 line of this statement was recorded from the statement and created"
-                              + " trust entries. Unmatch it first, which reverses those"
-                              + " entries."));
+                          "The draft reconciliation to 5 March 2026 uses this statement. Continue"
+                              + " that reconciliation with another statement, or import the"
+                              + " corrected statement as its replacement."));
         });
     assertThat(statementCount(account)).isEqualTo(1L);
     assertThat(matchStatus(lineId)).as("the recorded line is untouched").isEqualTo("RECORDED");
@@ -867,6 +870,9 @@ class BankStatementReplaceDiscardIntegrationTest {
         importStatement(
             account, "fu6b-rev-race.csv", "01/03/2026,Payment,-3000.00,-3000.00,FU6B-RV");
     match(s, 0, paymentId);
+    // FU-95-2b: matched under a draft that then moved to another statement, so no reconciliation
+    // uses this one and its discard releases the match (a draft on it would refuse the discard)
+    books.draftLeaves(s.id());
 
     var holder =
         holdInTransaction(
@@ -1054,6 +1060,9 @@ class BankStatementReplaceDiscardIntegrationTest {
             "02/03/2026,Deposit lo," + loAmount + ",0.00,FU6B-OL");
     match(s, 0, hi);
     match(s, 1, lo);
+    // FU-95-2b: matched under a draft that then moved to another statement, so no reconciliation
+    // uses this one and its discard releases the matches (a draft on it would refuse the discard)
+    books.draftLeaves(s.id());
 
     var pool = dataSource.unwrap(HikariDataSource.class);
     Throwable gateError = null;
@@ -1223,6 +1232,8 @@ class BankStatementReplaceDiscardIntegrationTest {
 
   private TrustReconciliationResponse createAndCalculate(
       UUID account, LocalDate periodEnd, UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    books.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     books.as(
         memberId,
@@ -1237,6 +1248,8 @@ class BankStatementReplaceDiscardIntegrationTest {
 
   private void match(BankStatementResponse statement, int index, UUID transactionId) {
     var lineId = statement.lines().get(index).id();
+    // FU-95-2b: the wizard matches only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(memberId, () -> reconciliationService.manualMatch(lineId, transactionId));
   }
 

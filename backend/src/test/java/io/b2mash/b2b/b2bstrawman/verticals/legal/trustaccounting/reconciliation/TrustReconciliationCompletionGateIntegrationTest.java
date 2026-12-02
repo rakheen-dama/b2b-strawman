@@ -937,6 +937,8 @@ class TrustReconciliationCompletionGateIntegrationTest {
   }
 
   private void recordLine(UUID lineId, RecordFromLineRequest request) {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(memberId, () -> statementLinePostingService.recordFromLine(lineId, request));
   }
 
@@ -1032,6 +1034,8 @@ class TrustReconciliationCompletionGateIntegrationTest {
       int index,
       UUID transactionId) {
     var lineId = statement.lines().get(index).id();
+    // FU-95-2b: the wizard matches only on a statement a draft reconciliation uses
+    tenant.draftOnLine(lineId);
     tenant.as(member, () -> reconciliationService.manualMatch(lineId, transactionId));
   }
 
@@ -1047,6 +1051,8 @@ class TrustReconciliationCompletionGateIntegrationTest {
       UUID account,
       LocalDate periodEnd,
       UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    tenant.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     tenant.as(
         member,

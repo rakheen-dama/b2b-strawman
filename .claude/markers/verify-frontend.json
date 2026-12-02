@@ -1,7 +1,7 @@
 {
-  "commit": "cb3b9e5005d475387a3244c7c9acaea5d493ca8f",
-  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, NODE_OPTIONS exported, branch fix/template-editor-attrs-lost)",
+  "commit": "afb3ec166701df3a5fa15766b7f5429d021edbb3",
+  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/trust-recon-draft-resume-discard, review round 4)",
   "exit": 0,
-  "ts": "2026-12-02T15:12:40Z",
-  "summary": "F-681B-19: lint 0 errors (74 warnings, same as main baseline, none in changed files), typecheck/format/build exit 0, vitest 592 files / 6413 passed + 2 skipped. e2e on fresh stacks: legal-lifecycle 105 passed; legal-depth-ii 40 passed + 4 skipped. OBS fixed 11/11 PASS."
+  "ts": "2026-12-02T18:42:43Z",
+  "summary": "FU-95-2 round 4 (a draft whose statement cannot be read: error + Retry, no Continue into an upload): lint 0 errors (74 warnings, main baseline, none in changed files), typecheck/format/build exit 0, vitest 592 files / 6430 passed + 2 skipped. e2e on fresh stacks from afb3ec166: legal-lifecycle 105 passed; two-accounts 13 passed (round 1 at 50e15dbc1 also: legal-depth-ii 40 + 4 skipped, exit-month 16 with the portal). Backend unchanged since 51467a563 (its marker)."
 }

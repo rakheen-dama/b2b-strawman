@@ -1,0 +1,14 @@
+== legal-lifecycle stack down/up 2026-12-02T16:10:46Z
+   stack up exit=0 2026-12-02T16:11:25Z
+   legal-lifecycle exit=0 2026-12-02T16:14:21Z ::  105 passed (2.9m);
+== legal-depth-ii stack down/up 2026-12-02T16:14:21Z
+   stack up exit=0 2026-12-02T16:15:01Z
+   legal-depth-ii exit=0 2026-12-02T16:16:55Z ::  4 skipped; 40 passed (1.9m);
+== exit-month stack down/up 2026-12-02T16:16:55Z
+   stack up exit=0 2026-12-02T16:17:34Z
+   exit-month exit=1 2026-12-02T16:18:48Z ::  1 failed; 2 did not run; 13 passed (1.2m);
+== two-accounts stack down/up 2026-12-02T16:18:48Z
+   stack up exit=0 2026-12-02T16:19:27Z
+   two-accounts exit=0 2026-12-02T16:20:20Z ::  13 passed (52.1s);
+DONE 2026-12-02T16:20:20Z
+== exit-month re-run on a fresh stack with the portal on :3002 (PORTAL_BASE_URL, per qa_cycle/evidence/phase92-exit/README.md) 2026-12-02T16:22:38Z :: 16 passed — log e2e-exit-month-r2.log

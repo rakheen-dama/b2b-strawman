@@ -75,4 +75,14 @@ public interface TrustReconciliationRepository extends JpaRepository<TrustReconc
       "SELECT r.id FROM TrustReconciliation r WHERE r.bankStatementId = :bankStatementId"
           + " ORDER BY r.id")
   List<UUID> findIdsByBankStatementId(@Param("bankStatementId") UUID bankStatementId);
+
+  /**
+   * Reconciliation {@code id} and every other reconciliation on its statement, in id order (the
+   * discard of a draft, FU-95-1). Ids only, so the caller locks each with {@link
+   * #findByIdForUpdate} as its first read; empty when {@code id} does not exist.
+   */
+  @Query(
+      "SELECT r2.id FROM TrustReconciliation r1, TrustReconciliation r2 WHERE r1.id = :id"
+          + " AND (r2.id = r1.id OR r2.bankStatementId = r1.bankStatementId) ORDER BY r2.id")
+  List<UUID> findIdsSharingStatementWith(@Param("id") UUID id);
 }

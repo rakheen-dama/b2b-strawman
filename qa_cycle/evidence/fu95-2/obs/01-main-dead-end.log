@@ -1,0 +1,22 @@
+  api alice POST /api/trust-accounts -> 201 {"id":"1f4d726d-5394-4e8c-a95b-1a5e9c1f27d9","accountName":"Obs Resume Trust","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660001111","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-02T15:52:18.314759004Z","updatedAt":"2026-12-02T15:52:18.314759004Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"1111","isDefault":false}
+  api alice POST /api/trust-accounts -> 201 {"id":"b88a5828-a4a6-4b0b-952e-58317b5117cf","accountName":"Obs Discard Trust","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660002222","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-02T15:52:18.343818338Z","updatedAt":"2026-12-02T15:52:18.343818338Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"2222","isDefault":false}
+  api alice POST /api/trust-accounts -> 201 {"id":"616484ff-00ad-45d6-8bf3-99ee1055248f","accountName":"Obs Close Trust","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660003333","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-02T15:52:18.366331296Z","updatedAt":"2026-12-02T15:52:18.366331296Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"3333","isDefault":false}
+accounts {"R":"1f4d726d-5394-4e8c-a95b-1a5e9c1f27d9","D":"b88a5828-a4a6-4b0b-952e-58317b5117cf","K":"616484ff-00ad-45d6-8bf3-99ee1055248f"}
+== R: record from a statement line, then leave
+  psql> select match_status, classification from tenant_7d218705360b.bank_statement_lines where id='41e4dce4-0784-49d4-ad9d-842d63690ae2'
+    RECORDED | FUND_INTEREST
+  psql> select period_end, status from tenant_7d218705360b.trust_reconciliations where trust_account_id='1f4d726d-5394-4e8c-a95b-1a5e9c1f27d9'
+    2026-11-30 | DRAFT
+== come back: the wizard starts at step 1, nothing offers the draft
+PASS [M1] step 1 shown, no draft offered
+== same period, same statement: duplicate -> Replace -> refused
+PASS [M2] the same statement is a duplicate: Replace offered
+PASS [M3] Replace refused: unmatch first :: 1 line of this statement was recorded from the statement and created trust entries. Unmatch it first, which reverses those entries.
+== Reconciliation page: Discard of the statement is refused (the draft uses it)
+PASS [M4] statement discard refused while the draft uses it :: The draft reconciliation to 30 November 2026 uses this statement. Continue that reconciliation with another statement, or import the corrected statement as its replacement.
+== no endpoint discards a draft (FU-95-1)
+  api alice POST /api/trust-reconciliations/ba9caa8c-5ae5-488b-8a55-8513e4d4bd7f/discard -> 404 {"detail":"No static resource api/trust-reconciliations/ba9caa8c-5ae5-488b-8a55-8513e4d4bd7f/discard.","instance":"/api/trust-reconciliations/ba9caa8c-5ae5-488b-8a55-8513e4d4bd7f/discard","status":404,"title":"Not Found"}
+PASS [M5] POST /api/trust-reconciliations/{id}/discard on main :: 404
+PASS [M6] the draft and the recorded line stay :: DRAFT/RECORDED
+console / http >= 400 during the run:
+TOTAL 6/6 PASS

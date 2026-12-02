@@ -1,0 +1,32 @@
+== R: the draft recorded on main is offered
+PASS [R1] resume card, not step 1 :: [1,0]
+PASS [R2] period end, statement and lines :: ["30 Nov 2026","r-nov.csv (10 Nov 2026 – 10 Nov 2026)","0 matched · 1 recorded from the statement · 0 excluded · 0 unmatched"]
+PASS [R3] continued at the matching step with the recorded line
+PASS [R4] no second draft :: 2026-11-30 DRAFT
+== R: unmatch the recorded line (reverses its entry), record it again, complete
+PASS [R5] line unmatched; its entry reversed :: ["UNMATCHED","FUND_INTEREST:REVERSED,REVERSAL:RECORDED"]
+PASS [R6] completed; list locked :: ["2026-11-30 COMPLETED",1]
+== D: record a line, leave, come back, discard
+PASS [D1] come back: the draft is offered :: 0 matched · 1 recorded from the statement · 0 excluded · 0 unmatched
+PASS [D2] the question :: The draft to 30 Nov 2026 is deleted and its matches are released, so the statement lines are unmatched again. Nothing is reversed: entries already recorded from the statement stay in the books.
+PASS [D3] back to an empty step 1 :: ["",0]
+PASS [D4] draft gone :: 
+PASS [D5] entry still posted, unlinked; line unmatched; statement matched 0 :: ["FUND_INTEREST:RECORDED:7.00:null","UNMATCHED/null","IMPORTED/0"]
+PASS [D6] cashbook keeps the entry :: 7.00
+  psql> select event_type, details from tenant_7d218705360b.audit_events where event_type='trust_reconciliation.discarded' order by occurred_at desc limit 1
+    trust_reconciliation.discarded | {"actor_name": "Alice Owner", "period_end": "2026-11-30", "trust_account_id": "b88a5828-a4a6-4b0b-952e-58317b5117cf", "bank_statement_id": "9ceafcd8-e795-4353-8fe7-09ae0a6dd35c", "released_line_count": 1, "kept_transaction_ids": ["6ce3de21-6a0f-4845-8f5b-15eb677c4206"]}
+== D: the entry is in the ledger (Transactions) and the cashbook (Fund ledger)
+PASS [D7] Transactions lists the 7.00 interest entry
+== D: the statement is free — Discard (existing rule) now goes through
+PASS [D8] statement retired :: RETIRED
+== K: a draft with no money blocks the close
+PASS [K1] draft exists :: 2026-11-30 DRAFT
+PASS [K2] close blocker text :: A reconciliation for 30 November 2026 is in progress. Complete or discard it first.
+== K: Carol (member) sees the draft, with no Continue and no Discard
+PASS [K3] Carol: card, no buttons, note :: [1,0,0,"Only a member who manages trust accounts can continue or discard it."]
+== K: Alice discards, then closes the account
+PASS [K4] draft gone :: 
+PASS [K5] no blocker left :: 0
+PASS [K6] account closed :: CLOSED
+console / http >= 400 during the run:
+TOTAL 20/20 PASS

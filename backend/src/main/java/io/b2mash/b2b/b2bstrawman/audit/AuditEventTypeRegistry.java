@@ -292,6 +292,14 @@ public class AuditEventTypeRegistry {
                 "Firm-wide monthly trust creditor list locked",
                 AuditSeverity.INFO,
                 AuditEventGroup.FINANCIAL),
+            // FINANCIAL — a draft reconciliation discarded: the draft deleted, its statement's
+            // matches released, no money moved (Phase 95 FU-95-1 / D-97). Additive key (pin 104 →
+            // 105).
+            new AuditEventTypeMetadata(
+                "trust_reconciliation.discarded",
+                "Draft reconciliation discarded",
+                AuditSeverity.INFO,
+                AuditEventGroup.FINANCIAL),
             // FINANCIAL — a Rule 54.28 memo of interest and charges that never reached the trust
             // account, saved or corrected (Phase 92 650B, ADR-384). Additive key (pin 82 → 83).
             new AuditEventTypeMetadata(

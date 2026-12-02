@@ -1,0 +1,17 @@
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 13.71 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationDiscardDr
+expected: -15.00
+ but was: -30.00
+expected: -20.00
+ but was: -40.00
+expected: "REVERSED"
+ but was: "RECORDED"
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aRecordedCharge_unmatchedAndRecordedAgain_isOneCharge:276 [one charge, never two] 
+expected: -15.00
+ but was: -30.00
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aRecordedUnidentifiedDeposit_staysReversible:304 [the deposit can still be reversed] 
+expected: "REVERSED"
+ but was: "RECORDED"
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.twoIdenticalRecordedCharges_areNeverPostedTwice:251 [two charges, never four] 
+expected: -20.00
+ but was: -40.00
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0

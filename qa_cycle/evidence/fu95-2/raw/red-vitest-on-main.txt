@@ -1,0 +1,22 @@
+     × opens on the draft: its period end, statement and what was matched so far; no step 1 13ms
+     × Continue takes it up at the matching step — no new draft, no upload — with Unmatch on the recorded line 11ms
+     × a continued draft keeps its period end: step 1 is read-only and says how to change it 8ms
+     × Discard asks first, discards the draft, and starts again from an empty step 1 9ms
+     × a refused discard keeps the draft and shows the reason in the dialog 10ms
+     × without MANAGE_TRUST the draft is shown, with no Continue and no Discard 8ms
+     × a draft whose statement cannot be read continues at the upload, its period end kept 8ms
+     × the reconciliations cannot be read: an error card, never a fresh wizard over a draft 11ms
+     × an expired session while reading the draft goes to the re-login flow 14ms
+     × hands the wizard the draft as plain data 9ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > opens on the draft: its period end, statement and what was matched so far; no step 1
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > Continue takes it up at the matching step — no new draft, no upload — with Unmatch on the recorded line
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > a continued draft keeps its period end: step 1 is read-only and says how to change it
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > Discard asks first, discards the draft, and starts again from an empty step 1
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > a refused discard keeps the draft and shows the reason in the dialog
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > without MANAGE_TRUST the draft is shown, with no Continue and no Discard
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > a draft whose statement cannot be read continues at the upload, its period end kept
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > the reconciliations cannot be read: an error card, never a fresh wizard over a draft
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > an expired session while reading the draft goes to the re-login flow
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — a draft to continue or discard (D-97, FU-95-1) > hands the wizard the draft as plain data
+      Tests  10 failed | 41 passed (51)

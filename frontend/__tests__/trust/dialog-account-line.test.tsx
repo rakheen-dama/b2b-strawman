@@ -291,6 +291,8 @@ const EXEMPT: Record<string, string> = {
     "replaces an imported statement of the reconciliation's account; posts nothing",
   "components/trust/CloseTrustAccountDialog.tsx": "settings: names the account it closes",
   "components/trust/CreateTrustAccountDialog.tsx": "settings: opens an account, posts nothing",
+  "components/trust/DiscardDraftReconciliationDialog.tsx":
+    "discards a draft reconciliation of the wizard's account (named by its chip); posts nothing",
   "components/trust/DiscardStatementDialog.tsx":
     "discards an imported statement, whose row names the account; posts nothing",
   "components/trust/EditTrustAccountDialog.tsx": "settings: the account it edits",

@@ -1,7 +1,7 @@
 {
-  "commit": "79ec8cb8b",
-  "command": "cd backend && ./mvnw clean -q && bash scripts/verify.sh -q (worktree-epic-684A at main 79ec8cb8b — 684A exit regression; PR #1924 touches no backend file)",
+  "commit": "5edd2e540615bca4f88b0a961606f587b45a6ed9",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-recon-draft-resume-discard, review round 5 + security fix, worktree agent-ab5970ad152b1ddf6, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-02T10:25:19Z",
-  "summary": "Phase 95 exit regression on main: 990 reports, 8720 testcases / 0 failures / 0 errors / 55 skipped — exit 0"
+  "ts": "2026-12-02T19:29:59Z",
+  "summary": "FU-95-2 round 5 (no re-point away from a statement with a recorded line; exemption only for a COMPLETED reconciliation): 991 reports, 8738 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8720/0/55; TrustReconciliationDiscardDraftIntegrationTest 17, +1 AuditEventTypeRegistryTest) — BUILD SUCCESS in 31:18"
 }

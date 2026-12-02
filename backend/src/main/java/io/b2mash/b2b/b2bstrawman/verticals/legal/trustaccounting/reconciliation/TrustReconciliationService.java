@@ -49,6 +49,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -525,11 +526,11 @@ public class TrustReconciliationService {
     var lockedIds = trustReconciliationRepository.findIdsByBankStatementId(statementId);
     var drafts = new ArrayList<TrustReconciliation>();
     for (UUID reconciliationId : lockedIds) {
-      var reconciliation =
-          trustReconciliationRepository
-              .findByIdForUpdate(reconciliationId)
-              .orElseThrow(
-                  () -> new ResourceNotFoundException("TrustReconciliation", reconciliationId));
+      var found = trustReconciliationRepository.findByIdForUpdate(reconciliationId);
+      if (found.isEmpty()) {
+        continue; // a draft discarded while we waited for its lock (FU-95-1)
+      }
+      var reconciliation = found.get();
       if (!statementId.equals(reconciliation.getBankStatementId())) {
         continue; // re-pointed elsewhere while we waited for its lock
       }
@@ -1223,6 +1224,12 @@ public class TrustReconciliationService {
     if (existing.isPresent() && existing.get().getStatus() != ReconciliationStatus.DRAFT) {
       throw alreadyReconciled(periodEnd);
     }
+    // FU-95-2 round 5 (rule 3, no silent takeover): a continuation must not leave a recorded line
+    // behind on the statement the draft moves away from (reconciliation → lines, before any
+    // statement lock)
+    if (existing.isPresent()) {
+      requireNoRecordedLineLeftBehind(existing.get(), bankStatementId);
+    }
 
     // Share-locked after the reconciliation row (reconciliation → statement, D-13), as its first
     // read: a replace or discard of this statement (FU-6b) locks it FOR UPDATE, so a create either
@@ -1303,6 +1310,205 @@ public class TrustReconciliationService {
               .build());
     }
     return toReconciliationResponse(draft, null);
+  }
+
+  // --- Discard a draft (Phase 95 FU-95-1 / F-678A-1, D-97 / F-679B-13) ---
+
+  /**
+   * Discards a DRAFT reconciliation: the row is deleted and the matches on its statement are
+   * released (every AUTO_ / MANUALLY_MATCHED line goes back to {@code UNMATCHED}, its row unlinked
+   * by {@code linkBankLine}; no money moves). EXCLUDED lines keep their exclusion. The statement is
+   * then no longer in use, so its own discard and replace rules apply. Refused (400): a COMPLETED
+   * reconciliation (a record); and — as a statement's replace — a draft whose release would free a
+   * RECORDED line: its entry is real money that only an unmatch of that line reverses (an
+   * unidentified deposit or section 86(4) interest has no other way back), and a released line
+   * would be matched back as an ordinary match or recorded a second time (review round 2, H1/H2).
+   * The user unmatches it first (which reverses its entry), then discards. A statement another
+   * reconciliation also uses keeps every line as it is — matches and recorded lines are that
+   * reconciliation's work too — so such a draft is simply deleted, never refused (review round 3:
+   * beside a COMPLETED reconciliation the statement is RECONCILED and could not be unmatched).
+   *
+   * <p>Lock order as a statement's retirement ({@link #prepareRetirement}): every reconciliation on
+   * the draft's statement, the draft included, each row locked (its first read) in id order, so two
+   * discards on one statement, or a discard and a replace, queue instead of deadlocking and each
+   * sees what the other did; every line of the statement ({@link
+   * BankStatementLineRepository#findByStatementIdForUpdate}); the released rows one at a time in
+   * trust transaction id order (each re-read under its lock and unlinked only while it is still
+   * linked to a released line), then the statement, whose {@code matched_count} falls by the lines
+   * released. A reconciliation that a concurrent create pointed at the statement meanwhile refuses
+   * the discard (409), rolling the release back. Audited as {@code trust_reconciliation.discarded}.
+   */
+  @Transactional
+  public void discardReconciliation(UUID reconciliationId) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    // 1. The reconciliations on the draft's statement (the draft included), locked in id order
+    var lockedIds = trustReconciliationRepository.findIdsSharingStatementWith(reconciliationId);
+    TrustReconciliation draft = null;
+    for (UUID id : lockedIds) {
+      var locked = trustReconciliationRepository.findByIdForUpdate(id);
+      if (locked.isPresent() && id.equals(reconciliationId)) {
+        draft = locked.get();
+      }
+    }
+    if (draft == null) {
+      throw new ResourceNotFoundException("TrustReconciliation", reconciliationId);
+    }
+    if (draft.getStatus() != ReconciliationStatus.DRAFT) {
+      throw new InvalidStateException(
+          "Cannot discard reconciliation",
+          "The reconciliation to "
+              + draft.getPeriodEnd().format(PERIOD_END_FORMAT)
+              + " is complete. A completed reconciliation is kept as a record and cannot be"
+              + " discarded.");
+    }
+    UUID statementId = draft.getBankStatementId();
+    var onStatement =
+        statementId == null
+            ? List.<UUID>of()
+            : trustReconciliationRepository.findIdsByBankStatementId(statementId);
+    if (!lockedIds.containsAll(onStatement)) {
+      // Re-pointed, or another reconciliation started on the statement, while we waited
+      throw new ResourceConflictException(
+          "Reconciliation changed at the same time",
+          "This reconciliation or its statement changed while it was being discarded. Reload and"
+              + " try again.");
+    }
+
+    // Released in line order (the order the lines were locked in); audited by id
+    var releasedLineIds = new LinkedHashSet<UUID>();
+    if (statementId != null && onStatement.stream().allMatch(reconciliationId::equals)) {
+      // 2. No reconciliation uses the statement any more, so its lines would be released: every
+      // line locked; a RECORDED line refuses (unmatch it first). A shared statement releases
+      // nothing, so it never refuses (review round 3: a draft beside a completed reconciliation).
+      var lines = bankStatementLineRepository.findByStatementIdForUpdate(statementId);
+      if (lines.stream().anyMatch(l -> "RECORDED".equals(l.getMatchStatus()))) {
+        throw new InvalidStateException(
+            "Cannot discard reconciliation",
+            "A line of this draft's statement was recorded from the statement. Unmatch it first"
+                + " (this reverses its entry), then discard the draft.");
+      }
+      // Matched lines are released
+      for (var line : lines) {
+        var matchStatus = line.getMatchStatus();
+        if (!"AUTO_MATCHED".equals(matchStatus) && !"MANUALLY_MATCHED".equals(matchStatus)) {
+          continue;
+        }
+        line.setMatchStatus("UNMATCHED");
+        line.setTrustTransactionId(null);
+        line.setMatchConfidence(null);
+        bankStatementLineRepository.save(line);
+        releasedLineIds.add(line.getId());
+      }
+
+      // 3. Their rows, in id order (auto-match's row order), each re-read under its lock
+      if (!releasedLineIds.isEmpty()) {
+        var rows =
+            trustTransactionRepository.findByBankStatementLineIdIn(releasedLineIds).stream()
+                .sorted(Comparator.comparing(TrustTransaction::getId))
+                .toList();
+        for (var row : rows) {
+          entityManager.refresh(row, LockModeType.PESSIMISTIC_WRITE);
+          var lineId = row.getBankStatementLineId();
+          if (lineId == null || !releasedLineIds.contains(lineId)) {
+            continue; // unlinked meanwhile
+          }
+          postingService.linkBankLine(row, null);
+        }
+      }
+
+      // 4. The statement last, locked (its first read); then the reconciliations on it again
+      var statement =
+          bankStatementRepository
+              .findByIdForUpdate(statementId)
+              .orElseThrow(() -> new ResourceNotFoundException("BankStatement", statementId));
+      if (!trustReconciliationRepository.findIdsByBankStatementId(statementId).stream()
+          .allMatch(reconciliationId::equals)) {
+        throw new ResourceConflictException(
+            "Reconciliation started at the same time",
+            "Another member started a reconciliation with this statement at the same time. Reload"
+                + " and try again.");
+      }
+      for (int i = 0; i < releasedLineIds.size(); i++) {
+        statement.decrementMatched();
+      }
+      bankStatementRepository.save(statement);
+    }
+
+    trustReconciliationRepository.delete(draft);
+
+    var details = new LinkedHashMap<String, Object>();
+    details.put("trust_account_id", draft.getTrustAccountId().toString());
+    details.put("period_end", draft.getPeriodEnd().toString());
+    if (statementId != null) {
+      details.put("bank_statement_id", statementId.toString());
+    }
+    details.put("released_line_count", releasedLineIds.size());
+    details.put("released_line_ids", releasedLineIds.stream().map(UUID::toString).toList());
+    auditService.log(
+        AuditEventBuilder.builder()
+            .eventType("trust_reconciliation.discarded")
+            .entityType("trust_reconciliation")
+            .entityId(reconciliationId)
+            .details(details)
+            .build());
+  }
+
+  /**
+   * FU-95-2 round 5 (brief rule 3, no silent takeover): refuses (400, as a statement Replace)
+   * re-pointing {@code draft} from its statement to {@code newStatementId} when the statement it
+   * would leave behind has a RECORDED line and no COMPLETED reconciliation keeps it. That line's
+   * entry is real money only an unmatch of the line reverses, and no screen reaches a statement no
+   * draft uses — the same bank line could then be recorded again on the new statement. Matched
+   * lines move with the statement as before (652C D-5), so those re-points are unchanged.
+   *
+   * <p>The exemption is a COMPLETED reconciliation only (security review of round 5): it is
+   * terminal — never discarded, re-pointed or reopened — so a plain read of it cannot be undone by
+   * a concurrent writer, and no lock is needed to rely on it. Another DRAFT on the statement is not
+   * an exemption: it could be discarded or re-pointed between the read and this re-point (TOCTOU,
+   * failing open), and locking it here would take a second reconciliation row after the draft's
+   * own, against the id order every multi-row writer uses (a deadlock with a concurrent discard).
+   * So beside drafts only this fails closed — unmatch first, which such a statement (not
+   * RECONCILED) allows. The old statement's lines are locked after the reconciliation row and
+   * before any statement (prepareRetirement's order).
+   */
+  private void requireNoRecordedLineLeftBehind(TrustReconciliation draft, UUID newStatementId) {
+    UUID oldStatementId = draft.getBankStatementId();
+    if (oldStatementId == null || oldStatementId.equals(newStatementId)) {
+      return;
+    }
+    var others =
+        trustReconciliationRepository.findIdsByBankStatementId(oldStatementId).stream()
+            .filter(id -> !id.equals(draft.getId()))
+            .toList();
+    if (trustReconciliationRepository.findAllById(others).stream()
+        .anyMatch(r -> r.getStatus() == ReconciliationStatus.COMPLETED)) {
+      return; // a completed reconciliation keeps the statement (and its recorded lines) for good
+    }
+    long recorded =
+        bankStatementLineRepository.findByStatementIdForUpdate(oldStatementId).stream()
+            .filter(line -> "RECORDED".equals(line.getMatchStatus()))
+            .count();
+    if (recorded == 0) {
+      return;
+    }
+    var fileName =
+        bankStatementRepository
+            .findById(oldStatementId)
+            .map(BankStatement::getFileName)
+            .orElse("of this draft");
+    throw new InvalidStateException(
+        "Cannot change the draft's statement",
+        "The draft reconciliation to "
+            + draft.getPeriodEnd().format(PERIOD_END_FORMAT)
+            + " uses statement "
+            + fileName
+            + ", and "
+            + (recorded == 1 ? "1 line of it was" : recorded + " lines of it were")
+            + " recorded from the statement and created trust entries. Continue the draft with"
+            + " that statement and unmatch "
+            + (recorded == 1 ? "the line" : "them")
+            + " first, which reverses those entries.");
   }
 
   /** 409: the account is already reconciled to {@code periodEnd} (§16.3.12). */

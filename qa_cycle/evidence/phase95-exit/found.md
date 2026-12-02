@@ -24,3 +24,29 @@ Environment note: attempt 4 never reached the app — the Docker VM disk was ful
 ("initdb: … No space left on device" in `e2e-postgres`); dangling images and build cache older than
 24 h were pruned (`docker image prune -f`, `docker builder prune --filter until=24h`) and the next
 fresh stack came up.
+
+## Found by the QA pass (684.4–684.6, stack O and the suite stacks)
+
+No new HIGH or MEDIUM. One LOW observation. Seen in the CSV and the PDF of the stack-O export
+(`03-browser.mjs` run 3), and independently in 682A's own evidence on another stack
+(`$EV/682A/obs/06-s35-firm.csv`: "Firm (section 86(3)) · Investec CD-0099", the number as typed); the
+line is a plain concatenation, so it is deterministic:
+
+| ID | Sev | What | Where | Disposition |
+|---|---|---|---|---|
+| G95-1 | LOW (assigned), pre-existing (D-14, Phase 92) | The firm-level Section 35 Data Pack's "Section 86(4) Investments (Client Instruction)" line prints the placement's account number **in full**: CSV `Mlambo Family Trust · Standard Bank 62000000077,20000.00`, PDF the same. The spec typed investment account I's number as the placement's "Account Number", and every Phase 95 surface shows I as `••••0077`. The line is `institution + " " + accountNumber` of the `trust_investments` row, not a trust-account label | `backend/…/trustaccounting/report/Section35DataPackQuery.java:886-888`; `obs/docs/682-s35-firm.csv:50`, `obs/docs/682-s35-firm.pdf.txt:70` | Not a Phase 95 regression (682A did not change the line). XC-2 family (with F-681A-3, F-683B-2): whether an auditor's data pack may print full investment account numbers is a founder / RG-2 question. No fix in 684A; follow-up only if ruled |
+
+Not defects (checked against the code; details in `obs-per-epic.md` and `race-demo/README.md`):
+- "Trust creditors, all accounts" with `periodEnd=2026-12-31` shows November: a future month end falls
+  back to the default by design (`all-accounts/page.tsx:52`); heading and picker name the month.
+- 684.5 R3: the approval of the raced payment is refused by the server's cover check ("Insufficient
+  trust balance … Available: R0,00") before the closed-account check — identical to 680A. The UI's
+  Approve is disabled with "Trust account is closed".
+- The SoA download from the matter's Statements tab never arrives on the e2e stack (presigned host
+  `localhost:4567` unreachable from the frontend container; known, `test.fixme` in depth-ii).
+- Seen again, already recorded: F-681B-1 (Statements tab "Trust balance held R 125 000,00" — general
+  only — beside the SoA's "Total held in trust, all accounts: R145 000,00"); F-681B-3 (CTS header
+  "Trust Account: E2E Test Organization — Section 86(2) trust account"); 682B obs #3 (MCP
+  `list_trust_transactions` without `customerId` → "structuredContent does not match tool
+  outputSchema"); XC-2 (Settings rows print `Standard Bank · 051001 · 6200009911`, visible behind the
+  dialog in `race-demo/R1a-…png`).

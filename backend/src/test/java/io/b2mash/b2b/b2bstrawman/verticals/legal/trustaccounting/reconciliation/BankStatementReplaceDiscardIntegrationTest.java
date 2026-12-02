@@ -16,14 +16,18 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FlagSubject;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityFlag;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.InterestPresentation;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentService.RecordInvestmentInterestRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.MatchResult;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.TrustReconciliationResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService;
 import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -426,6 +430,59 @@ class BankStatementReplaceDiscardIntegrationTest {
         replace(account, a.id(), "fu6b-rec-b.csv", "05/03/2026,Interest earned,5.00,5.00,FU6B-INT");
     assertThat(statementStatus(a.id())).isEqualTo("RETIRED");
     assertThat(b.status()).isEqualTo("IMPORTED");
+  }
+
+  /**
+   * FU-95-2b review: in the wizard a line is recorded only under a draft, which refuses a statement
+   * discard first (above). The investments screen records section 86(4) interest from a line with
+   * no draft (648B), so the discard's own recorded-line refusal still guards that statement: it is
+   * refused while the line is recorded, and nothing changes.
+   */
+  @Test
+  void discard_ofAStatementWithInterestRecordedOnTheInvestmentsScreen_isRefused() {
+    var funding = books.freshAccount(false);
+    var investmentAccount = books.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
+    var client = books.newClient("fu95-2b s86(4) discard");
+    books.deposit(funding, client, "2000.00");
+    var placed = books.requestPlacement(funding, investmentAccount, client, "2000.00");
+    books.approvePlacement(
+        funding,
+        Expected.cashbookAndClient("-2000.00"),
+        investmentAccount,
+        Expected.cashbookAndInvestment("2000.00"),
+        placed.depositTransactionId(),
+        approverId);
+    var s =
+        importStatement(
+            investmentAccount, "fu952b-inv.csv", "05/03/2026,Interest,95.00,95.00,FU952B-INV");
+    var lineId = s.lines().getFirst().id();
+    books.recordInterest(
+        investmentAccount,
+        Expected.cashbookAndInvestment("95.00"),
+        placed.id(),
+        new RecordInvestmentInterestRequest(
+            LocalDate.of(2026, 3, 5),
+            new BigDecimal("100.00"),
+            null,
+            InterestPresentation.NET,
+            lineId));
+    assertThat(reconciliationRows(investmentAccount)).as("no draft uses the statement").isZero();
+
+    books.as(
+        memberId,
+        () ->
+            assertThatThrownBy(() -> reconciliationService.discardBankStatement(s.id(), "wrong"))
+                .satisfies(
+                    e ->
+                        assertProblem(
+                            e,
+                            400,
+                            "Cannot discard statement",
+                            "1 line of this statement was recorded from the statement and created"
+                                + " trust entries. Unmatch it first, which reverses those"
+                                + " entries.")));
+    assertThat(matchStatus(lineId)).isEqualTo("RECORDED");
+    assertThat(statementStatus(s.id())).isEqualTo("IMPORTED");
   }
 
   /** A statement completed in a reconciliation (RECONCILED) is never replaced or discarded. */

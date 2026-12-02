@@ -1,7 +1,7 @@
 {
-  "commit": "3c93569d0",
-  "command": "cd backend && bash scripts/verify.sh (worktree-epic-683A, PR #1922)",
+  "commit": "f41c16cef",
+  "command": "cd backend && ./mvnw clean -q && bash scripts/verify.sh -q (worktree-epic-683B, PR #1923)",
   "exit": 0,
-  "ts": "2026-12-02T06:50:41Z",
-  "summary": "PR #1922 (683A): 987 reports, 8695 testcases / 0 failures / 0 errors — BUILD SUCCESS 28:21 min"
+  "ts": "2026-12-02T09:30:12Z",
+  "summary": "PR #1923 (683B): 990 reports, 8720 testcases / 0 failures / 0 errors / 55 skipped — exit 0, 29:49 min"
 }

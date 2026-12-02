@@ -72,7 +72,7 @@ Stored row `48f7f1ee-87fa-40f7-8317-064605687f72`: period_end 2026-10-31, credit
 
 ## Defects
 
-None found in 683B. `../found.md` was not changed.
+None found in 683B. O-3 was later filed by the orchestrator in `../found.md` as F-683B-2 (LOW, pre-existing, since 648A).
 
 ## Not done / DEFERRED
 

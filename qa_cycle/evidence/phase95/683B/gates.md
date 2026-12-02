@@ -11,4 +11,6 @@ Head under test: `806062475` (code); this file and `obs/` are pushed on top (evi
 | E2E-LEGAL checkpoint (covers 682A, 683A, 683B), each suite on its own fresh stack from the branch, one run each, no retry | legal-lifecycle **105**, legal-depth-ii **40 + 4 skipped**, exit-month **16** and portal **34** (production portal on :3002), `test:e2e:navigation` **17**. All exit 0, at baseline. Tree restored afterwards |
 | Reviews | full: both APPROVE @3adf059 (0 Critical/High; architecture 4 Medium → fixed in 806062475). Delta: both APPROVE @806062475 (0 Critical/High/Medium) |
 | CodeRabbit | one round @3adf059: 1 Major (in-transaction hook rollback exposure) → answered by D-231 (ADR-408 design kept; docs made honest), 1 nitpick → F-683B-1 |
-| BE-VERIFY | orchestrator, on the final head — see PR body |
+| BE-VERIFY @f41c16cef (`./mvnw clean` + `scripts/verify.sh -q`) | exit 0: 990 reports, **8720 `<testcase>`**, 0 failures, 0 errors, 55 skipped (29:49 min; 683A 8695) |
+| CI on the head | Backend pass (49 min), Frontend pass, qodana pass |
+| Merge | squash 86e4a7171 (PR #1923), 2026-12-02 |

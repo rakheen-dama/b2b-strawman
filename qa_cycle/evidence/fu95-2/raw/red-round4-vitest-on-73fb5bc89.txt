@@ -1,0 +1,4 @@
+     × a draft whose statement cannot be read is not continued into an upload: an error with Retry; Retry then continues it 11ms
+     × a Retry that fails again keeps the error and still offers no Continue 9ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 55 passed (57)

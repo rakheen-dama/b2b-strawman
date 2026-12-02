@@ -835,10 +835,50 @@ describe("New Reconciliation — a draft to continue or discard (D-97, FU-95-1)"
     );
   });
 
-  it("a draft whose statement cannot be read continues at the upload, its period end kept", async () => {
+  it("a draft whose statement cannot be read is not continued into an upload: an error with Retry; Retry then continues it", async () => {
+    // Round 4 (CodeRabbit Major): continuing into a plain upload would re-point the draft to a new
+    // statement and leave the old one's recorded line out of reach (rule 3: no silent takeover)
     actions.fetchBankStatement.mockRejectedValue(new Error("boom"));
     await renderNew({ account: "acc-b" });
+    expect(screen.getByTestId("draft-statement")).toHaveTextContent("Could not be loaded");
+    expect(screen.queryByTestId("resume-draft-btn")).not.toBeInTheDocument();
+    expect(screen.getByTestId("draft-statement-error")).toHaveTextContent(
+      "The draft's bank statement could not be loaded, so the draft cannot be continued yet. Try again."
+    );
+    expect(screen.getByTestId("discard-draft-btn")).toBeInTheDocument();
+    expect(screen.queryByTestId("file-input")).not.toBeInTheDocument();
+
+    actions.fetchBankStatement.mockResolvedValue(draftStatement);
+    fireEvent.click(screen.getByTestId("draft-statement-retry"));
+    await waitFor(() => expect(screen.getByTestId("resume-draft-btn")).toBeInTheDocument());
+    expect(screen.queryByTestId("draft-statement-error")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("resume-draft-btn"));
+    expect(await screen.findByTestId("reconciliation-split-pane")).toBeInTheDocument();
+    expect(actions.uploadBankStatement).not.toHaveBeenCalled();
+    expect(actions.createReconciliation).not.toHaveBeenCalled();
+  });
+
+  it("a Retry that fails again keeps the error and still offers no Continue", async () => {
+    actions.fetchBankStatement.mockRejectedValue(new Error("boom"));
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("draft-statement-retry"));
+    await waitFor(() => expect(actions.fetchBankStatement).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId("draft-statement-error")).toBeInTheDocument();
+    expect(screen.queryByTestId("resume-draft-btn")).not.toBeInTheDocument();
+  });
+
+  it("a draft with no statement at all continues at the upload, its period end kept", async () => {
+    const noStatement = { ...draft, bankStatementId: null };
+    actions.fetchReconciliations.mockImplementation(async () => ({
+      content: [noStatement],
+      totalElements: 1,
+      totalPages: 1,
+      pageSize: 1000,
+      pageNumber: 0,
+    }));
+    await renderNew({ account: "acc-b" });
     expect(screen.getByTestId("draft-statement")).toHaveTextContent("No statement");
+    expect(screen.queryByTestId("draft-statement-error")).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId("resume-draft-btn"));
     expect(await screen.findByTestId("file-input")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
@@ -902,7 +942,13 @@ describe("New Reconciliation — a draft to continue or discard (D-97, FU-95-1)"
   });
 
   it("a draft continued at the upload can still be discarded there", async () => {
-    actions.fetchBankStatement.mockRejectedValue(new Error("boom"));
+    actions.fetchReconciliations.mockImplementation(async () => ({
+      content: [{ ...draft, bankStatementId: null }],
+      totalElements: 1,
+      totalPages: 1,
+      pageSize: 1000,
+      pageNumber: 0,
+    }));
     await renderNew({ account: "acc-b" });
     fireEvent.click(screen.getByTestId("resume-draft-btn"));
     await screen.findByTestId("file-input");

@@ -22,10 +22,16 @@ note(`# 684A OBS 03 — browser (${new Date().toISOString()})`);
 await launch();
 const alice = await login("Alice (Owner)", { acceptDownloads: true });
 const sh = (n) => shot(alice, path.join(SHOTS, `${n}.png`));
-async function item(id, label, fn) {
-  try { const obs = await fn(); check(id, label, true, obs); }
+// knownLimit: the check reproduces a known stack limit (D-242) — printed KNOWN-LIMIT, never PASS
+async function item(id, label, fn, { knownLimit = false } = {}) {
+  try {
+    const obs = await fn();
+    if (knownLimit) { results.push({ id, label, pass: true, knownLimit, observed: obs }); note(`KNOWN-LIMIT [${id}] ${label} :: ${obs}`); }
+    else check(id, label, true, obs);
+  }
   catch (e) { check(id, label, false, e.message.split("\n")[0].slice(0, 300)); await sh(`FAIL-${id}`).catch(() => {}); }
 }
+const norm = (s) => s.replace(/\s+/g, " ").trim(); // NBSP / narrow NBSP of the en-ZA rand format → " "
 const must = (cond, msg) => { if (!cond) throw new Error(msg); };
 async function go(p, ready) { await alice.goto(`${BASE}${p}`); await ready.waitFor({ timeout: 45000 }); await alice.waitForLoadState("networkidle"); }
 const chip = () => alice.getByTestId("trust-account-chip");
@@ -101,6 +107,12 @@ await item("681-1", "Client page: hero tile and Trust tab (B 45 000,00; A closed
   const total = await txt(alice.getByTestId("trust-balance-primary"));
   const rows = await alice.locator('[data-testid="trust-balance-card"] [data-testid^="trust-account-row-"]').allInnerTexts();
   await sh("681-1-client-trust-tab-after-close");
+  const rowsN = rows.map(norm);
+  must(norm(tile).includes("R 45 000,00") && norm(tile).includes(B), `tile "${norm(tile)}"`);
+  must(norm(total) === "R 45 000,00", `Total held in trust "${norm(total)}"`);
+  must(rowsN.length === 2, `rows ${rowsN.length}`);
+  must(rowsN.some((r) => r.includes(B) && r.includes("General balance R 25 000,00") && r.includes("Invested (section 86(4)) R 20 000,00") && r.includes("Total held in trust R 45 000,00")), `B row ${JSON.stringify(rowsN)}`);
+  must(rowsN.some((r) => r.includes(A) && r.includes("Closed") && r.includes("General balance R 0,00") && r.includes("Total held in trust R 0,00")), `A row ${JSON.stringify(rowsN)}`);
   return `tile "${tile.replace(/\s+/g, " ")}"; Total held in trust "${total}"; rows ${JSON.stringify(rows.map((r) => r.replace(/\s+/g, " ")))}`;
 });
 
@@ -117,7 +129,7 @@ await item("681-2", "SoA November: the spec's saved statement on the matter's St
   must(dl === null, "a download arrived: take it here instead of 04-soa-pdf.mjs");
   const row = (await rows.first().innerText()).replace(/\s+/g, " ");
   return `KNOWN e2e-stack limit: no download in 30 s from the Statements tab (PDF via 04-soa-pdf.mjs); row "${row}"`;
-});
+}, { knownLimit: true }); // not an observed download (D-242)
 await item("681-3", "CTS: Generate Document → Client Trust Statement → Download PDF", async () => {
   await go(`/clients/${st.clientId}`, alice.getByRole("heading", { level: 1, name: "Mlambo Family Trust" }));
   await alice.getByRole("button", { name: "Generate Document", exact: true }).first().click();
@@ -168,9 +180,14 @@ await item("683-1", "Trust creditors, all accounts (Nov): stored, comparison tie
   const cmp = (await alice.getByTestId("firm-creditor-comparison").innerText()).replace(/\s+/g, " ");
   const strip = (await alice.getByTestId("firm-creditor-status-strip").innerText()).replace(/\s+/g, " ");
   await alice.screenshot({ path: path.join(SHOTS, "683-1-all-accounts-november.png"), fullPage: true });
+  const DAY = String.raw`\d{2} [A-Z][a-z]{2} \d{4}`; // the lock date is the run's day (02 Dec 2026 on the recorded run)
+  must(new RegExp(`^Locked ${DAY}$`).test(norm(stored)), `stored "${stored}"`);
+  for (const f of ["Trust creditors R 146 500,00", "Trust banking accounts R 126 500,00", "Investment accounts R 20 000,00", "Difference R 0,00"]) must(norm(cmp).includes(f), `comparison lacks "${f}"`);
+  const lockedN = (norm(strip).match(new RegExp(`Reconciled and locked ${DAY}`, "g")) ?? []).length;
+  must([A, B, I].every((l) => strip.includes(l)) && lockedN === 3, `strip "${strip}"`);
   return `stored "${stored}"; comparison "${cmp}"; strip "${strip}"`;
 });
 
 note(`\nconsole/http problems (${consoleLog.length}):\n  ${consoleLog.slice(0, 40).join("\n  ")}`);
-note(`checks: ${JSON.stringify(results.map((r) => `${r.id}:${r.pass ? "PASS" : "FAIL"}`))}`);
+note(`checks: ${JSON.stringify(results.map((r) => `${r.id}:${r.knownLimit ? "KNOWN-LIMIT" : r.pass ? "PASS" : "FAIL"}`))}`);
 process.exit(0);

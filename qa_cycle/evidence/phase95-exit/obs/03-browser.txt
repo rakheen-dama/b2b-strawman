@@ -17,3 +17,20 @@ PASS [683-1] Trust creditors, all accounts (Nov): stored, comparison ties :: sto
 console/http problems (1):
   [Alice (Owner)] warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3001/org/e2e-test-org/clients/633890ed-cdc7-4018-bc91-92ad2c90b96c
 checks: ["679-1:PASS","679-2:PASS","679-3:PASS","679-4:PASS","679-5:PASS","679-6:PASS","680-1:PASS","681-1:PASS","681-2:PASS","681-3:PASS","682-1:PASS","682-2:PASS","683-1:PASS"]
+
+# NOTE (684A review, 2026-12-02): annotation added after the run; every line above is the run's own
+# output, unchanged. The script was NOT re-run after these edits.
+# - [681-2]: the line "PASS [681-2]" above means "known limit reproduced": no browser download arrived
+#   from the matter's Statements tab in 30 s (the presigned host localhost:4567 is unreachable from the
+#   e2e-frontend container; dec D-242). It is NOT an observed browser download. The SoA PDF was taken
+#   over the public GET API (04-soa-pdf.mjs, 04-soa-pdf.txt). 03-browser.mjs now prints this check as
+#   KNOWN-LIMIT (and "681-2:KNOWN-LIMIT" in the checks line), never PASS.
+# - [681-1] and [683-1]: these items had no must(...) assertions when this run was recorded — they
+#   printed what the page showed. must-checks were added to 03-browser.mjs afterwards for the stated
+#   figures: 681-1 tile R 45 000,00 with B's label, "Total held in trust" R 45 000,00, two rows (B:
+#   General balance R 25 000,00, Invested (section 86(4)) R 20 000,00, Total R 45 000,00; A: Closed,
+#   R 0,00); 683-1 "Locked <date>" (02 Dec 2026 here), Trust creditors R 146 500,00, Trust banking
+#   accounts R 126 500,00, Investment accounts R 20 000,00, Difference R 0,00, all three accounts
+#   (A, B, I) "Reconciled and locked <date>". The captured text recorded above already shows each of those figures
+#   (lines [681-1] and [683-1]); the new checks were evaluated offline against that recorded text
+#   (all true), not against the page.

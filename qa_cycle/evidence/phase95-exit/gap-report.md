@@ -6,6 +6,8 @@ Sources: the builder's runs (two-accounts 13/13, exit-month 16, take-on 17, FE-G
 the QA pass on stack O (two-accounts 13/13 again, OBS per epic, 684.5 demo — `obs-per-epic.md`,
 `race-demo/README.md`), and the QA suite stacks L / D / P / N (lifecycle 105, depth-ii 40 + 4,
 portal 34, navigation 17). BE-VERIFY on `main` @ `79ec8cb8b` (orchestrator): 8 720 / 0 / 0 / 55.
+FE-GATE on the PR head `083a58359` (orchestrator): all exit 0, 591 files / 6 410 + 2 skipped
+(`suites/fe-gate-review-fix.txt`).
 
 **Final.** This register holds every finding of the 684A runs and the cross-references the brief
 asked for. No product defect of HIGH or MEDIUM severity was found; no `test.fixme` was added.
@@ -32,7 +34,7 @@ no way to observe; it is never counted as PASS. Each new defect gets its own rep
 |---|---|---|---|
 | HIGH | 0 | 0 | 1 (F-681B-19, pre-existing, not trust) |
 | MEDIUM | 0 | 0 | 6 (F-678A-1, F-679B-13, F-679B-15, F-679B-22, F-681B-1, F-682B-2) |
-| LOW | 3 (G95-1, F-684A-1, F-684A-2) | 5 (D-684-1 … D-684-5) | 7 (F-681B-3, F-683B-2, XC-2, 682B obs #3, D-37, D-118 / F-680A-1, D-120 / F-680A-3) |
+| LOW | 3 (G95-1, F-684A-1, F-684A-2) | 6 (D-684-1 … D-684-6) | 7 (F-681B-3, F-683B-2, XC-2, 682B obs #3, D-37, D-118 / F-680A-1, D-120 / F-680A-3) |
 
 Closed by this phase: **G93-1** (Phase 93 MEDIUM) — section C.
 
@@ -56,6 +58,7 @@ DEFERRED (not observable on this run, never counted as PASS):
 | D-684-3 | 681B: the single-account PDF unchanged | no byte comparison at exit (the single-account layout is still asserted by exit-month / depth-ii previews, both green) | 681B OBS (byte-identical, M vs S) |
 | D-684-4 | 683A/683B: the month with one account locked, then both | the spec locks B, A, I and asserts the end state only; once locked the month cannot be shown half-locked | 683B OBS (`$EV/683B/obs/02-…`, `03-…`) |
 | D-684-5 | 684.5 R3: the server's own "Trust account is closed" refusal of an approval | needs money on a closed account, which the close guard prevents; the cover check refuses first (Q-2) | backend test `CloseVersusPostingRaceIntegrationTest` (678A); 680A recorded the same DEFERRED |
+| D-684-6 | 679A/679B: the switcher B → A, and the switcher on the other bank-side screens (only A → B on Transactions was driven, `obs/03-browser.mjs:58-73` [679-3]) | not driven at exit: A is closed by then and the switcher lists a closed account only after "Show closed accounts" is turned on, which `obs/03-browser.mjs` never does; the other screens were opened by URL (`?account=`) | 679A OBS (`$EV/679A/obs/README.md` rows 2, 3, 8, c: A → B → A by the switcher, the closed toggle); 679B OBS (`$EV/679B/obs/README.md` row 2: switch A↔B on six screens) |
 
 ## B. Carried known items (cross-referenced, not re-filed)
 
@@ -91,7 +94,7 @@ Re-grepped all ten `qa_cycle/evidence/phase95/*/found.md` for HIGH / MEDIUM on 2
 | builder | exit-month (portal :3002), D-1 rewritten | 16 passed (`suites/runs/exit-month-pre-fix.txt`) | none |
 | builder | take-on, B-1 removed | 17 passed (`suites/runs/take-on-pre-fix.txt`) | none (D-238 recorded) |
 | R | review-fix re-runs (PR #1924 review: H1, H2, CR-1 assertions added inside existing tests) | two-accounts **13**, exit-month **16** (portal :3002), take-on **17** — all passed, each on its own fresh stack (`suites/runs/{two-accounts,exit-month,take-on}.txt`, `suites/README.md` last section) | none |
-| O | two-accounts again + OBS + 684.5 | 13 passed (`run-of-record/two-accounts-run.txt`); OBS table 22 rows PASS, 4 DEFERRED; 684.5 table 6 rows PASS, 1 sub-check DEFERRED | G95-1, Q-1, Q-2 |
+| O | two-accounts again + OBS + 684.5 | 13 passed (`run-of-record/two-accounts-run.txt`); OBS table 22 rows PASS, 5 DEFERRED (D-684-1 … D-684-4, D-684-6); 684.5 table 6 rows PASS, 1 sub-check DEFERRED (D-684-5) | G95-1, Q-1, Q-2 |
 | L | legal-lifecycle | 105 passed, 2.9 min (`suites/runs/legal-lifecycle.txt`) | none |
 | D | legal-depth-ii | 40 passed, 4 skipped (known fixme + 3 opt-in probes), 1.8 min (`suites/runs/legal-depth-ii.txt`) | none |
 | P | portal e2e (production portal :3002) | 34 passed, 14.3 s (`suites/runs/portal-e2e.txt`) | none |

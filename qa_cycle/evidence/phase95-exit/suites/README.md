@@ -15,11 +15,12 @@ only, and the three suites they touch were re-run green on fresh stacks.
 | two-accounts (`pnpm test:e2e:two-accounts`) — **new** | **13 passed**, 0 failed, 0 skipped (51.9 s) | 2026-12-02 11:01:38 → 11:02:40 | `runs/two-accounts-tail-pre-fix.txt` | `runs/two-accounts-run-of-record-pre-fix.txt` |
 | exit-month (`pnpm test:e2e:exit-month`, production portal on :3002) — D-1 rewritten | **16 passed** (1.2 min) | 11:04:05 → 11:05:22 | `runs/exit-month-tail-pre-fix.txt` | `runs/exit-month-pre-fix.txt` |
 | take-on (`pnpm test:e2e:take-on`) — B-1 removed | **17 passed** (2.6 min; its 2 DEFERRED annotations unchanged) | 11:11:33 → 11:14:20 | `runs/take-on-tail-pre-fix.txt` | `runs/take-on-pre-fix.txt` |
-| FE-GATE (`lint`, `typecheck`, `format:check`, full vitest, `build`; node v20.11.1) | **green**: 591 files, **6410 passed + 2 skipped** | 11:18 | `fe-gate.txt` | — |
+| FE-GATE (`lint`, `typecheck`, `format:check`, full vitest, `build`; node v20.11.1) — pre-fix, branch on base `79ec8cb8b` | **green**: 591 files, **6410 passed + 2 skipped** | 11:18 | `fe-gate.txt` | — |
 
 Against the baseline (`qa_cycle/evidence/phase95/baseline/README.md`, latest floors 683B / 679B):
 exit-month 16 = 16; take-on 17 = 17 (the client deposit and payment went inside step 15, D-235);
-vitest 591 / 6410 + 2 = the 683B floor (no unit test changed); two-accounts is new.
+vitest 591 / 6410 + 2 = the 683B floor (no unit test changed); two-accounts is new. The FE-GATE of
+record is the orchestrator's run on the PR head after the review fixes (last section).
 
 ## Earlier attempts (each on its own fresh stack; every failure a spec selector or a spec
 expectation, fixed before the next stack — `../found.md` N-1…N-5)
@@ -82,6 +83,13 @@ is unchanged.
 | two-accounts (`pnpm test:e2e:two-accounts`) | **13 passed** (55.7 s) — step 10 now asserts Alice's chooser and Carol's read-only view (both rows, total R 145 000,00, no chooser, no Record Deposit) while both accounts are open (`../two-accounts-run/screenshots/10-carol-client-trust-tab-two-open.png`) | 12:07:08 → 12:08:04 | `two-accounts.txt` | `runs/two-accounts.txt` |
 | exit-month (`pnpm test:e2e:exit-month`, production portal on :3002) | **16 passed** (1.3 min) — withdrawal and allocation dialogs show "On: Mathebula & Partners Trust Account · ••••6789" | 12:09:17 → 12:10:33 | `exit-month.txt` | `runs/exit-month.txt` |
 | take-on (`pnpm test:e2e:take-on`) | **17 passed** (2.6 min) — the INTEREST and SERVICE FEE record dialogs show "On: Take-on Trust Banking Account · ••••0001" | 12:11:17 → 12:13:56 | `take-on.txt` | `runs/take-on.txt` |
+
+**FE-GATE on the head (orchestrator).** At `083a58359` (the review-fix head), node v20.11.1:
+`pnpm install; pnpm run lint; pnpm run typecheck; pnpm exec prettier --check .; pnpm run build; pnpm test`,
+finished 2026-12-02 14:18 SAST — lint exit 0 (0 errors, 74 warnings), typecheck exit 0, format check
+exit 0 ("All matched files use Prettier code style!"), build exit 0, vitest exit 0: **591 files, 6410
+passed + 2 skipped (6412)** = the 683B floor (`fe-gate-review-fix.txt`, transcribed from the
+orchestrator's report). Supersedes `fe-gate.txt` as the gate of record; dec D-243.
 
 Read-only psql after the two-accounts re-run, produced by the committed SELECT-only
 `../two-accounts-run/psql-check.sh` (review M4): `../two-accounts-run/psql-check-review-fix-rerun.txt`

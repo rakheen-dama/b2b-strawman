@@ -44,3 +44,27 @@ sed -i "" -E "s/^id:.*/id:<redacted session id>/" ./*.response
 shift
 echo "== full-number grep over the saved bodies (expect exit 1): $*"
 grep -l -E "$(echo "$@" | tr ' ' '|')" ./*.response; echo "grep exit $?"
+
+# ── Audit rows of the MCP calls (SELECT only) ──
+# Added 2026-12-02 (684A review, M-C). The audit section of 02-mcp.txt was NOT printed by this script:
+# it came from an ad-hoc read-only psql run by hand after the script had run twice (two sessions 10 s
+# apart in that output). The hand-typed command was not saved; the two queries below are reconstructed
+# to the recorded shape (aligned count by event_type / tool / outcome; then unaligned
+# occurred_at|event_type|details cut at 200 characters). The recorded tool and outcome columns are
+# empty, so the ad-hoc query read keys that are not in `details` (the tool name is under "tool"; there
+# is no outcome key) — kept as `toolName` / `outcome` here so the shape matches; the per-row query
+# shows the real "tool". Same read-only pattern as ../two-accounts-run/psql-check.sh.
+CONTAINER="${E2E_POSTGRES_CONTAINER:-e2e-postgres}"
+S="$(docker exec "$CONTAINER" psql -U postgres -d app -X -A -t -c \
+  "select schema_name from public.org_schema_mapping where external_org_id = 'e2e-test-org';")"
+[[ "$S" =~ ^tenant_[a-z0-9_]+$ ]] || { echo "unexpected tenant schema: '$S'" >&2; exit 3; }
+docker exec "$CONTAINER" psql -U postgres -d app -X -v ON_ERROR_STOP=1 \
+  -c "SET default_transaction_read_only = on" \
+  -c "select event_type, details->>'toolName' as tool, details->>'outcome' as outcome, count(*)
+        from ${S}.audit_events where event_type like 'mcp.%'
+       group by 1, 2, 3 order by 1, 2, 3"
+docker exec "$CONTAINER" psql -U postgres -d app -X -v ON_ERROR_STOP=1 -A -t \
+  -c "SET default_transaction_read_only = on" \
+  -c "select occurred_at, event_type, left(details::text, 200)
+        from ${S}.audit_events where event_type like 'mcp.%'
+       order by occurred_at"

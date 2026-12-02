@@ -1,0 +1,12 @@
+# FE-GATE — PR #1924 head 083a58359694dd12a89dd4aa75208187e3d88751 (review-fix head), node v20.11.1
+# Run by the orchestrator (not by the builder or the QA agent); finished 2026-12-02 14:18 SAST (12:18Z).
+# Transcribed from the orchestrator's report of that run (exit codes and vitest summary); the raw console
+# log is not committed. The pre-fix run on the branch (base 79ec8cb8b, builder, 11:18Z) is fe-gate.txt.
+# cd frontend && pnpm install; pnpm run lint; pnpm run typecheck; pnpm exec prettier --check .; pnpm run build; pnpm test
+lint        exit 0   (0 errors, 74 warnings)
+typecheck   exit 0
+format      exit 0   ("All matched files use Prettier code style!")
+build       exit 0
+vitest      exit 0
+ Test Files  591 passed (591)
+      Tests  6410 passed | 2 skipped (6412)

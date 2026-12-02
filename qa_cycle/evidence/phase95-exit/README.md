@@ -24,8 +24,8 @@ The verdict is in the closure report at the end of `tasks/phase95-multiple-trust
 | Task | File |
 |---|---|
 | 684.1 fixture | [`fixture.md`](fixture.md) |
-| 684.2 / 684.3 spec runs (two-accounts, exit-month D-1, take-on B-1) and FE-GATE | [`suites/README.md`](suites/README.md) (builder section) |
-| 684.4 observed per epic (documents, MCP, figures by hand) | [`obs-per-epic.md`](obs-per-epic.md), [`obs/`](obs/) |
+| 684.2 / 684.3 spec runs (two-accounts, exit-month D-1, take-on B-1) and FE-GATE | [`suites/README.md`](suites/README.md) (builder section; FE-GATE of record: the orchestrator's run on the head `083a58359`, 591 files / 6410 + 2 skipped, all exit 0 — `suites/fe-gate-review-fix.txt`; pre-fix run `suites/fe-gate.txt`) |
+| 684.4 observed per epic (documents, MCP, figures by hand) — **22 PASS, 5 DEFERRED** (D-684-1 … D-684-4, D-684-6) | [`obs-per-epic.md`](obs-per-epic.md), [`obs/`](obs/) |
 | 684.5 race and refusal demo | [`race-demo/README.md`](race-demo/README.md) |
 | 684.6 suites on fresh stacks, HB-1 scan, BE-VERIFY on `main` | [`suites/README.md`](suites/README.md) (QA section) |
 | 684.7 findings | [`gap-report.md`](gap-report.md), [`found.md`](found.md) |

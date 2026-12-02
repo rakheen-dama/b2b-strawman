@@ -1,0 +1,4 @@
+id:c712b38c-4251-4be1-81e6-2813f4314813
+event:message
+data:{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"trustAccountId\":null,\"customerId\":\"4c916015-9607-430a-abe1-6131a8d0e253\",\"balanceMinor\":1985025,\"currency\":\"ZAR\",\"investedMinor\":0,\"fundLedgerMinor\":null,\"unidentifiedDepositsMinor\":null,\"totalTrustCreditorsMinor\":null,\"cashbookMinor\":null,\"asAt\":null,\"accountUsed\":null,\"accounts\":[{\"trustAccountId\":\"5eadca60-e1d9-4f43-9618-224f532f63c0\",\"name\":\"Mathebula & Partners Trust Account\",\"maskedNumber\":\"••••6789\",\"balanceMinor\":1250000,\"investedMinor\":0},{\"trustAccountId\":\"64781251-d49d-4f4a-a1cd-8e73af69b594\",\"name\":\"OBS Account B (Nedbank)\",\"maskedNumber\":\"••••4455\",\"balanceMinor\":735025,\"investedMinor\":0}]}"}],"isError":false}}
+

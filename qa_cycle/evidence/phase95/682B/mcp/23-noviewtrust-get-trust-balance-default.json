@@ -1,0 +1,4 @@
+id:fa94c186-952c-4200-b714-09f09a8dd097
+event:message
+data:{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"error\":\"forbidden\",\"message\":\"You do not have permission to access this data.\"}"}],"isError":true}}
+

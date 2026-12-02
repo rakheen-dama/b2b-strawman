@@ -1,0 +1,7 @@
+SET
+           trust_account_id           |            account_name            |             customer_id              | transaction_type |  status  |  amount  | amount_minor | reference 
+--------------------------------------+------------------------------------+--------------------------------------+------------------+----------+----------+--------------+-----------
+ 5eadca60-e1d9-4f43-9618-224f532f63c0 | Mathebula & Partners Trust Account | 4c916015-9607-430a-abe1-6131a8d0e253 | DEPOSIT          | RECORDED | 12500.00 |      1250000 | OBS-DEP-A
+ 64781251-d49d-4f4a-a1cd-8e73af69b594 | OBS Account B (Nedbank)            | 4c916015-9607-430a-abe1-6131a8d0e253 | DEPOSIT          | RECORDED |  7350.25 |       735025 | OBS-DEP-B
+(2 rows)
+

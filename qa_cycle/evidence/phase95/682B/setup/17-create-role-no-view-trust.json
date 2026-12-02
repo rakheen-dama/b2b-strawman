@@ -1,0 +1,1 @@
+{"id":"94d1b4b8-409d-4494-bb92-f741843f62ed","name":"OBS MCP without trust","slug":"obs-mcp-without-trust","description":"682B OBS: MCP_ACCESS but no VIEW_TRUST","capabilities":["MCP_ACCESS","AI_EXECUTE","VIEW_LEGAL"],"isSystem":false,"memberCount":0,"createdAt":"2026-12-02T03:57:52.038693679Z","updatedAt":"2026-12-02T03:57:52.038694345Z"}

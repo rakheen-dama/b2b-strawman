@@ -62,7 +62,9 @@ public class ClientTrustBalancesQuery implements ReportQuery {
 
   static final String LIVE_NOTE =
       "Not locked — this account's reconciliation for the month is not complete";
-  static final String TRUST_CASH_NOTE = "Trust cash is not recorded in Kazi";
+
+  /** X3; public for 683B's stored firm-wide list, whose comparison carries it too (D-222). */
+  public static final String TRUST_CASH_NOTE = "Trust cash is not recorded in Kazi";
 
   // Summary keys another query reads (Section35DataPackQuery, B-M3): one definition, both sides
   static final String ACCOUNTS = "accounts";

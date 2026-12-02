@@ -3,12 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 // Phase 95 683A: Trust › Reconciliation › Trust creditors, all accounts (firm-wide, no switcher).
+// 683B: the month's stored firm-wide list, or why nothing is stored (P-1 (a)).
 
 vi.mock("server-only", () => ({}));
 
 const mockFetch = vi.hoisted(() => vi.fn());
+const mockFetchStored = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/reconciliation/actions", () => ({
   fetchFirmCreditorList: (...args: unknown[]) => mockFetch(...args),
+  fetchFirmMonthlyList: (...args: unknown[]) => mockFetchStored(...args),
 }));
 
 const mockSettings = vi.hoisted(() => vi.fn());
@@ -80,6 +83,9 @@ import type {
   FirmCreditorAfterLockEntry,
   FirmCreditorList,
   FirmCreditorRow,
+  FirmMonthlyList,
+  FirmMonthlyListAccount,
+  FirmMonthlyListSummary,
   TrustAccount,
 } from "@/lib/types";
 import { unserializableProps } from "../helpers/rsc-props";
@@ -200,6 +206,79 @@ function firmList(overrides: Partial<FirmCreditorList> = {}): FirmCreditorList {
     },
     afterLock: [],
     interAccountNote: null,
+    storedList: null,
+    notStoredReason: null,
+    ...overrides,
+  };
+}
+
+const LATE_ENTRY =
+  "Not stored: an entry dated in or before this month was recorded after one of the accounts was locked.";
+const NOT_TIED = "Not stored: the accounts' locked lists do not add up to the trust money held.";
+
+/** A frozen account of the stored list, as frozen (its name and last four only). */
+function frozenAccount(
+  a: TrustAccount,
+  overrides: Partial<FirmMonthlyListAccount> = {}
+): FirmMonthlyListAccount {
+  return {
+    trustAccountId: a.id,
+    accountName: a.accountName,
+    accountNumberLast4: a.accountNumberLast4 ?? null,
+    accountType: a.accountType,
+    investmentBasis: a.investmentBasis,
+    monthlyListId: `list-${a.id}`,
+    lockedOn: "2026-04-02",
+    moneySide: 1000,
+    creditorTotal: 1000,
+    ...overrides,
+  };
+}
+
+const STORED_REF: FirmMonthlyListSummary = {
+  id: "firm-list-1",
+  periodEnd: "2026-03-31",
+  accountCount: 2,
+  creditorTotal: 1500,
+  lockedBy: "member-1",
+  lockedByName: "Alice Ndlovu",
+  lockedAt: "2026-04-05T08:00:00Z",
+  lockedOn: "2026-04-05",
+};
+
+function storedList(overrides: Partial<FirmMonthlyList> = {}): FirmMonthlyList {
+  return {
+    id: "firm-list-1",
+    periodEnd: "2026-03-31",
+    accounts: [
+      frozenAccount(A, { accountName: "Main Trust (as frozen)" }),
+      frozenAccount(I, { lockedOn: "2026-04-05", moneySide: 500, creditorTotal: 500 }),
+    ],
+    comparison: {
+      creditorTotal: 1500,
+      bankTotal: 1000,
+      investmentAccountTotal: 500,
+      difference: 0,
+      trustCashNote: "Trust cash is not recorded in Kazi",
+    },
+    rows: {
+      content: [
+        row({ name: "Frozen Client", clientId: "client-frozen", total: 1500 }),
+        row({
+          kind: "FUND",
+          name: "Legal Practitioners' Fidelity Fund — interest and charges",
+          clientId: null,
+          trustAccountId: "acc-i",
+          generalBalance: 0,
+          total: 0,
+        }),
+      ],
+      page: { size: 50, number: 0, totalElements: 2, totalPages: 1 },
+    },
+    lockedBy: "member-1",
+    lockedByName: "Alice Ndlovu",
+    lockedAt: "2026-04-05T08:00:00Z",
+    lockedOn: "2026-04-05",
     ...overrides,
   };
 }
@@ -223,6 +302,7 @@ describe("Trust creditors, all accounts page (683A)", () => {
       defaultCurrency: "ZAR",
     });
     mockFetch.mockResolvedValue({ state: "ok", data: firmList() });
+    mockFetchStored.mockResolvedValue({ state: "ok", data: storedList() });
   });
 
   afterEach(() => {
@@ -477,6 +557,143 @@ describe("Trust creditors, all accounts page (683A)", () => {
       for (const { accountNumber } of [A, B, I, X]) expect(payload).not.toContain(accountNumber);
     }
     for (const { accountNumber } of [A, B, I, X]) {
+      expect(container.innerHTML).not.toContain(accountNumber);
+    }
+  });
+  // --- 683B: the stored firm-wide list (§20.3.9.3, P-1 (a)) ---
+
+  it("no stored list and no reason: 683A's page, the stored list not read", async () => {
+    await renderPage();
+    expect(screen.queryByTestId("firm-list-stored")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("firm-list-not-stored")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not in the locked list")).not.toBeInTheDocument();
+    expect(mockFetchStored).not.toHaveBeenCalled();
+  });
+
+  it.each([[LATE_ENTRY], [NOT_TIED]])(
+    "every account locked, nothing stored: the API's sentence, as sent (%s)",
+    async (reason) => {
+      mockFetch.mockResolvedValue({
+        state: "ok",
+        data: firmList({ fullyLocked: true, notStoredReason: reason }),
+      });
+      await renderPage();
+      expect(screen.getByTestId("firm-list-not-stored")).toHaveTextContent(
+        new RegExp(`^${reason.replace(/[.()]/g, "\\$&")}$`)
+      );
+      expect(screen.queryByTestId("firm-list-stored")).not.toBeInTheDocument();
+      // the live view as today
+      expect(screen.getByTestId("firm-creditor-row-client-1")).toBeInTheDocument();
+      expect(mockFetchStored).not.toHaveBeenCalled();
+    }
+  );
+
+  it("a stored list: Locked {date}, the frozen accounts, later ones not in the locked list", async () => {
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ storedList: STORED_REF }) });
+    await renderPage();
+
+    expect(mockFetchStored.mock.calls).toEqual([["firm-list-1", { page: 0, size: 50 }]]);
+    expect(screen.getByTestId("firm-list-stored")).toHaveTextContent(
+      new RegExp(`^Locked ${formatLocalDate("2026-04-05")}$`)
+    );
+    expect(screen.queryByTestId("firm-list-not-stored")).not.toBeInTheDocument();
+
+    const strip = within(screen.getByTestId("firm-creditor-status-strip"));
+    expect(strip.getAllByRole("listitem").map((li) => li.getAttribute("data-testid"))).toEqual([
+      "firm-creditor-account-acc-a",
+      "firm-creditor-account-acc-i",
+      "firm-creditor-account-acc-b",
+      "firm-creditor-account-acc-x",
+    ]);
+    const a = within(screen.getByTestId("firm-creditor-account-acc-a"));
+    expect(a.getByRole("link", { name: "Main Trust (as frozen) · ••••7890" })).toHaveAttribute(
+      "href",
+      `${RECONCILIATION}?account=acc-a`
+    );
+    expect(
+      a.getByText(`Reconciled and locked ${formatLocalDate("2026-04-02")}`)
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("firm-creditor-account-acc-i")).getByText(
+        `Reconciled and locked ${formatLocalDate("2026-04-05")}`
+      )
+    ).toBeInTheDocument();
+    for (const id of ["acc-b", "acc-x"]) {
+      expect(
+        within(screen.getByTestId(`firm-creditor-account-${id}`)).getByText(
+          "Not in the locked list"
+        )
+      ).toBeInTheDocument();
+    }
+    expect(screen.queryByText(LIVE_NOTE)).not.toBeInTheDocument();
+  });
+
+  it("a stored list: the frozen comparison and rows, the entries after a lock live beside it", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({ storedList: STORED_REF, afterLock: [afterLockEntry()] }),
+    });
+    await renderPage();
+
+    const comparison = within(screen.getByTestId("firm-creditor-comparison"));
+    for (const [label, amount] of [
+      ["Trust creditors", 1500],
+      ["Trust banking accounts", 1000],
+      ["Investment accounts", 500],
+      ["Difference", 0],
+    ] as const) {
+      expect(plain(comparison.getByText(label).nextElementSibling?.textContent)).toBe(
+        plain(formatCurrency(amount, "ZAR"))
+      );
+    }
+    expect(screen.getByTestId("firm-creditor-row-client-frozen")).toBeInTheDocument();
+    expect(screen.queryByTestId("firm-creditor-row-client-1")).not.toBeInTheDocument();
+    // the frozen name labels the frozen account's rows
+    expect(
+      within(screen.getByTestId("firm-creditor-row-client-frozen")).getByText(
+        "Main Trust (as frozen) · ••••7890"
+      )
+    ).toBeInTheDocument();
+    const entry = within(screen.getByTestId("firm-after-lock-entry-tx-late"));
+    expect(entry.getByText("Late Client")).toBeInTheDocument();
+  });
+
+  it("a stored list: paged on the server from its frozen rows; past the end, the last page", async () => {
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ storedList: STORED_REF }) });
+    mockFetchStored.mockResolvedValue({
+      state: "ok",
+      data: storedList({
+        rows: { content: [], page: { size: 50, number: 5, totalElements: 60, totalPages: 2 } },
+      }),
+    });
+    await expect(renderPage({ periodEnd: "2026-03-31", page: "5" })).rejects.toThrow(
+      `NEXT_REDIRECT ${PAGE}?periodEnd=2026-03-31&page=1`
+    );
+    expect(mockFetchStored.mock.calls).toEqual([["firm-list-1", { page: 5, size: 50 }]]);
+  });
+
+  it("a stored list the server does not allow: not found; one that fails: says so", async () => {
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ storedList: STORED_REF }) });
+    mockFetchStored.mockResolvedValue({ state: "absent" });
+    await expect(renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
+
+    mockFetchStored.mockResolvedValue({ state: "error" });
+    await renderPage();
+    expect(
+      screen.getByText("Unable to load the trust creditors. Please try again later.")
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("firm-creditor-status-strip")).not.toBeInTheDocument();
+  });
+
+  it("a stored list: plain data to the client and no full account number (HB-10)", async () => {
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ storedList: STORED_REF }) });
+    const { container } = await renderPage();
+    const props = clientProps.rows[0];
+    expect(unserializableProps(props, new Set(["empty"]))).toEqual([]);
+    const payload = JSON.stringify({ ...props, empty: undefined });
+    expect(payload).not.toContain('accountNumber"');
+    for (const { accountNumber } of [A, B, I, X]) {
+      expect(payload).not.toContain(accountNumber);
       expect(container.innerHTML).not.toContain(accountNumber);
     }
   });

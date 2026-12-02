@@ -292,10 +292,11 @@ class AuditEventTypeRegistryTest {
     // + 1 takeon.report.downloaded (Phase 93 657D) = 101.
     // + 1 invoice.brought_forward_issued (Phase 93 658A) = 102.
     // + 1 trust_account.primary_changed (Phase 95 678A) = 103.
+    // + 1 trust_firm_monthly_list.locked (Phase 95 683B) = 104.
     // Default fallback is synthesised inside resolve() and must NOT appear in entries().
     // (Phase 86 slice 2 / Epic 596B removed the 5 deal.* SALES entries; Phase 86 slice 3 / Epic
     // 597B removed proposal.*; Phase 86 slice 7 / Epic 601 removed six ai.specialist.* entries.)
-    assertThat(registry.entries()).hasSize(103);
+    assertThat(registry.entries()).hasSize(104);
     assertThat(registry.entries())
         .extracting(AuditEventTypeMetadata::eventType)
         .doesNotContain("(default fallback)")
@@ -345,7 +346,8 @@ class AuditEventTypeRegistryTest {
             "takeon.go_live.withdrawn",
             "takeon.batch.signed_off",
             "takeon.report.generated",
-            "takeon.report.downloaded")
+            "takeon.report.downloaded",
+            "trust_firm_monthly_list.locked")
         .doesNotContain(
             "ai.specialist.*",
             "ai.specialist.invoked",
@@ -417,8 +419,18 @@ class AuditEventTypeRegistryTest {
 
   @Test
   void entriesMatchingWithEmptyOrNullReturnsAll() {
-    assertThat(registry.entriesMatching(Set.of())).hasSize(103);
-    assertThat(registry.entriesMatching(null)).hasSize(103);
+    assertThat(registry.entriesMatching(Set.of())).hasSize(104);
+    assertThat(registry.entriesMatching(null)).hasSize(104);
+  }
+
+  @Test
+  void trustFirmMonthlyListLockedExactEntry() {
+    // Phase 95 683B (ADR-408) — additive stored key, beside trust_monthly_list.locked.
+    var resolved = registry.resolve("trust_firm_monthly_list.locked");
+    assertThat(resolved.eventType()).isEqualTo("trust_firm_monthly_list.locked");
+    assertThat(resolved.label()).isEqualTo("Firm-wide monthly trust creditor list locked");
+    assertThat(resolved.severity()).isEqualTo(AuditSeverity.INFO);
+    assertThat(resolved.group()).isEqualTo(AuditEventGroup.FINANCIAL);
   }
 
   @Test

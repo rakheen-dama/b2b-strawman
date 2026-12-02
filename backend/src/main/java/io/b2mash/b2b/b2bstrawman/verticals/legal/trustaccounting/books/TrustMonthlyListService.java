@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,7 +56,10 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>{@link #lock} — called by {@code completeReconciliation}, in the same transaction, when the
  *       reconciliation's period end is the last day of a calendar month: freezes the reconciled
  *       money side, the cashbook, each creditor total, every creditor by name and the flags. There
- *       is no endpoint to lock, and a list is never updated, re-locked or deleted.
+ *       is no endpoint to lock, and a list is never updated, re-locked or deleted. Then it
+ *       publishes {@link TrustMonthlyListLockedEvent}: {@link FirmMonthlyListService} stores the
+ *       firm-wide list in the same transaction when this was the last in-scope account (Phase 95
+ *       683B, ADR-408) — and never refuses the completion (HB-12).
  *   <li>{@link #list} / {@link #get} — the locked lists of an account; one list with the entries
  *       made after it was locked and dated on or before its period end ({@code
  *       adjustmentsSinceLock}).
@@ -182,6 +186,7 @@ public class TrustMonthlyListService {
   private final MemberNameResolver memberNameResolver;
   private final AuditService auditService;
   private final VerticalModuleGuard moduleGuard;
+  private final ApplicationEventPublisher eventPublisher;
   private final Clock clock;
 
   public TrustMonthlyListService(
@@ -197,6 +202,7 @@ public class TrustMonthlyListService {
       MemberNameResolver memberNameResolver,
       AuditService auditService,
       VerticalModuleGuard moduleGuard,
+      ApplicationEventPublisher eventPublisher,
       Clock clock) {
     this.repository = repository;
     this.trustBooksService = trustBooksService;
@@ -210,6 +216,7 @@ public class TrustMonthlyListService {
     this.memberNameResolver = memberNameResolver;
     this.auditService = auditService;
     this.moduleGuard = moduleGuard;
+    this.eventPublisher = eventPublisher;
     this.clock = clock;
   }
 
@@ -232,6 +239,12 @@ public class TrustMonthlyListService {
    * committed, and a posting that starts now waits for the completion to commit, so its {@code
    * posted_at} is after {@code locked_at} — every row is either in the list or shown against it.
    * Lock order: the reconciliation and the statement (completion), then the account (652C D-13).
+   *
+   * <p>Last, it publishes {@link TrustMonthlyListLockedEvent} (Phase 95 683B, ADR-408, D-219): the
+   * firm-wide list is stored, in this transaction, when this was the month's last in-scope account
+   * and the lists tie with no late entry ({@link FirmMonthlyListService}). That handler takes the
+   * firm-list advisory lock after the account row, takes no row lock, and never refuses: the
+   * completion never fails because of the firm list (HB-12).
    */
   @Transactional
   public TrustMonthlyList lock(TrustReconciliation completed) {
@@ -282,6 +295,8 @@ public class TrustMonthlyListService {
             .entityId(list.getId())
             .details(details)
             .build());
+    eventPublisher.publishEvent(
+        new TrustMonthlyListLockedEvent(list.getId(), accountId, periodEnd, list.getLockedBy()));
     return list;
   }
 

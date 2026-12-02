@@ -284,6 +284,14 @@ public class AuditEventTypeRegistry {
                 "Monthly trust creditor list locked",
                 AuditSeverity.INFO,
                 AuditEventGroup.FINANCIAL),
+            // FINANCIAL — the firm-wide Rule 54.15 list stored when the month's last in-scope
+            // account's list locks, tied and with no late entry (Phase 95 683B, ADR-408, P-1 (a)).
+            // Additive key (pin 103 → 104).
+            new AuditEventTypeMetadata(
+                "trust_firm_monthly_list.locked",
+                "Firm-wide monthly trust creditor list locked",
+                AuditSeverity.INFO,
+                AuditEventGroup.FINANCIAL),
             // FINANCIAL — a Rule 54.28 memo of interest and charges that never reached the trust
             // account, saved or corrected (Phase 92 650B, ADR-384). Additive key (pin 82 → 83).
             new AuditEventTypeMetadata(

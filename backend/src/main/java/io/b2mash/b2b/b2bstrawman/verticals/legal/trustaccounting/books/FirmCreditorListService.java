@@ -33,7 +33,12 @@ import org.springframework.stereotype.Service;
  * "Trust creditors, all accounts" (Phase 95 683A, §20.3.9.2, §20.4.6, ADR-408): the firm-wide Rule
  * 54.15 list for a month end, read from the firm-wide {@link ClientTrustBalancesQuery} assembly
  * (its account scope, FD-11) in one {@link TrustSnapshotReads} read, so a posting between two
- * accounts' reads cannot produce a false firm difference. Read-only; nothing is stored.
+ * accounts' reads cannot produce a false firm difference. Read-only; nothing is stored here.
+ *
+ * <p>683B: the response carries the month's stored firm-wide list ({@link FirmMonthlyListService},
+ * read in the same snapshot) when there is one, and otherwise — every account locked but nothing
+ * stored — the P-1 (a) reason, derived on read by the hook's own {@code decide}. {@link #row} and
+ * {@link #accountCounts} are shared with the stored list, so live and frozen rows map one way.
  */
 @Service
 public class FirmCreditorListService {
@@ -47,6 +52,7 @@ public class FirmCreditorListService {
   private final TrustAccountRepository trustAccountRepository;
   private final VerticalModuleGuard moduleGuard;
   private final TrustSnapshotReads snapshotReads;
+  private final FirmMonthlyListService firmMonthlyListService;
   private final Clock clock;
 
   public FirmCreditorListService(
@@ -54,11 +60,13 @@ public class FirmCreditorListService {
       TrustAccountRepository trustAccountRepository,
       VerticalModuleGuard moduleGuard,
       TrustSnapshotReads snapshotReads,
+      FirmMonthlyListService firmMonthlyListService,
       Clock clock) {
     this.query = query;
     this.trustAccountRepository = trustAccountRepository;
     this.moduleGuard = moduleGuard;
     this.snapshotReads = snapshotReads;
+    this.firmMonthlyListService = firmMonthlyListService;
     this.clock = clock;
   }
 
@@ -78,14 +86,19 @@ public class FirmCreditorListService {
     if (asOf.isAfter(today)) {
       throw new InvalidStateException(PERIOD_END_REFUSED, "The period end cannot be in the future");
     }
+    var page = pageOf(pageable);
+    // One snapshot for every account's list, the money sides, the rows and the account names (X2)
+    return snapshotReads.read(() -> build(query.assembleFirmWide(asOf), page));
+  }
+
+  /** The requested page of rows: default 50, at most 200 (683A; 683B's stored list too). */
+  static PageRequest pageOf(Pageable pageable) {
     int number = pageable.isPaged() ? pageable.getPageNumber() : 0;
     int size =
         pageable.isPaged()
             ? Math.max(1, Math.min(MAX_PAGE_SIZE, pageable.getPageSize()))
             : DEFAULT_PAGE_SIZE;
-    var page = PageRequest.of(number, size);
-    // One snapshot for every account's list, the money sides, the rows and the account names (X2)
-    return snapshotReads.read(() -> build(query.assembleFirmWide(asOf), page));
+    return PageRequest.of(number, size);
   }
 
   private FirmCreditorListResponse build(FirmWideList list, PageRequest page) {
@@ -135,6 +148,11 @@ public class FirmCreditorListService {
                                     e.cashbookEffect())))
             .toList();
 
+    // 683B: the month's stored list when there is one; else, every account locked, why not (P-1
+    // (a))
+    var storedList = firmMonthlyListService.storedSummary(list.asOf());
+    var notStoredReason = storedList == null ? FirmMonthlyListService.notStoredReason(list) : null;
+
     return new FirmCreditorListResponse(
         list.asOf(),
         totals.fullyLocked(),
@@ -142,7 +160,9 @@ public class FirmCreditorListService {
         comparison,
         rows,
         afterLock,
-        totals.interAccountNote());
+        totals.interAccountNote(),
+        storedList,
+        notStoredReason);
   }
 
   private static FirmCreditorAccount account(TrustAccount account, AccountPart part) {
@@ -166,7 +186,7 @@ public class FirmCreditorListService {
    * Per client, the number of in-scope accounts with a line for them (general or invested), counted
    * once per account: one pass over the lines.
    */
-  private static Map<UUID, Integer> accountCounts(List<AccountPart> parts) {
+  static Map<UUID, Integer> accountCounts(List<AccountPart> parts) {
     var counts = new HashMap<UUID, Integer>();
     for (var part : parts) {
       part.lines().stream()
@@ -186,7 +206,7 @@ public class FirmCreditorListService {
    * A report row as a typed row. A person's {@code accountCount} is the number of accounts with a
    * line for them (general or invested); every other row is one account's line.
    */
-  private static FirmCreditorRow row(Map<String, Object> r, Map<UUID, Integer> accountCounts) {
+  static FirmCreditorRow row(Map<String, Object> r, Map<UUID, Integer> accountCounts) {
     var kind = CreditorLine.Kind.valueOf((String) r.get(ClientTrustBalancesQuery.KIND));
     var clientId = (UUID) r.get(ClientTrustBalancesQuery.CUSTOMER_ID);
     int accountCount =

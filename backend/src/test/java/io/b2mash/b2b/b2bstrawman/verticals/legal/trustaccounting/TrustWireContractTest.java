@@ -8,6 +8,8 @@ import io.b2mash.b2b.b2bstrawman.dashboard.dto.TrustBalanceTrendResponse;
 import io.b2mash.b2b.b2bstrawman.dashboard.dto.TrustPositionResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.CreditorLine;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FlagSubject;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityFlag;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustBooksService;
@@ -64,7 +66,9 @@ import tools.jackson.databind.json.JsonMapper;
  * request; 652C the body of calculate and complete (the statement the wizard reviewed); 679A the
  * dashboard account refs; 680A the pending approval and its account; 681A the client's balances per
  * account and the matter balance with its account rows; 683A the firm-wide trust creditor list (its
- * accounts, the comparison, the creditor rows and the entries made after a lock).
+ * accounts, the comparison, the creditor rows and the entries made after a lock); 683B the stored
+ * firm-wide list (its accounts and summary) and the all-accounts view's stored-list ref and
+ * not-stored reason.
  *
  * <p>The actual is always written to {@code target/wire/trust-contract.actual.json}. Regenerate
  * ONLY deliberately with {@code -Dtrust.contract.update=true}; the PR that does so must say why in
@@ -150,7 +154,11 @@ class TrustWireContractTest {
           FirmCreditorListResponse.FirmCreditorAccount.class,
           FirmCreditorListResponse.FirmCreditorComparison.class,
           FirmCreditorListResponse.FirmCreditorRow.class,
-          FirmCreditorListResponse.FirmCreditorAfterLockEntry.class);
+          FirmCreditorListResponse.FirmCreditorAfterLockEntry.class,
+          // 683B: the stored firm-wide monthly list (P-1 (a)); FirmCreditorListResponse + 2
+          FirmMonthlyListResponse.class,
+          FirmMonthlyListResponse.FirmMonthlyListSummary.class,
+          FirmMonthlyListAccount.class);
 
   private static final String UPDATE_FLAG = "trust.contract.update";
   private static final Path SNAPSHOT = Path.of("src/test/resources/wire/trust-contract.json");

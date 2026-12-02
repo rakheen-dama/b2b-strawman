@@ -9,6 +9,7 @@ import type {
   BankStatementResponse,
   ExpectedStatementRequest,
   FirmCreditorList,
+  FirmMonthlyList,
   TrustReconciliationResponse,
   MatchResultResponse,
   RecordFromLineRequest,
@@ -94,6 +95,22 @@ export async function fetchFirmCreditorList({
   if (periodEnd) query.set("periodEnd", periodEnd);
   return settle(true, "trust creditors, all accounts", () =>
     api.get<FirmCreditorList>(`/api/trust-creditors/all-accounts?${query.toString()}`)
+  );
+}
+
+/**
+ * One stored firm-wide monthly list (683B, ADR-408), its frozen rows paged. 403/404 → absent;
+ * 401 → re-login; anything else → error. A read.
+ */
+export async function fetchFirmMonthlyList(
+  id: string,
+  { page = 0, size = 50 }: { page?: number; size?: number } = {}
+): Promise<WidgetResult<FirmMonthlyList>> {
+  const query = new URLSearchParams({ page: String(page), size: String(size) });
+  return settle(true, "the stored trust creditors list", () =>
+    api.get<FirmMonthlyList>(
+      `/api/trust-firm-monthly-lists/${encodeURIComponent(id)}?${query.toString()}`
+    )
   );
 }
 

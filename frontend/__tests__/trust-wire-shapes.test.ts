@@ -29,6 +29,9 @@ import type {
   FirmCreditorList,
   FirmCreditorRow,
   FirmIntegrityReport,
+  FirmMonthlyList,
+  FirmMonthlyListAccount,
+  FirmMonthlyListSummary,
   FlagSubject,
   IntegrityFlag,
   InterestMemo,
@@ -193,6 +196,9 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "FirmCreditorListResponse",
       "FirmCreditorRow",
       "FirmIntegrityReport",
+      "FirmMonthlyListAccount",
+      "FirmMonthlyListResponse",
+      "FirmMonthlyListSummary",
       "FlagCount",
       "FlagSubject",
       "IntegrityFlag",
@@ -1084,6 +1090,8 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       rows: { content: [], page: { size: 50, number: 0, totalElements: 0, totalPages: 0 } },
       afterLock: [],
       interAccountNote: null,
+      storedList: null,
+      notStoredReason: null,
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorListResponse));
   });
@@ -1148,6 +1156,56 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       cashbookEffect: 0,
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorAfterLockEntry));
+  });
+
+  it("FirmMonthlyList ↔ books.FirmMonthlyListResponse (683B)", () => {
+    const literal: Required<FirmMonthlyList> = {
+      id: "",
+      periodEnd: "",
+      accounts: [],
+      comparison: {
+        creditorTotal: 0,
+        bankTotal: 0,
+        investmentAccountTotal: 0,
+        difference: 0,
+        trustCashNote: "",
+      },
+      rows: { content: [], page: { size: 50, number: 0, totalElements: 0, totalPages: 0 } },
+      lockedBy: "",
+      lockedByName: null,
+      lockedAt: "",
+      lockedOn: "",
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmMonthlyListResponse));
+  });
+
+  it("FirmMonthlyListSummary ↔ FirmMonthlyListResponse.FirmMonthlyListSummary (683B)", () => {
+    const literal: Required<FirmMonthlyListSummary> = {
+      id: "",
+      periodEnd: "",
+      accountCount: 0,
+      creditorTotal: 0,
+      lockedBy: "",
+      lockedByName: null,
+      lockedAt: "",
+      lockedOn: "",
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmMonthlyListSummary));
+  });
+
+  it("FirmMonthlyListAccount ↔ books.FirmMonthlyListAccount (683B)", () => {
+    const literal: Required<FirmMonthlyListAccount> = {
+      trustAccountId: "",
+      accountName: "",
+      accountNumberLast4: null,
+      accountType: "INVESTMENT",
+      investmentBasis: null,
+      monthlyListId: "",
+      lockedOn: "",
+      moneySide: 0,
+      creditorTotal: 0,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmMonthlyListAccount));
   });
 
   it("pins exactly the enums the trust records carry", () => {

@@ -87,6 +87,7 @@ class FirmCreditorListPeriodUnitTest {
         mock(TrustAccountRepository.class),
         mock(VerticalModuleGuard.class),
         snapshotReads,
+        mock(FirmMonthlyListService.class),
         Clock.fixed(today.atTime(12, 0).atZone(ZONE).toInstant(), ZONE));
   }
 }

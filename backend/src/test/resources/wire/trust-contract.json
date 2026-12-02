@@ -572,6 +572,12 @@
     }, {
       "name" : "interAccountNote",
       "type" : "java.lang.String"
+    }, {
+      "name" : "storedList",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse$FirmMonthlyListSummary"
+    }, {
+      "name" : "notStoredReason",
+      "type" : "java.lang.String"
     } ],
     "FirmCreditorRow" : [ {
       "name" : "kind",
@@ -646,6 +652,87 @@
     }, {
       "name" : "accounts",
       "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityService$TrustIntegrityReport>"
+    } ],
+    "FirmMonthlyListAccount" : [ {
+      "name" : "trustAccountId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "accountName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountNumberLast4",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "accountType",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType"
+    }, {
+      "name" : "investmentBasis",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis"
+    }, {
+      "name" : "monthlyListId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "lockedOn",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "moneySide",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "creditorTotal",
+      "type" : "java.math.BigDecimal"
+    } ],
+    "FirmMonthlyListResponse" : [ {
+      "name" : "id",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "periodEnd",
+      "type" : "java.time.LocalDate"
+    }, {
+      "name" : "accounts",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListAccount>"
+    }, {
+      "name" : "comparison",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorComparison"
+    }, {
+      "name" : "rows",
+      "type" : "org.springframework.data.web.PagedModel<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorRow>"
+    }, {
+      "name" : "lockedBy",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "lockedByName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "lockedAt",
+      "type" : "java.time.Instant"
+    }, {
+      "name" : "lockedOn",
+      "type" : "java.time.LocalDate"
+    } ],
+    "FirmMonthlyListSummary" : [ {
+      "name" : "id",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "periodEnd",
+      "type" : "java.time.LocalDate"
+    }, {
+      "name" : "accountCount",
+      "type" : "int"
+    }, {
+      "name" : "creditorTotal",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "lockedBy",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "lockedByName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "lockedAt",
+      "type" : "java.time.Instant"
+    }, {
+      "name" : "lockedOn",
+      "type" : "java.time.LocalDate"
     } ],
     "FlagCount" : [ {
       "name" : "code",

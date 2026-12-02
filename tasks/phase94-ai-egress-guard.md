@@ -541,6 +541,8 @@ Every reviewer checks each line against the diff and the changed files, in every
 
 **Dependencies**: 671A, 672A, 673B (`EgressExclusions`, `IdentifierDetectors` use, ledger patterns). **Scope**: Backend + Frontend. **Verifies: 2.** **Estimated Effort**: XL
 
+> **Phase 95 ran first (682B, 2026-12): the MCP surface grew — 674A/674B re-count in 674.2 and 674.10.** `list_trust_accounts` is a new tool (22 `@McpTool`s, so ≈ 25 coverage fixtures with the 3 resources). New `mcp/dto` records: `McpTrustAccountDto` (+ nested `AccountUsed`), `McpTrustAccountList`, `McpTrustTransactionPage`; changed: `McpTrustBalanceDto` (+ `accountUsed`, `accounts` and nested `AccountRow`). The "23 DTOs" of 674B / P-9 is now 26 files (34 records in `tool-contract.json`'s `outputRecords`, nested ones included; 29 before). `list_trust_transactions` returns `McpTrustTransactionPage`, not `McpPage<McpTrustTransactionItem>` (the writer's list backstop must cover its `items`); `get_trust_balance` and `list_trust_transactions` take an optional `trustAccountId`, and `TrustTools` line numbers moved (674.2's `TrustTools.java:~204`; the history call is now in `listTrustTransactions`, and `ClientLedgerService.clientAccountIds` is a second client read there). Classification per ADR-409 / architecture §20.3.8: `McpTrustAccountDto` `name`, `type`, `section`, `status`, `maskedNumber` (and the same fields of `AccountUsed` / `AccountRow`) are `EgressCategory.NONE` — the firm's own account, the number masked to four digits at source, no full number in any DTO; the client-scoped values of `McpTrustBalanceDto` keep the classification and `@EgressSubject` 94D gives it. 95 before 94D: these are plain records; 674B covers them.
+
 **Status**:
 
 ### Slices

@@ -1,0 +1,4 @@
+id:c2dff91a-5b21-4aa2-956b-073c59c692e4
+event:message
+data:{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"items\":[{\"id\":\"f376fffe-ad99-4fc5-af51-0331311d68d4\",\"date\":\"2026-12-02\",\"type\":\"DEPOSIT\",\"typeLabel\":\"Deposit\",\"direction\":\"IN\",\"ledger\":\"CLIENT\",\"amountMinor\":735025,\"currency\":\"ZAR\",\"reference\":\"OBS-DEP-B\",\"status\":\"RECORDED\"}],\"page\":0,\"size\":50,\"total\":1,\"truncated\":false,\"accountUsed\":{\"id\":\"64781251-d49d-4f4a-a1cd-8e73af69b594\",\"name\":\"OBS Account B (Nedbank)\",\"maskedNumber\":\"••••4455\",\"status\":\"ACTIVE\",\"defaulted\":false},\"clientAccountIds\":[\"5eadca60-e1d9-4f43-9618-224f532f63c0\",\"64781251-d49d-4f4a-a1cd-8e73af69b594\"]}"}],"isError":false}}
+

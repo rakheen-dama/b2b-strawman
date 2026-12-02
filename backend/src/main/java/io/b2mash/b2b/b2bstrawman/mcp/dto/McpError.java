@@ -29,6 +29,15 @@ public record McpError(String error, String message) {
         "not_found", "No " + entityNoun + " found for that id, or you do not have access.");
   }
 
+  /**
+   * Phase 95 682B (ADR-409, §20.3.8): a trust account id was omitted and the firm has no open trust
+   * banking account to default to. A {@code not_found}, but no id was given, so the message of
+   * {@link #notFound(String)} would be wrong (D-205).
+   */
+  public static McpError noOpenTrustBankingAccount() {
+    return new McpError("not_found", "No open trust banking account");
+  }
+
   /** Non-leaking "bad request" error for invalid tool arguments (e.g. a malformed scope). */
   public static McpError invalidRequest(String message) {
     return new McpError("invalid_request", message);

@@ -25,6 +25,7 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestTrustInvestmentAccountHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustMatterHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
@@ -340,7 +341,8 @@ class CatalogueBatch2TrustBillingTest {
         {"jsonrpc":"2.0","id":99,"method":"tools/call","params":{"name":"%s","arguments":%s}}"""
             .formatted(name, args);
     MvcResult res = mcpCall(body, jwt, sessionId);
-    return parseRpc(res.getResponse().getContentAsString()).at("/result");
+    // JSON is UTF-8; MockMvc would decode an unset charset as ISO-8859-1 ("••••" masks)
+    return parseRpc(res.getResponse().getContentAsString(StandardCharsets.UTF_8)).at("/result");
   }
 
   private JsonNode resultPayload(JsonNode result) {
@@ -399,6 +401,12 @@ class CatalogueBatch2TrustBillingTest {
     assertThat(payload.at("/investedMinor").isNumber()).as("payload %s", payload).isTrue();
     assertThat(payload.at("/investedMinor").asLong()).isEqualTo(0L);
     assertThat(payload.at("/currency").asString()).isNotBlank();
+    // Phase 95 682B (ADR-409): the account asked for is named, masked, and not defaulted
+    assertThat(payload.at("/accountUsed/id").asString()).isEqualTo(trustAccountId);
+    assertThat(payload.at("/accountUsed/name").asString()).isEqualTo("Test Trust Account");
+    assertThat(payload.at("/accountUsed/maskedNumber").asString()).isEqualTo("••••0002");
+    assertThat(payload.at("/accountUsed/defaulted").asBoolean()).isFalse();
+    assertThat(result.toString()).doesNotContain("62000000002");
   }
 
   /**
@@ -634,6 +642,24 @@ class CatalogueBatch2TrustBillingTest {
     assertThat(payload.at("/items/0/typeLabel").asString()).isEqualTo("Deposit");
     assertThat(payload.at("/items/0/direction").asString()).isEqualTo("IN");
     assertThat(payload.at("/items/0/ledger").asString()).isEqualTo("CLIENT");
+    // Phase 95 682B (ADR-409): the account asked for, and every account the client has entries on
+    assertThat(payload.at("/accountUsed/id").asString()).isEqualTo(trustAccountId);
+    assertThat(payload.at("/accountUsed/maskedNumber").asString()).isEqualTo("••••0002");
+    assertThat(payload.at("/accountUsed/defaulted").asBoolean()).isFalse();
+    assertThat(payload.at("/clientAccountIds/0").asString()).isEqualTo(trustAccountId);
+    assertThat(payload.at("/clientAccountIds")).hasSize(1);
+    assertThat(result.toString()).doesNotContain("62000000002");
+  }
+
+  /** Phase 95 682B: list_trust_accounts on a firm without trust accounting. */
+  @Test
+  void listTrustAccountsOnNonLegalTenantReturnsModuleDisabled() throws Exception {
+    JwtRequestPostProcessor owner = TestJwtFactory.ownerJwt(NON_LEGAL_ORG_ID, "user_nl_owner");
+    JsonNode result = callTool(owner, openSession(owner), "list_trust_accounts", "{}");
+    assertThat(result.at("/isError").asBoolean()).as("result %s", result).isTrue();
+    JsonNode payload = resultPayload(result);
+    assertThat(payload.at("/error").asString()).isEqualTo("module_disabled");
+    assertThat(payload.at("/message").asString()).doesNotContain("Exception");
   }
 
   @Test

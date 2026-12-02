@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_trust_transactions","arguments":{"trustAccountId":"00000000-0000-0000-0000-00000000dead"}}}

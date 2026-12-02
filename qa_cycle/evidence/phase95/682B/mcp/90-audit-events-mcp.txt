@@ -1,0 +1,21 @@
+SET
+     event_type     |    actor     |          tool           | denied_gate | outcome |          occurred_at          
+--------------------+--------------+-------------------------+-------------+---------+-------------------------------
+ mcp.session.opened | Carol Member |                         |             |         | 2026-12-02 03:56:31.417973+00
+ mcp.session.opened | Carol Member |                         |             |         | 2026-12-02 03:56:47.88004+00
+ mcp.tool.invoked   | Carol Member | list_trust_accounts     |             |         | 2026-12-02 03:56:47.955797+00
+ mcp.session.opened | Carol Member |                         |             |         | 2026-12-02 03:57:13.766392+00
+ mcp.tool.invoked   | Carol Member | list_trust_accounts     |             |         | 2026-12-02 03:57:13.84681+00
+ mcp.tool.invoked   | Carol Member | list_trust_accounts     |             |         | 2026-12-02 03:57:13.881191+00
+ mcp.tool.invoked   | Carol Member | get_trust_balance       |             |         | 2026-12-02 03:57:13.918997+00
+ mcp.tool.invoked   | Carol Member | get_trust_balance       |             |         | 2026-12-02 03:57:13.964855+00
+ mcp.tool.invoked   | Carol Member | get_trust_balance       |             |         | 2026-12-02 03:57:14.009266+00
+ mcp.tool.invoked   | Carol Member | list_trust_transactions |             |         | 2026-12-02 03:57:14.05911+00
+ mcp.session.opened | Carol Member |                         |             |         | 2026-12-02 03:57:39.483864+00
+ mcp.tool.invoked   | Carol Member | list_trust_transactions |             |         | 2026-12-02 03:57:39.567312+00
+ mcp.session.opened | Carol Member |                         |             |         | 2026-12-02 03:57:52.131487+00
+ mcp.access.denied  | Carol Member | list_trust_accounts     | VIEW_TRUST  |         | 2026-12-02 03:57:52.175164+00
+ mcp.access.denied  | Carol Member | get_trust_balance       | VIEW_TRUST  |         | 2026-12-02 03:57:52.198706+00
+ mcp.access.denied  | Carol Member | list_trust_transactions | VIEW_TRUST  |         | 2026-12-02 03:57:58.540212+00
+(16 rows)
+

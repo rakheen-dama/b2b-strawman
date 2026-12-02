@@ -1,0 +1,4 @@
+id:c712b38c-4251-4be1-81e6-2813f4314813
+event:message
+data:{"jsonrpc":"2.0","id":8,"result":{"content":[{"type":"text","text":"{\"trustAccountId\":\"64781251-d49d-4f4a-a1cd-8e73af69b594\",\"customerId\":null,\"balanceMinor\":735025,\"currency\":\"ZAR\",\"investedMinor\":0,\"fundLedgerMinor\":0,\"unidentifiedDepositsMinor\":0,\"totalTrustCreditorsMinor\":735025,\"cashbookMinor\":735025,\"asAt\":\"2026-12-02\",\"accountUsed\":{\"id\":\"64781251-d49d-4f4a-a1cd-8e73af69b594\",\"name\":\"OBS Account B (Nedbank)\",\"maskedNumber\":\"••••4455\",\"status\":\"ACTIVE\",\"defaulted\":false},\"accounts\":null}"}],"isError":false}}
+

@@ -1,0 +1,4 @@
+id:c712b38c-4251-4be1-81e6-2813f4314813
+event:message
+data:{"jsonrpc":"2.0","id":10,"result":{"content":[{"type":"text","text":"{\"error\":\"not_found\",\"message\":\"No trust account found for that id, or you do not have access.\"}"}],"isError":true}}
+

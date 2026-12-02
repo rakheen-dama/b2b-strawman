@@ -334,6 +334,10 @@ class McpAuditEmissionTest {
             "get_trust_balance",
             "{\"trustAccountId\":\"%s\"}".formatted(UUID.randomUUID()));
     assertThat(capResult.at("/isError").asBoolean()).isTrue();
+    // Phase 95 682B: list_trust_accounts refuses the same member on the same gate.
+    JsonNode accountsResult =
+        callTool(capMember, openSession(capMember), "list_trust_accounts", "{}");
+    assertThat(accountsResult.at("/isError").asBoolean()).isTrue();
 
     // (b) project-access refusal: a non-member calling get_matter on the owner-only matter → 404,
     // which 567A also emits mcp.access.denied for (gate=project-access).
@@ -353,13 +357,19 @@ class McpAuditEmissionTest {
     // Only inspect the denials emitted AFTER the baseline (this test's own refusals).
     List<AuditEvent> denied = allDenied.subList(0, allDenied.size() - deniedBaseline);
     assertThat(denied)
-        .as("this test produced at least the capability + project-access denials")
-        .hasSizeGreaterThanOrEqualTo(2);
+        .as("this test produced at least the two capability + project-access denials")
+        .hasSizeGreaterThanOrEqualTo(3);
     // capability denial carries the gate.
     assertThat(denied)
         .anySatisfy(
             e -> {
               assertThat(e.getDetails()).containsEntry("tool", "get_trust_balance");
+              assertThat(e.getDetails()).containsEntry("deniedGate", "VIEW_TRUST");
+            });
+    assertThat(denied)
+        .anySatisfy(
+            e -> {
+              assertThat(e.getDetails()).containsEntry("tool", "list_trust_accounts");
               assertThat(e.getDetails()).containsEntry("deniedGate", "VIEW_TRUST");
             });
     // project-access denial is audited too (non-leaking not_found to the client, denial in audit).

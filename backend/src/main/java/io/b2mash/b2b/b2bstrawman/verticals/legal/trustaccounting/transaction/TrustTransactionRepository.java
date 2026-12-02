@@ -152,6 +152,15 @@ public interface TrustTransactionRepository extends JpaRepository<TrustTransacti
       @Param("dateTo") LocalDate dateTo,
       Pageable pageable);
 
+  /**
+   * Every trust account a client has a transaction on — the predicate of {@link
+   * #findClientHistoryWithRunningBalance} without the account (any status, any ledger), so each id
+   * names an account whose history has rows for the client (Phase 95 682B, D-206). Read-only.
+   */
+  @Query(
+      "SELECT DISTINCT t.trustAccountId FROM TrustTransaction t WHERE t.customerId = :customerId")
+  List<UUID> findTrustAccountIdsByCustomerId(@Param("customerId") UUID customerId);
+
   List<TrustTransaction> findByStatusAndTrustAccountId(String status, UUID trustAccountId);
 
   /**

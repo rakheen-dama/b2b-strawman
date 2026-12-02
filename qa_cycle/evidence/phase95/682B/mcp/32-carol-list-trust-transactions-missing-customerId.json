@@ -1,0 +1,4 @@
+id:f9f1352a-3750-4802-9464-3ec9ecc2f122
+event:message
+data:{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"Validation failed: structuredContent does not match tool outputSchema. Validation errors: [: required property 'customerId' not found]"}],"isError":true}}
+

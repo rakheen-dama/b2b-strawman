@@ -117,6 +117,15 @@ class McpCapabilityGatingTest {
     assertThat(trust.at("/isError").asBoolean()).isTrue();
     assertThat(payload(trust).at("/error").asString()).isEqualTo("forbidden");
 
+    // Phase 95 682B: list_trust_accounts is gated as its siblings, and an omitted trust account id
+    // is refused on the capability before any default account is looked up.
+    JsonNode accounts = callTool(jwt, session, "list_trust_accounts", "{}");
+    assertThat(accounts.at("/isError").asBoolean()).as("result %s", accounts).isTrue();
+    assertThat(payload(accounts).at("/error").asString()).isEqualTo("forbidden");
+    JsonNode defaulted = callTool(jwt, session, "get_trust_balance", "{}");
+    assertThat(defaulted.at("/isError").asBoolean()).as("result %s", defaulted).isTrue();
+    assertThat(payload(defaulted).at("/error").asString()).isEqualTo("forbidden");
+
     // list_matters carries NO capability gate (project-access only) → allowed.
     JsonNode matters = callTool(jwt, session, "list_matters", "{\"page\":0,\"size\":50}");
     assertThat(matters.at("/isError").asBoolean(false))

@@ -1,0 +1,13 @@
+HTTP/1.1 200 
+Vary: origin,access-control-request-method,access-control-request-headers,accept-encoding
+Mcp-Session-Id: c2dff91a-5b21-4aa2-956b-073c59c692e4
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 02 Dec 2026 03:57:39 GMT
+

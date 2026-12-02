@@ -422,6 +422,57 @@
       "name" : "truncated",
       "type" : "boolean"
     } ],
+    "dto.McpTrustAccountDto" : [ {
+      "name" : "id",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "name",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "type",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "section",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "maskedNumber",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "isPrimary",
+      "type" : "boolean"
+    }, {
+      "name" : "isDefault",
+      "type" : "boolean"
+    }, {
+      "name" : "status",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "openedDate",
+      "type" : "java.time.LocalDate"
+    }, {
+      "name" : "closedDate",
+      "type" : "java.time.LocalDate"
+    } ],
+    "dto.McpTrustAccountDto$AccountUsed" : [ {
+      "name" : "id",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "name",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "maskedNumber",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "status",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "defaulted",
+      "type" : "boolean"
+    } ],
+    "dto.McpTrustAccountList" : [ {
+      "name" : "accounts",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.mcp.dto.McpTrustAccountDto>"
+    } ],
     "dto.McpTrustBalanceDto" : [ {
       "name" : "trustAccountId",
       "type" : "java.util.UUID"
@@ -452,6 +503,28 @@
     }, {
       "name" : "asAt",
       "type" : "java.time.LocalDate"
+    }, {
+      "name" : "accountUsed",
+      "type" : "io.b2mash.b2b.b2bstrawman.mcp.dto.McpTrustAccountDto$AccountUsed"
+    }, {
+      "name" : "accounts",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.mcp.dto.McpTrustBalanceDto$AccountRow>"
+    } ],
+    "dto.McpTrustBalanceDto$AccountRow" : [ {
+      "name" : "trustAccountId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "name",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "maskedNumber",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "balanceMinor",
+      "type" : "long"
+    }, {
+      "name" : "investedMinor",
+      "type" : "long"
     } ],
     "dto.McpTrustTransactionItem" : [ {
       "name" : "id",
@@ -483,6 +556,28 @@
     }, {
       "name" : "status",
       "type" : "java.lang.String"
+    } ],
+    "dto.McpTrustTransactionPage" : [ {
+      "name" : "items",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.mcp.dto.McpTrustTransactionItem>"
+    }, {
+      "name" : "page",
+      "type" : "int"
+    }, {
+      "name" : "size",
+      "type" : "int"
+    }, {
+      "name" : "total",
+      "type" : "long"
+    }, {
+      "name" : "truncated",
+      "type" : "boolean"
+    }, {
+      "name" : "accountUsed",
+      "type" : "io.b2mash.b2b.b2bstrawman.mcp.dto.McpTrustAccountDto$AccountUsed"
+    }, {
+      "name" : "clientAccountIds",
+      "type" : "java.util.List<java.util.UUID>"
     } ],
     "dto.McpUnbilledSummaryItem" : [ {
       "name" : "customerId",
@@ -787,7 +882,7 @@
     },
     "name" : "get_matter_activity"
   }, {
-    "description" : "Get a trust balance for a trust account. With a customerId, returns that client's general trust balance on the account in balanceMinor and, in investedMinor, what is held for the client in section 86(4) investments placed from that account — the client's total in trust is the sum. Without one, returns the account's trust position as at today (asAt): balanceMinor is the total of the client ledgers on the account, and beside it investedMinor (section 86(4) investments held for clients), fundLedgerMinor (Fund interest and charges), unidentifiedDepositsMinor, totalTrustCreditorsMinor (every trust creditor) and cashbookMinor (what the bank should hold for the account); the books balance when cashbookMinor equals totalTrustCreditorsMinor. Money is returned as minor units (e.g. cents) plus a currency code. Requires the VIEW_TRUST capability and the trust-accounting module — a firm without trust accounting receives a clean module_disabled error.",
+    "description" : "Get a trust balance. With a customerId and no trustAccountId, returns the client's total held in trust across every account, one row per account: accounts lists each account (trustAccountId, name, maskedNumber, balanceMinor, investedMinor), balanceMinor and investedMinor are their sums and trustAccountId is null. With a customerId and a trustAccountId, returns that client's general trust balance on the account in balanceMinor and, in investedMinor, what is held for the client in section 86(4) investments placed from that account — the client's total in trust is the sum. Without a customerId, returns the account's trust position as at today (asAt): balanceMinor is the total of the client ledgers on the account, and beside it investedMinor (section 86(4) investments held for clients), fundLedgerMinor (Fund interest and charges), unidentifiedDepositsMinor, totalTrustCreditorsMinor (every trust creditor) and cashbookMinor (what the bank should hold for the account); the books balance when cashbookMinor equals totalTrustCreditorsMinor. When trustAccountId is omitted, the firm's default trust banking account is used (the primary, else the first open banking account) and the result says which in accountUsed. Money is returned as minor units (e.g. cents) plus a currency code. Requires the VIEW_TRUST capability and the trust-accounting module — a firm without trust accounting receives a clean module_disabled error.",
     "inputSchema" : {
       "$schema" : "https://json-schema.org/draft/2020-12/schema",
       "properties" : {
@@ -797,12 +892,12 @@
           "type" : "string"
         },
         "trustAccountId" : {
-          "description" : "Trust account id.",
+          "description" : "Trust account id — omit for the firm's default trust banking account, or, with a customerId, for the client's balance across every account.",
           "format" : "uuid",
           "type" : "string"
         }
       },
-      "required" : [ "trustAccountId" ],
+      "required" : [ ],
       "type" : "object"
     },
     "name" : "get_trust_balance"
@@ -977,7 +1072,21 @@
     },
     "name" : "list_matters"
   }, {
-    "description" : "List a client's trust transactions on a trust account, newest first. Money is returned as minor units plus a currency code. Paginated — page size capped at 50. Requires the VIEW_TRUST capability and the trust-accounting module. On a trust banking account this includes a section 86(4) placement and its return; on an investment account, the client's investment rows (ledger CLIENT_INVESTMENT).",
+    "description" : "List the firm's trust accounts, open and closed: id, name, type (GENERAL, SECTION_86 or INVESTMENT), section (the section of the Legal Practice Act the account falls under), maskedNumber (the last four digits only, e.g. ••••1234 — never the full account number), isPrimary, isDefault (the account the other trust tools use when trustAccountId is omitted), status (ACTIVE or CLOSED), openedDate and closedDate. Pass includeClosed=false for open accounts only. Open accounts come first, then the primary, banking accounts before investment accounts, then by opened date. Requires the VIEW_TRUST capability and the trust-accounting module.",
+    "inputSchema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "properties" : {
+        "includeClosed" : {
+          "description" : "Include closed accounts (default true).",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "name" : "list_trust_accounts"
+  }, {
+    "description" : "List a client's trust transactions on one trust account, newest first. When trustAccountId is omitted, the firm's default trust banking account is used (the primary, else the first open banking account) and the result says which in accountUsed. clientAccountIds lists every trust account the client has transactions on — call again with one of them as trustAccountId for that account's history. Money is returned as minor units plus a currency code. Paginated — page size capped at 50. Requires the VIEW_TRUST capability and the trust-accounting module. On a trust banking account this includes a section 86(4) placement and its return; on an investment account, the client's investment rows (ledger CLIENT_INVESTMENT).",
     "inputSchema" : {
       "$schema" : "https://json-schema.org/draft/2020-12/schema",
       "properties" : {
@@ -997,12 +1106,12 @@
           "type" : "integer"
         },
         "trustAccountId" : {
-          "description" : "Trust account id.",
+          "description" : "Trust account id — omit for the firm's default trust banking account.",
           "format" : "uuid",
           "type" : "string"
         }
       },
-      "required" : [ "customerId", "trustAccountId" ],
+      "required" : [ "customerId" ],
       "type" : "object"
     },
     "name" : "list_trust_transactions"

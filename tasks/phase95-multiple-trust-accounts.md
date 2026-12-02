@@ -707,3 +707,202 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 
 ### Non-scope
 - Clearing RG-1/RG-2; the sibling-repo skill doc (XC-4); fixing defects inside 684A.
+
+---
+
+## Closure report
+
+Written by slice 684A (task 684.7, QA pass) on 2026-12-02. Shorthands: `$X` =
+`qa_cycle/evidence/phase95-exit`, `$EV` = `qa_cycle/evidence/phase95`, dec =
+`tasks/phase95-decisions.md`.
+
+### C.1 Exit verdict
+
+**Verdict (2026-12-02): the Phase 95 exit test (E7 / Epic 684 goal) is PASS, observed in the browser
+on fresh stacks. The verdict is qualified: five sub-clauses of the per-epic observation are DEFERRED
+(not observable in this fixture or after the month was locked; each was observed by its own slice),
+the server-side wording of one 684.5 refusal is DEFERRED, one founder question is open (D-231), and
+the release gates RG-1 / RG-2 are carried, not cleared. No new HIGH or MEDIUM finding; one carried
+HIGH (F-681B-19, pre-existing, template editor) and six carried MEDIUM stay open. It is not an
+unqualified PASS.** The month script ran twice on its own fresh stack, single-shot: the builder's
+run of record (13 / 13, `$X/suites/runs/two-accounts-run-of-record.txt`) and the QA re-run on stack O
+(13 / 13, `$X/run-of-record/two-accounts-run.txt`), November 2026 as the month, with every figure
+re-added by hand against the ledgers (`$X/obs-per-epic.md`).
+
+| # | Exit-bar item (Epic 684 goal, 684.1–684.7) | Status | Evidence |
+|---|---|---|---|
+| 1 | Fresh stack, browser, single-shot; the default seed stays single-account | **PASS, observed.** Fixture built in the spec's step 1 (A's opened date moved with Edit; B General not primary; I s86(4)); the default seed is unchanged and every default-seed suite is at its floor (C.2) | `$X/fixture.md`; dec D-232 |
+| 2 | Deposits on A and on B for one client | **PASS, observed.** A R 100 000,00 from `transactions?account=A` ("Into: A"); B R 60 000,00 from the client's Trust tab (chooser offered A, switched to B) | spec step 2 |
+| 3 | A payment on B approved from Awaiting approval | **PASS, observed.** R 10 000,00 "From: B"; Account column = B's label; Alice's own Approve disabled; Bob approves from the page. Also from the dashboard panel (684.5 R0) | spec 3; `$X/race-demo/README.md` R0 |
+| 4 | A fee transfer into the chosen account | **PASS, observed.** R 5 000,00 from the client's Trust tab with B chosen ("From: B"); fee note owes R 4 200,00 | spec 4 |
+| 5 | A s86(4) placement funded from B | **PASS, observed.** Investments → All banking accounts → Place Investment → B ("From: B"), R 20 000,00 into I; funding column = B | spec 5; `$X/obs/shots/679-6-investments-all.png` |
+| 6 | An unidentified deposit on B | **PASS, observed.** "CASH DEPOSIT BRANCH 0099" R 1 500,00 recorded from B's statement ("On: B") | spec 6 |
+| 7 | A and B reconciled (and I, in scope for the firm list) | **PASS, observed.** B 5 lines / 4 auto-matched, R 26 500,00; A R 100 000,00; I R 20 000,00; all `COMPLETED`, bank = adjusted = cashbook (psql) | spec 6–8; `$X/obs/01-figures.txt` |
+| 8 | The all-accounts view ties and the firm list is stored | **PASS, observed.** 146 500,00 = 126 500,00 + 20 000,00, difference 0,00; "Locked 02 Dec 2026"; one `trust_firm_monthly_lists` row; per-account lists 100 000 + 26 500 + 20 000 | spec 9; `$X/obs/03-browser.txt` [683-1]; `$X/obs/01-figures.txt` |
+| 9 | SoA and CTS show both accounts and the total | **PASS, observed.** Previews (spec 10) and PDFs: SoA November "Total held in trust, all accounts: R145 000,00" (PDF over the API, D-242); CTS downloaded in the browser after the close (B 45 000,00, A 0,00) | `$X/obs/docs/soa-november.pdf.txt`, `cts-mlambo.pdf.txt` |
+| 10 | B made primary; A refused while a client holds money, accepted at zero, visible read-only | **PASS, observed.** Close refused with two blockers (client ledger "Mlambo Family Trust", cashbook R 100 000,00); paid out today, Bob approves; "Close account"; row "Closed on 2 Dec 2026", no actions; closed notice on every bank-side screen | spec 11–12; `$X/obs/shots/679-2…679-5` |
+| 11 | D-1 rewritten ("the account in view defaults to the primary; every posting dialog names its account") | **PASS.** exit-month 16 / 16 (builder, fresh stack, portal :3002) | `$X/suites/runs/exit-month.txt` |
+| 12 | B-1 removed (take-on's first month posted from `transactions?account=G`) | **PASS.** take-on 17 / 17 (builder, fresh stack); closes Phase 93's **G93-1** | `$X/suites/runs/take-on.txt`; `$X/gap-report.md` § C |
+| 13 | Every suite green, counts ≥ baseline | **PASS.** C.2 | `$X/suites/README.md` |
+| 14 | 684.4 observed per epic (documents, MCP, figures by hand) | **PASS with 4 rows DEFERRED** (22 PASS): closed-matter refusal (680A), a matter with two clients (681A), single-account PDF byte-identical (681B), "one account locked, then both" (683B) | `$X/obs-per-epic.md` |
+| 15 | 684.5 race and refusal demo (two browsers) | **PASS** — make-primary conflict from a stale tab; close refused while a payment is pending, then allowed; auto-promotion toast; raise-vs-close race hit on the first try, approval refused (UI disabled "Trust account is closed", server 400). **Sub-check DEFERRED**: the server's own "Trust account is closed" wording (the cover check answers first; needs money on a closed account) — dec D-240 | `$X/race-demo/README.md` |
+| 16 | Gap report and closure report | **Done.** 0 new HIGH / MEDIUM; G95-1 LOW, F-684A-1 LOW | `$X/gap-report.md`; this section |
+
+### C.2 Gates, suites and markers
+
+Every e2e run is on its own freshly created stack (`e2e-down.sh && e2e-up.sh`, volumes removed),
+from the worktree, under `/tmp/kazi-heavy.lock`, never overlapping a Maven run.
+
+| Gate | 678.1 baseline (`$EV/baseline/README.md`) | Latest slice floor | Exit (684A) |
+|---|---|---|---|
+| BE-VERIFY (exit regression) | 8 407 / 0 F / 0 E / 55 skipped | 8 720 / 0 / 0 / 55 @ `f41c16cef` (683B) | **8 720 / 0 / 0 / 55, exit 0**, 990 report files — **on `main` @ `79ec8cb8b`**, run by the orchestrator (`./mvnw clean -q && bash scripts/verify.sh -q`), finished 2026-12-02 12:25 SAST. 684A touches no backend file |
+| FE-GATE (`rm -rf .next`; lint, typecheck, format:check, test, build; node 20.11.1) | 565 files / 5 805 + 2 skipped | 591 / 6 410 + 2 (683B) | **all exit 0; 591 files / 6 410 passed + 2 skipped** — builder, on the branch (base `79ec8cb8b`), 2026-12-02 11:18Z (`$X/suites/fe-gate.txt`). Not re-run on `main` (dec D-243) |
+| two-accounts (new, `pnpm test:e2e:two-accounts`) | — | — | **13 passed** (builder run of record, 51.9 s) and **13 passed** (QA, stack O, 53.1 s) |
+| E2E-LEGAL lifecycle | 105 | 105 | **105 passed** (2.9 min; stack L; `0637bc8d0`) |
+| E2E-LEGAL depth-ii | 40 + 4 skipped | 40 + 4 | **40 passed / 4 skipped** (1.8 min; stack D; the known `test.fixme` + 3 opt-in probes) |
+| exit-month (portal :3002), D-1 rewritten | 16 | 16 | **16 passed** (builder; 1.2 min) |
+| take-on, B-1 removed | 17 | 17 (679B) | **17 passed** (builder; 2.6 min; steps unchanged in number, D-235) |
+| portal e2e (production portal :3002) | 34 | 34 | **34 passed** (14.3 s; stack P) |
+| navigation (D-151) | — | 17 | **17 passed** (6.8 s; stack N) |
+| HB-1 `no-primary-fallback` | — (the scan lands in 679B with an allow-list) | empty since 681A | **`const ALLOW … = [];`** (`frontend/__tests__/no-primary-fallback.test.ts:38`), **28 passed**; grep evidence `$X/suites/no-primary-fallback.txt` |
+
+Stacks D, P and N ran at `071a0e390`, which adds evidence only on top of `0637bc8d0` (`git diff
+--name-only 0637bc8d0 071a0e390` lists `qa_cycle/` files alone), so every run exercised the PR's code.
+The builder's runs were on the working tree whose files match the PR commit
+(`shasum -a 256 -c $X/suites/files-sha256.txt`).
+
+**Markers.** The verify-frontend marker is written by the orchestrator at merge. No backend marker:
+684A changes no file under `backend/`; the exit regression is the BE-VERIFY on `main` above.
+
+### C.3 Migrations as landed
+
+Two tenant migrations, no global migration.
+
+| Slice | File (`backend/src/main/resources/db/migration/tenant/`) | PR / merge |
+|---|---|---|
+| 678A | `V40__phase95_trust_primary_active_banking.sql` | #1914 `05a070919` |
+| 683B | `V41__phase95_trust_firm_monthly_lists.sql` | #1923 `86e4a7171` |
+
+**Next free: tenant V42, global V8** (last global `V7__portal_trust_invested_balance.sql`).
+
+### C.4 Audit registry as landed
+
+**104** entries (`AuditEventTypeRegistryTest` `hasSize(104)`): 102 (678.1 baseline) → 103 (678A,
+`trust_account.primary_changed`) → 104 (683B, `trust_firm_monthly_list.locked`). 684A adds none.
+Packs: legal-za templates v16 → v17 (681B), trust report pack v4 → v5 (682A).
+
+### C.5 Slice PRs
+
+Each SHA was checked with `git log --oneline -1 <sha>` on 2026-12-02.
+
+| Slice | PR | Merge |
+|---|---|---|
+| 678A (with 678B, M-1) | #1914 | `05a070919` |
+| 679A (with 679C, M-2) | #1915 | `c6812acf7` |
+| 679B | #1916 | `917807423` |
+| 680A | #1917 | `bfd28424f` |
+| 681A | #1918 | `4f8792d57` |
+| 681B | #1919 | `a80482023` |
+| 682A | #1920 | `0a4f4455e` |
+| 682B | #1921 | `36986a785` |
+| 683A | #1922 | `318771338` |
+| 683B | #1923 | `86e4a7171` |
+| 684A | #1924 | merge pending |
+
+### C.6 Release gates RG-1, RG-2 — carried, not cleared
+
+Both are attorney + founder sign-offs before release to a real firm (Non-scope of 684A). Neither
+`$EV/legal/RG-1.md` nor `RG-2.md` exists yet.
+
+| Gate | What is signed off | Questions to put to the attorney (from this phase) |
+|---|---|---|
+| RG-1 (FD-1, FD-11; 683A, 683B) | One firm-wide list of trust creditors each month (L-1); the accounts in scope (FD-11, incl. P-11); entries posted between two accounts' locks (P-1 ruled (a): no stored list for that month, with the two "Not stored" sentences); the wording of "Trust creditors, all accounts" | P-11 (D-215); the new wording outside X3 (D-214, D-226) |
+| RG-2 (FD-6, FD-10, FD-16; 678A, 681B) | The close guard; the multi-account statement layout and wording; the CTS inclusion rule | D-45 / D-46; F-681B-1 / D-166 (SoA "Total held in trust, all accounts" beside "Trust balance held", general only — seen again at exit); F-681B-12 / D-184 (a v16-shaped CTS doesn't name the account); F-681B-3 (CTS header "Section 86(2) trust account" — seen again at exit); F-681B-15; G95-1 / D-241 (the Section 35 pack prints a s86(4) placement's account number in full) |
+
+### C.7 Carried to the backlog (residuals, noted not fixed)
+
+- **XC-2** (DEFAULT-ACCEPTED): the full `accountNumber` still reaches every VIEW_TRUST member on
+  `TrustAccountResponse`; seen again at exit in the Settings rows. Same family: F-681A-3, F-683B-2
+  (Place Investment option text shows the full number), and **G95-1** (Section 35 s86(4) line).
+- **XC-3** (RULED, FD-3): `client-trust-balances` list-column definitions; follow-up only if the founder asks.
+- **XC-4** (DEFAULT-ACCEPTED): the `trust-reconciliation` skill doc in `../claude-for-legal-sa` (call
+  `list_trust_accounts` first); never in this repo; tracked in `$EV/682B/found.md` because the sibling
+  repo has issues disabled.
+- **XC-5** (accepted, X5): a posting started after an `openedDate` edit may be dated before it.
+- **XC-6** (RULED, X1): a client-level trust read has no client-visibility check; kept, flagged.
+- **§20.1.5 out of scope, in full** (architecture `:94-104`): moving a client's money between trust
+  accounts (founder decision 3: a payment from A and a deposit into B); labelling accounts in the client
+  portal (A4); any change to posting, approval or ledger rules beyond the stricter close guard, the
+  primary rules and the under-lock status re-read; branch / office modelling; bank feeds or statement
+  import changes; moving existing data between accounts or repairing historical statements; the D-135
+  court-date items and the portal 14-day card (#1904–#1909); the clients-list and matters-list "Trust"
+  column definition (FD-3); uniqueness of account names or numbers (FD-12: a warning, not a constraint).
+- **LOW backlog of #1910–#1913 that touches trust** (task file "noted, not fixed"): matter pickers and
+  the client-page `TrustBalanceCard` still offer closed matters (the backend refuses); the transfer
+  refusal does not say which leg; the take-on dry run does not flag a closed matter.
+- **Phase 95 LOW backlog**: D-37 (help text after unticking "Set as primary"); D-118 / F-680A-1 (a dual
+  account's first approval accepted on a closed account; the final one is refused); D-120 / F-680A-3
+  (approval notifications don't name the account); F-684A-1 (`evidenceShot` unbounded scroll wait,
+  `frontend/e2e/helpers/trust-balanced-month.ts:265`); 682B obs #3 (MCP "structuredContent does not
+  match tool outputSchema" wording for a missing `customerId`, framework text).
+
+### C.8 Gap-report findings and their follow-up
+
+`$X/gap-report.md`: **0 new HIGH, 0 new MEDIUM**, 2 new LOW (G95-1, F-684A-1), 5 DEFERRED sub-clauses
+(D-684-1 … D-684-5), Phase 93's **G93-1 closed** (the B-1 removal is its proof). No 684A finding needs a
+reproduce-first PR; G95-1 waits for a founder / RG-2 ruling (D-241).
+
+**Follow-ups after this phase, outside the run order, in this order (each its own reproduce-first PR,
+BE-VERIFY when it touches the backend):**
+
+1. D-97 resume a draft reconciliation that has a recorded line (F-679B-13, MEDIUM) **+ FU-95-1** discard
+   draft (F-678A-1, MEDIUM; D-46 ruled), one PR.
+2. D-98 the printed Client Ledger Statement names its account and client (F-679B-15, MEDIUM), own PR.
+3. F-679B-22 the wizard's Back button while a reconciliation completes (MEDIUM, CodeRabbit Major), own PR.
+4. D-130 / F-681A-1 the server refuses a client deposit on an INVESTMENT account, own PR.
+
+Open HIGH / MEDIUM outside that list (re-grepped across `$EV/*/found.md`; no fix commit in git):
+
+| ID | Sev | One line | Disposition |
+|---|---|---|---|
+| F-681B-19 | **HIGH**, pre-existing (not trust) | Saving a template in the editor drops every node's `attrs` (`TemplateEditorClient.tsx:115`) | D-185, founder list; own PR |
+| F-681B-1 | MEDIUM, founder / RG-2 | SoA "Total held in trust, all accounts" beside "Trust balance held" (general only) | D-166, founder list; seen again at exit |
+| F-682B-2 | MEDIUM, systemic | MCP tools gated by enablement + VIEW_TRUST only; `MCP_ACCESS` not enforced | D-210; own PR across every catalogue tool, red first |
+
+**Founder list (rows still DEFAULT):** D-166, D-184, D-185, D-199, D-202, D-204, D-205, D-241.
+
+**Open founder question — D-231 (carried for the founder's ruling).** CodeRabbit PR #1923 (Major,
+`FirmMonthlyListService:158-170`): a `RuntimeException` from a proxied repository call inside the
+firm-list hook marks the shared completion transaction rollback-only, so the `catch` does not protect
+the completion. The orchestrator kept the ADR-408 / §20.3.9.3 same-transaction design; the only
+containing alternative (`AFTER_COMMIT` + `REQUIRES_NEW`) is non-atomic. In plain English: *"Keep the
+firm list in the same transaction as the last reconciliation (an unexpected database failure fails that
+reconciliation), or move it after the commit (the reconciliation never fails, but a failure in that
+moment loses that month's firm list for good)?"*
+
+### C.9 Decisions logged by 684A
+
+dec **D-232 … D-238** (builder): fixture created in the browser, seed unchanged (D-232); client / matter /
+task / rate set up by API, every money, account, approval, reconciliation, lock and close action in the
+browser (D-233); helpers copied into the new spec (D-234); take-on's first-month postings inside step 15,
+17 tests kept (D-235); `qa/fixtures/take-on/README.md` updated (D-236); month order, P-1 (a) (D-237);
+take-on R-3 expects exactly the two client-activity emails (D-238).
+dec **D-239 … D-244** (QA): OBS and race on stack O after the spec (D-239); 684.5 R3 PASS for "refused",
+server wording DEFERRED (D-240); G95-1 LOW to the founder list (D-241); SoA PDF over the API (D-242);
+FE-GATE not re-run on `main`, navigation on its own stack (D-243); MCP enable precondition (D-244).
+All Status DEFAULT.
+
+### C.10 Evidence paths
+
+- `$X/fixture.md` — the fixture, worked figures, run-of-record ids (builder).
+- `$X/suites/README.md`, `$X/suites/*.txt`, `$X/suites/runs/` — every suite and gate above.
+- `$X/two-accounts-run/` — the builder's run of record (screenshots, statement CSVs, read-only psql).
+- `$X/run-of-record/` — stack O: spec log, state, containers, head, backend / frontend log window.
+- `$X/obs-per-epic.md`, `$X/obs/` — 684.4 (scripts, `01-figures.txt`, `03-browser.txt`, `shots/`,
+  `docs/` SoA / CTS / R&P / Section 35 files, `mcp/` JSON-RPC bodies).
+- `$X/race-demo/` — 684.5 (README, logs, screenshots).
+- `$X/gap-report.md`, `$X/found.md` — findings.
+
+**Post-merge bookkeeping** is the orchestrator's: this file's header (still "IN PROGRESS — 8/11
+slices"), Epic 683's and Epic 684's `**Status**:` lines, `TASKS.md` rows 678–684, the verify-frontend
+marker, and the PR body's audit-trail block.

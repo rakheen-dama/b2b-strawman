@@ -1224,6 +1224,12 @@ public class TrustReconciliationService {
     if (existing.isPresent() && existing.get().getStatus() != ReconciliationStatus.DRAFT) {
       throw alreadyReconciled(periodEnd);
     }
+    // FU-95-2 round 5 (rule 3, no silent takeover): a continuation must not leave a recorded line
+    // behind on the statement the draft moves away from (reconciliation → lines, before any
+    // statement lock)
+    if (existing.isPresent()) {
+      requireNoRecordedLineLeftBehind(existing.get(), bankStatementId);
+    }
 
     // Share-locked after the reconciliation row (reconciliation → statement, D-13), as its first
     // read: a replace or discard of this statement (FU-6b) locks it FOR UPDATE, so a create either
@@ -1446,6 +1452,51 @@ public class TrustReconciliationService {
             .entityId(reconciliationId)
             .details(details)
             .build());
+  }
+
+  /**
+   * FU-95-2 round 5 (brief rule 3, no silent takeover): refuses (400, as a statement Replace)
+   * re-pointing {@code draft} from its statement to {@code newStatementId} when the statement it
+   * would leave behind is used by no other reconciliation and has a RECORDED line. That line's
+   * entry is real money only an unmatch of the line reverses, and no screen reaches a statement no
+   * draft uses — the same bank line could then be recorded again on the new statement. A shared
+   * statement stays in use, and matched lines move with the statement as before (652C D-5), so
+   * those re-points are unchanged. The old statement's lines are locked after the reconciliation
+   * row and before any statement (prepareRetirement's order).
+   */
+  private void requireNoRecordedLineLeftBehind(TrustReconciliation draft, UUID newStatementId) {
+    UUID oldStatementId = draft.getBankStatementId();
+    if (oldStatementId == null || oldStatementId.equals(newStatementId)) {
+      return;
+    }
+    if (!trustReconciliationRepository.findIdsByBankStatementId(oldStatementId).stream()
+        .allMatch(draft.getId()::equals)) {
+      return; // another reconciliation still uses it
+    }
+    long recorded =
+        bankStatementLineRepository.findByStatementIdForUpdate(oldStatementId).stream()
+            .filter(line -> "RECORDED".equals(line.getMatchStatus()))
+            .count();
+    if (recorded == 0) {
+      return;
+    }
+    var fileName =
+        bankStatementRepository
+            .findById(oldStatementId)
+            .map(BankStatement::getFileName)
+            .orElse("of this draft");
+    throw new InvalidStateException(
+        "Cannot change the draft's statement",
+        "The draft reconciliation to "
+            + draft.getPeriodEnd().format(PERIOD_END_FORMAT)
+            + " uses statement "
+            + fileName
+            + ", and "
+            + (recorded == 1 ? "1 line of it was" : recorded + " lines of it were")
+            + " recorded from the statement and created trust entries. Continue the draft with"
+            + " that statement and unmatch "
+            + (recorded == 1 ? "the line" : "them")
+            + " first, which reverses those entries.");
   }
 
   /** 409: the account is already reconciled to {@code periodEnd} (§16.3.12). */

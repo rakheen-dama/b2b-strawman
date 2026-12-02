@@ -1,0 +1,18 @@
+F-681B-19 OBS (unfixed) 2026-12-02T14:57:37.951Z schema tenant_7d218705360b
+matter for renders: e436e9e7-ea44-464c-9662-ec5b49bde07d Website Redesign
+signed in as the default mock user (Alice, owner) -> http://localhost:3001/org/e2e-test-org/dashboard
+cloned "Founding Affidavit" in the UI -> http://localhost:3001/org/e2e-test-org/settings/documents/templates/63ad5d58-650c-4422-9142-55aeb68060a0/edit
+[affidavit] stored before Save: 14 nodes with attrs {"heading":6,"variable":6,"conditionalBlock":2}
+[affidavit] editor before Save: {"variableChips":12,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":4},"tables":0}
+[affidavit] Save -> saved
+[affidavit] save request body 3317 chars; "$T" markers 14; "attrs":{ objects 0 (saved as affidavit-save-request-body.txt)
+FAIL [affidavit] save request carries no "$T" and one attrs object per node :: {"tMarkers":14,"attrsObjects":0,"nodes":14}
+[affidavit] stored after Save: 0 nodes with attrs {}
+PASS [affidavit] edit stored
+FAIL [affidavit] every node attr stored before Save is stored unchanged after Save :: 16 lost, first: heading/0.level, variable/2/1.key, conditionalBlock/3.fieldKey, conditionalBlock/3.operator, variable/3/0/1.key, variable/5/0.key
+[affidavit] editor after reload: {"variableChips":0,"emptyVariableChips":12,"headings":{"h1":6,"h2":0,"h3":0},"tables":0}
+FAIL [affidavit] after reload the editor shows the same variable chips, headings and tables :: {"before":{"variableChips":12,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":4},"tables":0},"after":{"variableChips":0,"emptyVariableChips":12,"headings":{"h1":6,"h2":0,"h3":0},"tables":0}}
+[affidavit] render text: platform 1111 chars, clone 1149 chars; unresolved placeholders in clone []
+FAIL [affidavit] the clone renders the same text as the platform template plus the " OBS" edit :: first difference at char 26: platform "…Founding Affidavit IN THE In the matter between: Acme Corp ............................. Applicant and FOU…" clone "…Founding Affidavit IN THE Case Number: In the matter between: ............................. Applicant and …"
+console ["warning [tiptap warn]: Duplicate extension names found: ['link', 'underline']. This can lead to issues.","warning Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}."]
+TOTAL 1/5 PASS

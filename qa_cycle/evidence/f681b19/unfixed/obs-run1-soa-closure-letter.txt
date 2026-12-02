@@ -1,0 +1,36 @@
+F-681B-19 OBS (unfixed) 2026-12-02T14:56:06.972Z schema tenant_7d218705360b
+matter for renders: e436e9e7-ea44-464c-9662-ec5b49bde07d Website Redesign
+signed in as the default mock user (Alice, owner) -> http://localhost:3001/org/e2e-test-org/dashboard
+cloned "Statement of Account" in the UI -> http://localhost:3001/org/e2e-test-org/settings/documents/templates/6843a46d-49ba-4df4-a733-02a3fbceb321/edit
+[soa] stored before Save: 98 nodes with attrs {"conditionalBlock":28,"variable":50,"heading":11,"loopTable":9}
+[soa] editor before Save: {"variableChips":196,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":9},"tables":9}
+[soa] Save -> saved
+[soa] save request body 10626 chars; "$T" markers 98; "attrs":{ objects 0 (saved as soa-save-request-body.txt)
+FAIL [soa] save request carries no "$T" and one attrs object per node :: {"tMarkers":98,"attrsObjects":0,"nodes":98}
+[soa] stored after Save: 0 nodes with attrs {}
+PASS [soa] edit stored
+FAIL [soa] every node attr stored before Save is stored unchanged after Save :: 138 lost, first: conditionalBlock/0.fieldKey, conditionalBlock/0.operator, variable/0/0/0.key, heading/1.level, variable/1/0.key, conditionalBlock/2.fieldKey
+[soa] editor after reload: {"variableChips":0,"emptyVariableChips":100,"headings":{"h1":11,"h2":0,"h3":0},"tables":0}
+FAIL [soa] after reload the editor shows the same variable chips, headings and tables :: {"before":{"variableChips":196,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":9},"tables":9},"after":{"variableChips":0,"emptyVariableChips":100,"headings":{"h1":11,"h2":0,"h3":0},"tables":0}}
+[soa] API render status platform 201, clone 201
+[soa] render text: platform 874 chars, clone 1216 chars; unresolved placeholders in clone []
+FAIL [soa] the clone renders the same text as the platform template plus the " OBS" edit :: first difference at char 0: platform "…E2E Test Organization Statement of Account Reference: <ref>e436e9e7-20261202 Per…" clone "…Tel: Email: Web: VAT Registration No: Statement of Account Reference: Period: &m…"
+cloned "Matter Closure Letter" in the UI -> http://localhost:3001/org/e2e-test-org/settings/documents/templates/45ae56a2-1c90-4319-a31e-c2c6cbfd4826/edit
+[closure-letter] stored before Save: 30 nodes with attrs {"conditionalBlock":8,"variable":19,"heading":3}
+[closure-letter] editor before Save: {"variableChips":38,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":1},"tables":0}
+[closure-letter] Save -> saved
+[closure-letter] save request body 3612 chars; "$T" markers 30; "attrs":{ objects 0 (saved as closure-letter-save-request-body.txt)
+FAIL [closure-letter] save request carries no "$T" and one attrs object per node :: {"tMarkers":30,"attrsObjects":0,"nodes":30}
+[closure-letter] stored after Save: 0 nodes with attrs {}
+PASS [closure-letter] edit stored
+FAIL [closure-letter] every node attr stored before Save is stored unchanged after Save :: 38 lost, first: conditionalBlock/0.fieldKey, conditionalBlock/0.operator, variable/0/0/0.key, heading/1.level, variable/1/0.key, conditionalBlock/2.fieldKey
+[closure-letter] editor after reload: {"variableChips":0,"emptyVariableChips":38,"headings":{"h1":3,"h2":0,"h3":0},"tables":0}
+FAIL [closure-letter] after reload the editor shows the same variable chips, headings and tables :: {"before":{"variableChips":38,"emptyVariableChips":0,"headings":{"h1":1,"h2":1,"h3":1},"tables":0},"after":{"variableChips":0,"emptyVariableChips":38,"headings":{"h1":3,"h2":0,"h3":0},"tables":0}}
+ERROR locator.waitFor: Timeout 45000ms exceeded.
+Call log:
+[2m  - waiting for locator('[role="dialog"] iframe').first() to be visible[22m
+
+    at matterPreview (/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a3090bae7401c7d85/qa_cycle/evidence/f681b19/obs.mjs:159:15)
+    at async file:///Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a3090bae7401c7d85/qa_cycle/evidence/f681b19/obs.mjs:213:17
+console ["warning [tiptap warn]: Duplicate extension names found: ['link', 'underline']. This can lead to issues."]
+TOTAL 2/10 PASS

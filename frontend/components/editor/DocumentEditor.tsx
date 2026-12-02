@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table";
 import LinkExtension from "@tiptap/extension-link";
@@ -17,6 +17,18 @@ import type { TemplateEntityType } from "@/lib/types";
 import "./editor.css";
 
 const EMPTY_SET = new Set<string>();
+
+/**
+ * The editor's document as plain data. ProseMirror builds node and mark `attrs` with
+ * `Object.create(null)` and `getJSON()` returns those objects as they are. React's server-function
+ * encoder only sends objects whose prototype is `Object.prototype`: it replaces a null-prototype
+ * object with an opaque "$T" reference, which the server cannot read and `JSON.stringify` drops. So
+ * content saved through a server action silently lost every variable key, condition, loop-table
+ * column and heading level (F-681B-19). A structured clone gives every object `Object.prototype`.
+ */
+function editorDocument(editor: Editor): Record<string, unknown> {
+  return structuredClone(editor.getJSON()) as Record<string, unknown>;
+}
 
 interface DocumentEditorProps {
   content?: Record<string, unknown> | null;
@@ -61,7 +73,7 @@ export function DocumentEditor({
     content: content ?? undefined,
     editable,
     onUpdate: ({ editor: ed }) => {
-      onUpdate?.(ed.getJSON() as Record<string, unknown>);
+      onUpdate?.(editorDocument(ed));
     },
   });
 

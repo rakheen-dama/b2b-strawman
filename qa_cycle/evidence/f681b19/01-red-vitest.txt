@@ -1,0 +1,284 @@
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a3090bae7401c7d85/frontend
+
+stderr | __tests__/components/editor/document-editor-server-action-payload.test.tsx > DocumentEditor onUpdate payload survives the server-action boundary (F-681B-19) > hands out attrs as plain objects
+[tiptap warn]: Duplicate extension names found: ['link', 'underline']. This can lead to issues.
+
+stderr | __tests__/components/editor/document-editor-server-action-payload.test.tsx > DocumentEditor onUpdate payload survives the server-action boundary (F-681B-19) > encodes every attrs object as data, not a temporary reference
+[tiptap warn]: Duplicate extension names found: ['link', 'underline']. This can lead to issues.
+
+stderr | __tests__/components/editor/document-editor-server-action-payload.test.tsx > DocumentEditor onUpdate payload survives the server-action boundary (F-681B-19) > clause scope: variable, heading and link-mark attrs are sent as data too
+[tiptap warn]: Duplicate extension names found: ['link', 'underline']. This can lead to issues.
+
+ ❯ __tests__/components/editor/document-editor-server-action-payload.test.tsx (3 tests | 3 failed) 355ms
+     × hands out attrs as plain objects 191ms
+     × encodes every attrs object as data, not a temporary reference 146ms
+     × clause scope: variable, heading and link-mark attrs are sent as data too 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/components/editor/document-editor-server-action-payload.test.tsx > DocumentEditor onUpdate payload survives the server-action boundary (F-681B-19) > hands out attrs as plain objects
+AssertionError: expected [ 'conditionalBlock', …(97) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "conditionalBlock",
++   "variable",
++   "heading",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "heading",
++   "variable",
++   "variable",
++   "variable",
++   "variable",
++   "heading",
++   "variable",
++   "variable",
++   "heading",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "variable",
++   "heading",
++   "conditionalBlock",
++   "loopTable",
++   "variable",
++   "variable",
++   "variable",
++   "heading",
++   "conditionalBlock",
++   "loopTable",
++   "variable",
++   "conditionalBlock",
++   "conditionalBlock",
++   "heading",
++   "variable",
++   "conditionalBlock",
++   "loopTable",
++   "conditionalBlock",
++   "loopTable",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "variable",
++   "conditionalBlock",
++   "loopTable",
++   "variable",
++   "variable",
++   "variable",
++   "variable",
++   "variable",
++   "conditionalBlock",
++   "heading",
++   "loopTable",
++   "variable",
++   "heading",
++   "conditionalBlock",
++   "loopTable",
++   "conditionalBlock",
++   "loopTable",
++   "conditionalBlock",
++   "variable",
++   "variable",
++   "conditionalBlock",
++   "loopTable",
++   "variable",
++   "variable",
++   "variable",
++   "variable",
++   "variable",
++   "conditionalBlock",
++   "heading",
++   "variable",
++   "variable",
++   "variable",
++   "variable",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "variable",
++   "conditionalBlock",
++   "heading",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "conditionalBlock",
++   "variable",
++   "variable",
++ ]
+
+ ❯ __tests__/components/editor/document-editor-server-action-payload.test.tsx:91:41
+     89|     expect(attrs.length).toBeGreaterThanOrEqual(collectAttrs(SOA_TEMPL…
+     90|     const nonPlain = attrs.filter(({ attrs: a }) => Object.getPrototyp…
+     91|     expect(nonPlain.map((n) => n.type)).toEqual([]);
+       |                                         ^
+     92|   });
+     93|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  __tests__/components/editor/document-editor-server-action-payload.test.tsx > DocumentEditor onUpdate payload survives the server-action boundary (F-681B-19) > encodes every attrs object as data, not a temporary reference
+AssertionError: expected [ '"$T"', '"$T"', '"$T"', …(95) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++ ]
+
+ ❯ __tests__/components/editor/document-editor-server-action-payload.test.tsx:102:40
+    100|     ]);
+    101|
+    102|     expect(body.match(/"\$T"/g) ?? []).toEqual([]);
+       |                                        ^
+    103|
+    104|     const decoded = JSON.parse(body) as [string, string, { content: Js…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  __tests__/components/editor/document-editor-server-action-payload.test.tsx > DocumentEditor onUpdate payload survives the server-action boundary (F-681B-19) > clause scope: variable, heading and link-mark attrs are sent as data too
+AssertionError: expected [ '"$T"', '"$T"', '"$T"' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "\"$T\"",
++   "\"$T\"",
++   "\"$T\"",
++ ]
+
+ ❯ __tests__/components/editor/document-editor-server-action-payload.test.tsx:145:40
+    143|     const body = await encodeLikeAServerAction(["e2e-test-org", "claus…
+    144|
+    145|     expect(body.match(/"\$T"/g) ?? []).toEqual([]);
+       |                                        ^
+    146|     const sent = (JSON.parse(body) as [string, string, { body: JsonNod…
+    147|     expect(sent).toEqual(JSON.parse(JSON.stringify(json)));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  16:49:16
+   Duration  1.11s (transform 169ms, setup 60ms, import 466ms, tests 355ms, environment 135ms)
+

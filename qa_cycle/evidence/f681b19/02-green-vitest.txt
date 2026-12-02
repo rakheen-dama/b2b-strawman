@@ -1,0 +1,9 @@
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a3090bae7401c7d85/frontend
+
+
+ Test Files  9 passed (9)
+      Tests  58 passed | 2 skipped (60)
+   Start at  16:49:07
+   Duration  1.75s (transform 1.30s, setup 920ms, import 5.42s, tests 1.24s, environment 3.28s)
+

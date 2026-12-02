@@ -10,7 +10,8 @@ import type { FirmCreditorAccount } from "@/lib/types";
  * "Trust creditors, all accounts" (683A, ADR-408): one item per in-scope account, in the order the
  * API sends (the product account order) — its label, whether its list for the month end is locked
  * ("Reconciled and locked {date}") or not (the API's sentence, as sent), and a link to the account's
- * reconciliation history. Server component; plain data only.
+ * reconciliation history; with no account in scope for the month, a sentence saying so. Server
+ * component; plain data only.
  */
 export function FirmCreditorListStatusStrip({
   slug,
@@ -19,6 +20,13 @@ export function FirmCreditorListStatusStrip({
   slug: string;
   accounts: FirmCreditorAccount[];
 }) {
+  if (accounts.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm" data-testid="firm-creditor-status-strip-empty">
+        No trust account was open in this month.
+      </p>
+    );
+  }
   return (
     <ul className="divide-border divide-y" data-testid="firm-creditor-status-strip">
       {accounts.map((account) => (

@@ -18,3 +18,16 @@
 | HB-11 | `FirmCreditorListIntegrationTest.isolation_anotherFirmsAccountsAndClientsNeverAppear` (no account id, client id or name of another firm) |
 | Gate (X1) | `FirmCreditorListIntegrationTest.gates` (401 no auth; 403 "Access denied" without VIEW_TRUST; plain member 200), `moduleOff_is403` ("Module not enabled", `trust_accounting`) |
 | HB-1/2/4–8/12/13 | n/a: 683A posts nothing, changes no primary, no statement, no lock path, stores nothing |
+
+## Review-fix round (reviewers + CodeRabbit round 1, 2026-12-02)
+
+| Gate | Result |
+|---|---|
+| Red first (A2) | `FirmCreditorListIntegrationTest.noAccountInScope_isEmpty_andNotFullyLocked` run against the old `fullyLocked` (`allMatch` over an empty list): **1 failure** ("Expecting value to be false but was true"); green with the fix |
+| Tier 1 | spotless:apply, compile, test-compile: exit 0 |
+| Tier 2a (the 18-class list + new `FirmCreditorListPeriodUnitTest`) | exit 0, **147 `<testcase>`** in 19 reports, 0 failures, 0 errors, 0 skipped |
+| Tier 2b, line 1 (`trustaccounting/**`, `architecture/**`, `WireVocabularyContractTest`, `McpToolContractTest`) | exit 0, **1295 `<testcase>`** in 131 reports (was 1288 / 130: +3 scope boundary cases, +1 empty-scope case, +3 period unit cases), 0 failures, 0 errors, 29 skipped (all `TrustInterestChargesFundGroupTest`) |
+| Tier 2b, line 2 | not re-run: no class outside `verticals/legal/trustaccounting/**` imports `ClientTrustBalancesQuery` or `FirmCreditorListService` (grep) |
+| Wire pin | unchanged: no DTO changed (`FirmWideList` / `Totals` are internal records, not wire) |
+| FE-GATE (nvm node v20.11.1, `rm -rf .next`) | lint exit 0 (0 errors, 74 warnings = baseline); typecheck exit 0; format:check exit 0; **vitest exit 0, 591 files, 6399 passed, 2 skipped** (was 6388: +11 cases); build exit 0 |
+| Full backend verify (Tier 3) | orchestrator |

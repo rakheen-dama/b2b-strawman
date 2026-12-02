@@ -161,6 +161,40 @@ class ClientTrustBalancesScopeIntegrationTest {
     assertThat(accountIds(firmWide(books))).containsExactly(a, m);
   }
 
+  // --- boundaries (683A review): the first and last day of the month ------------------------
+
+  /** Closed on the first day of the month: it was open in the month, so it is listed. */
+  @Test
+  void closedOnTheFirstDayOfTheMonth_isInScope() throws Exception {
+    var books = books("org_ctbs_closed_first");
+    var a = books.firm().account("Account A", "GENERAL", true, "2026-01-01");
+    var c = books.firm().account("Account C", "GENERAL", null, "2026-01-01");
+    closeOn(books, c, LocalDate.of(2026, 3, 1));
+
+    assertThat(accountIds(firmWide(books))).containsExactly(a, c);
+  }
+
+  /** Closed on the last day of the month before: out of the month. */
+  @Test
+  void closedOnTheLastDayOfThePreviousMonth_isOutOfScope() throws Exception {
+    var books = books("org_ctbs_closed_prev_last");
+    var a = books.firm().account("Account A", "GENERAL", true, "2026-01-01");
+    var c = books.firm().account("Account C", "GENERAL", null, "2026-01-01");
+    closeOn(books, c, LocalDate.of(2026, 2, 28));
+
+    assertThat(accountIds(firmWide(books))).containsExactly(a).doesNotContain(c);
+  }
+
+  /** Opened on the month end itself (the date of the list): listed. */
+  @Test
+  void openedOnTheMonthEnd_isInScope() throws Exception {
+    var books = books("org_ctbs_opened_last");
+    var a = books.firm().account("Account A", "GENERAL", true, "2026-01-01");
+    var o = books.firm().account("Account O", "GENERAL", null, AS_OF);
+
+    assertThat(accountIds(firmWide(books))).containsExactly(a, o);
+  }
+
   /**
    * P-11 (FD-11 read literally): an account opened before the month and taken on at a later cutover
    * was open in the month, so it is listed, live and not locked.

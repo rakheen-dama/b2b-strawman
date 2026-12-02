@@ -17,7 +17,7 @@ import { formatLocalDate } from "@/lib/format";
 import { buildPageHref } from "@/lib/page-href";
 import { searchParamsToQuery } from "@/lib/search-params-query";
 import { trustAccountLabel } from "@/lib/trust/account-label";
-import { lastMonthEnd, monthEndOrNull } from "@/lib/trust/month-end";
+import { latestMonthEnd, monthEndOrNull } from "@/lib/trust/month-end";
 import { trustHref } from "@/lib/trust/trust-href";
 
 const PAGE_SIZE = 50;
@@ -87,7 +87,8 @@ export default async function FirmCreditorListPage({
   }
 
   const list = result.data;
-  const query = searchParamsToQuery({ periodEnd: periodEnd ?? undefined });
+  // The month end the list is for (also when the server chose it): every page stays on it
+  const query = searchParamsToQuery({ periodEnd: list.periodEnd });
   // Past the end: the last page
   if (list.rows.page.totalElements > 0 && page >= list.rows.page.totalPages) {
     redirect(buildPageHref(basePath, query, list.rows.page.totalPages - 1));
@@ -107,7 +108,7 @@ export default async function FirmCreditorListPage({
           <div className="flex flex-wrap items-center gap-2">
             <FirmCreditorListMonthPicker
               value={list.periodEnd.slice(0, 7)}
-              max={lastMonthEnd(today).slice(0, 7)}
+              max={latestMonthEnd(today).slice(0, 7)}
             />
             {back}
           </div>

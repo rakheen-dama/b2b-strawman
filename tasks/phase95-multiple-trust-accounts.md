@@ -661,6 +661,7 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 ### Architecture Decisions
 - **The view is the existing firm-wide assembly with its scope fixed, not a second query** ([ADR-408](../adr/ADR-408-firm-wide-monthly-trust-creditor-position.md)).
 - **The stored list is written once, from locked lists only, by the completion that locks the last account** (FD-1).
+- **Note from 683A review (D-219):** do not inject `FirmMonthlyListService` into `TrustMonthlyListService` — `lock()` → `lockIfComplete` → `ClientTrustBalancesQuery.assembleFirmWide` → `TrustMonthlyListService` is a constructor cycle. `lock()` publishes an in-transaction event (e.g. `TrustMonthlyListLockedEvent`, handled by `FirmMonthlyListService` via `@EventListener` / `@TransactionalEventListener(phase = BEFORE_COMMIT)`) or injects `ObjectProvider<FirmMonthlyListService>`; `lockIfComplete` still never fails a completion (ADR-408, HB-12). No further `books → report` imports (D-211).
 
 ### Non-scope
 - Any change to per-account lists or their lock; reopening a month; backfill (P-12); a user action to lock the firm list.

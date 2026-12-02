@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -88,7 +89,7 @@ public class FirmCreditorListService {
   }
 
   private FirmCreditorListResponse build(FirmWideList list, PageRequest page) {
-    var summary = list.summary();
+    var totals = list.totals();
     var parts =
         list.accounts().stream()
             .collect(Collectors.toMap(AccountPart::trustAccountId, Function.identity()));
@@ -101,16 +102,19 @@ public class FirmCreditorListService {
 
     var comparison =
         new FirmCreditorComparison(
-            (BigDecimal) summary.get("creditorTotal"),
-            (BigDecimal) summary.get("bankTotal"),
-            (BigDecimal) summary.get("investmentAccountTotal"),
-            (BigDecimal) summary.get("difference"),
-            (String) summary.get("trustCashNote"));
+            totals.creditorTotal(),
+            totals.bankTotal(),
+            totals.investmentAccountTotal(),
+            totals.difference(),
+            totals.trustCashNote());
 
-    var allRows = list.rows().stream().map(r -> row(r, list.accounts())).toList();
+    // Rows paged here; only the page's rows are built (the totals cover every row)
+    var allRows = list.rows();
     int from = (int) Math.min(page.getOffset(), allRows.size());
     int to = (int) Math.min(page.getOffset() + page.getPageSize(), allRows.size());
-    var rows = new PagedModel<>(new PageImpl<>(allRows.subList(from, to), page, allRows.size()));
+    var accountCounts = accountCounts(list.accounts());
+    var pageRows = allRows.subList(from, to).stream().map(r -> row(r, accountCounts)).toList();
+    var rows = new PagedModel<>(new PageImpl<>(pageRows, page, allRows.size()));
 
     var afterLock =
         list.accounts().stream()
@@ -133,12 +137,12 @@ public class FirmCreditorListService {
 
     return new FirmCreditorListResponse(
         list.asOf(),
-        Boolean.TRUE.equals(summary.get("fullyLocked")),
+        totals.fullyLocked(),
         accounts,
         comparison,
         rows,
         afterLock,
-        (String) summary.get("interAccountNote"));
+        totals.interAccountNote());
   }
 
   private static FirmCreditorAccount account(TrustAccount account, AccountPart part) {
@@ -159,38 +163,47 @@ public class FirmCreditorListService {
   }
 
   /**
+   * Per client, the number of in-scope accounts with a line for them (general or invested), counted
+   * once per account: one pass over the lines.
+   */
+  private static Map<UUID, Integer> accountCounts(List<AccountPart> parts) {
+    var counts = new HashMap<UUID, Integer>();
+    for (var part : parts) {
+      part.lines().stream()
+          .filter(
+              l ->
+                  l.clientId() != null
+                      && (l.kind() == CreditorLine.Kind.CLIENT
+                          || l.kind() == CreditorLine.Kind.CLIENT_INVESTMENT))
+          .map(CreditorLine::clientId)
+          .distinct()
+          .forEach(clientId -> counts.merge(clientId, 1, Integer::sum));
+    }
+    return counts;
+  }
+
+  /**
    * A report row as a typed row. A person's {@code accountCount} is the number of accounts with a
    * line for them (general or invested); every other row is one account's line.
    */
-  private static FirmCreditorRow row(Map<String, Object> r, List<AccountPart> parts) {
-    var kind = CreditorLine.Kind.valueOf((String) r.get("kind"));
-    var clientId = (UUID) r.get("customerId");
+  private static FirmCreditorRow row(Map<String, Object> r, Map<UUID, Integer> accountCounts) {
+    var kind = CreditorLine.Kind.valueOf((String) r.get(ClientTrustBalancesQuery.KIND));
+    var clientId = (UUID) r.get(ClientTrustBalancesQuery.CUSTOMER_ID);
     int accountCount =
         kind == CreditorLine.Kind.CLIENT && clientId != null
-            ? (int)
-                parts.stream()
-                    .filter(
-                        p ->
-                            p.lines().stream()
-                                .anyMatch(
-                                    l ->
-                                        clientId.equals(l.clientId())
-                                            && (l.kind() == CreditorLine.Kind.CLIENT
-                                                || l.kind()
-                                                    == CreditorLine.Kind.CLIENT_INVESTMENT)))
-                    .count()
+            ? accountCounts.getOrDefault(clientId, 1)
             : 1;
     return new FirmCreditorRow(
         kind,
-        (String) r.get("clientName"),
+        (String) r.get(ClientTrustBalancesQuery.CLIENT_NAME),
         clientId,
-        (UUID) r.get("trustAccountId"),
+        (UUID) r.get(ClientTrustBalancesQuery.TRUST_ACCOUNT_ID),
         accountCount,
-        (BigDecimal) r.get("generalBalance"),
-        (BigDecimal) r.get("investedBalance"),
-        (BigDecimal) r.get("balance"),
-        (String) r.get("receivedDate"),
-        (String) r.get("bankDescription"),
-        (String) r.get("source"));
+        (BigDecimal) r.get(ClientTrustBalancesQuery.GENERAL_BALANCE),
+        (BigDecimal) r.get(ClientTrustBalancesQuery.INVESTED_BALANCE),
+        (BigDecimal) r.get(ClientTrustBalancesQuery.BALANCE),
+        (String) r.get(ClientTrustBalancesQuery.RECEIVED_DATE),
+        (String) r.get(ClientTrustBalancesQuery.BANK_DESCRIPTION),
+        (String) r.get(ClientTrustBalancesQuery.SOURCE));
   }
 }

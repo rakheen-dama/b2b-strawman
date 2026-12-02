@@ -15,9 +15,10 @@ const mockSettings = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/settings", () => ({ getOrgSettings: () => mockSettings() }));
 
 // "Today" on the SA calendar: the month picker's max and the page's date checks
+const today = vi.hoisted(() => ({ value: "2026-05-15" }));
 vi.mock("@b2mash/shared/date", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@b2mash/shared/date")>()),
-  todayInSA: () => "2026-05-15",
+  todayInSA: () => today.value,
 }));
 
 const nav = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -227,6 +228,7 @@ describe("Trust creditors, all accounts page (683A)", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    today.value = "2026-05-15";
     for (const props of Object.values(clientProps)) props.length = 0;
   });
 
@@ -248,6 +250,15 @@ describe("Trust creditors, all accounts page (683A)", () => {
     );
     // the picker shows the list's month, up to the last month end's
     expect(clientProps.picker[0]).toEqual({ value: "2026-03", max: "2026-04" });
+  });
+
+  it("on a month end, that month can be chosen and read (it is today, not the future)", async () => {
+    today.value = "2026-05-31";
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ periodEnd: "2026-05-31" }) });
+    await renderPage({ periodEnd: "2026-05-31" });
+
+    expect(mockFetch.mock.calls).toEqual([[{ periodEnd: "2026-05-31", page: 0, size: 50 }]]);
+    expect(clientProps.picker[0]).toEqual({ value: "2026-05", max: "2026-05" });
   });
 
   it("choosing a month opens the list as at its last day, from the first page", async () => {
@@ -288,6 +299,15 @@ describe("Trust creditors, all accounts page (683A)", () => {
       )
     ).toBeInTheDocument();
     expect(within(strip).getAllByRole("listitem")).toHaveLength(4);
+  });
+
+  it("no account in scope for the month: the strip says so", async () => {
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ accounts: [] }) });
+    await renderPage();
+    expect(screen.getByTestId("firm-creditor-status-strip-empty")).toHaveTextContent(
+      /^No trust account was open in this month\.$/
+    );
+    expect(screen.queryByTestId("firm-creditor-status-strip")).not.toBeInTheDocument();
   });
 
   it("the comparison in X3's words, then the trust cash note", async () => {
@@ -366,6 +386,24 @@ describe("Trust creditors, all accounts page (683A)", () => {
     await renderPage({ periodEnd: "2026-03-31", page: "1" });
 
     expect(mockFetch.mock.calls).toEqual([[{ periodEnd: "2026-03-31", page: 1, size: 50 }]]);
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain(`${PAGE}?periodEnd=2026-03-31&page=2`);
+    expect(hrefs).toContain(`${PAGE}?periodEnd=2026-03-31&page=0`);
+  });
+
+  it("no month end in the URL: the pager carries the month end the server chose", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({
+        rows: {
+          content: [row()],
+          page: { size: 50, number: 1, totalElements: 120, totalPages: 3 },
+        },
+      }),
+    });
+    await renderPage({ page: "1" });
+
+    expect(mockFetch.mock.calls).toEqual([[{ periodEnd: null, page: 1, size: 50 }]]);
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(hrefs).toContain(`${PAGE}?periodEnd=2026-03-31&page=2`);
     expect(hrefs).toContain(`${PAGE}?periodEnd=2026-03-31&page=0`);

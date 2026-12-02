@@ -159,6 +159,23 @@ class FirmCreditorListIntegrationTest {
     assertThat((Boolean) JsonPath.read(body, "$.fullyLocked")).isTrue();
   }
 
+  /**
+   * No account in scope for the month (every account opened after it, no entries): no accounts, no
+   * rows, and not fully locked — nothing was locked.
+   */
+  @Test
+  void noAccountInScope_isEmpty_andNotFullyLocked() throws Exception {
+    var books = books("org_fcl_none_in_scope");
+    books.firm().account("Account D", "GENERAL", true, "2026-04-01");
+
+    var body = list(books, "?periodEnd=" + MARCH_END);
+
+    assertThat(JsonPath.<List<Object>>read(body, "$.accounts")).isEmpty();
+    assertThat(JsonPath.<List<Object>>read(body, "$.rows.content")).isEmpty();
+    assertThat((Boolean) JsonPath.read(body, "$.fullyLocked")).isFalse();
+    assertThat(money(JsonPath.read(body, "$.comparison.difference"))).isEqualByComparingTo("0");
+  }
+
   /** An entry dated in the month but made after the lock is the after-lock schedule, not a row. */
   @Test
   void entriesAfterALock_areTheAfterLockSchedule() throws Exception {
@@ -303,6 +320,7 @@ class FirmCreditorListIntegrationTest {
     mockMvc
         .perform(get(URL + "?periodEnd=2026-03-15").with(books.firm().owner()))
         .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Invalid period end"))
         .andExpect(jsonPath("$.detail").value("The period end must be the last day of a month."));
     mockMvc
@@ -310,11 +328,15 @@ class FirmCreditorListIntegrationTest {
             get(URL + "?periodEnd=" + YearMonth.from(today).plusMonths(1).atEndOfMonth())
                 .with(books.firm().owner()))
         .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Invalid period end"))
         .andExpect(jsonPath("$.detail").value("The period end cannot be in the future"));
     mockMvc
         .perform(get(URL + "?periodEnd=nonsense").with(books.firm().owner()))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value("Invalid parameter value"))
+        .andExpect(jsonPath("$.detail").value("Parameter 'periodEnd' should be of type LocalDate"));
   }
 
   /** X1: VIEW_TRUST; a plain member (Carol) has it and reads the list. */
@@ -335,7 +357,8 @@ class FirmCreditorListIntegrationTest {
         .perform(get(URL).with(TestJwtFactory.memberJwt(orgId, "user_fcl_no_trust")))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.status").value(403))
-        .andExpect(jsonPath("$.title").value("Access denied"));
+        .andExpect(jsonPath("$.title").value("Access denied"))
+        .andExpect(jsonPath("$.detail").value("Insufficient permissions for this operation"));
     mockMvc
         .perform(
             get(URL + "?periodEnd=" + MARCH_END)
@@ -356,6 +379,11 @@ class FirmCreditorListIntegrationTest {
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.status").value(403))
         .andExpect(jsonPath("$.title").value("Module not enabled"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "This feature is not enabled for your organization. An admin can enable it in"
+                        + " Settings → Features."))
         .andExpect(jsonPath("$.moduleId").value("trust_accounting"));
   }
 

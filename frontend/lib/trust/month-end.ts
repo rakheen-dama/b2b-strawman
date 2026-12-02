@@ -3,7 +3,8 @@
  * the future. Dates are ISO `yyyy-MM-dd` strings (SA calendar dates), compared as text.
  */
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+// A month 01–12: Date.UTC would roll month 00 or 13 into another year and accept it
+const ISO_DATE = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/;
 
 /** The last day of the month `yyyy-MM` as `yyyy-MM-dd`. */
 export function lastDayOfMonth(month: string): string {
@@ -19,6 +20,14 @@ export function lastMonthEnd(today: string): string {
   const previous =
     monthNumber === 1 ? `${year - 1}-12` : `${year}-${String(monthNumber - 1).padStart(2, "0")}`;
   return lastDayOfMonth(previous);
+}
+
+/**
+ * The latest month end the list can be read for on `today`: today itself when it is the last day of
+ * its month (not in the future), otherwise the month end before today.
+ */
+export function latestMonthEnd(today: string): string {
+  return lastDayOfMonth(today.slice(0, 7)) === today ? today : lastMonthEnd(today);
 }
 
 /**

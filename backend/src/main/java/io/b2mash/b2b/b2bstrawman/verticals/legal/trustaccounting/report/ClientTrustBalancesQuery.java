@@ -74,6 +74,19 @@ public class ClientTrustBalancesQuery implements ReportQuery {
       "Section 86(3) placements net to nil across the trust accounts and are not listed as a"
           + " creditor.";
 
+  // Row keys a service reads from the firm-wide rows (683A, FirmCreditorListService): one
+  // definition, both sides
+  public static final String KIND = "kind";
+  public static final String CLIENT_NAME = "clientName";
+  public static final String CUSTOMER_ID = "customerId";
+  public static final String TRUST_ACCOUNT_ID = "trustAccountId";
+  public static final String GENERAL_BALANCE = "generalBalance";
+  public static final String INVESTED_BALANCE = "investedBalance";
+  public static final String BALANCE = "balance";
+  public static final String RECEIVED_DATE = "receivedDate";
+  public static final String BANK_DESCRIPTION = "bankDescription";
+  public static final String SOURCE = "source";
+
   private final TrustAccountRepository trustAccountRepository;
   private final TrustMonthlyListRepository monthlyListRepository;
   private final TrustMonthlyListService monthlyListService;
@@ -141,13 +154,29 @@ public class ClientTrustBalancesQuery implements ReportQuery {
       List<AdjustmentEntry> afterLock) {}
 
   /**
+   * The list's comparison and status, typed (the same values as the summary's keys of the same
+   * names). {@code fullyLocked}: at least one account in scope and every one locked. {@code
+   * interAccountNote}: null unless a section 86(3) line was left out of the firm-wide rows.
+   */
+  public record Totals(
+      BigDecimal creditorTotal,
+      BigDecimal bankTotal,
+      BigDecimal investmentAccountTotal,
+      BigDecimal difference,
+      String trustCashNote,
+      boolean fullyLocked,
+      String interAccountNote) {}
+
+  /**
    * The firm-wide Rule 54.15 list as at {@code asOf}: the report's rows and summary (exactly what
-   * {@link #executeAll} returns without an account) and each in-scope account's part.
+   * {@link #executeAll} returns without an account), the summary's comparison typed, and each
+   * in-scope account's part.
    */
   public record FirmWideList(
       LocalDate asOf,
       List<Map<String, Object>> rows,
       Map<String, Object> summary,
+      Totals totals,
       List<AccountPart> accounts) {}
 
   /**
@@ -161,11 +190,17 @@ public class ClientTrustBalancesQuery implements ReportQuery {
         asOf,
         assembled.rows(),
         assembled.summary(),
+        assembled.totals(),
         assembled.lists().stream().map(this::part).toList());
   }
 
   private record Assembled(
-      List<Map<String, Object>> rows, Map<String, Object> summary, List<AccountList> lists) {}
+      List<Map<String, Object>> rows,
+      Map<String, Object> summary,
+      Totals totals,
+      List<AccountList> lists) {}
+
+  private record Summary(Map<String, Object> map, Totals totals) {}
 
   /** One account's list: its lines, where they came from, and its money side. */
   private record AccountList(
@@ -270,11 +305,11 @@ public class ClientTrustBalancesQuery implements ReportQuery {
     }
     var rows = new ArrayList<Map<String, Object>>();
     rows.addAll(personRows(people, asOf, firmWide));
-    others.sort(Comparator.comparing(r -> kindOrder((String) r.get("kind"))));
+    others.sort(Comparator.comparing(r -> kindOrder((String) r.get(KIND))));
     rows.addAll(others);
 
-    return new Assembled(
-        List.copyOf(rows), summary(rows, lists, firmWide, interAccountOmitted), lists);
+    var summary = summary(rows, lists, firmWide, interAccountOmitted);
+    return new Assembled(List.copyOf(rows), summary.map(), summary.totals(), lists);
   }
 
   private AccountPart part(AccountList list) {
@@ -338,9 +373,9 @@ public class ClientTrustBalancesQuery implements ReportQuery {
               var total = p.general.add(p.invested);
               boolean allLocked = p.sources.stream().allMatch(l -> l.locked() != null);
               var row = new LinkedHashMap<String, Object>();
-              row.put("clientName", p.name != null ? p.name : "Unknown client");
-              row.put("customerId", p.clientId);
-              row.put("balance", total);
+              row.put(CLIENT_NAME, p.name != null ? p.name : "Unknown client");
+              row.put(CUSTOMER_ID, p.clientId);
+              row.put(BALANCE, total);
               row.put("totalDeposits", p.deposits);
               row.put("totalPayments", p.payments);
               row.put("totalFeeTransfers", p.feeTransfers);
@@ -348,20 +383,20 @@ public class ClientTrustBalancesQuery implements ReportQuery {
               row.put("totalInterestCredited", BigDecimal.ZERO);
               row.put("lastTransactionDate", p.lastTransactionDate);
               row.put("asOfDate", asOf.toString());
-              row.put("kind", CreditorLine.Kind.CLIENT.name());
+              row.put(KIND, CreditorLine.Kind.CLIENT.name());
               row.put("name", p.name);
-              row.put("generalBalance", p.general);
-              row.put("investedBalance", p.invested);
+              row.put(GENERAL_BALANCE, p.general);
+              row.put(INVESTED_BALANCE, p.invested);
               row.put("totalBalance", total);
               row.put("matters", List.copyOf(p.matters));
               row.put(
-                  "trustAccountId",
+                  TRUST_ACCOUNT_ID,
                   !firmWide || p.sources.size() == 1
                       ? p.sources.getFirst().account().getId()
                       : null);
-              row.put("receivedDate", null);
-              row.put("bankDescription", null);
-              row.put("source", allLocked ? "LOCKED" : "LIVE");
+              row.put(RECEIVED_DATE, null);
+              row.put(BANK_DESCRIPTION, null);
+              row.put(SOURCE, allLocked ? "LOCKED" : "LIVE");
               row.put(
                   "sourceNote", p.sources.size() == 1 ? p.sources.getFirst().sourceNote() : null);
               return (Map<String, Object>) row;
@@ -371,25 +406,25 @@ public class ClientTrustBalancesQuery implements ReportQuery {
 
   private static Map<String, Object> lineRow(CreditorLine line, AccountList list, LocalDate asOf) {
     var row = new LinkedHashMap<String, Object>();
-    row.put("clientName", line.name());
-    row.put("customerId", null);
-    row.put("balance", line.balance());
+    row.put(CLIENT_NAME, line.name());
+    row.put(CUSTOMER_ID, null);
+    row.put(BALANCE, line.balance());
     row.put("totalDeposits", BigDecimal.ZERO);
     row.put("totalPayments", BigDecimal.ZERO);
     row.put("totalFeeTransfers", BigDecimal.ZERO);
     row.put("totalInterestCredited", BigDecimal.ZERO);
     row.put("lastTransactionDate", line.receivedDate());
     row.put("asOfDate", asOf.toString());
-    row.put("kind", line.kind().name());
+    row.put(KIND, line.kind().name());
     row.put("name", line.name());
-    row.put("generalBalance", BigDecimal.ZERO);
-    row.put("investedBalance", BigDecimal.ZERO);
+    row.put(GENERAL_BALANCE, BigDecimal.ZERO);
+    row.put(INVESTED_BALANCE, BigDecimal.ZERO);
     row.put("totalBalance", line.balance());
     row.put("matters", List.of());
-    row.put("trustAccountId", list.account().getId());
-    row.put("receivedDate", line.receivedDate());
-    row.put("bankDescription", line.bankDescription());
-    row.put("source", list.source());
+    row.put(TRUST_ACCOUNT_ID, list.account().getId());
+    row.put(RECEIVED_DATE, line.receivedDate());
+    row.put(BANK_DESCRIPTION, line.bankDescription());
+    row.put(SOURCE, list.source());
     row.put("sourceNote", list.sourceNote());
     return row;
   }
@@ -411,7 +446,7 @@ public class ClientTrustBalancesQuery implements ReportQuery {
     };
   }
 
-  private static Map<String, Object> summary(
+  private static Summary summary(
       List<Map<String, Object>> rows,
       List<AccountList> lists,
       boolean firmWide,
@@ -423,13 +458,13 @@ public class ClientTrustBalancesQuery implements ReportQuery {
     BigDecimal creditorTotal = BigDecimal.ZERO;
     int clientCount = 0;
     for (var row : rows) {
-      var balance = (BigDecimal) row.get("balance");
+      var balance = (BigDecimal) row.get(BALANCE);
       creditorTotal = creditorTotal.add(balance);
-      switch ((String) row.get("kind")) {
+      switch ((String) row.get(KIND)) {
         case "CLIENT" -> {
           clientCount++;
           totalTrustBalance = totalTrustBalance.add(balance);
-          invested = invested.add((BigDecimal) row.get("investedBalance"));
+          invested = invested.add((BigDecimal) row.get(INVESTED_BALANCE));
         }
         case "FUND" -> fund = fund.add(balance);
         case "UNIDENTIFIED" -> unidentified = unidentified.add(balance);
@@ -475,25 +510,36 @@ public class ClientTrustBalancesQuery implements ReportQuery {
       }
     }
 
+    // No account in scope (e.g. every account opened after the date): nothing is locked
+    var totals =
+        new Totals(
+            creditorTotal,
+            bankTotal,
+            investmentAccountTotal,
+            creditorTotal.subtract(bankTotal).subtract(investmentAccountTotal),
+            TRUST_CASH_NOTE,
+            !lists.isEmpty() && lists.stream().allMatch(l -> l.locked() != null),
+            firmWide && interAccountOmitted ? INTER_ACCOUNT_NOTE : null);
+
     var summary = new LinkedHashMap<String, Object>();
     summary.put("totalTrustBalance", totalTrustBalance);
     summary.put("clientCount", clientCount);
-    summary.put("creditorTotal", creditorTotal);
+    summary.put("creditorTotal", totals.creditorTotal());
     summary.put("investedTotal", invested);
     summary.put("fundTotal", fund);
     summary.put("unidentifiedTotal", unidentified);
-    summary.put("bankTotal", bankTotal);
-    summary.put("investmentAccountTotal", investmentAccountTotal);
-    summary.put("trustCashNote", TRUST_CASH_NOTE);
+    summary.put("bankTotal", totals.bankTotal());
+    summary.put("investmentAccountTotal", totals.investmentAccountTotal());
+    summary.put("trustCashNote", totals.trustCashNote());
     summary.put("scopeNote", TrustReportWords.TRUST_ASSETS_NOTE);
-    summary.put("difference", creditorTotal.subtract(bankTotal).subtract(investmentAccountTotal));
-    summary.put("fullyLocked", lists.stream().allMatch(l -> l.locked() != null));
+    summary.put("difference", totals.difference());
+    summary.put("fullyLocked", totals.fullyLocked());
     summary.put(ACCOUNTS, List.copyOf(accounts));
     summary.put(AFTER_LOCK, List.copyOf(afterLock));
     summary.put(AFTER_LOCK_NET, afterLockNet);
-    if (firmWide && interAccountOmitted) {
-      summary.put("interAccountNote", INTER_ACCOUNT_NOTE);
+    if (totals.interAccountNote() != null) {
+      summary.put("interAccountNote", totals.interAccountNote());
     }
-    return summary;
+    return new Summary(summary, totals);
   }
 }

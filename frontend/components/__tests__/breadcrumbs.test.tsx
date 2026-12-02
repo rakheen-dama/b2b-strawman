@@ -318,6 +318,7 @@ describe("Breadcrumbs", () => {
       ["/org/acme/trust-accounting/approvals", "Awaiting approval"],
       ["/org/acme/trust-accounting/reconciliation", "Reconciliation"],
       ["/org/acme/trust-accounting/reconciliation/new", "New"],
+      ["/org/acme/trust-accounting/reconciliation/all-accounts", "Trust creditors, all accounts"],
       ["/org/acme/trust-accounting/investments", "Investments"],
       [`/org/acme/settings/matters/checklists/${ID}`, "Checklist template"],
       [`/org/acme/settings/matters/request-templates/${ID}`, "Request template"],

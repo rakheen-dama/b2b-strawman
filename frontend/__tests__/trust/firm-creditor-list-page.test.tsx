@@ -1,0 +1,445 @@
+import type React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+
+// Phase 95 683A: Trust › Reconciliation › Trust creditors, all accounts (firm-wide, no switcher).
+
+vi.mock("server-only", () => ({}));
+
+const mockFetch = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(app)/org/[slug]/trust-accounting/reconciliation/actions", () => ({
+  fetchFirmCreditorList: (...args: unknown[]) => mockFetch(...args),
+}));
+
+const mockSettings = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/settings", () => ({ getOrgSettings: () => mockSettings() }));
+
+// "Today" on the SA calendar: the month picker's max and the page's date checks
+vi.mock("@b2mash/shared/date", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@b2mash/shared/date")>()),
+  todayInSA: () => "2026-05-15",
+}));
+
+const nav = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (href: string) => {
+    throw new Error(`NEXT_REDIRECT ${href}`);
+  },
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: nav.replace, prefetch: vi.fn() }),
+  usePathname: () => "/org/acme/trust-accounting/reconciliation/all-accounts",
+}));
+
+// What the server page hands the client components (RSC boundary): captured, still rendered
+const clientProps = vi.hoisted(() => ({
+  rows: [] as Record<string, unknown>[],
+  afterLock: [] as Record<string, unknown>[],
+  picker: [] as Record<string, unknown>[],
+}));
+vi.mock("@/components/trust/FirmCreditorListTable", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/trust/FirmCreditorListTable")>();
+  return {
+    FirmCreditorListTable: (props: React.ComponentProps<typeof actual.FirmCreditorListTable>) => {
+      clientProps.rows.push(props as unknown as Record<string, unknown>);
+      return <actual.FirmCreditorListTable {...props} />;
+    },
+  };
+});
+vi.mock("@/components/trust/FirmCreditorListAfterLockTable", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/components/trust/FirmCreditorListAfterLockTable")>();
+  return {
+    FirmCreditorListAfterLockTable: (
+      props: React.ComponentProps<typeof actual.FirmCreditorListAfterLockTable>
+    ) => {
+      clientProps.afterLock.push(props as unknown as Record<string, unknown>);
+      return <actual.FirmCreditorListAfterLockTable {...props} />;
+    },
+  };
+});
+vi.mock("@/components/trust/FirmCreditorListMonthPicker", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/components/trust/FirmCreditorListMonthPicker")>();
+  return {
+    FirmCreditorListMonthPicker: (
+      props: React.ComponentProps<typeof actual.FirmCreditorListMonthPicker>
+    ) => {
+      clientProps.picker.push(props as unknown as Record<string, unknown>);
+      return <actual.FirmCreditorListMonthPicker {...props} />;
+    },
+  };
+});
+
+import FirmCreditorListPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/all-accounts/page";
+import { formatCurrency, formatLocalDate } from "@/lib/format";
+import type {
+  FirmCreditorAccount,
+  FirmCreditorAfterLockEntry,
+  FirmCreditorList,
+  FirmCreditorRow,
+  TrustAccount,
+} from "@/lib/types";
+import { unserializableProps } from "../helpers/rsc-props";
+import { A, B, I, X } from "../helpers/trust-accounts";
+
+const PAGE = "/org/acme/trust-accounting/reconciliation/all-accounts";
+const RECONCILIATION = "/org/acme/trust-accounting/reconciliation";
+const LIVE_NOTE = "Not locked — this account's reconciliation for the month is not complete";
+const S86_3_NOTE =
+  "Section 86(3) placements net to nil across the trust accounts and are not listed as a creditor.";
+
+/** The API's account for a fixture account: its name and last four only, never the number. */
+function account(
+  a: TrustAccount,
+  overrides: Partial<FirmCreditorAccount> = {}
+): FirmCreditorAccount {
+  return {
+    trustAccountId: a.id,
+    accountName: a.accountName,
+    accountNumberLast4: a.accountNumberLast4 ?? null,
+    accountType: a.accountType,
+    investmentBasis: a.investmentBasis,
+    status: a.status,
+    source: "LIVE",
+    note: LIVE_NOTE,
+    monthlyListId: null,
+    lockedOn: null,
+    moneySide: 0,
+    bankKnown: false,
+    creditorTotal: 0,
+    ...overrides,
+  };
+}
+
+function row(overrides: Partial<FirmCreditorRow> = {}): FirmCreditorRow {
+  return {
+    kind: "CLIENT",
+    name: "Thandi Mokoena",
+    clientId: "client-1",
+    trustAccountId: "acc-a",
+    accountCount: 1,
+    generalBalance: 1000,
+    investedBalance: 0,
+    total: 1000,
+    receivedDate: null,
+    bankDescription: null,
+    source: "LOCKED",
+    ...overrides,
+  };
+}
+
+function afterLockEntry(
+  overrides: Partial<FirmCreditorAfterLockEntry> = {}
+): FirmCreditorAfterLockEntry {
+  return {
+    trustAccountId: "acc-a",
+    periodEnd: "2026-03-31",
+    transactionId: "tx-late",
+    transactionDate: "2026-03-20",
+    postedAt: "2026-04-03T09:00:00Z",
+    typeLabel: "Deposit",
+    clientName: "Late Client",
+    reference: "DEP-LATE",
+    cashbookEffect: 250,
+    ...overrides,
+  };
+}
+
+function firmList(overrides: Partial<FirmCreditorList> = {}): FirmCreditorList {
+  return {
+    periodEnd: "2026-03-31",
+    fullyLocked: false,
+    accounts: [
+      account(A, {
+        source: "LOCKED",
+        note: "Locked 2 April 2026 by Alice Ndlovu",
+        monthlyListId: "list-a",
+        lockedOn: "2026-04-02",
+        moneySide: 1000,
+        bankKnown: true,
+        creditorTotal: 1000,
+      }),
+      account(B, { moneySide: 300, creditorTotal: 350 }),
+      account(I, { moneySide: 500 }),
+      account(X),
+    ],
+    comparison: {
+      creditorTotal: 1850,
+      bankTotal: 1300,
+      investmentAccountTotal: 500,
+      difference: 50,
+      trustCashNote: "Trust cash is not recorded in Kazi",
+    },
+    rows: {
+      content: [
+        row(),
+        row({
+          name: "Sipho Dlamini",
+          clientId: "client-2",
+          trustAccountId: null,
+          accountCount: 2,
+          generalBalance: 300,
+          investedBalance: 500,
+          total: 800,
+          source: "LIVE",
+        }),
+        row({
+          kind: "FUND",
+          name: "Legal Practitioners' Fidelity Fund — interest and charges",
+          clientId: null,
+          trustAccountId: "acc-b",
+          generalBalance: 0,
+          total: 50,
+          source: "LIVE",
+        }),
+      ],
+      page: { size: 50, number: 0, totalElements: 3, totalPages: 1 },
+    },
+    afterLock: [],
+    interAccountNote: null,
+    ...overrides,
+  };
+}
+
+/** Text with every kind of space as one plain space (formatCurrency groups with a narrow NBSP). */
+const plain = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ");
+
+async function renderPage(search: Record<string, string | string[]> = {}) {
+  return render(
+    await FirmCreditorListPage({
+      params: Promise.resolve({ slug: "acme" }),
+      searchParams: Promise.resolve(search),
+    })
+  );
+}
+
+describe("Trust creditors, all accounts page (683A)", () => {
+  beforeEach(() => {
+    mockSettings.mockResolvedValue({
+      enabledModules: ["trust_accounting"],
+      defaultCurrency: "ZAR",
+    });
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList() });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    for (const props of Object.values(clientProps)) props.length = 0;
+  });
+
+  it("is firm-wide under its title: the server's default month end, no account in view", async () => {
+    await renderPage();
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /^Trust creditors, all accounts$/
+    );
+    expect(mockFetch.mock.calls).toEqual([[{ periodEnd: null, page: 0, size: 50 }]]);
+    expect(
+      screen.getByText(`As at ${formatLocalDate("2026-03-31")} · Rule 54.15`)
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("trust-account-chip")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("trust-account-switcher")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Reconciliation" })).toHaveAttribute(
+      "href",
+      RECONCILIATION
+    );
+    // the picker shows the list's month, up to the last month end's
+    expect(clientProps.picker[0]).toEqual({ value: "2026-03", max: "2026-04" });
+  });
+
+  it("choosing a month opens the list as at its last day, from the first page", async () => {
+    await renderPage({ periodEnd: "2026-03-31" });
+    fireEvent.change(screen.getByLabelText("Month end"), { target: { value: "2026-02" } });
+    expect(nav.replace.mock.calls).toEqual([[`${PAGE}?periodEnd=2026-02-28`]]);
+  });
+
+  it("the strip names every account, its lock or the API's sentence, and links to its reconciliation", async () => {
+    await renderPage();
+    const strip = screen.getByTestId("firm-creditor-status-strip");
+
+    for (const [a, label] of [
+      [A, "Main Trust · ••••7890"],
+      [B, "Second Trust · ••••2222"],
+      [I, "Fixed Deposit · ••••4444"],
+      [X, "Old Trust · ••••5555"],
+    ] as const) {
+      const item = within(screen.getByTestId(`firm-creditor-account-${a.id}`));
+      expect(item.getByRole("link", { name: label })).toHaveAttribute(
+        "href",
+        `${RECONCILIATION}?account=${a.id}`
+      );
+    }
+    const locked = within(screen.getByTestId("firm-creditor-account-acc-a"));
+    expect(
+      locked.getByText(`Reconciled and locked ${formatLocalDate("2026-04-02")}`)
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("firm-creditor-account-acc-b")).getByText(LIVE_NOTE)
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("firm-creditor-account-acc-x")).getByText("Closed")
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("firm-creditor-account-acc-i")).getByText(
+        "Section 86(4) investment"
+      )
+    ).toBeInTheDocument();
+    expect(within(strip).getAllByRole("listitem")).toHaveLength(4);
+  });
+
+  it("the comparison in X3's words, then the trust cash note", async () => {
+    await renderPage();
+    const comparison = within(screen.getByTestId("firm-creditor-comparison"));
+    for (const [label, amount] of [
+      ["Trust creditors", 1850],
+      ["Trust banking accounts", 1300],
+      ["Investment accounts", 500],
+      ["Difference", 50],
+    ] as const) {
+      const term = comparison.getByText(label);
+      expect(plain(term.nextElementSibling?.textContent)).toBe(
+        plain(formatCurrency(amount, "ZAR"))
+      );
+    }
+    expect(comparison.getByText("Trust cash is not recorded in Kazi")).toBeInTheDocument();
+    expect(screen.queryByTestId("firm-creditor-inter-account-note")).not.toBeInTheDocument();
+  });
+
+  it("the section 86(3) note, when the API sends it", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({ interAccountNote: S86_3_NOTE }),
+    });
+    await renderPage();
+    expect(screen.getByTestId("firm-creditor-inter-account-note")).toHaveTextContent(S86_3_NOTE);
+  });
+
+  it("the rows: the kind, the account label, a client on several accounts by their number", async () => {
+    await renderPage();
+    const table = within(screen.getByTestId("firm-creditor-rows"));
+    for (const heading of [
+      "Trust creditor",
+      "Kind",
+      "Account",
+      "General balance",
+      "Invested (section 86(4))",
+      "Total held in trust",
+    ]) {
+      expect(table.getByRole("columnheader", { name: heading })).toBeInTheDocument();
+    }
+    const one = within(screen.getByTestId("firm-creditor-row-client-1"));
+    expect(one.getByText("Thandi Mokoena")).toBeInTheDocument();
+    expect(one.getByText("Main Trust · ••••7890")).toBeInTheDocument();
+    const several = within(screen.getByTestId("firm-creditor-row-client-2"));
+    expect(several.getByText("2 accounts")).toBeInTheDocument();
+    expect(plain(screen.getByTestId("firm-creditor-row-client-2").textContent)).toContain(
+      plain(formatCurrency(800, "ZAR"))
+    );
+    expect(table.getByText("Legal Practitioners' Fidelity Fund")).toBeInTheDocument();
+    expect(table.getByText("Second Trust · ••••2222")).toBeInTheDocument();
+  });
+
+  it("no rows: the empty text", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({
+        rows: { content: [], page: { size: 50, number: 0, totalElements: 0, totalPages: 0 } },
+      }),
+    });
+    await renderPage({ page: "4" });
+    expect(screen.getByText("No trust creditors for this month.")).toBeInTheDocument();
+  });
+
+  it("paged on the server; the pager keeps the month end", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({
+        rows: {
+          content: [row()],
+          page: { size: 50, number: 1, totalElements: 120, totalPages: 3 },
+        },
+      }),
+    });
+    await renderPage({ periodEnd: "2026-03-31", page: "1" });
+
+    expect(mockFetch.mock.calls).toEqual([[{ periodEnd: "2026-03-31", page: 1, size: 50 }]]);
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain(`${PAGE}?periodEnd=2026-03-31&page=2`);
+    expect(hrefs).toContain(`${PAGE}?periodEnd=2026-03-31&page=0`);
+  });
+
+  it("past the end: the last page, the month end kept", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({
+        rows: { content: [], page: { size: 50, number: 5, totalElements: 60, totalPages: 2 } },
+      }),
+    });
+    await expect(renderPage({ periodEnd: "2026-03-31", page: "5" })).rejects.toThrow(
+      `NEXT_REDIRECT ${PAGE}?periodEnd=2026-03-31&page=1`
+    );
+  });
+
+  it.each([["2026-03-15"], ["2026-05-31"], ["2027-01-31"], ["nonsense"], [["2026-02-30", "x"]]])(
+    "?periodEnd=%s is not a past month end: the server's default is read",
+    async (periodEnd) => {
+      await renderPage({ periodEnd });
+      expect(mockFetch.mock.calls).toEqual([[{ periodEnd: null, page: 0, size: 50 }]]);
+    }
+  );
+
+  it("the entries after a lock, with their account, only when there are some", async () => {
+    await renderPage();
+    expect(screen.queryByTestId("firm-creditor-after-lock-card")).not.toBeInTheDocument();
+    cleanup();
+
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ afterLock: [afterLockEntry()] }) });
+    await renderPage();
+    const card = within(screen.getByTestId("firm-creditor-after-lock-card"));
+    expect(card.getAllByText("Entered after a list was locked").length).toBeGreaterThan(0);
+    const entry = within(screen.getByTestId("firm-after-lock-entry-tx-late"));
+    expect(entry.getByText("Main Trust · ••••7890")).toBeInTheDocument();
+    expect(entry.getByText("Deposit")).toBeInTheDocument();
+    expect(entry.getByText("Late Client")).toBeInTheDocument();
+    expect(plain(screen.getByTestId("firm-after-lock-entry-tx-late").textContent)).toContain(
+      plain(formatCurrency(250, "ZAR"))
+    );
+  });
+
+  it("a read the server does not allow: not found", async () => {
+    mockFetch.mockResolvedValue({ state: "absent" });
+    await expect(renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("settings that cannot be read: not found, nothing read", async () => {
+    mockSettings.mockRejectedValue(new Error("boom"));
+    await expect(renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("a read that fails: says so", async () => {
+    mockFetch.mockResolvedValue({ state: "error" });
+    await renderPage();
+    expect(
+      screen.getByText("Unable to load the trust creditors. Please try again later.")
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("firm-creditor-status-strip")).not.toBeInTheDocument();
+  });
+
+  it("hands the client components plain data and no full account number (HB-10)", async () => {
+    mockFetch.mockResolvedValue({ state: "ok", data: firmList({ afterLock: [afterLockEntry()] }) });
+    const { container } = await renderPage();
+    for (const props of [clientProps.rows[0], clientProps.afterLock[0], clientProps.picker[0]]) {
+      expect(unserializableProps(props, new Set(["empty"]))).toEqual([]);
+      const payload = JSON.stringify({ ...props, empty: undefined });
+      expect(payload).not.toContain('accountNumber"');
+      for (const { accountNumber } of [A, B, I, X]) expect(payload).not.toContain(accountNumber);
+    }
+    for (const { accountNumber } of [A, B, I, X]) {
+      expect(container.innerHTML).not.toContain(accountNumber);
+    }
+  });
+});

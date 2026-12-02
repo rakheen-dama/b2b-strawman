@@ -23,6 +23,11 @@ import type {
   CreditorLineKind,
   CreditorMatterBalance,
   ExpectedStatementRequest,
+  FirmCreditorAccount,
+  FirmCreditorAfterLockEntry,
+  FirmCreditorComparison,
+  FirmCreditorList,
+  FirmCreditorRow,
   FirmIntegrityReport,
   FlagSubject,
   IntegrityFlag,
@@ -182,6 +187,11 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "CreditorBreakdown",
       "CreditorLine",
       "ExpectedStatementRequest",
+      "FirmCreditorAccount",
+      "FirmCreditorAfterLockEntry",
+      "FirmCreditorComparison",
+      "FirmCreditorListResponse",
+      "FirmCreditorRow",
       "FirmIntegrityReport",
       "FlagCount",
       "FlagSubject",
@@ -1057,6 +1067,87 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       totalHeld: 0,
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.MatterAccountBalance));
+  });
+
+  it("FirmCreditorList ↔ books.FirmCreditorListResponse (683A)", () => {
+    const literal: Required<FirmCreditorList> = {
+      periodEnd: "",
+      fullyLocked: false,
+      accounts: [],
+      comparison: {
+        creditorTotal: 0,
+        bankTotal: 0,
+        investmentAccountTotal: 0,
+        difference: 0,
+        trustCashNote: "",
+      },
+      rows: { content: [], page: { size: 50, number: 0, totalElements: 0, totalPages: 0 } },
+      afterLock: [],
+      interAccountNote: null,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorListResponse));
+  });
+
+  it("FirmCreditorAccount ↔ FirmCreditorListResponse.FirmCreditorAccount (683A)", () => {
+    const literal: Required<FirmCreditorAccount> = {
+      trustAccountId: "",
+      accountName: "",
+      accountNumberLast4: null,
+      accountType: "GENERAL",
+      investmentBasis: null,
+      status: "ACTIVE",
+      source: "LIVE",
+      note: "",
+      monthlyListId: null,
+      lockedOn: null,
+      moneySide: 0,
+      bankKnown: false,
+      creditorTotal: 0,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorAccount));
+  });
+
+  it("FirmCreditorComparison ↔ FirmCreditorListResponse.FirmCreditorComparison (683A)", () => {
+    const literal: Required<FirmCreditorComparison> = {
+      creditorTotal: 0,
+      bankTotal: 0,
+      investmentAccountTotal: 0,
+      difference: 0,
+      trustCashNote: "",
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorComparison));
+  });
+
+  it("FirmCreditorRow ↔ FirmCreditorListResponse.FirmCreditorRow (683A)", () => {
+    const literal: Required<FirmCreditorRow> = {
+      kind: "CLIENT",
+      name: null,
+      clientId: null,
+      trustAccountId: null,
+      accountCount: 1,
+      generalBalance: 0,
+      investedBalance: 0,
+      total: 0,
+      receivedDate: null,
+      bankDescription: null,
+      source: "LIVE",
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorRow));
+  });
+
+  it("FirmCreditorAfterLockEntry ↔ FirmCreditorListResponse.FirmCreditorAfterLockEntry (683A)", () => {
+    const literal: Required<FirmCreditorAfterLockEntry> = {
+      trustAccountId: "",
+      periodEnd: "",
+      transactionId: "",
+      transactionDate: "",
+      postedAt: "",
+      typeLabel: "",
+      clientName: null,
+      reference: null,
+      cashbookEffect: 0,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmCreditorAfterLockEntry));
   });
 
   it("pins exactly the enums the trust records carry", () => {

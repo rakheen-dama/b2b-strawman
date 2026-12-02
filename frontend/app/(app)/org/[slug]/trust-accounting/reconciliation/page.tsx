@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, History, Plus } from "lucide-react";
+import { AlertCircle, History, ListChecks, Plus } from "lucide-react";
 import { getOrgSettings } from "@/lib/api/settings";
 import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
@@ -122,17 +122,29 @@ export default async function ReconciliationListPage({
         title="Reconciliation"
         description="Trust account bank reconciliation history"
         actions={
-          canManageTrust && account && !readOnly ? (
-            <Button asChild>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* 683A: the firm-wide list, for every VIEW_TRUST viewer, whichever account is in view */}
+            <Button asChild variant="outline">
               <Link
-                href={trustHref(slug, "reconciliation/new", account.id)}
-                data-testid="new-reconciliation-btn"
+                href={`/org/${slug}/trust-accounting/reconciliation/all-accounts`}
+                data-testid="firm-creditor-list-link"
               >
-                <Plus className="mr-2 size-4" />
-                New Reconciliation
+                <ListChecks className="mr-2 size-4" />
+                Trust creditors, all accounts
               </Link>
             </Button>
-          ) : undefined
+            {canManageTrust && account && !readOnly && (
+              <Button asChild>
+                <Link
+                  href={trustHref(slug, "reconciliation/new", account.id)}
+                  data-testid="new-reconciliation-btn"
+                >
+                  <Plus className="mr-2 size-4" />
+                  New Reconciliation
+                </Link>
+              </Button>
+            )}
+          </div>
         }
       />
 

@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { api, API_BASE, ApiError, getAuthFetchOptions } from "@/lib/api";
 import { fileTooLargeError } from "@/lib/server-action-upload";
+import { settle } from "@/lib/settle";
+import type { WidgetResult } from "@/lib/dashboard-home";
 import type {
   BankStatementResponse,
   ExpectedStatementRequest,
+  FirmCreditorList,
   TrustReconciliationResponse,
   MatchResultResponse,
   RecordFromLineRequest,
@@ -74,6 +77,24 @@ export async function fetchReconciliation(
 // the lock. Read-only; a list is locked only by completing a month-end reconciliation.
 export async function fetchMonthlyList(listId: string): Promise<MonthlyList> {
   return api.get<MonthlyList>(`/api/trust-monthly-lists/${listId}`);
+}
+
+/**
+ * "Trust creditors, all accounts" for a month end (683A, ADR-408): null periodEnd = the server's
+ * default (the last month end). 403/404 → absent; 401 → re-login; anything else → error. A read.
+ */
+export async function fetchFirmCreditorList({
+  periodEnd = null,
+  page = 0,
+  size = 50,
+}: { periodEnd?: string | null; page?: number; size?: number } = {}): Promise<
+  WidgetResult<FirmCreditorList>
+> {
+  const query = new URLSearchParams({ page: String(page), size: String(size) });
+  if (periodEnd) query.set("periodEnd", periodEnd);
+  return settle(true, "trust creditors, all accounts", () =>
+    api.get<FirmCreditorList>(`/api/trust-creditors/all-accounts?${query.toString()}`)
+  );
 }
 
 // ── Bank statement actions ────────────────────────────────────────

@@ -466,17 +466,38 @@ export function ReconciliationWizard({
     await openReview(statement, reconciliation, periodEnd);
   }, [openReview, statement, reconciliation, periodEnd]);
 
+  // Round 4 (CodeRabbit Major): the draft has a statement that could not be read. It is not
+  // continued into an upload — a plain import would re-point the draft to a new statement and leave
+  // the old one's recorded line out of reach (rule 3); Retry reads the statement again.
+  const statementUnreadable =
+    pendingDraft !== null &&
+    pendingDraft.bankStatementId !== null &&
+    pendingStatement?.id !== pendingDraft.bankStatementId;
+  const [retryingStatement, setRetryingStatement] = useState(false);
+  const handleRetryStatement = useCallback(async () => {
+    const statementId = pendingDraft?.bankStatementId;
+    if (!statementId) return;
+    setRetryingStatement(true);
+    try {
+      setPendingStatement(await fetchBankStatement(statementId));
+    } catch {
+      // Still unreadable: the error stays, Continue stays hidden
+    } finally {
+      setRetryingStatement(false);
+    }
+  }, [pendingDraft]);
+
   // D-97: continue the draft the page found — its period end, statement and matches so far — at
-  // the matching step (where a recorded line can be unmatched). A draft without a readable
-  // statement continues at the upload; the statement uploaded there continues the same draft.
+  // the matching step (where a recorded line can be unmatched). A draft with no statement at all
+  // continues at the upload; the statement uploaded there continues the same draft.
   const handleResume = useCallback(async () => {
-    if (!pendingDraft) return;
+    if (!pendingDraft || statementUnreadable) return;
     const resumedDraft = pendingDraft;
     setPendingDraft(null);
     setResumedFrom(resumedDraft);
     setPeriodEnd(resumedDraft.periodEnd);
     setPeriodEndError(null);
-    if (!pendingStatement || pendingStatement.id !== resumedDraft.bankStatementId) {
+    if (!pendingStatement || resumedDraft.bankStatementId === null) {
       setCurrentStep(2);
       return;
     }
@@ -491,7 +512,7 @@ export function ReconciliationWizard({
     } finally {
       setResuming(false);
     }
-  }, [pendingDraft, pendingStatement, openReview]);
+  }, [pendingDraft, pendingStatement, statementUnreadable, openReview]);
 
   // FU-95-1: the draft is discarded on the server — start again from an empty step 1, unless the
   // account has another draft (one per period end): that one is offered next, as on opening.
@@ -906,7 +927,9 @@ export function ReconciliationWizard({
               >
                 {pendingStatement && pendingStatement.id === pendingDraft.bankStatementId
                   ? `${pendingStatement.fileName} (${formatLocalDate(pendingStatement.periodStart)} – ${formatLocalDate(pendingStatement.periodEnd)})`
-                  : "No statement"}
+                  : statementUnreadable
+                    ? "Could not be loaded"
+                    : "No statement"}
               </dd>
               {pendingStatement && pendingStatement.id === pendingDraft.bankStatementId && (
                 <>
@@ -917,6 +940,28 @@ export function ReconciliationWizard({
                 </>
               )}
             </dl>
+            {statementUnreadable && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+                data-testid="draft-statement-error"
+              >
+                <span>
+                  The draft&apos;s bank statement could not be loaded, so the draft cannot be
+                  continued yet. Try again.
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRetryStatement}
+                  disabled={retryingStatement}
+                  data-testid="draft-statement-retry"
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
             {canManageTrust ? (
               <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <DiscardDraftReconciliationDialog
@@ -924,14 +969,16 @@ export function ReconciliationWizard({
                   periodEnd={pendingDraft.periodEnd}
                   onDiscarded={() => handleDraftDiscarded(pendingDraft.id)}
                 />
-                <Button
-                  type="button"
-                  onClick={handleResume}
-                  disabled={resuming}
-                  data-testid="resume-draft-btn"
-                >
-                  Continue reconciliation
-                </Button>
+                {!statementUnreadable && (
+                  <Button
+                    type="button"
+                    onClick={handleResume}
+                    disabled={resuming}
+                    data-testid="resume-draft-btn"
+                  >
+                    Continue reconciliation
+                  </Button>
+                )}
               </div>
             ) : (
               <p

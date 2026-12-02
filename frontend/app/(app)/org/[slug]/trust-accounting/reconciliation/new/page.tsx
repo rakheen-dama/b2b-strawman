@@ -28,9 +28,10 @@ interface DraftRead {
 }
 
 /**
- * D-97: the draft the wizard offers to continue or discard. A statement that cannot be read leaves
- * the draft without one (the wizard then continues at the upload); a failed read of the
- * reconciliations throws, so the page never starts a fresh wizard over a draft it could not see.
+ * D-97: the draft the wizard offers to continue or discard. A statement that cannot be read is
+ * handed over as null: the wizard then shows an error with Retry and offers no Continue (round 4 —
+ * never an upload over the draft); a failed read of the reconciliations throws, so the page never
+ * starts a fresh wizard over a draft it could not see.
  */
 async function readDraft(accountId: string): Promise<DraftRead> {
   const page = await fetchReconciliations(accountId, { size: 1000 });

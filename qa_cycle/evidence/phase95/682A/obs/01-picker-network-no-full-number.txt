@@ -1,0 +1,20 @@
+Check 1 — R&P picker network capture (Playwright response listener; page reload + open the Trust Account picker), 2026-12-02, head b0025295a
+Responses captured (documents, RSC, server actions; static JS/CSS/images excluded): 33
+Responses containing any full account number (0123456789, 1009876543, 4055512321, 5100777888): 0
+Page HTML (page.content()) contains none of the four full numbers either.
+
+Server action fetchEntityOptionsAction("trustAccount") response (text decoded as latin-1 by the capture, hence the mojibake for "·" and "•"):
+POST http://localhost:3001/org/e2e-test-org/reports/trust-receipts-payments 200
+req: ["trustAccount"]
+resp: 1:{"data":[{"id":"0b623014-50ad-4aef-8ac4-deb89d6fde92","label":"Mathebula & Partners Trust Account · ••••6789","secondaryLabel":"Standard Bank"},
+ {"id":"1542ec7c-0d6c-4e63-9f71-b1296de8a0e1","label":"Conveyancing Trust Account · ••••6543","secondaryLabel":"Nedbank"},
+ {"id":"fc128215-3e01-4c20-aac4-1d5da09733b8","label":"Call Deposit Investment · ••••7888","secondaryLabel":"Investec"},
+ {"id":"091e7d77-cfc6-4f4e-b138-f36ab5b20b0d","label":"Estates Trust Account · ••••2321 (Closed)","secondaryLabel":"ABSA"}]}
+
+Picker options as rendered (role=option innerText):
+ "All banking accounts"   <- first item
+ "Mathebula & Partners Trust Account · ••••6789 | Standard Bank"
+ "Conveyancing Trust Account · ••••6543 | Nedbank"
+ "Call Deposit Investment · ••••7888 | Investec"
+ "Estates Trust Account · ••••2321 (Closed) | ABSA"
+Trigger with nothing chosen: "All banking accounts"

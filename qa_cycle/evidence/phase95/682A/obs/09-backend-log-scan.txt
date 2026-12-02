@@ -1,0 +1,24 @@
+Check 9 — backend log scan at end of OBS run (2026-12-02T02:12:26Z)
+ERROR count at start (after seed): 0
+ERROR-level lines now ("level":"ERROR"): 1
+lines matching ' ERROR ' now: 0
+
+ERROR-level lines (message excerpt):
+"logger":"io.b2mash.b2b.b2bstrawman.exception.GlobalExceptionHandler"	"message":"Unhandled exception
+"message":"could not execute batch [Batch entry 0 insert into trust_investments (account_number,accrued_interest_at_take_on,created_at,customer_id,deposit_date,deposit_transaction_id,endorsement_confirmed,fund_amount_at_take_on,institution,instruction_date,instruction_reference,interest_rate,investment_account	
+
+WARN lines mentioning 403/VIEW_TRUST/AccessDenied:
+   1 "message":"Access denied: path=/api/report-definitions/section-35-data-pack/execute, method=POST, reason=insufficient_role
+   1 "message":"Access denied: path=/api/report-definitions/section-35-data-pack/export/csv, method=GET, reason=insufficient_role
+   1 "message":"Access denied: path=/api/report-definitions/section-35-data-pack/export/pdf, method=GET, reason=insufficient_role
+   1 "message":"Access denied: path=/api/report-definitions/trust-receipts-payments/execute, method=POST, reason=insufficient_role
+   1 "message":"Access denied: path=/api/report-definitions/trust-receipts-payments/export/csv, method=GET, reason=insufficient_role
+   1 "message":"Access denied: path=/api/report-definitions/trust-receipts-payments/export/pdf, method=GET, reason=insufficient_role
+   1 "message":"Forbidden: path=/api/report-definitions/section-35-data-pack, method=GET, reason=This report requires the VIEW_TRUST capability
+   1 "message":"Forbidden: path=/api/report-definitions/section-35-data-pack/execute, method=POST, reason=This report requires the VIEW_TRUST capability
+   1 "message":"Forbidden: path=/api/report-definitions/section-35-data-pack/export/csv, method=GET, reason=This report requires the VIEW_TRUST capability
+   1 "message":"Forbidden: path=/api/report-definitions/section-35-data-pack/export/pdf, method=GET, reason=This report requires the VIEW_TRUST capability
+
+Re-scan after the sweep fixture and the second firm-level Section 35 run (2026-12-02T02:13:51Z): ERROR-level lines: 1 (the same single line, 02:04:27Z: my own fixture call POST /api/trust-accounts/{A}/investments with interestRate 7.25 hit the DB check chk_trust_invest_rate (0..1) and returned 500 — outside 682A; see README observation OBS-3). No ERROR line from any report run, export, or picker request.
+
+Browser console (Playwright browser_console_messages, level warning, all=true, whole session): 1 message — "Minified React error #441" on /reports/section-35-data-pack while signed in as Carol with the custom no-VIEW_TRUST role (the server-side 403 crash panel, README OBS-2). Zero console errors or warnings in every Alice/Bob session (pickers, R&P runs, exports, Section 35 runs, approvals, account create/close).

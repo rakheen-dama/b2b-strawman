@@ -1,0 +1,81 @@
+rows [
+  {
+    "balance": BigDecimal(5000.00)
+    "clientName": "{client-one-name}"
+    "credit": BigDecimal(5000.00)
+    "date": "2026-03-01"
+    "debit": BigDecimal(0)
+    "ledgerHeading": "Client"
+    "reference": "DEP-TB-{n}"
+    "type": "Deposit"
+  }
+  {
+    "balance": BigDecimal(6200.00)
+    "clientName": "{client-two-name}"
+    "credit": BigDecimal(1200.00)
+    "date": "2026-03-02"
+    "debit": BigDecimal(0)
+    "ledgerHeading": "Client"
+    "reference": "DEP-TB-{n}"
+    "type": "Deposit"
+  }
+  {
+    "balance": BigDecimal(6500.00)
+    "clientName": "{client-two-name}"
+    "credit": BigDecimal(300.00)
+    "date": "2026-03-03"
+    "debit": BigDecimal(0)
+    "ledgerHeading": "Client"
+    "reference": "DEP-TB-{n}"
+    "type": "Deposit"
+  }
+  {
+    "balance": BigDecimal(5700.00)
+    "clientName": "{client-one-name}"
+    "credit": BigDecimal(0)
+    "date": "2026-03-05"
+    "debit": BigDecimal(800.00)
+    "ledgerHeading": "Client"
+    "reference": "PAY-TB-{n}"
+    "type": "Payment"
+  }
+  {
+    "balance": BigDecimal(4700.00)
+    "clientName": "{client-one-name}"
+    "credit": BigDecimal(0)
+    "date": "2026-03-06"
+    "debit": BigDecimal(1000.00)
+    "ledgerHeading": "Section 86(4) investment"
+    "reference": "INV-{investment}"
+    "type": "Placed in section 86(4) investment"
+  }
+  {
+    "balance": BigDecimal(4400.00)
+    "clientName": "{client-two-name}"
+    "credit": BigDecimal(0)
+    "date": "2026-03-10"
+    "debit": BigDecimal(300.00)
+    "ledgerHeading": "Client"
+    "reference": "REV-DEP-TB-{n}"
+    "type": "Reversal"
+  }
+]
+summary {
+  "headings": [
+    {
+      "heading": "Client"
+      "payments": BigDecimal(1100.00)
+      "receipts": BigDecimal(6500.00)
+    }
+    {
+      "heading": "Section 86(4) investment"
+      "payments": BigDecimal(1000.00)
+      "receipts": BigDecimal(0)
+    }
+  ]
+  "netMovement": BigDecimal(4400.00)
+  "scopeNote": "Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison."
+  "totalPayments": BigDecimal(2100.00)
+  "totalReceipts": BigDecimal(6500.00)
+  "transactionCount": Integer(6)
+}

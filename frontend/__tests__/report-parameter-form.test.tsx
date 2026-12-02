@@ -238,4 +238,88 @@ describe("ReportParameterForm", () => {
     // Enum renders as combobox (select)
     expect(screen.getByRole("combobox", { name: /status/i })).toBeInTheDocument();
   });
+
+  // Phase 95 682A (§20.3.10, X3): an optional trust account with an allOption starts on the
+  // firm-wide choice and submits it as ""; a required one keeps the placeholder and has no all item.
+  it("starts an optional trust account with an allOption on the all choice and submits it", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const schema = makeSchema({
+      parameters: [
+        {
+          name: "trust_account_id",
+          type: "uuid",
+          label: "Trust Account",
+          required: false,
+          entityType: "trustAccount",
+          allOption: "ALL_BANKING",
+        },
+        { name: "dateFrom", type: "date", label: "From Date", required: true },
+      ],
+    });
+
+    render(<ReportParameterForm schema={schema} onSubmit={onSubmit} isLoading={false} />);
+
+    expect(document.getElementById("param-trust_account_id")).toHaveTextContent(
+      "All banking accounts"
+    );
+    await user.type(screen.getByLabelText(/from date/i), "2026-03-01");
+    await user.click(screen.getByRole("button", { name: /run report/i }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ trust_account_id: "", dateFrom: "2026-03-01" })
+    );
+  });
+
+  it('names the firm-wide choice "All trust accounts" for ALL_TRUST', () => {
+    const schema = makeSchema({
+      parameters: [
+        {
+          name: "trust_account_id",
+          type: "uuid",
+          label: "Trust Account",
+          required: false,
+          entityType: "trustAccount",
+          allOption: "ALL_TRUST",
+        },
+      ],
+    });
+
+    render(<ReportParameterForm schema={schema} onSubmit={vi.fn()} isLoading={false} />);
+
+    expect(document.getElementById("param-trust_account_id")).toHaveTextContent(
+      "All trust accounts"
+    );
+  });
+
+  it("keeps a required trust account on the placeholder, with no all item", async () => {
+    const user = userEvent.setup();
+    mockFetchEntityOptions.mockResolvedValue({
+      data: [{ id: "acc-a", label: "Main Trust · ••••7890" }],
+    });
+    const schema = makeSchema({
+      parameters: [
+        {
+          name: "trust_account_id",
+          type: "uuid",
+          label: "Trust Account",
+          required: true,
+          entityType: "trustAccount",
+        },
+      ],
+    });
+    const onSubmit = vi.fn();
+
+    render(<ReportParameterForm schema={schema} onSubmit={onSubmit} isLoading={false} />);
+
+    const picker = document.getElementById("param-trust_account_id")!;
+    expect(picker).toHaveTextContent("Select a trust account…");
+    await user.click(picker);
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    expect(screen.queryByText(/all (banking|trust) accounts/i)).not.toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /run report/i }));
+    expect(screen.getByText(/trust account is required/i)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });

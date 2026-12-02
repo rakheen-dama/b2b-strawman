@@ -11,6 +11,14 @@ export function trustAccountLabel(a: {
 /** X3: the Investments page's option over every banking account (679A). */
 export const ALL_BANKING_ACCOUNTS = "All banking accounts";
 
+/** X3: the empty choice of a report already firm-wide over every trust account (682A). */
+export const ALL_TRUST_ACCOUNTS = "All trust accounts";
+
+/** 682A (§20.3.10): a report parameter's `allOption` as the picker's empty-choice label. */
+export function allOptionLabel(option: "ALL_BANKING" | "ALL_TRUST"): string {
+  return option === "ALL_BANKING" ? ALL_BANKING_ACCOUNTS : ALL_TRUST_ACCOUNTS;
+}
+
 /** X3 type badge; an investment account is named by its basis (section 86(3) or 86(4)). */
 export function trustAccountTypeLabel(a: {
   accountType: TrustAccountType;

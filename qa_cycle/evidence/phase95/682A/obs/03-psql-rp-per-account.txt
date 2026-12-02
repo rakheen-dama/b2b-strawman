@@ -1,0 +1,38 @@
+-- Check 3/5 cross-check: posted trust_transactions per account, 2026-12-01..2026-12-02 (read-only, tenant_7d218705360b)
+SET
+            account_name            | account_type | acct_status | transaction_type |  status  | count |   sum    
+------------------------------------+--------------+-------------+------------------+----------+-------+----------
+ Call Deposit Investment            | INVESTMENT   | ACTIVE      | FIRM_INV_RECEIVE | APPROVED |     1 |  3000.00
+ Conveyancing Trust Account         | GENERAL      | ACTIVE      | DEPOSIT          | RECORDED |     2 |  7800.00
+ Conveyancing Trust Account         | GENERAL      | ACTIVE      | PAYMENT          | APPROVED |     1 |   450.00
+ Estates Trust Account              | GENERAL      | CLOSED      | DEPOSIT          | RECORDED |     1 |  1500.00
+ Estates Trust Account              | GENERAL      | CLOSED      | PAYMENT          | APPROVED |     1 |  1500.00
+ Mathebula & Partners Trust Account | GENERAL      | ACTIVE      | DEPOSIT          | RECORDED |     2 | 12500.00
+ Mathebula & Partners Trust Account | GENERAL      | ACTIVE      | FIRM_INV_PLACE   | APPROVED |     1 |  3000.00
+ Mathebula & Partners Trust Account | GENERAL      | ACTIVE      | PAYMENT          | APPROVED |     1 |  1200.00
+(8 rows)
+
+SET
+            account_name            | receipts | payments | n 
+------------------------------------+----------+----------+---
+ Call Deposit Investment            |        0 |        0 | 1
+ Conveyancing Trust Account         |  7800.00 |   450.00 | 3
+ Estates Trust Account              |  1500.00 |  1500.00 | 2
+ Mathebula & Partners Trust Account | 12500.00 |  4200.00 | 4
+(4 rows)
+
+SET
+ principal | status | investment_basis |              funding               |       inv_account       
+-----------+--------+------------------+------------------------------------+-------------------------
+   3000.00 | ACTIVE | FIRM_DISCRETION  | Mathebula & Partners Trust Account | Call Deposit Investment
+(1 row)
+
+SET
+            account_name            | account_type | status | closed_date | is_primary 
+------------------------------------+--------------+--------+-------------+------------
+ Call Deposit Investment            | INVESTMENT   | ACTIVE |             | f
+ Conveyancing Trust Account         | GENERAL      | ACTIVE |             | f
+ Estates Trust Account              | GENERAL      | CLOSED | 2026-12-02  | f
+ Mathebula & Partners Trust Account | GENERAL      | ACTIVE |             | t
+(4 rows)
+

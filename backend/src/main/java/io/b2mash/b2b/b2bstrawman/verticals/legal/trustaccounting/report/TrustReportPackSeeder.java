@@ -10,6 +10,8 @@ import io.b2mash.b2b.b2bstrawman.seeder.PackReconcileEntry;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettings;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import io.b2mash.b2b.b2bstrawman.settings.PackStatusSettings;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,13 +43,18 @@ import org.springframework.stereotype.Service;
  * add or remove a report, so the reconcile carries explicit {@value #MEMBERSHIP_FIELD} entries,
  * applied before the field entries inside the version gate's transaction ({@link
  * #reconcileExistingPack}).
+ *
+ * <p>v5 (Phase 95 682A, §20.3.10): {@code trust-receipts-payments} and {@code section-35-data-pack}
+ * take an optional {@code trust_account_id} ("All banking accounts", the firm's pack); every
+ * optional {@code trust_account_id} carries {@code allOption}; Receipts &amp; Payments gains the
+ * "Trust Account" column (C-1) and the per-account blocks in its template.
  */
 @Service
 public class TrustReportPackSeeder {
 
   private static final Logger log = LoggerFactory.getLogger(TrustReportPackSeeder.class);
   static final String PACK_ID = "trust-reports";
-  static final int PACK_VERSION = 4;
+  static final int PACK_VERSION = 5;
 
   /** The ADR-356 field of an entry that adds a report to, or retires one from, the pack (650C). */
   static final String MEMBERSHIP_FIELD = "membership";
@@ -57,9 +64,25 @@ public class TrustReportPackSeeder {
    */
   static final String RETIRED = "retired";
 
-  /** The head {@code section-35-data-pack} template body hash (v4, Phase 92 650C). */
+  /** The v5 heads of the fields a v4 entry also targets (Phase 95 682A): re-pointed there. */
+  private static final String RECEIPTS_PAYMENTS_COLUMNS_V5_HASH =
+      "sha256:fbc7ddcd1a6e2b38fcb0d91594cddab44e055bd848317b180cf1d78da08e7561";
+
+  private static final String RECEIPTS_PAYMENTS_TEMPLATE_V5_HASH =
+      "sha256:0555f89cac9d83525760099e9442347cda3b5a1f8bda4605d89b3b589c4f808f";
+  private static final String CLIENT_TRUST_BALANCES_PARAMETERS_V5_HASH =
+      "sha256:60883fef3af13218d73e9a6386d53183e76f80f5a7c9cc60bb922616f6aedc2a";
+
+  /**
+   * The head {@code section-35-data-pack} template body hash (v4, Phase 92 650C; unchanged at v5).
+   */
   private static final String SECTION_35_V4_HASH =
       "sha256:387591f0206a9e6b911a7e57590cd5bf98d00f7a1c83af64b9c252365bbab7da";
+
+  /** §20.3.10 (682A): the picker's empty choice on an optional {@code trust_account_id}. */
+  static final String ALL_BANKING = "ALL_BANKING";
+
+  static final String ALL_TRUST = "ALL_TRUST";
 
   /** ADR-356 reconcile entity of this pack's rows ({@code key} = the report slug). */
   static final String REPORT_ENTITY = "report_definition";
@@ -100,6 +123,11 @@ public class TrustReportPackSeeder {
    * then the v1/v2/v3 section-35 bodies re-pointed at the v4 head, and one entry per changed field
    * of the six surviving reports from its v3 value ({@code TrustReportsV3}) to the head. Every
    * template changes (the §16.8 scope note heads every report).
+   *
+   * <p>v5 (Phase 95 682A, §20.3.10): the parameter schema of the six reports with an optional
+   * account, and the Receipts &amp; Payments columns and body. Cumulative chain: the v4 entries of
+   * those three Receipts &amp; Payments / client-trust-balances fields are re-pointed at the v5
+   * head, and one entry per changed field moves its v4 value ({@code TrustReportsV4}) to the head.
    */
   static final List<PackReconcileEntry> RECONCILE =
       List.of(
@@ -129,12 +157,12 @@ public class TrustReportPackSeeder {
               "trust-receipts-payments",
               "columnDefinitions",
               "sha256:00d8f0ba5500c65d760aa3967d6b1bb656b9b6f66c2be26bc85d5184ee32d6cf",
-              "sha256:0725c1bebe52193bd2e708ff1e1a867aa475df5782971eca696a85ef8ccf83f3"),
+              RECEIPTS_PAYMENTS_COLUMNS_V5_HASH),
           entry(
               "trust-receipts-payments",
               "templateBody",
               "sha256:0869fce0a9c917d8c249ee3080d971e777b8b1c273c7da66273d525e9d34705c",
-              "sha256:7a2d8d2eec3939c3c352f9e15678ab0ed1cb38cf5afda2e3c32c9051f461b4d3"),
+              RECEIPTS_PAYMENTS_TEMPLATE_V5_HASH),
           entry(
               "client-trust-balances",
               "name",
@@ -149,7 +177,7 @@ public class TrustReportPackSeeder {
               "client-trust-balances",
               "parameterSchema",
               "sha256:5f8d0e0d727f0af24d59908a1dbf78b110efb0506f7e593cfd0fe801aa1152ee",
-              "sha256:9862bea520f999d3b90ba6b491eff3c153d16e855ef5e8ad61ceb7072fef90ef"),
+              CLIENT_TRUST_BALANCES_PARAMETERS_V5_HASH),
           entry(
               "client-trust-balances",
               "columnDefinitions",
@@ -194,7 +222,49 @@ public class TrustReportPackSeeder {
               "investment-register",
               "templateBody",
               "sha256:99c62cd223381302d5b0dffb37452444489f4c2bbd10200e546e0b9eaf816b5f",
-              "sha256:734f48721cb6883bfbd1af2568cb71c81199e5869e88eb33490805af78201dcc"));
+              "sha256:734f48721cb6883bfbd1af2568cb71c81199e5869e88eb33490805af78201dcc"),
+          // v5 field entries (Phase 95 682A, §20.3.10): from = the v4 value (TrustReportsV4), to =
+          // the head. The v4 entries above of the same (slug, field) were re-pointed at the head.
+          entry(
+              "trust-receipts-payments",
+              "parameterSchema",
+              "sha256:8a44919b624f17dee7de17a31e167bc9c811f2e46b70a13be5ce22a999c7a71f",
+              "sha256:13d9cb36a1ae0a836e698e4ba1a88d755606a63b6d3fd32796b3077fdd2d96b3"),
+          entry(
+              "trust-receipts-payments",
+              "columnDefinitions",
+              "sha256:0725c1bebe52193bd2e708ff1e1a867aa475df5782971eca696a85ef8ccf83f3",
+              RECEIPTS_PAYMENTS_COLUMNS_V5_HASH),
+          entry(
+              "trust-receipts-payments",
+              "templateBody",
+              "sha256:7a2d8d2eec3939c3c352f9e15678ab0ed1cb38cf5afda2e3c32c9051f461b4d3",
+              RECEIPTS_PAYMENTS_TEMPLATE_V5_HASH),
+          entry(
+              "client-trust-balances",
+              "parameterSchema",
+              "sha256:9862bea520f999d3b90ba6b491eff3c153d16e855ef5e8ad61ceb7072fef90ef",
+              CLIENT_TRUST_BALANCES_PARAMETERS_V5_HASH),
+          entry(
+              "trust-position",
+              "parameterSchema",
+              "sha256:b14fba1a32823d81c9815d9cd3f015a4c8f4e78f766c322950e9d353e76a544c",
+              "sha256:ee2fb696e2737a1d0a29aca6009892ca0d74db59f25bdd8ae8d00341ada6d6a8"),
+          entry(
+              "trust-interest-charges-schedule",
+              "parameterSchema",
+              "sha256:a7981b92d210987a51aeca89ee473619214ffe1252436a5bb558f0b4701e1bd8",
+              "sha256:227439ae0b8adf2e59c97fc021ee2eaf3bc280ccf5c545725b857828af20ba58"),
+          entry(
+              "unidentified-deposits-age-analysis",
+              "parameterSchema",
+              "sha256:b14fba1a32823d81c9815d9cd3f015a4c8f4e78f766c322950e9d353e76a544c",
+              "sha256:ee2fb696e2737a1d0a29aca6009892ca0d74db59f25bdd8ae8d00341ada6d6a8"),
+          entry(
+              "section-35-data-pack",
+              "parameterSchema",
+              "sha256:aef502f49530df94a27b2dc6c47572cdb42214af7ce31910999f61d9a03b65b5",
+              "sha256:cf74673ddcfe6c83ac17128c19d2d826c263cc495108b44933e19f201d3238df"));
 
   private final ReportDefinitionRepository reportDefinitionRepository;
   private final OrgSettingsRepository orgSettingsRepository;
@@ -521,18 +591,23 @@ public class TrustReportPackSeeder {
     };
   }
 
-  private static Map<String, Object> trustAccountParam(boolean required) {
-    return Map.of(
-        "name",
-        "trust_account_id",
-        "type",
-        "uuid",
-        "label",
-        "Trust Account",
-        "required",
-        required,
-        "entityType",
-        "trustAccount");
+  /**
+   * The {@code trust_account_id} parameter. {@code allOption} (§20.3.10, 682A) is the picker's
+   * empty choice on an optional parameter — {@value #ALL_BANKING} ("All banking accounts") or
+   * {@value #ALL_TRUST} ("All trust accounts"); null (absent) on a required one. The backend never
+   * reads it.
+   */
+  private static Map<String, Object> trustAccountParam(boolean required, String allOption) {
+    var param = new LinkedHashMap<String, Object>();
+    param.put("name", "trust_account_id");
+    param.put("type", "uuid");
+    param.put("label", "Trust Account");
+    param.put("required", required);
+    param.put("entityType", "trustAccount");
+    if (allOption != null) {
+      param.put("allOption", allOption);
+    }
+    return Collections.unmodifiableMap(param);
   }
 
   private static Map<String, Object> dateParam(String name, String label, boolean required) {
@@ -577,10 +652,11 @@ public class TrustReportPackSeeder {
         "Trust Receipts & Payments",
         "trust-receipts-payments",
         parameters(
-            trustAccountParam(true),
+            trustAccountParam(false, ALL_BANKING),
             dateParam("dateFrom", "From Date", true),
             dateParam("dateTo", "To Date", true)),
         columns(
+            col("accountLabel", "Trust Account", "string"),
             col("date", "Date", "date"),
             col("reference", "Reference", "string"),
             col("type", "Type", "string"),
@@ -598,7 +674,7 @@ public class TrustReportPackSeeder {
     return definition(
         "Trust Creditors List (Rule 54.15)",
         "client-trust-balances",
-        parameters(trustAccountParam(false), dateParam("asOfDate", "As at Date", true)),
+        parameters(trustAccountParam(false, ALL_TRUST), dateParam("asOfDate", "As at Date", true)),
         columns(
             col("clientName", "Trust Creditor", "string"),
             moneyCol("generalBalance", "General Balance"),
@@ -617,7 +693,7 @@ public class TrustReportPackSeeder {
     return definition(
         "Trust Position as at a Date",
         "trust-position",
-        parameters(dateParam("asOfDate", "As at Date", true), trustAccountParam(false)),
+        parameters(dateParam("asOfDate", "As at Date", true), trustAccountParam(false, ALL_TRUST)),
         columns(
             col("accountName", "Trust Account", "string"),
             col("sectionLabel", "Section", "string"),
@@ -643,7 +719,7 @@ public class TrustReportPackSeeder {
         "Client Ledger Statement",
         "client-ledger-statement",
         parameters(
-            trustAccountParam(true),
+            trustAccountParam(true, null),
             Map.of(
                 "name",
                 "customer_id",
@@ -675,7 +751,7 @@ public class TrustReportPackSeeder {
         "Trust Reconciliation",
         "trust-reconciliation",
         parameters(
-            trustAccountParam(true),
+            trustAccountParam(true, null),
             Map.of(
                 "name",
                 "reconciliation_id",
@@ -700,7 +776,7 @@ public class TrustReportPackSeeder {
         "Investment Register",
         "investment-register",
         parameters(
-            trustAccountParam(true),
+            trustAccountParam(true, null),
             Map.of(
                 "name",
                 "status",
@@ -756,7 +832,7 @@ public class TrustReportPackSeeder {
         parameters(
             dateParam("dateFrom", "From Month", true),
             dateParam("dateTo", "To Month", true),
-            trustAccountParam(false)),
+            trustAccountParam(false, ALL_TRUST)),
         columns(
             col("accountName", "Trust Account", "string"),
             col("sectionLabel", "Section", "string"),
@@ -786,7 +862,7 @@ public class TrustReportPackSeeder {
     return definition(
         "Unidentified Deposits Age Analysis",
         "unidentified-deposits-age-analysis",
-        parameters(dateParam("asOfDate", "As at Date", true), trustAccountParam(false)),
+        parameters(dateParam("asOfDate", "As at Date", true), trustAccountParam(false, ALL_TRUST)),
         columns(
             col("accountName", "Trust Account", "string"),
             col("receivedDate", "Received", "date"),
@@ -806,7 +882,7 @@ public class TrustReportPackSeeder {
         "Section 35 Data Pack",
         "section-35-data-pack",
         parameters(
-            trustAccountParam(true),
+            trustAccountParam(false, ALL_TRUST),
             Map.of(
                 "name",
                 "financial_year_end",
@@ -900,13 +976,73 @@ public class TrustReportPackSeeder {
       </html>
       """;
 
+  /**
+   * v5 (682A, §20.3.10): the "All banking accounts" body of the Receipts &amp; Payments PDF,
+   * printed only when the result has {@code summary.blocks} — per account its label, its rows
+   * (matched by {@code trustAccountId}, the Rule 54.28 schedule precedent), its totals and its
+   * ledger headings; then the grand total. It follows the per-account tables on the same line, so a
+   * per-account PDF is byte-identical to v4's.
+   */
+  private static final String ALL_BANKING_ACCOUNTS_BLOCKS =
+      """
+      <div th:unless="${summary['blocks'] == null}">
+          <div th:each="block : ${summary['blocks']}">
+              <h2 th:text="${block['accountLabel']}">Account</h2>
+              <table class="data">
+                  <thead><tr><th>Date</th><th>Reference</th><th>Type</th><th>Ledger</th><th>Client</th><th class="text-right">Credit</th><th class="text-right">Debit</th><th class="text-right">Balance</th></tr></thead>
+                  <tbody>
+                      <tr th:each="row : ${rows}" th:if="${row['trustAccountId'] == block['trustAccountId']}">
+                          <td th:text="${row['date']}"></td><td th:text="${row['reference']}"></td><td th:text="${row['type']}"></td><td th:text="${row['ledgerHeading']}"></td><td th:text="${row['clientName']}"></td>
+      """
+          + cells("row", "credit", "debit", "balance")
+          + """
+                      </tr>
+                  </tbody>
+                  <tfoot><tr><td colspan="5">Total</td>
+      """
+          + cells("block", "totalReceipts", "totalPayments")
+          + """
+                  <td></td></tr></tfoot>
+              </table>
+              <h2>By ledger</h2>
+              <table class="data">
+                  <thead><tr><th>Ledger</th><th class="text-right">Receipts</th><th class="text-right">Payments</th></tr></thead>
+                  <tbody>
+                      <tr th:each="h : ${block['headings']}">
+                          <td th:text="${h['heading']}"></td>
+      """
+          + cells("h", "receipts", "payments")
+          + """
+                      </tr>
+                  </tbody>
+              </table>
+          </div>
+          <h2>All banking accounts</h2>
+          <table class="data">
+              <thead><tr><th>Ledger</th><th class="text-right">Receipts</th><th class="text-right">Payments</th></tr></thead>
+              <tbody>
+                  <tr th:each="h : ${summary['headings']}">
+                      <td th:text="${h['heading']}"></td>
+      """
+          + cells("h", "receipts", "payments")
+          + """
+                  </tr>
+              </tbody>
+              <tfoot><tr><td>Total</td>
+      """
+          + cells("summary", "totalReceipts", "totalPayments")
+          + """
+              </tr></tfoot>
+          </table>
+      </div>""";
+
   private static final String TRUST_RECEIPTS_PAYMENTS_TEMPLATE =
       head("Trust Receipts &amp; Payments")
           + """
               <div class="param-summary">
                   <strong>Period:</strong> <span th:text="${parameters.dateFrom}"></span> to <span th:text="${parameters.dateTo}"></span>
               </div>
-              <table class="data">
+              <table class="data" th:if="${summary['blocks'] == null}">
                   <thead><tr><th>Date</th><th>Reference</th><th>Type</th><th>Ledger</th><th>Client</th><th class="text-right">Credit</th><th class="text-right">Debit</th><th class="text-right">Balance</th></tr></thead>
                   <tbody>
                       <tr th:each="row : ${rows}">
@@ -923,8 +1059,8 @@ public class TrustReportPackSeeder {
                       </tr>
                   </tbody>
               </table>
-              <h2>By ledger</h2>
-              <table class="data">
+              <h2 th:if="${summary['blocks'] == null}">By ledger</h2>
+              <table class="data" th:if="${summary['blocks'] == null}">
                   <thead><tr><th>Ledger</th><th class="text-right">Receipts</th><th class="text-right">Payments</th></tr></thead>
                   <tbody>
                       <tr th:each="h : ${summary['headings']}">
@@ -938,8 +1074,9 @@ public class TrustReportPackSeeder {
           ></td>
                       </tr>
                   </tbody>
-              </table>
-          """
+              </table>"""
+          + ALL_BANKING_ACCOUNTS_BLOCKS
+          + "\n"
           + FOOT;
 
   private static final String CLIENT_TRUST_BALANCES_TEMPLATE =

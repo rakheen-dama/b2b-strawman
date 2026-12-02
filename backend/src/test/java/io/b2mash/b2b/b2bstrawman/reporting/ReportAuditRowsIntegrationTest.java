@@ -156,7 +156,11 @@ class ReportAuditRowsIntegrationTest {
     assertOneNewRowByOwner("REPORT_EXPORTED", TIMESHEET, before, "csv");
   }
 
-  /** A refused export (a required parameter missing) is not audited as exported. */
+  /**
+   * A refused export (a required parameter missing) is not audited as exported. Phase 95 682A: the
+   * pack's account is optional (no account = the firm's pack), so the missing parameter is the
+   * still-required financial year end.
+   */
   @Test
   void refusedPdfExport_writesNoRow() throws Exception {
     var before = rowIds("REPORT_EXPORTED", SECTION_35);
@@ -165,11 +169,11 @@ class ReportAuditRowsIntegrationTest {
         .perform(
             get("/api/report-definitions/section-35-data-pack/export/pdf")
                 .with(TestJwtFactory.ownerJwt(ORG_ID, OWNER))
-                .param("financial_year_end", "2026-03-31"))
+                .param("trust_account_id", java.util.UUID.randomUUID().toString()))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Missing required parameter"))
-        .andExpect(jsonPath("$.detail").value("Parameter 'trust_account_id' is required"));
+        .andExpect(jsonPath("$.detail").value("Parameter 'financial_year_end' is required"));
 
     assertThat(newRows("REPORT_EXPORTED", SECTION_35, before)).isEmpty();
   }

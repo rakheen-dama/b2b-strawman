@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <title>Section 35 Data Pack</title>
+    <style>        body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: #1a1a2e; margin: 0; padding: 20px; }
+        .header { display: table; width: 100%; margin-bottom: 20px; border-bottom: 3px solid #1a1a2e; padding-bottom: 15px; }
+        .header-left { display: table-cell; vertical-align: middle; }
+        .header-right { display: table-cell; text-align: right; vertical-align: middle; }
+        h1 { font-size: 20px; margin: 0 0 5px 0; }
+        h2 { font-size: 13px; margin: 18px 0 8px 0; }
+        .scope-note { font-size: 10px; color: #444; margin: 4px 0 0 0; }
+        .note { font-size: 10px; color: #666; margin: 0 0 10px 0; }
+        .param-summary { font-size: 10px; color: #666; margin-bottom: 20px; padding: 8px 12px; background: #f8f9fa; border-radius: 4px; }
+        table.data { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        table.data th { padding: 8px 10px; text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #fff; background-color: #1a1a2e; }
+        table.data td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; }
+        table.data tr:nth-child(even) td { background: #f8f9fa; }
+        table.data tfoot td { font-weight: 700; border-top: 2px solid #1a1a2e; padding-top: 10px; }
+        table.compact th, table.compact td { padding: 4px 5px; font-size: 8px; }
+        .text-right { text-align: right; }
+        .footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 9px; color: #999; display: table; width: 100%; }
+        .footer-left { display: table-cell; }
+        .footer-right { display: table-cell; text-align: right; }
+        .section-header { background: #f0f4f8; padding: 10px; margin: 20px 0 10px 0; font-weight: 700; font-size: 14px; border-left: 4px solid #1a1a2e; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left"><h1>Section 35 Data Pack</h1><p class="scope-note">Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison.</p></div>
+        <div class="header-right"><div style="font-size: 10px; color: #666;">Generated: {generatedAt}</div></div>
+    </div>
+    <div class="param-summary">
+        <strong>Financial Year:</strong>
+        <span>2025-07-01</span> to
+        <span>2026-06-30</span>
+    </div>
+    <div>
+        <div class="section-header">Trust Receipts &amp; Payments</div>
+        
+        <table class="data">
+            <thead><tr><th>Item</th><th class="text-right">Amount</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>2026-03-01 · DEP-TB-{n} · {client-one-name} (Deposit)</td>
+                <td class="text-right">R 5 000,00</td>
+                </tr>
+                <tr>
+                    <td>2026-03-02 · DEP-TB-{n} · {client-two-name} (Deposit)</td>
+                <td class="text-right">R 1 200,00</td>
+                </tr>
+                <tr>
+                    <td>2026-03-03 · DEP-TB-{n} · {client-two-name} (Deposit)</td>
+                <td class="text-right">R 300,00</td>
+                </tr>
+                <tr>
+                    <td>2026-03-05 · PAY-TB-{n} · {client-one-name} (Payment)</td>
+                <td class="text-right">-R 800,00</td>
+                </tr>
+                <tr>
+                    <td>2026-03-06 · INV-{investment} · {client-one-name} (Placed in section 86(4) investment) — Section 86(4) investment</td>
+                <td class="text-right">-R 1 000,00</td>
+                </tr>
+                <tr>
+                    <td>2026-03-10 · REV-DEP-TB-{n} · {client-two-name} (Reversal)</td>
+                <td class="text-right">-R 300,00</td>
+                </tr>
+                <tr style="font-weight: 700;">
+                    <td>Total</td>
+                <td class="text-right">R 4 400,00</td>
+                </tr>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <div class="section-header">Trust creditors (Rule 54.15)</div>
+        <p class="note">Not locked — this account&#39;s reconciliation for the month is not complete</p>
+        <table class="data">
+            <thead><tr><th>Item</th><th class="text-right">Amount</th></tr></thead>
+            <tbody>
+                
+                
+                
+                
+                
+                
+                
+                <tr>
+                    <td>{client-one-name}</td>
+                <td class="text-right">R 3 200,00</td>
+                </tr>
+                <tr>
+                    <td>{client-two-name}</td>
+                <td class="text-right">R 1 200,00</td>
+                </tr>
+                <tr>
+                    <td>Legal Practitioners&#39; Fidelity Fund — interest and charges</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr style="font-weight: 700;">
+                    <td>Total</td>
+                <td class="text-right">R 4 400,00</td>
+                </tr>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <div class="section-header">Trust Reconciliation</div>
+        <p class="note">No reconciliation found on or before financial year end</p>
+        
+    </div>
+    <div>
+        <div class="section-header">Section 86(4) Investments (Client Instruction)</div>
+        
+        <table class="data">
+            <thead><tr><th>Item</th><th class="text-right">Amount</th></tr></thead>
+            <tbody>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                <tr>
+                    <td>{client-one-name} · Trust Books Bank INVACC-TB-{n}</td>
+                <td class="text-right">R 1 000,00</td>
+                </tr>
+                <tr style="font-weight: 700;">
+                    <td>Total</td>
+                <td class="text-right">R 1 000,00</td>
+                </tr>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <div class="section-header">Interest and charges schedule (Rule 54.28)</div>
+        <p class="note">Year totals per trust account. Monthly figures: run the Interest and charges schedule (Rule 54.28) report for the year.</p>
+        <table class="data">
+            <thead><tr><th>Item</th><th class="text-right">Amount</th></tr></thead>
+            <tbody>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                <tr>
+                    <td>Trust Account A — Fund ledger brought forward</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — gross interest earned (in the cashbook)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — gross interest earned (at source, memo)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — gross charges levied (in the cashbook)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — of which recoverable from the business account</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — of which VAT</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — gross charges levied (at source, memo)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — VAT in charges at source (memo)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — charges refunded</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — paid to the Fund</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Trust Account A — Fund ledger carried forward</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — Fund ledger brought forward</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — gross interest earned (in the cashbook)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — gross interest earned (at source, memo)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — client&#39;s share (section 86(4))</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — Fund&#39;s 5% credited to the account</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — Fund&#39;s 5% paid at source</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — gross charges levied (in the cashbook)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — of which recoverable from the business account</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — of which VAT</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — gross charges levied (at source, memo)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — VAT in charges at source (memo)</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — charges refunded</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — paid to the Fund</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+                <tr>
+                    <td>Investment I — Fund ledger carried forward</td>
+                <td class="text-right">R 0,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <div class="section-header">Fund sweeps and their statement lines (Rule 54.14.16)</div>
+        <p class="note">None in the financial year</p>
+        
+    </div>
+    <div>
+        <div class="section-header">Fund sweeps with no statement line</div>
+        <p class="note">None in the financial year</p>
+        
+    </div>
+    <div>
+        <div class="section-header">Client Ledger Statements</div>
+        <p class="note">Per-client ledger statements must be generated individually using the &#39;client-ledger-statement&#39; report with customer_id parameter</p>
+        
+    </div>
+    <div class="footer"><div class="footer-right">Generated {generatedAt}</div></div>
+</body>
+</html>

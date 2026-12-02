@@ -15,6 +15,7 @@ import {
 import { Loader2 } from "lucide-react";
 import type { ParameterSchema } from "@/lib/api/reports";
 import { EntityPicker } from "@/components/reports/entity-picker";
+import { allOptionLabel } from "@/lib/trust/account-label";
 
 interface ReportParameterFormProps {
   schema: ParameterSchema;
@@ -116,6 +117,9 @@ export function ReportParameterForm({ schema, onSubmit, isLoading }: ReportParam
                 onChange={(v) => updateValue(param.name, v)}
                 disabled={isLoading}
                 hasError={!!errors[param.name]}
+                allLabel={
+                  !param.required && param.allOption ? allOptionLabel(param.allOption) : undefined
+                }
               />
             )}
 

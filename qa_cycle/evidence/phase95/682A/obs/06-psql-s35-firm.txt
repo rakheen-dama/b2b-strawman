@@ -1,0 +1,40 @@
+-- Check 6 cross-check (read-only psql, tenant_7d218705360b) at the end of the fixture, FYE 2026-12-02
+-- every posted (RECORDED/APPROVED) trust transaction, per account:
+SET
+            account_name            | account_type | acct_status | transaction_type |  status  | count |   sum    
+------------------------------------+--------------+-------------+------------------+----------+-------+----------
+ Call Deposit Investment            | INVESTMENT   | ACTIVE      | FIRM_INV_RECEIVE | APPROVED |     2 |  3500.00
+ Call Deposit Investment            | INVESTMENT   | ACTIVE      | FUND_INTEREST    | RECORDED |     1 |    20.00
+ Call Deposit Investment            | INVESTMENT   | ACTIVE      | FUND_SWEEP       | RECORDED |     1 |     1.00
+ Conveyancing Trust Account         | GENERAL      | ACTIVE      | DEPOSIT          | RECORDED |     2 |  7800.00
+ Conveyancing Trust Account         | GENERAL      | ACTIVE      | FIRM_INV_PLACE   | APPROVED |     1 |   500.00
+ Conveyancing Trust Account         | GENERAL      | ACTIVE      | PAYMENT          | APPROVED |     1 |   450.00
+ Estates Trust Account              | GENERAL      | CLOSED      | DEPOSIT          | RECORDED |     1 |  1500.00
+ Estates Trust Account              | GENERAL      | CLOSED      | PAYMENT          | APPROVED |     1 |  1500.00
+ Mathebula & Partners Trust Account | GENERAL      | ACTIVE      | DEPOSIT          | RECORDED |     2 | 12500.00
+ Mathebula & Partners Trust Account | GENERAL      | ACTIVE      | FIRM_INV_PLACE   | APPROVED |     1 |  3000.00
+ Mathebula & Partners Trust Account | GENERAL      | ACTIVE      | PAYMENT          | APPROVED |     1 |  1200.00
+(11 rows)
+
+-- investments:
+SET
+ account_number | principal | status | investment_basis |              funding               |       inv_account       
+----------------+-----------+--------+------------------+------------------------------------+-------------------------
+ CD-0099        |   3000.00 | ACTIVE | FIRM_DISCRETION  | Mathebula & Partners Trust Account | Call Deposit Investment
+ CD-0100        |    500.00 | ACTIVE | FIRM_DISCRETION  | Conveyancing Trust Account         | Call Deposit Investment
+(2 rows)
+
+-- bank statements + reconciliation:
+SET
+            account_name            | file_name | opening_balance | closing_balance |  status  
+------------------------------------+-----------+-----------------+-----------------+----------
+ Mathebula & Partners Trust Account | a-dec.csv |            0.00 |          -50.00 | IMPORTED
+ Call Deposit Investment            | i-dec.csv |         3500.00 |         3519.00 | IMPORTED
+(2 rows)
+
+SET
+            account_name            | period_end | status | bank_balance | cashbook_balance 
+------------------------------------+------------+--------+--------------+------------------
+ Mathebula & Partners Trust Account | 2026-12-02 | DRAFT  |       -50.00 |          8300.00
+(1 row)
+

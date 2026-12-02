@@ -1,0 +1,20 @@
+Red run, commit 1, on main's product code (no main file changed; base c39343b14): cd backend && ./mvnw test -Dtest=TrustToolsPagingTest
+
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 26.42 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.mcp.tool.TrustToolsPagingTest
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0
+
+Failures (4 red, each for the reason the slice removes):
+[ERROR]   TrustToolsPagingTest.anotherFirmsAccountId_isNotFound:101->assertNotFound:116 [result {"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false}] 
+[ERROR]   TrustToolsPagingTest.unknownAccountId_isNotFound:109->assertNotFound:116 [result {"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false}] 
+[ERROR]   TrustToolsPagingTest.withoutPageOrSize_returnsTheFirstPageOfFifty:92 [result {"content":[{"type":"text","text":"Error invoking method: listTrustTransactions\nCannot invoke \"java.lang.Integer.intValue()\" because \"size\" is null"}],"isError":true}] 
+[ERROR]   TrustToolsPagingTest.withoutPage_returnsTheFirstPage:80 [result {"content":[{"type":"text","text":"Error invoking method: listTrustTransactions\nCannot invoke \"java.lang.Integer.intValue()\" because \"page\" is null"}],"isError":true}] 
+
+Today's shape for a foreign / unknown trustAccountId (recorded, AU-1 / 682.7): success, an empty page, no error:
+  {"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false}
+
+Red reasons:
+  withoutPage_...: NPE at TrustTools:200 (Math.max(page, 0) unboxes a null page) -> isError true, 'Error invoking method: listTrustTransactions'
+  withoutPageOrSize_...: NPE at TrustTools:199 first (clampSize(size, ...) unboxes a null size) -> same wrapper text (D-201)
+  anotherFirmsAccountId_ / unknownAccountId_: getClientTransactionHistory does no account existence check -> empty page, not not_found
+
+Green on main: none (no case struck).

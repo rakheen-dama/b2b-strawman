@@ -132,6 +132,7 @@ vi.mock(
 import ReconciliationListPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/page";
 import NewReconciliationPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/new/page";
 import MonthlyListPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/lists/[listId]/page";
+import { fetchMyCapabilities } from "@/lib/api/capabilities";
 import { unserializableProps } from "../helpers/rsc-props";
 import { A, B, I, X } from "../helpers/trust-accounts";
 
@@ -381,6 +382,27 @@ describe("Reconciliation history — the account in view (679B)", () => {
     expect(actions.fetchReconciliations).not.toHaveBeenCalled();
     expect(actions.fetchBankStatements).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["an account in view", [A, B, I, X]],
+    ["no open account at all", [X]],
+  ])(
+    "links to Trust creditors, all accounts for a VIEW_TRUST-only member (683A): %s",
+    async (_case, accounts) => {
+      vi.mocked(fetchMyCapabilities).mockResolvedValueOnce({
+        capabilities: ["VIEW_TRUST"],
+        isAdmin: false,
+        isOwner: false,
+      } as unknown as Awaited<ReturnType<typeof fetchMyCapabilities>>);
+      mockFetchTrustAccounts.mockResolvedValue(accounts);
+      await renderList();
+
+      const link = screen.getByTestId("firm-creditor-list-link");
+      expect(link).toHaveTextContent(/^Trust creditors, all accounts$/);
+      expect(link).toHaveAttribute("href", `${LIST}/all-accounts`);
+      expect(screen.queryByTestId("new-reconciliation-btn")).not.toBeInTheDocument();
+    }
+  );
 
   it("hands the client components plain data and no full account number (HB-10)", async () => {
     await renderList({ account: "acc-b", closed: "1" });

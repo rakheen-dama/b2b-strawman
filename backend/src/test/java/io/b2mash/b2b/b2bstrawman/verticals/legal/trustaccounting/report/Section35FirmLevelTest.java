@@ -36,6 +36,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -49,7 +50,10 @@ import org.springframework.test.web.servlet.MockMvc;
  * in the part names (D-199). With an account the pack is the one {@code main} printed (golden,
  * P-13).
  *
- * <p>P-10: until 683A fixes the firm-wide list's scope, this firm has no closed account.
+ * <p>P-10, re-pinned by 683A (AU-2): part (2) is the firm-wide list in its 683A scope, so an
+ * account closed before the year-end month is not in it ({@link
+ * #firmLevel_creditorsPart_leavesOutAnAccountClosedBeforeTheYearEndMonth}, a firm of its own; the
+ * shared firm below has no closed account).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -68,6 +72,7 @@ class Section35FirmLevelTest {
   @Autowired private ClientTrustBalancesQuery clientBalancesQuery;
   @Autowired private ReportRenderingService renderingService;
   @Autowired private TrustAccountRepository trustAccountRepository;
+  @Autowired private JdbcTemplate jdbc;
 
   private ReportFirms.Books firm;
   private UUID a;
@@ -85,10 +90,11 @@ class Section35FirmLevelTest {
   /**
    * A (primary) and B (GENERAL); section 86(4) account I4 holding one investment funded from A and
    * one from B; section 86(3) account I3 holding the firm's placement from B. No closed account
-   * (P-10). Through the statement endpoints: I4's April statement — gross interest on the
-   * investment from A, then the bank's debit of the Fund's 5% recorded as a Fund sweep; A's June
-   * statement — an R 50 bank charge the cashbook does not have, reconciled at the year end, so A's
-   * adjusted bank balance is R 50 below its cashbook and the firm's closing Difference is R 50.
+   * (the closed-account case has a firm of its own). Through the statement endpoints: I4's April
+   * statement — gross interest on the investment from A, then the bank's debit of the Fund's 5%
+   * recorded as a Fund sweep; A's June statement — an R 50 bank charge the cashbook does not have,
+   * reconciled at the year end, so A's adjusted bank balance is R 50 below its cashbook and the
+   * firm's closing Difference is R 50.
    */
   @BeforeAll
   void firms() throws Exception {
@@ -376,6 +382,41 @@ class Section35FirmLevelTest {
     assertThat((String) section(pack, Section35DataPackQuery.CREDITORS_SECTION).get("note"))
         .contains(label("Account A") + ": ")
         .contains(label("Account B") + ": ");
+  }
+
+  /**
+   * 683A (AU-2, FD-11): an account closed before the year-end month is not in part (2) — not in its
+   * note, no line of its own — and part (2)'s source is the list's own. Parts (1), (3), (5), (6)
+   * keep their own scope ({@code TrustReportAccounts}, 682A), which 683A does not change.
+   */
+  @Test
+  void firmLevel_creditorsPart_leavesOutAnAccountClosedBeforeTheYearEndMonth() throws Exception {
+    var closed = ReportFirms.books(mockMvc, provisioningService, fixture, "org_s35fl_closed");
+    var account = closed.firm().account("Account A", "GENERAL", true, "2026-01-01");
+    var c = closed.firm().account("Account C", "GENERAL", null, "2026-01-01");
+    closed.tenant().deposit(account, closed.tenant().newClient("s35fl closed"), "400.00");
+    closed.firm().close(c).andExpect(status().isOk());
+    // the product stamps today; the close is moved into the past (D-17 precedent of 680A)
+    jdbc.update(
+        "UPDATE \"%s\".trust_accounts SET closed_date = ? WHERE id = ?"
+            .formatted(closed.firm().schema()),
+        LocalDate.of(2026, 4, 15),
+        c);
+
+    var pack = closed.tenant().read(() -> query.executeAll(params(null)));
+    var list = closed.tenant().read(() -> clientBalancesQuery.executeAll(Map.of("asOfDate", FYE)));
+
+    var part = section(pack, Section35DataPackQuery.CREDITORS_SECTION);
+    assertThat((String) part.get("note"))
+        .contains(label("Account A") + ": " + ClientTrustBalancesQuery.LIVE_NOTE)
+        .doesNotContain(label("Account C"));
+    assertThat(pack.rows())
+        .filteredOn(r -> Section35DataPackQuery.CREDITORS_SECTION.equals(r.get("_section")))
+        .noneMatch(r -> c.equals(r.get("trustAccountId")));
+    assertThat(part.get("fullyLocked"))
+        .isEqualTo(list.summary().get("fullyLocked"))
+        .isEqualTo(false);
+    assertThat(part.get("source")).isEqualTo("Not locked");
   }
 
   /** AC-8: part (4) firm-wide, by section, each investment once. */

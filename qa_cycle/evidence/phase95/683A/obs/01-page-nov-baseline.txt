@@ -1,0 +1,48 @@
+URL http://localhost:3001/org/e2e-test-org/trust-accounting/reconciliation/all-accounts
+Title Kazi — Practice management, built for Africa
+h1 Trust creditors, all accounts
+comboboxes/selects in main: 0
+month picker: <input data-slot="input" class="file:text-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 h-9 min-w-0 rounded-md border border-slate-200 bg-transparent px-3 py-1 text-base transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:border-slate-700 focus-visible:border-slate-400 focus-visible:ring-[3px] focus-visible:ring-slate-500/30 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive w-44" aria-label="Month end" max="2026-11" data-testid="firm-creditor-month-picker" type="month" value="2026-11" style="">
+full numbers in HTML: []
+Breadcrumb: E2E Test Organization > Trust accounting > Reconciliation > Trust creditors, all accounts
+Strip links: Mathebula & Partners Trust Account · ••••6789 -> /org/e2e-test-org/trust-accounting/reconciliation?account=967c9e55-2634-42f2-9c2a-48757463f595
+  Conveyancing Trust Account · ••••4321 -> /org/e2e-test-org/trust-accounting/reconciliation?account=acfeb259-76a0-4d53-8be7-bdbaca0625b0
+  Estates Trust Account · ••••7777 -> /org/e2e-test-org/trust-accounting/reconciliation?account=158420aa-21f1-455f-998c-5aad17b17f17
+
+Trust creditors, all accounts
+
+As at 30 Nov 2026 · Rule 54.15
+
+Reconciliation
+Accounts
+Mathebula & Partners Trust Account · ••••6789
+General
+Not locked — this account's reconciliation for the month is not complete
+Conveyancing Trust Account · ••••4321
+General
+Not locked — this account's reconciliation for the month is not complete
+Estates Trust Account · ••••7777
+General
+Closed
+Not locked — this account's reconciliation for the month is not complete
+Comparison
+Trust creditors
+R 19 000,00
+Trust banking accounts
+R 19 000,00
+Investment accounts
+R 0,00
+Difference
+R 0,00
+
+Trust cash is not recorded in Kazi
+
+Trust creditors as at 30 Nov 2026
+Trust creditors as at 30 Nov 2026
+TRUST CREDITOR	KIND	ACCOUNT	GENERAL BALANCE	INVESTED (SECTION 86(4))	TOTAL HELD IN TRUST
+Acme Corp	Client	2 accounts	R 13 000,00	R 0,00	R 13 000,00
+Beta Holdings	Client	Mathebula & Partners Trust Account · ••••6789	R 4 000,00	R 0,00	R 4 000,00
+Gamma Trading	Client	Conveyancing Trust Account · ••••4321	R 2 000,00	R 0,00	R 2 000,00
+Legal Practitioners' Fidelity Fund — interest and charges	Legal Practitioners' Fidelity Fund	Conveyancing Trust Account · ••••4321	—	—	R 0,00
+Legal Practitioners' Fidelity Fund — interest and charges	Legal Practitioners' Fidelity Fund	Estates Trust Account · ••••7777	—	—	R 0,00
+Legal Practitioners' Fidelity Fund — interest and charges	Legal Practitioners' Fidelity Fund	Mathebula & Partners Trust Account · ••••6789	—	—	R 0,00

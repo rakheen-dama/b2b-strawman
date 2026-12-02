@@ -1,0 +1,35 @@
+Red run, commit 1, on main's product code (no main file changed; base 93ea1b393): ./mvnw test -Dtest=ClientTrustBalancesScopeIntegrationTest
+(ClientTrustBalancesQuery.executeAll(Map.of("asOfDate", "2026-03-31")), firm-wide; each case its own firm)
+
+[ERROR] Tests run: 9, Failures: 2, Errors: 0, Skipped: 0 <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesScopeIntegrationTest
+[ERROR] Failures:
+[ERROR]   ClientTrustBalancesScopeIntegrationTest.closedBeforeTheMonth_isOutOfScope_andTheMonthIsFullyLocked:76
+[ERROR]   ClientTrustBalancesScopeIntegrationTest.openedAfterTheDate_withNoEntries_isOutOfScope:101
+
+Red (2), the AU-2 bug — assertion messages (soft assertions, every failing fact reported):
+
+closedBeforeTheMonth_isOutOfScope_andTheMonthIsFullyLocked  (A locked for March; C closed 2026-02-10, empty)
+  Multiple Failures (3 failures)
+  -- failure 1 -- [accounts in the list]
+     Expecting actual: [<A>, <C>] to contain exactly (and in same order): [<A>]
+     but some elements were not expected: [<C>]
+  -- failure 2 -- [C's Fund line]
+     Expecting no elements of: [{... "kind"="FUND", "source"="LOCKED", "sourceNote"="Locked 2 December 2026 by Firm Owner", "trustAccountId"=<A>},
+                                {... "kind"="FUND", "source"="LIVE", "sourceNote"="Not locked — this account's reconciliation for the month is not complete", "trustAccountId"=<C>}]
+  -- failure 3 -- [fullyLocked]
+     expected: true
+      but was: false
+  (difference = 0 already on main: C's money side and lines are nil — "the rows it removes were always zero and Not locked", ADR-408)
+
+openedAfterTheDate_withNoEntries_isOutOfScope  (D opened 2026-04-01, no entries)
+  Expecting actual: [<A>, <D>] to contain exactly (and in same order): [<A>]
+  but some elements were not expected: [<D>]
+
+Green on main (7), characterisation — must stay green after the fix:
+  closedInTheMonth_isInScope                                    C closed 2026-03-15 → listed
+  closedAfterTheMonth_isInScope                                 C closed 2026-04-10 → listed
+  openedAfterTheDate_withAnEntryOnOrBeforeIt_isInScope          D opened 2026-04-01, R100 deposit dated 2026-03-05 → listed, the R100 row on D
+  openedMidMonth_isInScope                                      M opened 2026-03-15, no entries → listed
+  takenOnAccount_beforeItsCutover_isInScope_andNotLocked        P-11: opened 2026-01-01, taken on at 2026-05-31 → listed, LIVE, LIVE_NOTE
+  investmentAccount_isInScopeLikeAnyOther                       INVESTMENT opened 2026-01-01 → listed
+  perAccountMode_unchanged                                      with trust_account_id = the closed C → C's list (per-account mode never filters)

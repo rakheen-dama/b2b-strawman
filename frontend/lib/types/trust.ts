@@ -885,6 +885,85 @@ export interface MonthlyList {
   adjustmentsSinceLock: MonthlyListAdjustments;
 }
 
+// "Trust creditors, all accounts" (683A, §20.4.6) — mirror backend `books.FirmCreditorListResponse`
+// (key order = Java order).
+
+/** Where an account's figures come from: its locked list for the month end, or the live list. */
+export type FirmCreditorListSource = "LOCKED" | "LIVE";
+
+/** Mirrors `FirmCreditorListResponse.FirmCreditorAccount` — one in-scope account; never a full number. */
+export interface FirmCreditorAccount {
+  trustAccountId: string;
+  accountName: string;
+  accountNumberLast4: string | null;
+  accountType: TrustAccountType;
+  investmentBasis: InvestmentBasis | null;
+  status: TrustAccountStatus;
+  source: FirmCreditorListSource;
+  /** "Locked {date} by {member}" or the not-locked sentence — render as sent. */
+  note: string;
+  monthlyListId: string | null;
+  /** ISO date; null when LIVE. */
+  lockedOn: string | null;
+  moneySide: number;
+  bankKnown: boolean;
+  creditorTotal: number;
+}
+
+/** Mirrors `FirmCreditorListResponse.FirmCreditorComparison` (X3). */
+export interface FirmCreditorComparison {
+  creditorTotal: number;
+  bankTotal: number;
+  investmentAccountTotal: number;
+  difference: number;
+  trustCashNote: string;
+}
+
+/**
+ * Mirrors `FirmCreditorListResponse.FirmCreditorRow` — a person over every account, or one
+ * account's line. `trustAccountId` null: a person on several accounts (`accountCount`).
+ */
+export interface FirmCreditorRow {
+  kind: CreditorLineKind;
+  name: string | null;
+  clientId: string | null;
+  trustAccountId: string | null;
+  accountCount: number;
+  generalBalance: number;
+  investedBalance: number;
+  total: number;
+  receivedDate: string | null;
+  bankDescription: string | null;
+  source: FirmCreditorListSource;
+}
+
+/** Mirrors `FirmCreditorListResponse.FirmCreditorAfterLockEntry` — entered after a lock. */
+export interface FirmCreditorAfterLockEntry {
+  trustAccountId: string;
+  periodEnd: string;
+  transactionId: string;
+  transactionDate: string;
+  postedAt: string;
+  typeLabel: string;
+  clientName: string | null;
+  reference: string | null;
+  cashbookEffect: number;
+}
+
+/** `GET /api/trust-creditors/all-accounts` — rows are a Spring `PagedModel` (`{content, page}`). */
+export interface FirmCreditorList {
+  periodEnd: string;
+  fullyLocked: boolean;
+  accounts: FirmCreditorAccount[];
+  comparison: FirmCreditorComparison;
+  rows: {
+    content: FirmCreditorRow[];
+    page: { size: number; number: number; totalElements: number; totalPages: number };
+  };
+  afterLock: FirmCreditorAfterLockEntry[];
+  interAccountNote: string | null;
+}
+
 /** Counts only — mirrors backend `TrustReconciliationService.MatchResult`. The updated lines come from `GET /api/bank-statements/{id}`. */
 export interface MatchResultResponse {
   totalLines: number;

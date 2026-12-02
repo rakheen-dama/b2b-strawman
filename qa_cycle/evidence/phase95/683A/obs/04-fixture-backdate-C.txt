@@ -1,0 +1,17 @@
+# 683A OBS fixture limitation (documented): the product stamps closed_date = today on close, so 'closed before the month'
+# cannot be produced in real time (the month after today's month is in the future -> 400). One test-only backdate, D-17 precedent
+# (PendingApprovalsFirmWideIntegrationTest), the same move 683A's own ClientTrustBalancesScopeIntegrationTest makes. C was closed through the UI first (at zero).
+$ before:
+     account_name      | status | opened_date | closed_date 
+-----------------------+--------+-------------+-------------
+ Estates Trust Account | CLOSED | 2026-10-01  | 2026-12-02
+(1 row)
+
+$ UPDATE tenant_7d218705360b.trust_accounts SET closed_date = '2026-10-20' WHERE id = '158420aa-21f1-455f-998c-5aad17b17f17';
+UPDATE 1
+$ after:
+     account_name      | status | opened_date | closed_date 
+-----------------------+--------+-------------+-------------
+ Estates Trust Account | CLOSED | 2026-10-01  | 2026-10-20
+(1 row)
+

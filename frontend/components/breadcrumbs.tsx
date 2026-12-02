@@ -51,6 +51,8 @@ export const SEGMENT_LABELS: Record<string, string> = {
   reconciliation: "Reconciliation",
   // 650A: the locked Rule 54.15 lists (reconciliation/lists/[listId])
   lists: "Monthly lists",
+  // 683A: the firm-wide Rule 54.15 list (reconciliation/all-accounts)
+  "all-accounts": "Trust creditors, all accounts",
   investments: "Investments",
   invoices: "Fee notes",
   "billing-runs": "Fee runs",

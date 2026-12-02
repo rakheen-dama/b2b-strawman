@@ -113,6 +113,27 @@ public interface TrustAccountRepository extends JpaRepository<TrustAccount, UUID
   List<TrustAccount> findAllOrdered(@Param("includeClosed") boolean includeClosed);
 
   /**
+   * The accounts of the firm-wide month as at {@code asOf} (Phase 95 683A, §20.3.9.2, FD-11, AU-2):
+   * every account except one closed before the month of {@code asOf} began (the close guard proved
+   * it empty; writes are refused afterwards), or opened after {@code asOf} with no posted entry
+   * dated on or before it (money is never dropped). Any type, ACTIVE or CLOSED. Read-only.
+   */
+  @Query(
+      nativeQuery = true,
+      value =
+          """
+          SELECT a.* FROM trust_accounts a
+           WHERE NOT (a.closed_date IS NOT NULL
+                      AND a.closed_date < date_trunc('month', CAST(:asOf AS date)))
+             AND (a.opened_date <= CAST(:asOf AS date)
+                  OR EXISTS (SELECT 1 FROM trust_transactions t
+                              WHERE t.trust_account_id = a.id AND t.posted_at IS NOT NULL
+                                AND t.transaction_date <= CAST(:asOf AS date)))
+           ORDER BY a.account_name, a.id
+          """)
+  List<TrustAccount> findInScopeForMonth(@Param("asOf") LocalDate asOf);
+
+  /**
    * The primary lock ({@link TrustPrimaryLock}): serialises the primary-flag operations of the
    * current tenant until the caller's transaction ends. The key holds the tenant schema — advisory
    * locks are per database. No posting takes it. Returns 1.

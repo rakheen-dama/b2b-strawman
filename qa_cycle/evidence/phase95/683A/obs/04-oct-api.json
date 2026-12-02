@@ -1,0 +1,109 @@
+{
+ "periodEnd": "2026-10-31",
+ "fullyLocked": false,
+ "accounts": [
+  {
+   "trustAccountId": "967c9e55-2634-42f2-9c2a-48757463f595",
+   "accountName": "Mathebula & Partners Trust Account",
+   "accountNumberLast4": "6789",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "ACTIVE",
+   "source": "LIVE",
+   "note": "Not locked — this account's reconciliation for the month is not complete",
+   "monthlyListId": null,
+   "lockedOn": null,
+   "moneySide": 0,
+   "bankKnown": false,
+   "creditorTotal": 0
+  },
+  {
+   "trustAccountId": "acfeb259-76a0-4d53-8be7-bdbaca0625b0",
+   "accountName": "Conveyancing Trust Account",
+   "accountNumberLast4": "4321",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "ACTIVE",
+   "source": "LIVE",
+   "note": "Not locked — this account's reconciliation for the month is not complete",
+   "monthlyListId": null,
+   "lockedOn": null,
+   "moneySide": 0,
+   "bankKnown": false,
+   "creditorTotal": 0
+  },
+  {
+   "trustAccountId": "158420aa-21f1-455f-998c-5aad17b17f17",
+   "accountName": "Estates Trust Account",
+   "accountNumberLast4": "7777",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "CLOSED",
+   "source": "LIVE",
+   "note": "Not locked — this account's reconciliation for the month is not complete",
+   "monthlyListId": null,
+   "lockedOn": null,
+   "moneySide": 0,
+   "bankKnown": false,
+   "creditorTotal": 0
+  }
+ ],
+ "comparison": {
+  "creditorTotal": 0,
+  "bankTotal": 0,
+  "investmentAccountTotal": 0,
+  "difference": 0,
+  "trustCashNote": "Trust cash is not recorded in Kazi"
+ },
+ "rows": {
+  "content": [
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "acfeb259-76a0-4d53-8be7-bdbaca0625b0",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LIVE"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "158420aa-21f1-455f-998c-5aad17b17f17",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LIVE"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "967c9e55-2634-42f2-9c2a-48757463f595",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LIVE"
+   }
+  ],
+  "page": {
+   "size": 50,
+   "number": 0,
+   "totalElements": 3,
+   "totalPages": 1
+  }
+ },
+ "afterLock": [],
+ "interAccountNote": null
+}

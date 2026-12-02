@@ -1457,21 +1457,33 @@ public class TrustReconciliationService {
   /**
    * FU-95-2 round 5 (brief rule 3, no silent takeover): refuses (400, as a statement Replace)
    * re-pointing {@code draft} from its statement to {@code newStatementId} when the statement it
-   * would leave behind is used by no other reconciliation and has a RECORDED line. That line's
+   * would leave behind has a RECORDED line and no COMPLETED reconciliation keeps it. That line's
    * entry is real money only an unmatch of the line reverses, and no screen reaches a statement no
-   * draft uses — the same bank line could then be recorded again on the new statement. A shared
-   * statement stays in use, and matched lines move with the statement as before (652C D-5), so
-   * those re-points are unchanged. The old statement's lines are locked after the reconciliation
-   * row and before any statement (prepareRetirement's order).
+   * draft uses — the same bank line could then be recorded again on the new statement. Matched
+   * lines move with the statement as before (652C D-5), so those re-points are unchanged.
+   *
+   * <p>The exemption is a COMPLETED reconciliation only (security review of round 5): it is
+   * terminal — never discarded, re-pointed or reopened — so a plain read of it cannot be undone by
+   * a concurrent writer, and no lock is needed to rely on it. Another DRAFT on the statement is not
+   * an exemption: it could be discarded or re-pointed between the read and this re-point (TOCTOU,
+   * failing open), and locking it here would take a second reconciliation row after the draft's
+   * own, against the id order every multi-row writer uses (a deadlock with a concurrent discard).
+   * So beside drafts only this fails closed — unmatch first, which such a statement (not
+   * RECONCILED) allows. The old statement's lines are locked after the reconciliation row and
+   * before any statement (prepareRetirement's order).
    */
   private void requireNoRecordedLineLeftBehind(TrustReconciliation draft, UUID newStatementId) {
     UUID oldStatementId = draft.getBankStatementId();
     if (oldStatementId == null || oldStatementId.equals(newStatementId)) {
       return;
     }
-    if (!trustReconciliationRepository.findIdsByBankStatementId(oldStatementId).stream()
-        .allMatch(draft.getId()::equals)) {
-      return; // another reconciliation still uses it
+    var others =
+        trustReconciliationRepository.findIdsByBankStatementId(oldStatementId).stream()
+            .filter(id -> !id.equals(draft.getId()))
+            .toList();
+    if (trustReconciliationRepository.findAllById(others).stream()
+        .anyMatch(r -> r.getStatus() == ReconciliationStatus.COMPLETED)) {
+      return; // a completed reconciliation keeps the statement (and its recorded lines) for good
     }
     long recorded =
         bankStatementLineRepository.findByStatementIdForUpdate(oldStatementId).stream()

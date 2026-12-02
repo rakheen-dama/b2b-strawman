@@ -477,6 +477,77 @@ class TrustReconciliationDiscardDraftIntegrationTest {
     assertThat(reconciliationRows(account)).isEqualTo(1L);
   }
 
+  /**
+   * Round 5 security review: the exemption for a shared statement holds only for a COMPLETED
+   * reconciliation (terminal, so no concurrent writer can undo it). Beside a completed
+   * reconciliation the recorded line stays reachable for good, so the other draft may move to
+   * another statement.
+   */
+  @Test
+  void aStatementKeptByACompletedReconciliation_letsTheOtherDraftMove() throws Exception {
+    var account = books.freshAccount(false);
+    var s1 =
+        importStatement(
+            account, "fu952-r5-c1.csv", "05/03/2026,Interest earned,5.00,5.00,FU952-R5C");
+    var march = createAndCalculate(account, MARCH_END, s1.id());
+    var april = createAndCalculate(account, LocalDate.of(2026, 4, 30), s1.id());
+    var line = s1.lines().getFirst().id();
+    recordFundInterest(line);
+    books.as(memberId, () -> reconciliationService.completeReconciliation(march.id(), s1.id()));
+    var s2 =
+        importStatement(account, "fu952-r5-c2.csv", "10/04/2026,Bank fee,-1.00,4.00,FU952-R5C-2");
+
+    createHttp(account, "2026-04-30", s2.id())
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.id").value(april.id().toString()))
+        .andExpect(jsonPath("$.bankStatementId").value(s2.id().toString()));
+    assertThat(lineState(line)).isEqualTo("RECORDED/FUND_INTEREST");
+  }
+
+  /**
+   * Round 5 security review: another DRAFT on the statement is no exemption — it could be discarded
+   * or re-pointed between the read and the re-point (TOCTOU), so the re-point fails closed while
+   * the statement has a recorded line.
+   */
+  @Test
+  void aStatementSharedWithAnotherDraftOnly_doesNotExemptTheRepoint() throws Exception {
+    var account = books.freshAccount(false);
+    var s1 =
+        importStatement(
+            account, "fu952-r5-d1.csv", "05/03/2026,Interest earned,5.00,5.00,FU952-R5D");
+    createAndCalculate(account, MARCH_END, s1.id());
+    var april = createAndCalculate(account, LocalDate.of(2026, 4, 30), s1.id());
+    recordFundInterest(s1.lines().getFirst().id());
+    var s2 =
+        importStatement(account, "fu952-r5-d2.csv", "10/04/2026,Bank fee,-1.00,4.00,FU952-R5D-2");
+
+    createHttp(account, "2026-04-30", s2.id())
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.title").value("Cannot change the draft's statement"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "The draft reconciliation to 30 April 2026 uses statement fu952-r5-d1.csv,"
+                        + " and 1 line of it was recorded from the statement and created trust"
+                        + " entries. Continue the draft with that statement and unmatch the line"
+                        + " first, which reverses those entries."));
+    assertThat(reconciliationStatement(april.id())).isEqualTo(s1.id());
+  }
+
+  private ResultActions createHttp(UUID account, String periodEnd, UUID statementId)
+      throws Exception {
+    return mockMvc.perform(
+        post("/api/trust-accounts/{id}/reconciliations", account)
+            .with(owner())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                "{\"periodEnd\":\""
+                    + periodEnd
+                    + "\",\"bankStatementId\":\""
+                    + statementId
+                    + "\"}"));
+  }
+
   /** A re-point away from a statement with matched lines only keeps today's behaviour. */
   @Test
   void aDraftWithOnlyMatchedLines_isStillRepointedToAnotherStatement() throws Exception {

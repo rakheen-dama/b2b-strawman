@@ -1,7 +1,7 @@
 {
-  "commit": "b318915bd2efc17c2d4ea638fcb1e8744f45bd38",
-  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/trust-recon-draft-resume-discard)",
+  "commit": "32a363468883e25d989ef986d1b09a9dc3d0c973",
+  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/trust-recon-draft-resume-discard, review round 2)",
   "exit": 0,
-  "ts": "2026-12-02T16:28:00Z",
-  "summary": "FU-95-2: lint 0 errors (74 warnings, same as main baseline, none in changed files), typecheck/format/build exit 0, vitest 592 files / 6428 passed + 2 skipped (baseline 6413 + 15 new). e2e on fresh stacks from the worktree at 50e15dbc1 (production code identical to b318915bd; later commit test-only): legal-lifecycle 105 passed; legal-depth-ii 40 passed + 4 skipped; exit-month 16 passed (re-run with the portal on :3002; first run 13 passed, 1 failed on unset PORTAL_BASE_URL, 2 did not run); two-accounts 13 passed. OBS 6/6 on main, 20/20 on the branch (twice)."
+  "ts": "2026-12-02T17:24:56Z",
+  "summary": "FU-95-2 round 2: lint 0 errors (74 warnings, main baseline, none in changed files), typecheck/format/build exit 0, vitest 592 files / 6428 passed + 2 skipped. e2e on fresh stacks from 32a363468: legal-lifecycle 105 passed; two-accounts 13 passed (round 1 at 50e15dbc1 also: legal-depth-ii 40 + 4 skipped, exit-month 16 with the portal). OBS on a fresh stack at 32a363468: 22/22 PASS."
 }

@@ -11,6 +11,16 @@ with `POST /api/trust-accounts`); psql read-only (`SET default_transaction_read_
    (fresh R, D, K; R's draft made through the branch's wizard: record a line, leave) → `obs/02-branch.mjs` again: **20/20 PASS**,
    log `obs/02-branch.log`, screenshots `02-*.png` are from this run.
 
+4. **Review round 2** (orchestrator ruling: the discard is refused while a line is RECORDED; only matched lines are released), code head
+   `32a363468`: `e2e-down` + `e2e-up`, `obs/03-final-setup.mjs` → `obs/02-branch.mjs` with the D flow rewritten: **22/22 PASS**
+   (log `obs/02-branch.log`; the round-1 script and its run on `50e15dbc1` are kept as `obs/02-branch-round1.mjs`,
+   `obs/02-branch-at-50e15dbc1.log`). D now: Discard with a recorded line → refused in the dialog ("A line of this draft's statement was
+   recorded from the statement. Unmatch it first (this reverses its entry), then discard the draft.", `02-D-discard-refused.png`), draft
+   and line unchanged → Continue → Unmatch the recorded line (reversal confirm): FUND_INTEREST REVERSED + REVERSAL, cashbook 0 → Discard
+   draft → empty step 1, draft gone, line unmatched, statement matched 0, no money moved → Transactions lists the entry and its reversal →
+   the statement's own Discard goes through (RETIRED) → **account D closes** (no blocker, CLOSED). R and K unchanged and PASS.
+   The D rows of the table below describe round 1 (D2–D8 there: the entry was kept on discard) — superseded by this paragraph.
+
 Accounts: R = Obs Resume Trust ••••1111, D = Obs Discard Trust ••••2222, K = Obs Close Trust ••••3333 (all non-primary, GENERAL).
 Statements are one-line Standard Bank CSVs dated November 2026; period end 30 November 2026.
 

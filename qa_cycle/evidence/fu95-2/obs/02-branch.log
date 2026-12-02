@@ -8,17 +8,21 @@ PASS [R5] line unmatched; its entry reversed :: ["UNMATCHED","FUND_INTEREST:REVE
 PASS [R6] completed; list locked :: ["2026-11-30 COMPLETED",1]
 == D: record a line, leave, come back, discard
 PASS [D1] come back: the draft is offered :: 0 matched · 1 recorded from the statement · 0 excluded · 0 unmatched
-PASS [D2] the question :: The draft to 30 Nov 2026 is deleted and its matches are released, so the statement lines are unmatched again. Nothing is reversed: entries already recorded from the statement stay in the books.
-PASS [D3] back to an empty step 1 :: ["",0]
-PASS [D4] draft gone :: 
-PASS [D5] entry still posted, unlinked; line unmatched; statement matched 0 :: ["FUND_INTEREST:RECORDED:7.00:null","UNMATCHED/null","IMPORTED/0"]
-PASS [D6] cashbook keeps the entry :: 7.00
+PASS [D2] the question :: The draft to 30 Nov 2026 is deleted and its matches are released, so the matched statement lines are unmatched again. Nothing is reversed. A line recorded from the statement must be unmatched first.
+PASS [D3] refused while the line is recorded; the draft stays :: ["A line of this draft's statement was recorded from the statement. Unmatch it first (this reverses its entry), then discard the draft.","2026-11-30 DRAFT","RECORDED"]
+== D: Continue → Unmatch the recorded line (reversal confirm) → Discard draft
+PASS [D4] the entry is reversed (contra), cashbook back to 0 :: ["FUND_INTEREST:REVERSED,REVERSAL:RECORDED","0.00"]
+PASS [D5] discarded: empty step 1, draft gone, line unmatched, statement matched 0 :: ["",0,"","UNMATCHED/null","IMPORTED/0"]
+PASS [D6] the discard moved no money :: ["REVERSED","0.00"]
   psql> select event_type, details from tenant_7d218705360b.audit_events where event_type='trust_reconciliation.discarded' order by occurred_at desc limit 1
-    trust_reconciliation.discarded | {"actor_name": "Alice Owner", "period_end": "2026-11-30", "trust_account_id": "227a1258-c9d8-4ccb-b5ae-0c76683c95c0", "bank_statement_id": "2ce7ff1f-ebbd-441b-839a-d07498219a22", "released_line_count": 1, "kept_transaction_ids": ["126247a2-0855-4490-aa39-47167ca258dc"]}
-== D: the entry is in the ledger (Transactions) and the cashbook (Fund ledger)
-PASS [D7] Transactions lists the 7.00 interest entry
+    trust_reconciliation.discarded | {"actor_name": "Alice Owner", "period_end": "2026-11-30", "trust_account_id": "62b3de68-fee2-4926-94d2-28d9e26737f5", "bank_statement_id": "259839c8-8b77-4d82-b6e5-ac6905833fed", "released_line_ids": [], "released_line_count": 0}
+== D: the ledger shows the entry and its reversal (Transactions)
+PASS [D7] Transactions lists the interest entry and its reversal
 == D: the statement is free — Discard (existing rule) now goes through
 PASS [D8] statement retired :: RETIRED
+== D: the account then closes
+PASS [D9] no close blocker :: 0
+PASS [D10] account D closed :: CLOSED
 == K: a draft with no money blocks the close
 PASS [K1] draft exists :: 2026-11-30 DRAFT
 PASS [K2] close blocker text :: A reconciliation for 30 November 2026 is in progress. Complete or discard it first.
@@ -29,4 +33,4 @@ PASS [K4] draft gone ::
 PASS [K5] no blocker left :: 0
 PASS [K6] account closed :: CLOSED
 console / http >= 400 during the run:
-TOTAL 20/20 PASS
+TOTAL 22/22 PASS

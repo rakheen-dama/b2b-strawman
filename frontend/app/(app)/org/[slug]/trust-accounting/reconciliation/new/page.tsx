@@ -74,14 +74,21 @@ export default async function NewReconciliationPage({
   let draftFetchError = false;
   let canManageTrust = false;
   if (account && !resolved.readOnly) {
-    try {
-      const [read, capData] = await Promise.all([readDraft(account.id), fetchMyCapabilities()]);
-      draftRead = read;
+    const [read, caps] = await Promise.allSettled([readDraft(account.id), fetchMyCapabilities()]);
+    if (read.status === "fulfilled") {
+      draftRead = read.value;
+    } else {
+      await rethrowOnExpiredSession(read.reason);
+      draftFetchError = true;
+    }
+    if (caps.status === "fulfilled") {
+      const capData = caps.value;
       canManageTrust =
         capData.isAdmin || capData.isOwner || capData.capabilities.includes("MANAGE_TRUST");
-    } catch (error) {
-      await rethrowOnExpiredSession(error);
-      draftFetchError = true;
+    } else {
+      // Without the capabilities the draft is shown but not offered to continue or discard; the
+      // server still decides every write
+      await rethrowOnExpiredSession(caps.reason);
     }
   }
 

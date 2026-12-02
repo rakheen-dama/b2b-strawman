@@ -16,6 +16,7 @@ import {
   uploadBankStatement,
   autoMatch,
   fetchBankStatement,
+  fetchReconciliations,
   manualMatch,
   excludeLine,
   unmatch,
@@ -269,11 +270,15 @@ export function ReconciliationWizard({
   const [isCompleting, setIsCompleting] = useState(false);
   const [error, setError] = useState<WizardError | null>(null);
 
-  // D-97: the draft offered on opening (until it is continued or discarded), and whether this
-  // wizard continues a draft — its period end is then fixed: another period end means discarding
-  // the draft first, never a second draft started over it.
+  // D-97: the draft offered on opening (until it is continued or discarded) with its statement,
+  // and the draft this wizard continues — its period end is then fixed: another period end means
+  // discarding the draft first, never a second draft started over it.
   const [pendingDraft, setPendingDraft] = useState<TrustReconciliationResponse | null>(draft);
-  const [resumed, setResumed] = useState(false);
+  const [pendingStatement, setPendingStatement] = useState<BankStatementResponse | null>(
+    draftStatement
+  );
+  const [resumedFrom, setResumedFrom] = useState<TrustReconciliationResponse | null>(null);
+  const resumed = resumedFrom !== null;
   const [resuming, setResuming] = useState(false);
 
   // ── Reset helpers ──────────────────────────────────────────────
@@ -468,36 +473,60 @@ export function ReconciliationWizard({
     if (!pendingDraft) return;
     const resumedDraft = pendingDraft;
     setPendingDraft(null);
-    setResumed(true);
+    setResumedFrom(resumedDraft);
     setPeriodEnd(resumedDraft.periodEnd);
     setPeriodEndError(null);
-    if (!draftStatement || draftStatement.id !== resumedDraft.bankStatementId) {
+    if (!pendingStatement || pendingStatement.id !== resumedDraft.bankStatementId) {
       setCurrentStep(2);
       return;
     }
-    setStatement(draftStatement);
-    setLines(draftStatement.lines);
+    setStatement(pendingStatement);
+    setLines(pendingStatement.lines);
     setReconciliation(resumedDraft);
     // Step 3 underneath, so a refused recalculation leaves the user on a step with a way on
     setCurrentStep(3);
     setResuming(true);
     try {
-      await openReview(draftStatement, resumedDraft, resumedDraft.periodEnd);
+      await openReview(pendingStatement, resumedDraft, resumedDraft.periodEnd);
     } finally {
       setResuming(false);
     }
-  }, [pendingDraft, draftStatement, openReview]);
+  }, [pendingDraft, pendingStatement, openReview]);
 
-  // FU-95-1: the draft is discarded on the server — start again from an empty step 1
-  const handleDraftDiscarded = useCallback(() => {
-    resetFromStep2();
-    setPendingDraft(null);
-    setResumed(false);
-    setPeriodEnd("");
-    setPeriodEndError(null);
-    setCurrentStep(1);
-    router.refresh();
-  }, [resetFromStep2, router]);
+  // FU-95-1: the draft is discarded on the server — start again from an empty step 1, unless the
+  // account has another draft (one per period end): that one is offered next, as on opening.
+  const handleDraftDiscarded = useCallback(
+    async (discardedId: string) => {
+      resetFromStep2();
+      const generation = wizardGeneration.current;
+      setPendingDraft(null);
+      setPendingStatement(null);
+      setResumedFrom(null);
+      setPeriodEnd("");
+      setPeriodEndError(null);
+      setCurrentStep(1);
+      router.refresh();
+      try {
+        const next = (await fetchReconciliations(account.id, { size: 1000 })).content.find(
+          (r) => r.status === "DRAFT" && r.id !== discardedId
+        );
+        if (!next || generation !== wizardGeneration.current) return;
+        const nextStatement = next.bankStatementId
+          ? await fetchBankStatement(next.bankStatementId).catch(() => null)
+          : null;
+        if (generation !== wizardGeneration.current) return;
+        setPendingStatement(nextStatement);
+        setPendingDraft(next);
+      } catch {
+        // Not offered now; opening the page again offers it
+      }
+    },
+    [account.id, resetFromStep2, router]
+  );
+
+  // FU-95-1: what Discard draft discards on steps 2 to 4 — this wizard's draft, or the one it
+  // continues (also before a statement is in hand, D-97)
+  const discardable = reconciliation?.status === "DRAFT" ? reconciliation : (resumedFrom ?? null);
 
   // Handle manual match
   const handleMatch = useCallback(
@@ -757,6 +786,18 @@ export function ReconciliationWizard({
     return !hasDraft || window.confirm(SWITCH_CONFIRMATION);
   }, [currentStep, statement]);
 
+  // FU-95-1: Discard draft on steps 2 to 4 (never once completing has begun)
+  const discardButton =
+    canManageTrust && discardable && !isCompleting ? (
+      <DiscardDraftReconciliationDialog
+        key={discardable.id}
+        reconciliationId={discardable.id}
+        periodEnd={discardable.periodEnd}
+        onDiscarded={() => handleDraftDiscarded(discardable.id)}
+        triggerVariant="ghost"
+      />
+    ) : null;
+
   return (
     <div className="space-y-8">
       {/* Back link */}
@@ -863,15 +904,15 @@ export function ReconciliationWizard({
                 className="[overflow-wrap:anywhere] text-slate-950 dark:text-slate-50"
                 data-testid="draft-statement"
               >
-                {draftStatement && draftStatement.id === pendingDraft.bankStatementId
-                  ? `${draftStatement.fileName} (${formatLocalDate(draftStatement.periodStart)} – ${formatLocalDate(draftStatement.periodEnd)})`
+                {pendingStatement && pendingStatement.id === pendingDraft.bankStatementId
+                  ? `${pendingStatement.fileName} (${formatLocalDate(pendingStatement.periodStart)} – ${formatLocalDate(pendingStatement.periodEnd)})`
                   : "No statement"}
               </dd>
-              {draftStatement && draftStatement.id === pendingDraft.bankStatementId && (
+              {pendingStatement && pendingStatement.id === pendingDraft.bankStatementId && (
                 <>
                   <dt className="text-slate-500 dark:text-slate-400">Lines</dt>
                   <dd className="text-slate-950 dark:text-slate-50" data-testid="draft-lines">
-                    {lineSummary(draftStatement.lines)}
+                    {lineSummary(pendingStatement.lines)}
                   </dd>
                 </>
               )}
@@ -881,7 +922,7 @@ export function ReconciliationWizard({
                 <DiscardDraftReconciliationDialog
                   reconciliationId={pendingDraft.id}
                   periodEnd={pendingDraft.periodEnd}
-                  onDiscarded={handleDraftDiscarded}
+                  onDiscarded={() => handleDraftDiscarded(pendingDraft.id)}
                 />
                 <Button
                   type="button"
@@ -1008,9 +1049,12 @@ export function ReconciliationWizard({
             </ul>
           )}
           <div className="flex justify-between">
-            <Button type="button" variant="outline" onClick={() => setCurrentStep(1)}>
-              Back
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={() => setCurrentStep(1)}>
+                Back
+              </Button>
+              {discardButton}
+            </div>
             <Button
               type="button"
               onClick={() => setCurrentStep(3)}
@@ -1063,15 +1107,18 @@ export function ReconciliationWizard({
 
             <div className="flex justify-between pt-2">
               {/* Blocked while auto-match or review preparation runs: a late completion must not land on a changed period. */}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setCurrentStep(2)}
-                disabled={autoMatching || startingReview}
-                data-testid="auto-match-back-btn"
-              >
-                Back
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setCurrentStep(2)}
+                  disabled={autoMatching || startingReview}
+                  data-testid="auto-match-back-btn"
+                >
+                  Back
+                </Button>
+                {!autoMatching && !startingReview && discardButton}
+              </div>
               <Button
                 type="button"
                 onClick={handleStartReview}
@@ -1126,15 +1173,7 @@ export function ReconciliationWizard({
             <Button type="button" variant="outline" onClick={() => setCurrentStep(3)}>
               Back
             </Button>
-            {/* FU-95-1: the draft can be discarded here too (never once completing has begun) */}
-            {canManageTrust && reconciliation?.status === "DRAFT" && !isCompleting && (
-              <DiscardDraftReconciliationDialog
-                reconciliationId={reconciliation.id}
-                periodEnd={reconciliation.periodEnd}
-                onDiscarded={handleDraftDiscarded}
-                triggerVariant="ghost"
-              />
-            )}
+            {discardButton}
           </div>
         </div>
       )}

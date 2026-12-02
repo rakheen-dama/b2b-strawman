@@ -864,6 +864,65 @@ describe("New Reconciliation — a draft to continue or discard (D-97, FU-95-1)"
     await expect(renderNew({ account: "acc-b" })).rejects.toThrow("NEXT_REDIRECT relogin");
   });
 
+  it("Discard at the matching step of a continued draft starts again from an empty step 1", async () => {
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("resume-draft-btn"));
+    await screen.findByTestId("reconciliation-split-pane");
+    fireEvent.click(screen.getByTestId("discard-draft-btn"));
+    fireEvent.click(await screen.findByTestId("discard-draft-confirm"));
+
+    await waitFor(() => expect(screen.getByTestId("step-select")).toBeInTheDocument());
+    expect(actions.discardReconciliation.mock.calls[0][0]).toBe("draft-1");
+    expect(screen.getByTestId("period-end-input")).toHaveValue("");
+    expect(screen.getByTestId("period-end-input")).toBeEnabled();
+    expect(screen.queryByTestId("reconciliation-split-pane")).not.toBeInTheDocument();
+  });
+
+  it("after a discard, the account's next draft is offered", async () => {
+    const september = recon({
+      id: "draft-2",
+      trustAccountId: "acc-b",
+      periodEnd: "2026-09-30",
+      bankStatementId: "stmt-d",
+      status: "DRAFT",
+      isBalanced: false,
+    });
+    actions.fetchReconciliations.mockImplementation(async () => ({
+      content: [draft, september],
+      totalElements: 2,
+      totalPages: 1,
+      pageSize: 1000,
+      pageNumber: 0,
+    }));
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("discard-draft-btn"));
+    fireEvent.click(await screen.findByTestId("discard-draft-confirm"));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("draft-period-end")).toHaveTextContent(/^30 Sept? 2026$/)
+    );
+    expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+  });
+
+  it("a draft continued at the upload can still be discarded there", async () => {
+    actions.fetchBankStatement.mockRejectedValue(new Error("boom"));
+    await renderNew({ account: "acc-b" });
+    fireEvent.click(screen.getByTestId("resume-draft-btn"));
+    await screen.findByTestId("file-input");
+    fireEvent.click(screen.getByTestId("discard-draft-btn"));
+    fireEvent.click(await screen.findByTestId("discard-draft-confirm"));
+    await waitFor(() => expect(screen.getByTestId("step-select")).toBeInTheDocument());
+    expect(actions.discardReconciliation.mock.calls[0][0]).toBe("draft-1");
+  });
+
+  it("the capabilities cannot be read: the draft is shown, nothing offered", async () => {
+    vi.mocked(fetchMyCapabilities).mockRejectedValueOnce(new Error("boom"));
+    await renderNew({ account: "acc-b" });
+    expect(screen.getByTestId("draft-resume")).toBeInTheDocument();
+    expect(screen.queryByTestId("resume-draft-btn")).not.toBeInTheDocument();
+    expect(screen.queryByText("Failed to load reconciliations. Please try again.")).toBeNull();
+  });
+
   it("hands the wizard the draft as plain data", async () => {
     await renderNew({ account: "acc-b" });
     const props = clientProps.wizard[0];

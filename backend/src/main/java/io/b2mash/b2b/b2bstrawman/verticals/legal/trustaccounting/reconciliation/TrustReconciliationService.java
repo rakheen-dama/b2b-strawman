@@ -526,11 +526,11 @@ public class TrustReconciliationService {
     var lockedIds = trustReconciliationRepository.findIdsByBankStatementId(statementId);
     var drafts = new ArrayList<TrustReconciliation>();
     for (UUID reconciliationId : lockedIds) {
-      var reconciliation =
-          trustReconciliationRepository
-              .findByIdForUpdate(reconciliationId)
-              .orElseThrow(
-                  () -> new ResourceNotFoundException("TrustReconciliation", reconciliationId));
+      var found = trustReconciliationRepository.findByIdForUpdate(reconciliationId);
+      if (found.isEmpty()) {
+        continue; // a draft discarded while we waited for its lock (FU-95-1)
+      }
+      var reconciliation = found.get();
       if (!statementId.equals(reconciliation.getBankStatementId())) {
         continue; // re-pointed elsewhere while we waited for its lock
       }
@@ -1313,14 +1313,20 @@ public class TrustReconciliationService {
    * statement are released (every AUTO_ / MANUALLY_MATCHED and RECORDED line goes back to {@code
    * UNMATCHED}, its rows unlinked). It never reverses or deletes money: a row recorded from a
    * statement line stays posted with its effects (only its link is cleared, by {@code
-   * linkBankLine}); EXCLUDED lines keep their exclusion. The statement is then no longer in use, so
-   * its own discard and replace rules apply. A COMPLETED reconciliation is a record and is refused
-   * (400). A statement another reconciliation also uses keeps its matches — they are that
-   * reconciliation's work too; only the draft goes.
+   * linkBankLine}), and auto-match links it to its line again by reference or amount and date;
+   * EXCLUDED lines keep their exclusion. The statement is then no longer in use, so its own discard
+   * and replace rules apply. Refused (400): a COMPLETED reconciliation (a record), and a draft
+   * whose statement has a line recorded as section 86(4) investment interest — its entries (the
+   * client's share and the Fund's) can never be matched to that one line again and the entry keeps
+   * the line, so that line is unmatched first (which reverses it). A statement another
+   * reconciliation also uses keeps its matches — they are that reconciliation's work too; only the
+   * draft goes.
    *
-   * <p>Lock order as a statement's retirement ({@link #prepareRetirement}): the reconciliation row
-   * (its first read), every line of the statement ({@link
-   * BankStatementLineRepository#findByStatementIdForUpdate}), the released rows one at a time in
+   * <p>Lock order as a statement's retirement ({@link #prepareRetirement}): every reconciliation on
+   * the draft's statement, the draft included, each row locked (its first read) in id order, so two
+   * discards on one statement, or a discard and a replace, queue instead of deadlocking and each
+   * sees what the other did; every line of the statement ({@link
+   * BankStatementLineRepository#findByStatementIdForUpdate}); the released rows one at a time in
    * trust transaction id order (each re-read under its lock and unlinked only while it is still
    * linked to a released line), then the statement, whose {@code matched_count} falls by the lines
    * released. A reconciliation that a concurrent create pointed at the statement meanwhile refuses
@@ -1330,12 +1336,18 @@ public class TrustReconciliationService {
   public void discardReconciliation(UUID reconciliationId) {
     moduleGuard.requireModule(MODULE_ID);
 
-    // 1. The reconciliation, locked: its first read (every writer's first lock, D-13)
-    var draft =
-        trustReconciliationRepository
-            .findByIdForUpdate(reconciliationId)
-            .orElseThrow(
-                () -> new ResourceNotFoundException("TrustReconciliation", reconciliationId));
+    // 1. The reconciliations on the draft's statement (the draft included), locked in id order
+    var lockedIds = trustReconciliationRepository.findIdsSharingStatementWith(reconciliationId);
+    TrustReconciliation draft = null;
+    for (UUID id : lockedIds) {
+      var locked = trustReconciliationRepository.findByIdForUpdate(id);
+      if (locked.isPresent() && id.equals(reconciliationId)) {
+        draft = locked.get();
+      }
+    }
+    if (draft == null) {
+      throw new ResourceNotFoundException("TrustReconciliation", reconciliationId);
+    }
     if (draft.getStatus() != ReconciliationStatus.DRAFT) {
       throw new InvalidStateException(
           "Cannot discard reconciliation",
@@ -1344,17 +1356,40 @@ public class TrustReconciliationService {
               + " is complete. A completed reconciliation is kept as a record and cannot be"
               + " discarded.");
     }
-
     UUID statementId = draft.getBankStatementId();
+    var onStatement =
+        statementId == null
+            ? List.<UUID>of()
+            : trustReconciliationRepository.findIdsByBankStatementId(statementId);
+    if (!lockedIds.containsAll(onStatement)) {
+      // Re-pointed, or another reconciliation started on the statement, while we waited
+      throw new ResourceConflictException(
+          "Reconciliation changed at the same time",
+          "This reconciliation or its statement changed while it was being discarded. Reload and"
+              + " try again.");
+    }
+
     var releasedLineIds = new HashSet<UUID>();
     var recordedLineIds = new HashSet<UUID>();
     // The rows recorded from a released line: they stay posted (audited by id)
     var keptTransactionIds = new ArrayList<String>();
-    if (statementId != null
-        && trustReconciliationRepository.findIdsByBankStatementId(statementId).stream()
-            .allMatch(reconciliationId::equals)) {
+    if (statementId != null && onStatement.stream().allMatch(reconciliationId::equals)) {
       // 2. Every line of the statement, locked; matched and recorded lines are released
-      for (var line : bankStatementLineRepository.findByStatementIdForUpdate(statementId)) {
+      var lines = bankStatementLineRepository.findByStatementIdForUpdate(statementId);
+      if (lines.stream()
+          .anyMatch(
+              l ->
+                  "RECORDED".equals(l.getMatchStatus())
+                      && StatementLineClassification.INVESTMENT_INTEREST
+                          .name()
+                          .equals(l.getClassification()))) {
+        throw new InvalidStateException(
+            "Cannot discard reconciliation",
+            "A line of this draft's statement was recorded as section 86(4) investment interest."
+                + " Its entries cannot be matched to the line again, so unmatch it first (this"
+                + " reverses them), then discard the draft.");
+      }
+      for (var line : lines) {
         var matchStatus = line.getMatchStatus();
         if (!"AUTO_MATCHED".equals(matchStatus)
             && !"MANUALLY_MATCHED".equals(matchStatus)

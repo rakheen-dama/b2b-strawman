@@ -14,9 +14,13 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.InterestPresentation;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentService.RecordInvestmentInterestRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.MatchResult;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.TrustReconciliationResponse;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -71,6 +75,7 @@ class TrustReconciliationDiscardDraftIntegrationTest {
 
   private TrustBooksFixture.Tenant books;
   private UUID memberId;
+  private UUID approverId;
 
   @BeforeAll
   void setup() throws Exception {
@@ -80,6 +85,15 @@ class TrustReconciliationDiscardDraftIntegrationTest {
         UUID.fromString(
             TestMemberHelper.syncMember(
                 mockMvc, ORG_ID, OWNER, "fu952@test.com", "FU952 Owner", "owner"));
+    approverId =
+        UUID.fromString(
+            TestMemberHelper.syncMember(
+                mockMvc,
+                ORG_ID,
+                "user_fu952_admin",
+                "fu952-admin@test.com",
+                "FU952 Admin",
+                "admin"));
     TestMemberHelper.syncMember(
         mockMvc, ORG_ID, MEMBER, "fu952-member@test.com", "FU952 Member", "member");
     fixture.enableTrustModule(schema);
@@ -253,6 +267,7 @@ class TrustReconciliationDiscardDraftIntegrationTest {
     var draft = createAndCalculate(account, MARCH_END, statement.id());
     var line = statement.lines().getFirst().id();
     recordFundInterest(line);
+    var row = linkedRow(line);
 
     mockMvc
         .perform(get("/api/trust-accounts/{id}/reconciliations", account).with(owner()))
@@ -265,13 +280,117 @@ class TrustReconciliationDiscardDraftIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.lines[0].matchStatus").value("RECORDED"));
 
-    mockMvc
-        .perform(post("/api/bank-statement-lines/{id}/unmatch", line).with(owner()))
-        .andExpect(status().isOk());
+    books.as(
+        memberId,
+        () ->
+            harness.assertMoves(
+                account,
+                Expected.cashbookAndFund("-5.00"),
+                () ->
+                    perform(
+                        () ->
+                            mockMvc
+                                .perform(
+                                    post("/api/bank-statement-lines/{id}/unmatch", line)
+                                        .with(owner()))
+                                .andExpect(status().isOk()))));
     assertThat(lineState(line)).isEqualTo("UNMATCHED/null");
+    assertThat(books.statusOf(row)).as("the recorded entry is reversed").isEqualTo("REVERSED");
+  }
+
+  /**
+   * An unidentified deposit recorded from a line: the discard keeps the deposit and its item (HELD,
+   * still to be allocated), and auto-match links the deposit back to its line.
+   */
+  @Test
+  void anUnidentifiedDepositLine_isReleased_itsItemStaysHeld_andItMatchesBack() throws Exception {
+    var account = books.freshAccount(false);
+    var statement =
+        importStatement(
+            account, "fu952-unid.csv", "08/03/2026,Cash deposit branch,60.00,60.00,FU952-U");
+    var draft = createAndCalculate(account, MARCH_END, statement.id());
+    var line = statement.lines().getFirst().id();
+    mockMvc
+        .perform(
+            post("/api/bank-statement-lines/{id}/record", line)
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"classification\":\"UNIDENTIFIED_DEPOSIT\"}"))
+        .andExpect(status().isCreated());
+    var row = linkedRow(line);
+
+    books.as(
+        memberId,
+        () ->
+            harness.assertMoves(
+                account,
+                Expected.none(),
+                () -> perform(() -> discard(draft.id()).andExpect(status().isNoContent()))));
+
+    assertThat(books.statusOf(row)).isEqualTo("RECORDED");
+    assertThat(lineState(line)).isEqualTo("UNMATCHED/null");
+    assertThat(itemStatusOfLine(line)).as("the item stays open").isEqualTo("HELD");
+    assertThat(autoMatch(statement.id()).autoMatched()).isEqualTo(1);
+    assertThat(linkedLine(row)).isEqualTo(line);
   }
 
   // --- refusals --------------------------------------------------------------------------------
+
+  /**
+   * Section 86(4) interest recorded from a line has two entries (the client's net and the Fund's
+   * share) and an interest entry that keeps the line: once released they could never be matched to
+   * that one line again. The discard is refused until the line is unmatched (which reverses them);
+   * then it goes through.
+   */
+  @Test
+  void aDraftWithInvestmentInterestRecorded_isRefused_untilTheLineIsUnmatched() throws Exception {
+    var funding = books.freshAccount(false);
+    var investmentAccount = books.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
+    var client = books.newClient("fu952 s86(4)");
+    books.deposit(funding, client, "2000.00");
+    var placed = books.requestPlacement(funding, investmentAccount, client, "2000.00");
+    books.approvePlacement(
+        funding,
+        Expected.cashbookAndClient("-2000.00"),
+        investmentAccount,
+        Expected.cashbookAndInvestment("2000.00"),
+        placed.depositTransactionId(),
+        approverId);
+    var statement =
+        importStatement(
+            investmentAccount, "fu952-inv.csv", "05/03/2026,Interest,95.00,95.00,FU952-INV");
+    var line = statement.lines().getFirst().id();
+    books.recordInterest(
+        investmentAccount,
+        Expected.cashbookAndInvestment("95.00"),
+        placed.id(),
+        new RecordInvestmentInterestRequest(
+            LocalDate.of(2026, 3, 5),
+            new BigDecimal("100.00"),
+            null,
+            InterestPresentation.NET,
+            line));
+    var draft = createAndCalculate(investmentAccount, MARCH_END, statement.id());
+
+    discard(draft.id())
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value("Cannot discard reconciliation"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "A line of this draft's statement was recorded as section 86(4) investment"
+                        + " interest. Its entries cannot be matched to the line again, so unmatch"
+                        + " it first (this reverses them), then discard the draft."));
+    assertThat(reconciliationRows(investmentAccount)).isEqualTo(1L);
+    assertThat(lineState(line)).isEqualTo("RECORDED/INVESTMENT_INTEREST");
+
+    mockMvc
+        .perform(post("/api/bank-statement-lines/{id}/unmatch", line).with(owner()))
+        .andExpect(status().isOk());
+    discard(draft.id()).andExpect(status().isNoContent());
+    assertThat(reconciliationRows(investmentAccount)).isZero();
+  }
 
   /** A completed reconciliation is a record: it is never discarded, and nothing changes. */
   @Test
@@ -364,6 +483,12 @@ class TrustReconciliationDiscardDraftIntegrationTest {
         .perform(get("/api/trust-reconciliations/{id}", april.id()).with(owner()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("DRAFT"));
+
+    // The last reconciliation on the statement goes: now its matches are released
+    discard(april.id()).andExpect(status().isNoContent());
+    assertThat(linkedLine(deposit)).isNull();
+    assertThat(matchedCount(statement.id())).isZero();
+    assertThat(auditDetail(april.id(), "released_line_count")).isEqualTo("1");
   }
 
   // --- helpers ---------------------------------------------------------------------------------
@@ -517,6 +642,15 @@ class TrustReconciliationDiscardDraftIntegrationTest {
     return jdbc.queryForObject(
         "SELECT match_status || '/' || coalesce(classification, 'null')"
             + " FROM \"%s\".bank_statement_lines WHERE id = ?".formatted(books.schema()),
+        String.class,
+        lineId);
+  }
+
+  /** The status of the unidentified-deposit item recorded from a line. */
+  private String itemStatusOfLine(UUID lineId) {
+    return jdbc.queryForObject(
+        "SELECT status FROM \"%s\".unidentified_deposits WHERE bank_statement_line_id = ?"
+            .formatted(books.schema()),
         String.class,
         lineId);
   }

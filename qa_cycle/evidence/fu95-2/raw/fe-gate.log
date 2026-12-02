@@ -1265,30 +1265,30 @@ Emitted 'error' event on ClientRequest instance at:
 Node.js v20.11.1
 
  Test Files  592 passed (592)
-      Tests  6428 passed | 2 skipped (6430)
-   Start at  19:22:40
-   Duration  98.25s (transform 25.88s, setup 54.75s, import 307.66s, tests 265.34s, environment 157.82s)
+      Tests  6430 passed | 2 skipped (6432)
+   Start at  20:40:34
+   Duration  91.09s (transform 25.11s, setup 50.39s, import 286.83s, tests 240.14s, environment 146.52s)
 
 
 > frontend@0.1.0 build /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ab5970ad152b1ddf6/frontend
 > next build
 
 ▲ Next.js 16.3.8 (Turbopack)
-✓ Running next.config.ts took 71ms
+✓ Running next.config.ts took 69ms
 - Experiments (use with caution):
   · serverActions
   ⨯ useTypeScriptCli
 
   Creating an optimized production build ...
-✓ Compiled successfully in 8.9s
+✓ Compiled successfully in 9.0s
   Running TypeScript ...
-  Finished TypeScript in 20.5s ...
+  Finished TypeScript in 19.1s ...
   Collecting page data using 9 workers ...
   Generating static pages using 9 workers (0/14) ...
   Generating static pages using 9 workers (3/14) 
   Generating static pages using 9 workers (6/14) 
   Generating static pages using 9 workers (10/14) 
-✓ Generating static pages using 9 workers (14/14) in 286ms
+✓ Generating static pages using 9 workers (14/14) in 275ms
   Finalizing page optimization ...
 
 Route (app)

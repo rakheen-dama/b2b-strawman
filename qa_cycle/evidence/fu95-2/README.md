@@ -62,5 +62,6 @@ Console / page errors / HTTP ≥ 400 in the browser: none in any run (every log 
 
 Not observed in the browser (covered by tests only): the money scenarios H1a / H1b / H2 and the shared-reconciled-statement case (round 3)
 (integration tests), the refusal for section 86(4) investment interest and for a completed reconciliation (integration tests), a concurrent
-create racing a discard (409, by code reading of the shared lock order), a draft whose statement cannot be read, the next draft offered after a
-discard (vitest).
+create racing a discard (409, by code reading of the shared lock order), a draft whose statement cannot be read (round 4: error + Retry, no
+Continue into an upload — the failure cannot be produced on the stack through the UI or public API), the next draft offered after a discard
+(vitest).

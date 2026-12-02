@@ -7,6 +7,7 @@ import io.b2mash.b2b.b2bstrawman.dashboard.dto.TrustBalanceTrendPoint;
 import io.b2mash.b2b.b2bstrawman.dashboard.dto.TrustBalanceTrendResponse;
 import io.b2mash.b2b.b2bstrawman.dashboard.dto.TrustPositionResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.CreditorLine;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FlagSubject;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityFlag;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustBooksService;
@@ -62,7 +63,8 @@ import tools.jackson.databind.json.JsonMapper;
  * lock) and the reconciliation's {@code monthlyListId}; 650B the at-source memo record and its save
  * request; 652C the body of calculate and complete (the statement the wizard reviewed); 679A the
  * dashboard account refs; 680A the pending approval and its account; 681A the client's balances per
- * account and the matter balance with its account rows.
+ * account and the matter balance with its account rows; 683A the firm-wide trust creditor list (its
+ * accounts, the comparison, the creditor rows and the entries made after a lock).
  *
  * <p>The actual is always written to {@code target/wire/trust-contract.actual.json}. Regenerate
  * ONLY deliberately with {@code -Dtrust.contract.update=true}; the PR that does so must say why in
@@ -142,7 +144,13 @@ class TrustWireContractTest {
           ClientTrustBalancesService.ClientTrustBalances.class,
           ClientTrustBalancesService.AccountBalance.class,
           MatterTrustBalanceResponse.class,
-          MatterTrustBalanceResponse.MatterAccountBalance.class);
+          MatterTrustBalanceResponse.MatterAccountBalance.class,
+          // 683A: "Trust creditors, all accounts" — the firm-wide list for a month end
+          FirmCreditorListResponse.class,
+          FirmCreditorListResponse.FirmCreditorAccount.class,
+          FirmCreditorListResponse.FirmCreditorComparison.class,
+          FirmCreditorListResponse.FirmCreditorRow.class,
+          FirmCreditorListResponse.FirmCreditorAfterLockEntry.class);
 
   private static final String UPDATE_FLAG = "trust.contract.update";
   private static final Path SNAPSHOT = Path.of("src/test/resources/wire/trust-contract.json");

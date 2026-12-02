@@ -1,0 +1,7 @@
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 16.50 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationDiscardDraftIntegrationTest
+expected: 204
+ but was: 400
+[ERROR]   TrustReconciliationDiscardDraftIntegrationTest.aDraftSharingAReconciledStatementWithARecordedLine_isDiscarded_releasingNothing:611 [the draft is discarded] 
+expected: 204
+ but was: 400
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0

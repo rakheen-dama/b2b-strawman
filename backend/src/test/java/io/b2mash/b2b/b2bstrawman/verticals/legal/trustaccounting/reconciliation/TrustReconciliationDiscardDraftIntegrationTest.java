@@ -569,6 +569,53 @@ class TrustReconciliationDiscardDraftIntegrationTest {
     assertThat(auditDetail(april.id(), "released_line_count")).isEqualTo("1");
   }
 
+  /**
+   * Review round 3: the recorded-line refusal guards a release only. A draft that shares its
+   * statement with a COMPLETED reconciliation releases nothing (the statement is RECONCILED, so its
+   * recorded line could not be unmatched anyway); it is simply deleted — otherwise it could never
+   * be discarded and would block the account's close for ever. The recorded line stays RECORDED and
+   * linked; no money moves.
+   */
+  @Test
+  void aDraftSharingAReconciledStatementWithARecordedLine_isDiscarded_releasingNothing()
+      throws Exception {
+    var account = books.freshAccount(false);
+    var statement =
+        importStatement(account, "fu952-r3.csv", "05/03/2026,Interest earned,5.00,5.00,FU952-R3");
+    var march = createAndCalculate(account, MARCH_END, statement.id());
+    var april = createAndCalculate(account, LocalDate.of(2026, 4, 30), statement.id());
+    var line = statement.lines().getFirst().id();
+    recordFundInterest(line);
+    var row = linkedRow(line);
+    var completed = new TrustReconciliationResponse[1];
+    books.as(
+        memberId,
+        () ->
+            completed[0] =
+                reconciliationService.completeReconciliation(march.id(), statement.id()));
+    assertThat(completed[0].status()).isEqualTo("COMPLETED");
+
+    var response = new int[1];
+    books.as(
+        memberId,
+        () ->
+            harness.assertMoves(
+                account,
+                Expected.none(),
+                () ->
+                    perform(
+                        () ->
+                            response[0] =
+                                discard(april.id()).andReturn().getResponse().getStatus())));
+
+    assertThat(response[0]).as("the draft is discarded").isEqualTo(204);
+    assertThat(reconciliationRows(account)).as("only the completed one is left").isEqualTo(1L);
+    assertThat(lineState(line)).isEqualTo("RECORDED/FUND_INTEREST");
+    assertThat(linkedLine(row)).isEqualTo(line);
+    assertThat(books.statusOf(row)).isEqualTo("RECORDED");
+    assertThat(auditDetail(april.id(), "released_line_count")).isEqualTo("0");
+  }
+
   // --- helpers ---------------------------------------------------------------------------------
 
   /** An interest credit, a deposit and an unknown debit (the third is excluded in the tests). */

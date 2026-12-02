@@ -27,9 +27,9 @@ interface DiscardDraftReconciliationDialogProps {
 
 /**
  * FU-95-1 / D-97: discards a DRAFT reconciliation. The draft is deleted and the matches on its
- * statement are released; nothing is reversed — an entry recorded from a statement line stays in
- * the books. A refusal shows the server's reason in the dialog. The dialog owns its trigger button
- * (Dialog Trigger Composition).
+ * statement are released; nothing is reversed. The server refuses while a line is recorded from
+ * the statement (it is unmatched first, at the matching step); a refusal shows the server's reason
+ * in the dialog. The dialog owns its trigger button (Dialog Trigger Composition).
  */
 export function DiscardDraftReconciliationDialog({
   reconciliationId,
@@ -85,8 +85,8 @@ export function DiscardDraftReconciliationDialog({
           <DialogTitle>Discard this draft reconciliation?</DialogTitle>
           <DialogDescription>
             The draft to {formatLocalDate(periodEnd)} is deleted and its matches are released, so
-            the statement lines are unmatched again. Nothing is reversed: entries already recorded
-            from the statement stay in the books.
+            the matched statement lines are unmatched again. Nothing is reversed. A line recorded
+            from the statement must be unmatched first.
           </DialogDescription>
         </DialogHeader>
 

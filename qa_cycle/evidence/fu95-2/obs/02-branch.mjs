@@ -60,30 +60,57 @@ const dStatement = sql(`select bank_statement_id from ${S}.bank_statement_lines 
 await go(p, `reconciliation?account=${st.D}`);
 await go(p, `reconciliation/new?account=${st.D}`);
 eq("D1", "come back: the draft is offered", await text(p.getByTestId("draft-lines")), "0 matched · 1 recorded from the statement · 0 excluded · 0 unmatched");
+// Review round 2 (orchestrator ruling): the discard is refused while a line is recorded; the user
+// continues, unmatches it (which reverses its entry), then discards.
 await p.getByTestId("discard-draft-btn").click();
 const dialog = p.getByTestId("discard-draft-dialog");
 await dialog.waitFor();
 eq("D2", "the question", await text(dialog.locator("[data-slot=dialog-description]")),
-  "The draft to 30 Nov 2026 is deleted and its matches are released, so the statement lines are unmatched again. Nothing is reversed: entries already recorded from the statement stay in the books.");
-await shot(p, "02-D-discard-dialog.png");
+  "The draft to 30 Nov 2026 is deleted and its matches are released, so the matched statement lines are unmatched again. Nothing is reversed. A line recorded from the statement must be unmatched first.");
 await dialog.getByTestId("discard-draft-confirm").click();
+await dialog.getByTestId("discard-draft-error").waitFor({ timeout: 30000 });
+eq("D3", "refused while the line is recorded; the draft stays", [
+  await text(dialog.getByTestId("discard-draft-error")),
+  recs(st.D),
+  sql(`select match_status from ${S}.bank_statement_lines where id='${dLine}'`),
+], ["A line of this draft's statement was recorded from the statement. Unmatch it first (this reverses its entry), then discard the draft.", "2026-11-30 DRAFT", "RECORDED"]);
+await shot(p, "02-D-discard-refused.png");
+await p.keyboard.press("Escape");
+await dialog.waitFor({ state: "hidden", timeout: 30000 });
+
+note("== D: Continue → Unmatch the recorded line (reversal confirm) → Discard draft");
+await p.getByTestId("resume-draft-btn").click();
+await p.getByTestId("reconciliation-split-pane").waitFor({ timeout: 30000 });
+await settle(p);
+await p.getByTestId(`bank-line-${dLine}`).click();
+await p.getByTestId(`unmatch-btn-${dLine}`).click();
+await p.getByTestId("unmatch-recorded-confirm").click();
+await p.getByTestId(`recorded-badge-${dLine}`).waitFor({ state: "detached", timeout: 30000 });
+await settle(p);
+eq("D4", "the entry is reversed (contra), cashbook back to 0", [
+  sql(`select string_agg(transaction_type||':'||status, ',' order by created_at) from ${S}.trust_transactions where trust_account_id='${st.D}'`),
+  cashbook(st.D),
+], ["FUND_INTEREST:REVERSED,REVERSAL:RECORDED", "0.00"]);
+await p.getByTestId("discard-draft-btn").click();
+await shot(p, "02-D-discard-dialog.png");
+await p.getByTestId("discard-draft-confirm").click();
 await p.getByTestId("step-select").waitFor({ timeout: 30000 });
 await settle(p);
-eq("D3", "back to an empty step 1", [await p.getByTestId("period-end-input").inputValue(), await p.getByTestId("draft-resume").count()], ["", 0]);
-eq("D4", "draft gone", recs(st.D), "");
-eq("D5", "entry still posted, unlinked; line unmatched; statement matched 0", [
-  sql(`select transaction_type||':'||status||':'||amount||':'||coalesce(bank_statement_line_id::text,'null') from ${S}.trust_transactions where id='${dRow}'`),
+eq("D5", "discarded: empty step 1, draft gone, line unmatched, statement matched 0", [
+  await p.getByTestId("period-end-input").inputValue(),
+  await p.getByTestId("draft-resume").count(),
+  recs(st.D),
   sql(`select match_status||'/'||coalesce(classification,'null') from ${S}.bank_statement_lines where id='${dLine}'`),
   sql(`select status||'/'||matched_count from ${S}.bank_statements where id='${dStatement}'`),
-], ["FUND_INTEREST:RECORDED:7.00:null", "UNMATCHED/null", "IMPORTED/0"]);
-eq("D6", "cashbook keeps the entry", cashbook(st.D), "7.00");
+], ["", 0, "", "UNMATCHED/null", "IMPORTED/0"]);
+eq("D6", "the discard moved no money", [sql(`select status from ${S}.trust_transactions where id='${dRow}'`), cashbook(st.D)], ["REVERSED", "0.00"]);
 psql(`select event_type, details from ${S}.audit_events where event_type='trust_reconciliation.discarded' order by occurred_at desc limit 1`);
 await shot(p, "02-D-after-discard.png");
 
-note("== D: the entry is in the ledger (Transactions) and the cashbook (Fund ledger)");
+note("== D: the ledger shows the entry and its reversal (Transactions)");
 await go(p, `transactions?account=${st.D}`);
 const txText = (await p.locator("main").last().innerText()).replace(/\s+/g, " ");
-check("D7", "Transactions lists the 7.00 interest entry", /FU952-INT-D/.test(txText) && /7[.,]00/.test(txText));
+check("D7", "Transactions lists the interest entry and its reversal", /FU952-INT-D/.test(txText) && /REV-FU952-INT-D|Reversal/i.test(txText));
 await shot(p, "02-D-transactions.png");
 
 note("== D: the statement is free — Discard (existing rule) now goes through");
@@ -94,6 +121,17 @@ await p.getByTestId("discard-statement-confirm").click();
 await p.getByTestId("discard-statement-dialog").waitFor({ state: "hidden", timeout: 30000 });
 await settle(p);
 eq("D8", "statement retired", sql(`select status from ${S}.bank_statements where id='${dStatement}'`), "RETIRED");
+
+note("== D: the account then closes");
+await p.goto(`${T_SETTINGS}`);
+await p.getByTestId(`close-trust-account-${st.D}`).waitFor({ timeout: 60000 });
+await p.getByTestId(`close-trust-account-${st.D}`).click();
+await p.getByTestId("close-trust-account-confirm").waitFor({ timeout: 30000 });
+eq("D9", "no close blocker", await p.getByTestId("close-blockers").count(), 0);
+await p.getByTestId("close-trust-account-confirm").click();
+await p.getByTestId("close-trust-account-dialog").waitFor({ state: "hidden", timeout: 30000 });
+await settle(p);
+eq("D10", "account D closed", sql(`select status from ${S}.trust_accounts where id='${st.D}'`), "CLOSED");
 
 // --- K: close blocked by a draft, Carol, discard, close ---------------------------------------
 note("== K: a draft with no money blocks the close");

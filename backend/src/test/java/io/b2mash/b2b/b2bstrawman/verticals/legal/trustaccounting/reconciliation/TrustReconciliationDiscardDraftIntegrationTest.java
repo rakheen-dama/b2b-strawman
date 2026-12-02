@@ -42,15 +42,19 @@ import org.springframework.test.web.servlet.ResultActions;
 /**
  * Phase 95 follow-up 2 (FU-95-1 / F-678A-1 / D-46 and D-97 / F-679B-13, one PR by founder ruling):
  * a DRAFT reconciliation can be discarded ({@code POST /api/trust-reconciliations/{id}/discard}).
- * The discard deletes the draft and releases the matches and line links on its statement; it never
- * reverses or deletes money — an entry recorded from a statement line stays posted, its line is
- * unmatched again. The statement is then no longer in use, so its own Discard / Replace rules apply
- * as before, and the close guard's "Complete or discard it first." is true.
+ * The discard deletes the draft and releases the matches on its statement; no money moves. It is
+ * refused while a line of the statement is recorded from the statement (review round 2, H1/H2: a
+ * released recorded line could be posted twice, or its entry never reversed) — the user unmatches
+ * it first, which reverses its entry. The statement is then no longer in use, so its own Discard /
+ * Replace rules apply as before, and the close guard's "Complete or discard it first." is true.
  *
  * <p>The red reproductions (written against unmodified code, through HTTP so they compile there):
- * {@link #aDraft_isDiscarded_andTheAccountThenCloses} (FU-95-1: the close stays blocked for ever)
- * and {@link #aDraftWithARecordedLine_isDiscarded_keepingTheEntry_andFreeingTheStatement} (D-97:
- * the statement can be neither re-imported, replaced nor discarded while the draft holds it).
+ * {@link #aDraft_isDiscarded_andTheAccountThenCloses} (FU-95-1: the close stays blocked for ever),
+ * {@link #aDraftWithARecordedLine_isRefused_untilUnmatched_thenFreesTheStatement} (D-97: the
+ * statement can be neither re-imported, replaced nor discarded while the draft holds it), and, on
+ * the first fix ({@code 0eda06a48}), {@link #twoIdenticalRecordedCharges_areNeverPostedTwice},
+ * {@link #aRecordedCharge_unmatchedAndRecordedAgain_isOneCharge} and {@link
+ * #aRecordedUnidentifiedDeposit_staysReversible}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -157,14 +161,14 @@ class TrustReconciliationDiscardDraftIntegrationTest {
   /**
    * D-97 (F-679B-13, OBS F-4): the wizard matched a deposit and recorded a line from the statement,
    * then the user left. The statement is held: a re-import is a duplicate (409), a replace and a
-   * statement discard are refused. Discarding the draft frees it without moving money: the recorded
-   * interest stays posted and in the books (EQ-2 unchanged), both lines are unmatched again, the
-   * deposit and the interest row are unlinked, an excluded line stays excluded, and the statement
-   * can then be discarded under its own rules.
+   * statement discard are refused. The draft's discard is refused too while the line is recorded
+   * (review round 2): the user unmatches it in the resumed wizard, which reverses the interest
+   * (Fund ledger and cashbook −5), then discards. The discard moves no money: the deposit's match
+   * is released, an excluded line stays excluded, and the statement can then be discarded under its
+   * own rules.
    */
   @Test
-  void aDraftWithARecordedLine_isDiscarded_keepingTheEntry_andFreeingTheStatement()
-      throws Exception {
+  void aDraftWithARecordedLine_isRefused_untilUnmatched_thenFreesTheStatement() throws Exception {
     var account = books.freshAccount(false);
     var client = books.newClient("fu952 recorded");
     var deposit = books.deposit(account, client, "1000.00", LocalDate.of(2026, 3, 6));
@@ -187,7 +191,29 @@ class TrustReconciliationDiscardDraftIntegrationTest {
     discardStatement(statement.id())
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.title").value("Cannot discard statement"));
+    discard(draft.id())
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.title").value("Cannot discard reconciliation"))
+        .andExpect(jsonPath("$.detail").value(RECORDED_REFUSAL));
+    assertThat(lineState(interestLine)).isEqualTo("RECORDED/FUND_INTEREST");
 
+    // Continue → Unmatch the recorded line (reverses the interest) → Discard
+    books.as(
+        memberId,
+        () ->
+            harness.assertMoves(
+                account,
+                Expected.cashbookAndFund("-5.00"),
+                () ->
+                    perform(
+                        () ->
+                            mockMvc
+                                .perform(
+                                    post("/api/bank-statement-lines/{id}/unmatch", interestLine)
+                                        .with(owner()))
+                                .andExpect(status().isOk()))));
+    assertThat(books.statusOf(interestRow)).isEqualTo("REVERSED");
     books.as(
         memberId,
         () ->
@@ -197,17 +223,15 @@ class TrustReconciliationDiscardDraftIntegrationTest {
                 () -> perform(() -> discard(draft.id()).andExpect(status().isNoContent()))));
 
     assertThat(reconciliationRows(account)).isZero();
-    assertThat(books.statusOf(interestRow))
-        .as("the recorded interest stays posted")
-        .isEqualTo("RECORDED");
-    assertThat(linkedLine(interestRow)).as("its line link is released").isNull();
     assertThat(linkedLine(deposit)).as("the deposit's match is released").isNull();
+    assertThat(books.statusOf(deposit)).as("the deposit stays posted").isEqualTo("RECORDED");
     assertThat(lineState(interestLine)).isEqualTo("UNMATCHED/null");
-    assertThat(lineState(statement.lines().get(1).id())).isEqualTo("UNMATCHED/null");
+    var depositLine = statement.lines().get(1).id();
+    assertThat(lineState(depositLine)).isEqualTo("UNMATCHED/null");
     assertThat(lineState(excludedLine)).as("an exclusion is kept").isEqualTo("EXCLUDED/null");
     assertThat(matchedCount(statement.id())).isZero();
-    assertThat(auditDetail(draft.id(), "released_line_count")).isEqualTo("2");
-    assertThat(auditDetail(draft.id(), "kept_transaction_ids")).contains(interestRow.toString());
+    assertThat(auditDetail(draft.id(), "released_line_count")).isEqualTo("1");
+    assertThat(auditDetail(draft.id(), "released_line_ids")).contains(depositLine.toString());
 
     discardStatement(statement.id())
         .andExpect(status().isOk())
@@ -315,30 +339,27 @@ class TrustReconciliationDiscardDraftIntegrationTest {
   // --- after the discard ---------------------------------------------------------------------
 
   /**
-   * The kept entry is not recorded twice: a new reconciliation of the same statement auto-matches
-   * the interest row back to its line (by its reference) and the deposit (by amount and date); the
-   * month then balances and completes.
+   * A released match is taken up again: a new reconciliation of the same statement auto-matches the
+   * deposit back to its line; the month then balances and completes.
    */
   @Test
-  void afterADiscard_theSameStatementAutoMatchesTheKeptEntry_andCompletes() throws Exception {
+  void afterADiscard_theSameStatementMatchesAgain_andCompletes() throws Exception {
     var account = books.freshAccount(false);
     var client = books.newClient("fu952 rematch");
-    books.deposit(account, client, "1000.00", LocalDate.of(2026, 3, 6));
+    var deposit = books.deposit(account, client, "1000.00", LocalDate.of(2026, 3, 6));
     var statement =
         importStatement(
             account,
             "fu952-rematch.csv",
-            "05/03/2026,Interest earned,5.00,5.00,FU952-RE-INT",
-            "06/03/2026,Deposit received,1000.00,1005.00,FU952-RE-DEP");
+            "06/03/2026,Deposit received,1000.00,1000.00,FU952-RE-DEP");
     autoMatch(statement.id());
     var draft = createAndCalculate(account, MARCH_END, statement.id());
-    recordFundInterest(statement.lines().get(0).id());
-    var interestRow = linkedRow(statement.lines().get(0).id());
 
     discard(draft.id()).andExpect(status().isNoContent());
+    assertThat(linkedLine(deposit)).isNull();
 
-    assertThat(autoMatch(statement.id()).autoMatched()).isEqualTo(2);
-    assertThat(linkedLine(interestRow)).isEqualTo(statement.lines().get(0).id());
+    assertThat(autoMatch(statement.id()).autoMatched()).isEqualTo(1);
+    assertThat(linkedLine(deposit)).isEqualTo(statement.lines().getFirst().id());
     var again = createAndCalculate(account, MARCH_END, statement.id());
     assertThat(again.id()).as("a new draft, not the discarded one").isNotEqualTo(draft.id());
     assertThat(again.isBalanced()).isTrue();
@@ -396,49 +417,13 @@ class TrustReconciliationDiscardDraftIntegrationTest {
     assertThat(books.statusOf(row)).as("the recorded entry is reversed").isEqualTo("REVERSED");
   }
 
-  /**
-   * An unidentified deposit recorded from a line: the discard keeps the deposit and its item (HELD,
-   * still to be allocated), and auto-match links the deposit back to its line.
-   */
-  @Test
-  void anUnidentifiedDepositLine_isReleased_itsItemStaysHeld_andItMatchesBack() throws Exception {
-    var account = books.freshAccount(false);
-    var statement =
-        importStatement(
-            account, "fu952-unid.csv", "08/03/2026,Cash deposit branch,60.00,60.00,FU952-U");
-    var draft = createAndCalculate(account, MARCH_END, statement.id());
-    var line = statement.lines().getFirst().id();
-    mockMvc
-        .perform(
-            post("/api/bank-statement-lines/{id}/record", line)
-                .with(owner())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"classification\":\"UNIDENTIFIED_DEPOSIT\"}"))
-        .andExpect(status().isCreated());
-    var row = linkedRow(line);
-
-    books.as(
-        memberId,
-        () ->
-            harness.assertMoves(
-                account,
-                Expected.none(),
-                () -> perform(() -> discard(draft.id()).andExpect(status().isNoContent()))));
-
-    assertThat(books.statusOf(row)).isEqualTo("RECORDED");
-    assertThat(lineState(line)).isEqualTo("UNMATCHED/null");
-    assertThat(itemStatusOfLine(line)).as("the item stays open").isEqualTo("HELD");
-    assertThat(autoMatch(statement.id()).autoMatched()).isEqualTo(1);
-    assertThat(linkedLine(row)).isEqualTo(line);
-  }
-
   // --- refusals --------------------------------------------------------------------------------
 
   /**
-   * Section 86(4) interest recorded from a line has two entries (the client's net and the Fund's
-   * share) and an interest entry that keeps the line: once released they could never be matched to
-   * that one line again. The discard is refused until the line is unmatched (which reverses them);
-   * then it goes through.
+   * Section 86(4) interest recorded from a line (two entries, the client's net and the Fund's
+   * share, and an interest entry that keeps the line) falls under the same refusal as every
+   * recorded line: the discard is refused until the line is unmatched (which reverses them); then
+   * it goes through.
    */
   @Test
   void aDraftWithInvestmentInterestRecorded_isRefused_untilTheLineIsUnmatched() throws Exception {
@@ -474,12 +459,7 @@ class TrustReconciliationDiscardDraftIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.title").value("Cannot discard reconciliation"))
-        .andExpect(
-            jsonPath("$.detail")
-                .value(
-                    "A line of this draft's statement was recorded as section 86(4) investment"
-                        + " interest. Its entries cannot be matched to the line again, so unmatch"
-                        + " it first (this reverses them), then discard the draft."));
+        .andExpect(jsonPath("$.detail").value(RECORDED_REFUSAL));
     assertThat(reconciliationRows(investmentAccount)).isEqualTo(1L);
     assertThat(lineState(line)).isEqualTo("RECORDED/INVESTMENT_INTEREST");
 

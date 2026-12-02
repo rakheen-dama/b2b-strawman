@@ -48,8 +48,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -1309,16 +1309,15 @@ public class TrustReconciliationService {
   // --- Discard a draft (Phase 95 FU-95-1 / F-678A-1, D-97 / F-679B-13) ---
 
   /**
-   * Discards a DRAFT reconciliation: the row is deleted and the matches and line links on its
-   * statement are released (every AUTO_ / MANUALLY_MATCHED and RECORDED line goes back to {@code
-   * UNMATCHED}, its rows unlinked). It never reverses or deletes money: a row recorded from a
-   * statement line stays posted with its effects (only its link is cleared, by {@code
-   * linkBankLine}), and auto-match links it to its line again by reference or amount and date;
-   * EXCLUDED lines keep their exclusion. The statement is then no longer in use, so its own discard
-   * and replace rules apply. Refused (400): a COMPLETED reconciliation (a record), and a draft
-   * whose statement has a line recorded as section 86(4) investment interest — its entries (the
-   * client's share and the Fund's) can never be matched to that one line again and the entry keeps
-   * the line, so that line is unmatched first (which reverses it). A statement another
+   * Discards a DRAFT reconciliation: the row is deleted and the matches on its statement are
+   * released (every AUTO_ / MANUALLY_MATCHED line goes back to {@code UNMATCHED}, its row unlinked
+   * by {@code linkBankLine}; no money moves). EXCLUDED lines keep their exclusion. The statement is
+   * then no longer in use, so its own discard and replace rules apply. Refused (400): a COMPLETED
+   * reconciliation (a record); and — as a statement's replace — a draft whose statement has a
+   * RECORDED line: its entry is real money that only an unmatch of that line reverses (an
+   * unidentified deposit or section 86(4) interest has no other way back), and a released line
+   * would be matched back as an ordinary match or recorded a second time (review round 2, H1/H2).
+   * The user unmatches it first (which reverses its entry), then discards. A statement another
    * reconciliation also uses keeps its matches — they are that reconciliation's work too; only the
    * draft goes.
    *
@@ -1369,42 +1368,32 @@ public class TrustReconciliationService {
               + " try again.");
     }
 
-    var releasedLineIds = new HashSet<UUID>();
-    var recordedLineIds = new HashSet<UUID>();
-    // The rows recorded from a released line: they stay posted (audited by id)
-    var keptTransactionIds = new ArrayList<String>();
+    // 2. Every line of the statement, locked; a RECORDED line refuses (unmatch it first)
+    var lines =
+        statementId == null
+            ? List.<BankStatementLine>of()
+            : bankStatementLineRepository.findByStatementIdForUpdate(statementId);
+    if (lines.stream().anyMatch(l -> "RECORDED".equals(l.getMatchStatus()))) {
+      throw new InvalidStateException(
+          "Cannot discard reconciliation",
+          "A line of this draft's statement was recorded from the statement. Unmatch it first"
+              + " (this reverses its entry), then discard the draft.");
+    }
+
+    // Released in line order (the order the lines were locked in); audited by id
+    var releasedLineIds = new LinkedHashSet<UUID>();
     if (statementId != null && onStatement.stream().allMatch(reconciliationId::equals)) {
-      // 2. Every line of the statement, locked; matched and recorded lines are released
-      var lines = bankStatementLineRepository.findByStatementIdForUpdate(statementId);
-      if (lines.stream()
-          .anyMatch(
-              l ->
-                  "RECORDED".equals(l.getMatchStatus())
-                      && StatementLineClassification.INVESTMENT_INTEREST
-                          .name()
-                          .equals(l.getClassification()))) {
-        throw new InvalidStateException(
-            "Cannot discard reconciliation",
-            "A line of this draft's statement was recorded as section 86(4) investment interest."
-                + " Its entries cannot be matched to the line again, so unmatch it first (this"
-                + " reverses them), then discard the draft.");
-      }
+      // Matched lines are released (no reconciliation uses the statement any more)
       for (var line : lines) {
         var matchStatus = line.getMatchStatus();
-        if (!"AUTO_MATCHED".equals(matchStatus)
-            && !"MANUALLY_MATCHED".equals(matchStatus)
-            && !"RECORDED".equals(matchStatus)) {
+        if (!"AUTO_MATCHED".equals(matchStatus) && !"MANUALLY_MATCHED".equals(matchStatus)) {
           continue;
         }
         line.setMatchStatus("UNMATCHED");
-        line.setClassification(null);
         line.setTrustTransactionId(null);
         line.setMatchConfidence(null);
         bankStatementLineRepository.save(line);
         releasedLineIds.add(line.getId());
-        if ("RECORDED".equals(matchStatus)) {
-          recordedLineIds.add(line.getId());
-        }
       }
 
       // 3. Their rows, in id order (auto-match's row order), each re-read under its lock
@@ -1418,9 +1407,6 @@ public class TrustReconciliationService {
           var lineId = row.getBankStatementLineId();
           if (lineId == null || !releasedLineIds.contains(lineId)) {
             continue; // unlinked meanwhile
-          }
-          if (recordedLineIds.contains(lineId)) {
-            keptTransactionIds.add(row.getId().toString());
           }
           postingService.linkBankLine(row, null);
         }
@@ -1453,7 +1439,7 @@ public class TrustReconciliationService {
       details.put("bank_statement_id", statementId.toString());
     }
     details.put("released_line_count", releasedLineIds.size());
-    details.put("kept_transaction_ids", keptTransactionIds);
+    details.put("released_line_ids", releasedLineIds.stream().map(UUID::toString).toList());
     auditService.log(
         AuditEventBuilder.builder()
             .eventType("trust_reconciliation.discarded")

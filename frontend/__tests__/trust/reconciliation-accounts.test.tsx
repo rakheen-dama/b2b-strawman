@@ -796,7 +796,7 @@ describe("New Reconciliation — a draft to continue or discard (D-97, FU-95-1)"
     fireEvent.click(screen.getByTestId("discard-draft-btn"));
     const dialog = await screen.findByTestId("discard-draft-dialog");
     expect(dialog).toHaveTextContent(
-      "The draft to 31 Oct 2026 is deleted and its matches are released, so the statement lines are unmatched again. Nothing is reversed: entries already recorded from the statement stay in the books."
+      "The draft to 31 Oct 2026 is deleted and its matches are released, so the matched statement lines are unmatched again. Nothing is reversed. A line recorded from the statement must be unmatched first."
     );
     expect(actions.discardReconciliation).not.toHaveBeenCalled();
 
@@ -810,16 +810,13 @@ describe("New Reconciliation — a draft to continue or discard (D-97, FU-95-1)"
   });
 
   it("a refused discard keeps the draft and shows the reason in the dialog", async () => {
-    actions.discardReconciliation.mockResolvedValue({
-      success: false,
-      error: "The reconciliation to 31 October 2026 is complete.",
-    });
+    const refusal =
+      "A line of this draft's statement was recorded from the statement. Unmatch it first (this reverses its entry), then discard the draft.";
+    actions.discardReconciliation.mockResolvedValue({ success: false, error: refusal });
     await renderNew({ account: "acc-b" });
     fireEvent.click(screen.getByTestId("discard-draft-btn"));
     fireEvent.click(await screen.findByTestId("discard-draft-confirm"));
-    expect(await screen.findByTestId("discard-draft-error")).toHaveTextContent(
-      "The reconciliation to 31 October 2026 is complete."
-    );
+    expect(await screen.findByTestId("discard-draft-error")).toHaveTextContent(refusal);
     expect(screen.getByTestId("draft-resume")).toBeInTheDocument();
   });
 

@@ -1088,10 +1088,12 @@ class TrustReportQueryIntegrationTest {
   /**
    * 650C (§16.8, D-18, F-15): every one of the nine v4 report templates renders on real figures — a
    * null number would 500 the PDF export — prints the scope note in its header and never a raw type
-   * or status code; every slug has its query bean and the retired one has none.
+   * or status code; every slug has its query bean and the retired one has none. Phase 95 682A: also
+   * the two firm-wide modes ("All banking accounts" Receipts &amp; Payments, the firm's Section 35
+   * pack), with the account left empty as the report runner sends it.
    */
   @Test
-  void everyV4Template_rendersWithTheScopeNote_andNoRawCode() {
+  void everyTemplate_rendersWithTheScopeNote_andNoRawCode() {
     var params = new java.util.LinkedHashMap<String, Map<String, Object>>();
     params.put(
         "trust-receipts-payments",
@@ -1131,11 +1133,23 @@ class TrustReportQueryIntegrationTest {
                 java.util.stream.Collectors.toMap(
                     io.b2mash.b2b.b2bstrawman.reporting.ReportQuery::getSlug, q -> q));
     assertThat(bySlug).doesNotContainKey("interest-allocation");
+    var firmWide =
+        List.<Map.Entry<String, Map<String, Object>>>of(
+            Map.entry(
+                "trust-receipts-payments",
+                Map.of("trust_account_id", "", "dateFrom", "2025-04-01", "dateTo", "2025-06-30")),
+            Map.entry(
+                "section-35-data-pack",
+                Map.of("trust_account_id", "", "financial_year_end", "2026-03-31")));
+    var runs = new java.util.ArrayList<Map.Entry<String, Map<String, Object>>>(params.entrySet());
+    runs.addAll(firmWide);
 
     runInTenant(
         () ->
-            params.forEach(
-                (slug, p) -> {
+            runs.forEach(
+                run -> {
+                  var slug = run.getKey();
+                  var p = run.getValue();
                   assertThat(bySlug).as(slug).containsKey(slug);
                   var result = bySlug.get(slug).executeAll(new HashMap<>(p));
                   assertThat(result.summary().get("scopeNote"))
@@ -1147,6 +1161,7 @@ class TrustReportQueryIntegrationTest {
                       html.replaceAll("(?s)<style>.*?</style>", " ").replaceAll("<[^>]+>", " ");
                   assertThat(text).as(slug).contains(TrustReportWords.TRUST_ASSETS_NOTE);
                   assertThat(text).as(slug).doesNotMatch("(?s).*\\b[A-Z]{2,}_[A-Z_]{2,}\\b.*");
+                  assertThat(html).as(slug).doesNotContain("${");
                 }));
   }
 

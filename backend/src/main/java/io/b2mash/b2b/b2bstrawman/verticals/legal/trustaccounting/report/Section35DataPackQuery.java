@@ -4,6 +4,7 @@ import io.b2mash.b2b.b2bstrawman.reporting.ReportQuery;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportResult;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountSection;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.CreditorLine;
@@ -42,6 +43,9 @@ import org.springframework.stereotype.Component;
  * one block per account (the pack's account and the investment accounts holding its investments);
  * (6) each Fund sweep with its statement file name and line number (Rule 54.14.16 evidence), and
  * the sweeps with no statement line; (7) client ledger statements, available individually.
+ *
+ * <p>Phase 95 682A (§20.3.10, FD-7): {@code trust_account_id} is optional. With an account the pack
+ * is the one above. Without one it is the firm's pack ({@link #executeFirmLevel}).
  */
 @Component
 public class Section35DataPackQuery implements ReportQuery {
@@ -61,6 +65,12 @@ public class Section35DataPackQuery implements ReportQuery {
       "Year totals per trust account. Monthly figures: run the Interest and charges schedule (Rule"
           + " 54.28) report for the year.";
 
+  /** The firm-level closing comparison under part (2) (682A, X3 — exact text). */
+  static final String FIRM_CREDITORS_LINE = "Trust creditors, all accounts";
+
+  static final String FIRM_HELD_LINE = "Trust banking accounts and investment accounts";
+  static final String DIFFERENCE_LINE = "Difference";
+
   /** The register row key part (4) adds: the investment's balance as at the year end (D-14). */
   private static final String YEAR_END_BALANCE = "yearEndBalance";
 
@@ -73,6 +83,7 @@ public class Section35DataPackQuery implements ReportQuery {
   private final TrustReportQueryRepository reportQueries;
   private final TrustLedgerQueryRepository ledgerQueries;
   private final TrustAccountRepository trustAccountRepository;
+  private final TrustReportAccounts reportAccounts;
 
   public Section35DataPackQuery(
       TrustReceiptsPaymentsQuery receiptsPaymentsQuery,
@@ -83,7 +94,8 @@ public class Section35DataPackQuery implements ReportQuery {
       TrustReconciliationRepository reconciliationRepository,
       TrustReportQueryRepository reportQueries,
       TrustLedgerQueryRepository ledgerQueries,
-      TrustAccountRepository trustAccountRepository) {
+      TrustAccountRepository trustAccountRepository,
+      TrustReportAccounts reportAccounts) {
     this.receiptsPaymentsQuery = receiptsPaymentsQuery;
     this.clientBalancesQuery = clientBalancesQuery;
     this.reconciliationQuery = reconciliationQuery;
@@ -93,6 +105,7 @@ public class Section35DataPackQuery implements ReportQuery {
     this.reportQueries = reportQueries;
     this.ledgerQueries = ledgerQueries;
     this.trustAccountRepository = trustAccountRepository;
+    this.reportAccounts = reportAccounts;
   }
 
   @Override
@@ -112,10 +125,17 @@ public class Section35DataPackQuery implements ReportQuery {
 
   @Override
   public ReportResult executeAll(Map<String, Object> parameters) {
-    var trustAccountId = ReportParamUtils.requireUuid(parameters, "trust_account_id");
+    var trustAccountId = ReportParamUtils.parseUuid(parameters, "trust_account_id");
     var financialYearEnd = ReportParamUtils.requireDate(parameters, "financial_year_end");
     var financialYearStart = financialYearEnd.minusYears(1).plusDays(1);
+    return trustAccountId != null
+        ? executeForAccount(trustAccountId, financialYearStart, financialYearEnd)
+        : executeFirmLevel(financialYearStart, financialYearEnd);
+  }
 
+  /** The pack of one trust account (unchanged by Phase 95 682A). */
+  private ReportResult executeForAccount(
+      UUID trustAccountId, LocalDate financialYearStart, LocalDate financialYearEnd) {
     var allRows = new ArrayList<Map<String, Object>>();
     var sectionSummaries = new ArrayList<Map<String, Object>>();
 
@@ -137,7 +157,8 @@ public class Section35DataPackQuery implements ReportQuery {
     var cbParams =
         Map.<String, Object>of(
             "trust_account_id", trustAccountId, "asOfDate", financialYearEnd.toString());
-    var cbResult = creditorsSection(clientBalancesQuery.executeAll(cbParams));
+    var list = clientBalancesQuery.executeAll(cbParams);
+    var cbResult = creditorsSection(list, creditorsNote(list.summary()));
     addSection(
         allRows,
         sectionSummaries,
@@ -146,10 +167,186 @@ public class Section35DataPackQuery implements ReportQuery {
         Section35DataPackQuery::creditorLine);
 
     // (3) Trust Reconciliation (latest on or before year-end)
-    assembleReconciliationSection(trustAccountId, financialYearEnd, allRows, sectionSummaries);
+    assembleReconciliationSection(
+        trustAccountId, financialYearEnd, RECONCILIATION_SECTION, allRows, sectionSummaries);
 
     // (4) Investments on the books at the year end, by section (D-14)
     var investments = investmentsOnTheBooks(trustAccountId, financialYearEnd);
+    addInvestmentSections(allRows, sectionSummaries, investments);
+
+    // (5) The Rule 54.28 schedule for the year: the pack's account and the investment accounts
+    // holding the investments of part (4) (D-11) — over the exact financial year (partial months
+    // at its ends, CR-1), so it agrees with parts (1) and (6)
+    var scheduleAccounts = scheduleAccounts(trustAccountId, investments);
+    assembleScheduleSection(
+        scheduleAccounts,
+        financialYearStart,
+        financialYearEnd,
+        allRows,
+        sectionSummaries,
+        TrustAccount::getAccountName);
+
+    // (6) Each Fund sweep with its statement line (Rule 54.14.16), and sweeps with no line (D-13)
+    assembleSweepSections(
+        scheduleAccounts,
+        financialYearStart,
+        financialYearEnd,
+        allRows,
+        sectionSummaries,
+        SWEEPS_SECTION,
+        UNMATCHED_SWEEPS_SECTION);
+
+    // (7) Client Ledger Statements are per-client reports that cannot be included
+    // in a composite pack without a customer_id. They are available individually via the
+    // client-ledger-statement report slug with trust_account_id + customer_id parameters.
+    sectionSummaries.add(ledgerStatementsMeta());
+
+    var summary = packSummary(sectionSummaries, financialYearStart, financialYearEnd, cbResult);
+    return new ReportResult(allRows, summary);
+  }
+
+  /**
+   * The firm's pack (Phase 95 682A, §20.3.10): parts (1), (3) and (6) once per banking account in
+   * scope ({@link TrustReportAccounts}), each exactly that account's own part under the part's name
+   * and the account label; part (2) the firm-wide Rule 54.15 list (today's firm-wide mode of {@code
+   * client-trust-balances}, P-10) and the closing comparison (X3); part (4) firm-wide by section,
+   * each investment once; part (5) one schedule block per account; part (7) once.
+   */
+  private ReportResult executeFirmLevel(LocalDate financialYearStart, LocalDate financialYearEnd) {
+    var allRows = new ArrayList<Map<String, Object>>();
+    var sectionSummaries = new ArrayList<Map<String, Object>>();
+    var accounts = reportAccounts.bankingAccountsInUse(financialYearStart, financialYearEnd);
+
+    // (1) Trust Receipts & Payments, per account
+    for (var account : accounts) {
+      var rpParams =
+          Map.<String, Object>of(
+              "trust_account_id", account.getId(),
+              "dateFrom", financialYearStart.toString(),
+              "dateTo", financialYearEnd.toString());
+      addSection(
+          allRows,
+          sectionSummaries,
+          accountPart(RECEIPTS_PAYMENTS_SECTION, account),
+          receiptsPaymentsQuery.executeAll(rpParams),
+          Section35DataPackQuery::receiptPaymentLine);
+    }
+
+    // (2) The firm's trust creditors (Rule 54.15) as at the year end, then the closing comparison
+    var list = clientBalancesQuery.executeAll(Map.of("asOfDate", financialYearEnd.toString()));
+    var cbResult = creditorsSection(list, firmCreditorsNote(list.summary()));
+    addSection(
+        allRows,
+        sectionSummaries,
+        CREDITORS_SECTION,
+        cbResult,
+        Section35DataPackQuery::creditorLine);
+    appendClosingComparison(allRows, cbResult.summary());
+
+    // (3) Trust Reconciliation, per account
+    for (var account : accounts) {
+      assembleReconciliationSection(
+          account.getId(),
+          financialYearEnd,
+          accountPart(RECONCILIATION_SECTION, account),
+          allRows,
+          sectionSummaries);
+    }
+
+    // (4) Investments on the books at the year end, firm-wide by section, each investment once
+    var perAccount = new LinkedHashMap<UUID, List<Map<String, Object>>>();
+    var investments = new LinkedHashMap<Object, Map<String, Object>>();
+    for (var account : accounts) {
+      var own = investmentsOnTheBooks(account.getId(), financialYearEnd);
+      perAccount.put(account.getId(), own);
+      own.forEach(r -> investments.putIfAbsent(r.get(InvestmentRegisterQuery.INVESTMENT_ID), r));
+    }
+    var firmInvestments = List.copyOf(investments.values());
+    addInvestmentSections(allRows, sectionSummaries, firmInvestments);
+
+    // (5) The schedule: one block per banking account and per investment account holding a part
+    // (4) investment
+    var scheduleIds = new LinkedHashSet<UUID>();
+    accounts.forEach(a -> scheduleIds.add(a.getId()));
+    firmInvestments.stream()
+        .map(r -> (UUID) r.get(InvestmentRegisterQuery.INVESTMENT_ACCOUNT_ID))
+        .filter(Objects::nonNull)
+        .forEach(scheduleIds::add);
+    assembleScheduleSection(
+        trustAccountRepository.findAllById(scheduleIds),
+        financialYearStart,
+        financialYearEnd,
+        allRows,
+        sectionSummaries,
+        TrustAccountLabels::label);
+
+    // (6) Fund sweeps, per account: exactly what that account's own pack prints
+    for (var account : accounts) {
+      assembleSweepSections(
+          scheduleAccounts(account.getId(), perAccount.get(account.getId())),
+          financialYearStart,
+          financialYearEnd,
+          allRows,
+          sectionSummaries,
+          accountPart(SWEEPS_SECTION, account),
+          accountPart(UNMATCHED_SWEEPS_SECTION, account));
+    }
+
+    // (7) Client Ledger Statements, once
+    sectionSummaries.add(ledgerStatementsMeta());
+
+    var summary = packSummary(sectionSummaries, financialYearStart, financialYearEnd, cbResult);
+    var accountList = new ArrayList<Map<String, Object>>();
+    for (var account : accounts) {
+      var a = new LinkedHashMap<String, Object>();
+      a.put("trustAccountId", account.getId());
+      a.put("accountLabel", TrustAccountLabels.label(account));
+      accountList.add(a);
+    }
+    summary.put("accounts", List.copyOf(accountList));
+    return new ReportResult(allRows, summary);
+  }
+
+  /** A per-account part's name: the part, then the account label (the account heading). */
+  private static String accountPart(String part, TrustAccount account) {
+    return part + " — " + TrustAccountLabels.label(account);
+  }
+
+  private static Map<String, Object> ledgerStatementsMeta() {
+    var ledgerMeta = new LinkedHashMap<String, Object>();
+    ledgerMeta.put("sectionName", LEDGER_STATEMENTS_SECTION);
+    ledgerMeta.put("status", "AVAILABLE_INDIVIDUALLY");
+    ledgerMeta.put(
+        "note",
+        "Per-client ledger statements must be generated individually using the "
+            + "'client-ledger-statement' report with customer_id parameter");
+    ledgerMeta.put("reportSlug", "client-ledger-statement");
+    ledgerMeta.put("rowCount", 0);
+    return ledgerMeta;
+  }
+
+  private static LinkedHashMap<String, Object> packSummary(
+      List<Map<String, Object>> sectionSummaries,
+      LocalDate financialYearStart,
+      LocalDate financialYearEnd,
+      ReportResult cbResult) {
+    var summary = new LinkedHashMap<String, Object>();
+    summary.put("sectionCount", sectionSummaries.size());
+    summary.put("financialYearStart", financialYearStart.toString());
+    summary.put("financialYearEnd", financialYearEnd.toString());
+    summary.put("sections", sectionSummaries);
+    if (cbResult.summary().containsKey("totalTrustBalance")) {
+      summary.put("totalTrustBalanceAtYearEnd", cbResult.summary().get("totalTrustBalance"));
+    }
+    summary.put("scopeNote", TrustReportWords.TRUST_ASSETS_NOTE);
+    return summary;
+  }
+
+  /** Part (4): the investments, by section (D-14). */
+  private void addInvestmentSections(
+      List<Map<String, Object>> allRows,
+      List<Map<String, Object>> sectionSummaries,
+      List<Map<String, Object>> investments) {
     var firmInvestments =
         investments.stream().filter(r -> isBasis(r, InvestmentBasis.FIRM_DISCRETION)).toList();
     var clientInvestments =
@@ -170,51 +367,13 @@ public class Section35DataPackQuery implements ReportQuery {
           new ReportResult(clientInvestments, investmentSummary(clientInvestments)),
           Section35DataPackQuery::investmentLine);
     }
-
-    // (5) The Rule 54.28 schedule for the year: the pack's account and the investment accounts
-    // holding the investments of part (4) (D-11) — over the exact financial year (partial months
-    // at its ends, CR-1), so it agrees with parts (1) and (6)
-    var scheduleAccounts = scheduleAccounts(trustAccountId, investments);
-    assembleScheduleSection(
-        scheduleAccounts, financialYearStart, financialYearEnd, allRows, sectionSummaries);
-
-    // (6) Each Fund sweep with its statement line (Rule 54.14.16), and sweeps with no line (D-13)
-    assembleSweepSections(
-        scheduleAccounts, financialYearStart, financialYearEnd, allRows, sectionSummaries);
-
-    // (7) Client Ledger Statements are per-client reports that cannot be included
-    // in a composite pack without a customer_id. They are available individually via the
-    // client-ledger-statement report slug with trust_account_id + customer_id parameters.
-    var ledgerMeta = new LinkedHashMap<String, Object>();
-    ledgerMeta.put("sectionName", LEDGER_STATEMENTS_SECTION);
-    ledgerMeta.put("status", "AVAILABLE_INDIVIDUALLY");
-    ledgerMeta.put(
-        "note",
-        "Per-client ledger statements must be generated individually using the "
-            + "'client-ledger-statement' report with customer_id parameter");
-    ledgerMeta.put("reportSlug", "client-ledger-statement");
-    ledgerMeta.put("rowCount", 0);
-    sectionSummaries.add(ledgerMeta);
-
-    // Build summary
-    var summary = new LinkedHashMap<String, Object>();
-    summary.put("sectionCount", sectionSummaries.size());
-    summary.put("financialYearStart", financialYearStart.toString());
-    summary.put("financialYearEnd", financialYearEnd.toString());
-    summary.put("sections", sectionSummaries);
-    if (cbResult.summary().containsKey("totalTrustBalance")) {
-      summary.put("totalTrustBalanceAtYearEnd", cbResult.summary().get("totalTrustBalance"));
-    }
-    summary.put("scopeNote", TrustReportWords.TRUST_ASSETS_NOTE);
-
-    return new ReportResult(allRows, summary);
   }
 
   /**
    * Part (2): every line of the Rule 54.15 list, with the list's comparison keys and the v3 keys
    * ({@code totalTrustBalance}, {@code clientCount}); the note states the list's basis (D-2).
    */
-  private static ReportResult creditorsSection(ReportResult list) {
+  private static ReportResult creditorsSection(ReportResult list, String note) {
     var s = list.summary();
     var summary = new LinkedHashMap<String, Object>();
     for (var key :
@@ -233,39 +392,101 @@ public class Section35DataPackQuery implements ReportQuery {
     }
     boolean locked = Boolean.TRUE.equals(s.get("fullyLocked"));
     summary.put("source", locked ? "Locked" : "Not locked");
-    summary.put("note", creditorsNote(s, locked));
+    summary.put("note", note);
     return new ReportResult(list.rows(), summary);
   }
 
+  /** The one account's list note (the first account's source, as before 682A). */
   @SuppressWarnings("unchecked")
-  private static String creditorsNote(Map<String, Object> s, boolean locked) {
+  private static String creditorsNote(Map<String, Object> s) {
     var accounts =
         (List<Map<String, Object>>) s.getOrDefault(ClientTrustBalancesQuery.ACCOUNTS, List.of());
     var firstNote =
         accounts.isEmpty() ? null : accounts.getFirst().get(ClientTrustBalancesQuery.SOURCE_NOTE);
     String sourceNote =
         firstNote == null ? ClientTrustBalancesQuery.LIVE_NOTE : firstNote.toString();
-    if (!locked) {
+    if (!Boolean.TRUE.equals(s.get("fullyLocked"))) {
       return sourceNote;
     }
+    var afterLock = afterLockSentence(s);
+    return afterLock == null ? sourceNote + "." : sourceNote + ". " + afterLock;
+  }
+
+  /**
+   * The firm's list note (682A): each account's source after its label, as the {@code
+   * client-trust-balances} report prints them, then the entries made after the lock.
+   */
+  @SuppressWarnings("unchecked")
+  private String firmCreditorsNote(Map<String, Object> s) {
+    var accounts =
+        (List<Map<String, Object>>) s.getOrDefault(ClientTrustBalancesQuery.ACCOUNTS, List.of());
+    var ids = accounts.stream().map(a -> (UUID) a.get("trustAccountId")).toList();
+    var byId =
+        trustAccountRepository.findAllById(ids).stream()
+            .collect(Collectors.toMap(TrustAccount::getId, Function.identity()));
+    String note =
+        accounts.stream()
+            .map(
+                a -> {
+                  var account = byId.get((UUID) a.get("trustAccountId"));
+                  String label =
+                      account != null
+                          ? TrustAccountLabels.label(account)
+                          : String.valueOf(a.get("accountName"));
+                  return label + ": " + a.get(ClientTrustBalancesQuery.SOURCE_NOTE) + ".";
+                })
+            .collect(Collectors.joining(" "));
+    if (note.isEmpty()) {
+      note = ClientTrustBalancesQuery.LIVE_NOTE + ".";
+    }
+    var afterLock =
+        Boolean.TRUE.equals(s.get("fullyLocked")) ? afterLockSentence(s) : (String) null;
+    return afterLock == null ? note : note + " " + afterLock;
+  }
+
+  /** The entries made after the lock, or null when there are none. */
+  @SuppressWarnings("unchecked")
+  private static String afterLockSentence(Map<String, Object> s) {
     var afterLock =
         (List<Map<String, Object>>) s.getOrDefault(ClientTrustBalancesQuery.AFTER_LOCK, List.of());
     if (afterLock.isEmpty()) {
-      return sourceNote + ".";
+      return null;
     }
     var periodEnd = afterLock.getFirst().get(ClientTrustBalancesQuery.PERIOD_END);
     var net =
         s.get(ClientTrustBalancesQuery.AFTER_LOCK_NET) instanceof BigDecimal b
             ? b
             : BigDecimal.ZERO;
-    return "%s. %d %s dated on or before %s %s made after the lock (net %s): they are in Trust Receipts & Payments, not in this list."
+    return "%d %s dated on or before %s %s made after the lock (net %s): they are in Trust Receipts & Payments, not in this list."
         .formatted(
-            sourceNote,
             afterLock.size(),
             afterLock.size() == 1 ? "entry" : "entries",
             periodEnd != null ? IntegrityMessages.date(LocalDate.parse(periodEnd.toString())) : "",
             afterLock.size() == 1 ? "was" : "were",
             IntegrityMessages.rand(net));
+  }
+
+  /**
+   * The firm-level closing comparison under part (2) (§20.3.10, X3): the firm's trust creditors
+   * against its trust banking and investment accounts, and the difference — printed, never totalled
+   * ({@code _comparison}).
+   */
+  private static void appendClosingComparison(
+      List<Map<String, Object>> allRows, Map<String, Object> s) {
+    var creditors = money(s, "creditorTotal");
+    var held = money(s, "bankTotal").add(money(s, "investmentAccountTotal"));
+    allRows.add(comparisonRow(FIRM_CREDITORS_LINE, creditors));
+    allRows.add(comparisonRow(FIRM_HELD_LINE, held));
+    allRows.add(comparisonRow(DIFFERENCE_LINE, creditors.subtract(held)));
+  }
+
+  private static Map<String, Object> comparisonRow(String label, BigDecimal amount) {
+    var row = new LinkedHashMap<String, Object>();
+    row.put("_section", CREDITORS_SECTION);
+    row.put("label", label);
+    row.put("amount", amount);
+    row.put("_comparison", true);
+    return row;
   }
 
   /**
@@ -329,19 +550,24 @@ public class Section35DataPackQuery implements ReportQuery {
     return trustAccountRepository.findAllById(ids);
   }
 
+  /**
+   * Part (5). {@code rowName} names an account in the row labels: its name in an account's pack,
+   * its label in the firm's pack (682A).
+   */
   private void assembleScheduleSection(
       List<TrustAccount> accounts,
       LocalDate yearStart,
       LocalDate yearEnd,
       List<Map<String, Object>> allRows,
-      List<Map<String, Object>> sectionSummaries) {
+      List<Map<String, Object>> sectionSummaries,
+      Function<TrustAccount, String> rowName) {
     var blocks = scheduleQuery.blocks(accounts, yearStart, yearEnd);
     var rows = new ArrayList<Map<String, Object>>();
     var blockSummaries = new ArrayList<Map<String, Object>>();
     for (var block : blocks) {
       var account = block.account();
       var t = block.totals();
-      String name = account.getAccountName();
+      String name = rowName.apply(account);
       boolean s864 = account.getSection() == TrustAccountSection.S86_4;
       // 657A: the period's b/f includes the Fund ledger brought forward at take-on — say so
       String broughtForwardLabel = name + " — Fund ledger brought forward";
@@ -395,7 +621,7 @@ public class Section35DataPackQuery implements ReportQuery {
 
       var b = new LinkedHashMap<String, Object>();
       b.put("trustAccountId", account.getId());
-      b.put("accountName", name);
+      b.put("accountName", account.getAccountName());
       b.put("sectionLabel", TrustReportWords.sectionLabel(account.getSection()));
       b.putAll(t);
       b.put("months", block.rows());
@@ -428,7 +654,9 @@ public class Section35DataPackQuery implements ReportQuery {
       LocalDate yearStart,
       LocalDate yearEnd,
       List<Map<String, Object>> allRows,
-      List<Map<String, Object>> sectionSummaries) {
+      List<Map<String, Object>> sectionSummaries,
+      String sweepsSection,
+      String unmatchedSection) {
     var ids = accounts.stream().map(TrustAccount::getId).toList();
     var sweeps =
         ids.isEmpty()
@@ -449,11 +677,11 @@ public class Section35DataPackQuery implements ReportQuery {
       (sweep.getLineNumber() != null ? matched : unmatched).add(row);
     }
     addSweepSection(
-        allRows, sectionSummaries, SWEEPS_SECTION, matched, Section35DataPackQuery::sweepLine);
+        allRows, sectionSummaries, sweepsSection, matched, Section35DataPackQuery::sweepLine);
     addSweepSection(
         allRows,
         sectionSummaries,
-        UNMATCHED_SWEEPS_SECTION,
+        unmatchedSection,
         unmatched,
         Section35DataPackQuery::unmatchedSweepLine);
   }
@@ -498,6 +726,7 @@ public class Section35DataPackQuery implements ReportQuery {
   private void assembleReconciliationSection(
       UUID trustAccountId,
       LocalDate financialYearEnd,
+      String sectionName,
       List<Map<String, Object>> allRows,
       List<Map<String, Object>> sectionSummaries) {
 
@@ -509,7 +738,7 @@ public class Section35DataPackQuery implements ReportQuery {
 
     if (yearEndRecon.isEmpty()) {
       var meta = new LinkedHashMap<String, Object>();
-      meta.put("sectionName", RECONCILIATION_SECTION);
+      meta.put("sectionName", sectionName);
       meta.put("note", "No reconciliation found on or before financial year end");
       meta.put("rowCount", 0);
       sectionSummaries.add(meta);
@@ -523,7 +752,7 @@ public class Section35DataPackQuery implements ReportQuery {
     var reconResult = reconciliationQuery.executeAll(trParams);
     // Reconciliation rows already carry label + amount, and they are a computation (bank ->
     // adjusted -> comparison), not an additive list: no Total row.
-    addSection(allRows, sectionSummaries, RECONCILIATION_SECTION, reconResult, null);
+    addSection(allRows, sectionSummaries, sectionName, reconResult, null);
   }
 
   /**

@@ -34,6 +34,22 @@ public interface TrustReportQueryRepository extends Repository<TrustTransaction,
   List<UUID> accountsWithPostingsOnOrBefore(@Param("asAt") LocalDate asAt);
 
   /**
+   * The trust accounts with a posted row dated in {@code from} to {@code to} (both included) — "All
+   * banking accounts" includes such an account even when it was closed before the period (Phase 95
+   * 682A, §20.3.10: money is never dropped).
+   */
+  @Query(
+      nativeQuery = true,
+      value =
+          """
+          SELECT DISTINCT t.trust_account_id
+            FROM trust_transactions t
+           WHERE t.posted_at IS NOT NULL
+             AND t.transaction_date >= CAST(:from AS date)
+             AND t.transaction_date <= CAST(:to AS date)""")
+  List<UUID> accountsWithPostingsBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+  /**
    * One (month, type, recoverable) group of a Fund ledger's posted rows. A {@code REVERSAL} contra
    * is grouped under its original's type (and, for a bank charge, its original's recoverable flag
    * and VAT, negated) so a pair in one month nets to zero (D-8).

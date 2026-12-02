@@ -152,6 +152,60 @@ class TrustReportCapabilityIntegrationTest {
         .andExpect(jsonPath("$.detail").value(containsString("VIEW_TRUST")));
   }
 
+  /**
+   * Phase 95 682A (AC-10, X1): the firm-wide modes keep the gate — "All banking accounts" Receipts
+   * &amp; Payments and the firm's Section 35 pack without VIEW_TRUST are a 403 ProblemDetail.
+   */
+  @Test
+  void firmWideReceiptsPaymentsAndSection35_withoutViewTrust_are403() throws Exception {
+    var jwt = TestJwtFactory.customRoleJwt(ORG_ID, FIN_ONLY);
+    mockMvc
+        .perform(
+            get("/api/report-definitions/trust-receipts-payments/export/csv")
+                .param("dateFrom", "2026-01-01")
+                .param("dateTo", "2026-01-31")
+                .with(jwt))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.status").value(403))
+        .andExpect(jsonPath("$.title").value("Insufficient permissions"))
+        .andExpect(jsonPath("$.detail").value(containsString("VIEW_TRUST")));
+    mockMvc
+        .perform(
+            get("/api/report-definitions/section-35-data-pack/export/pdf")
+                .param("financial_year_end", "2026-02-28")
+                .with(jwt))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.status").value(403))
+        .andExpect(jsonPath("$.title").value("Insufficient permissions"))
+        .andExpect(jsonPath("$.detail").value(containsString("VIEW_TRUST")));
+    mockMvc
+        .perform(
+            post("/api/report-definitions/trust-receipts-payments/execute")
+                .with(jwt)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"parameters\":{\"trust_account_id\":\"\",\"dateFrom\":\"2026-01-01\","
+                        + "\"dateTo\":\"2026-01-31\"},\"page\":0,\"size\":50}"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.status").value(403))
+        .andExpect(jsonPath("$.title").value("Insufficient permissions"))
+        .andExpect(jsonPath("$.detail").value(containsString("VIEW_TRUST")));
+  }
+
+  /** With VIEW_TRUST the firm's Section 35 pack runs (the gate, not the account, decides). */
+  @Test
+  void firmWideSection35_withViewTrust_is200() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/report-definitions/section-35-data-pack/execute")
+                .with(TestJwtFactory.customRoleJwt(ORG_ID, FIN_AND_TRUST))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"parameters\":{\"trust_account_id\":\"\","
+                        + "\"financial_year_end\":\"2026-02-28\"},\"page\":0,\"size\":50}"))
+        .andExpect(status().isOk());
+  }
+
   @Test
   void list_withoutViewTrust_omitsTrustReports_butKeepsOthers() throws Exception {
     mockMvc

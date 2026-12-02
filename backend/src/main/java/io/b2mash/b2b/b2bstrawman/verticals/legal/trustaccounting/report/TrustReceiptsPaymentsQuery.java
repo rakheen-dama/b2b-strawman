@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportQuery;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportResult;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityMessages;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.creditor.TrustCreditorAccount;
@@ -40,6 +41,14 @@ import org.springframework.stereotype.Component;
  * exclude that line; {@code summary.broughtForward} carries it with {@code
  * summary.broughtForwardNote}. A range starting after C is unchanged (its running balance starts at
  * 0, as for every range — P-21).
+ *
+ * <p>Phase 95 682A (§20.3.10, FD-7): {@code trust_account_id} is optional. With an account the
+ * report is the one above, each row naming its account in {@code accountLabel} (C-1: the "Trust
+ * Account" column). Without one it is "All banking accounts": one block per banking account in
+ * scope ({@link TrustReportAccounts}), in the account order, each block exactly that account's own
+ * journal (its own running balance and brought-forward line), each row also carrying its {@code
+ * trustAccountId}; {@code summary.blocks} holds each block's totals and the top-level totals are
+ * their sum (the brought-forward lines never counted).
  */
 @Component
 public class TrustReceiptsPaymentsQuery implements ReportQuery {
@@ -48,6 +57,7 @@ public class TrustReceiptsPaymentsQuery implements ReportQuery {
   private final CustomerRepository customerRepository;
   private final TrustCreditorAccountRepository creditorAccountRepository;
   private final TrustAccountRepository trustAccountRepository;
+  private final TrustReportAccounts reportAccounts;
 
   /** The row key marking the take-on brought-forward line (657D). */
   public static final String BROUGHT_FORWARD = "broughtForward";
@@ -56,11 +66,13 @@ public class TrustReceiptsPaymentsQuery implements ReportQuery {
       TrustTransactionRepository transactionRepository,
       CustomerRepository customerRepository,
       TrustCreditorAccountRepository creditorAccountRepository,
-      TrustAccountRepository trustAccountRepository) {
+      TrustAccountRepository trustAccountRepository,
+      TrustReportAccounts reportAccounts) {
     this.transactionRepository = transactionRepository;
     this.customerRepository = customerRepository;
     this.creditorAccountRepository = creditorAccountRepository;
     this.trustAccountRepository = trustAccountRepository;
+    this.reportAccounts = reportAccounts;
   }
 
   /** Whether {@code row} is the take-on brought-forward line. */
@@ -80,8 +92,9 @@ public class TrustReceiptsPaymentsQuery implements ReportQuery {
 
   @Override
   public ReportResult execute(Map<String, Object> parameters, Pageable pageable) {
-    var allRows = queryRows(parameters);
-    var summary = computeSummary(allRows);
+    var assembled = assemble(parameters);
+    var allRows = assembled.rows();
+    var summary = assembled.summary();
 
     int offset = (int) pageable.getOffset();
     int size = pageable.getPageSize();
@@ -94,16 +107,79 @@ public class TrustReceiptsPaymentsQuery implements ReportQuery {
 
   @Override
   public ReportResult executeAll(Map<String, Object> parameters) {
-    var allRows = queryRows(parameters);
-    var summary = computeSummary(allRows);
-    return new ReportResult(allRows, summary);
+    return assemble(parameters);
   }
 
-  private List<Map<String, Object>> queryRows(Map<String, Object> parameters) {
-    var trustAccountId = ReportParamUtils.requireUuid(parameters, "trust_account_id");
+  private ReportResult assemble(Map<String, Object> parameters) {
+    var trustAccountId = ReportParamUtils.parseUuid(parameters, "trust_account_id");
     var dateFrom = ReportParamUtils.requireDate(parameters, "dateFrom");
     var dateTo = ReportParamUtils.requireDate(parameters, "dateTo");
+    if (trustAccountId == null) {
+      return allBankingAccounts(dateFrom, dateTo);
+    }
+    // Another firm's id is not an error: it has no rows here (as before 682A)
+    String accountLabel =
+        trustAccountRepository.findById(trustAccountId).map(TrustAccountLabels::label).orElse(null);
+    var rows = accountRows(trustAccountId, accountLabel, dateFrom, dateTo);
+    return new ReportResult(rows, computeSummary(rows));
+  }
 
+  /**
+   * "All banking accounts" (682A): one block per banking account in scope, each that account's own
+   * journal; the totals of each block in {@code summary.blocks}, their sum at the top. One block
+   * with a brought-forward line gives the top-level figure and note; several give the notes, each
+   * after its account's label.
+   */
+  private ReportResult allBankingAccounts(LocalDate dateFrom, LocalDate dateTo) {
+    var rows = new ArrayList<Map<String, Object>>();
+    var blocks = new ArrayList<Map<String, Object>>();
+    for (var account : reportAccounts.bankingAccountsInUse(dateFrom, dateTo)) {
+      String accountLabel = TrustAccountLabels.label(account);
+      var blockRows = accountRows(account.getId(), accountLabel, dateFrom, dateTo);
+      blockRows.forEach(row -> row.put("trustAccountId", account.getId()));
+      rows.addAll(blockRows);
+
+      var totals = computeSummary(blockRows);
+      var block = new LinkedHashMap<String, Object>();
+      block.put("trustAccountId", account.getId());
+      block.put("accountLabel", accountLabel);
+      for (var key :
+          List.of(
+              "totalReceipts",
+              "totalPayments",
+              "netMovement",
+              "transactionCount",
+              "headings",
+              "broughtForward",
+              "broughtForwardNote")) {
+        if (totals.containsKey(key)) {
+          block.put(key, totals.get(key));
+        }
+      }
+      blocks.add(block);
+    }
+
+    var summary = computeSummary(rows);
+    summary.remove("broughtForward");
+    summary.remove("broughtForwardNote");
+    var broughtForward = blocks.stream().filter(b -> b.containsKey("broughtForward")).toList();
+    if (broughtForward.size() == 1) {
+      summary.put("broughtForward", broughtForward.getFirst().get("broughtForward"));
+      summary.put("broughtForwardNote", broughtForward.getFirst().get("broughtForwardNote"));
+    } else if (broughtForward.size() > 1) {
+      summary.put(
+          "broughtForwardNote",
+          broughtForward.stream()
+              .map(b -> b.get("accountLabel") + ": " + b.get("broughtForwardNote"))
+              .collect(Collectors.joining(" ")));
+    }
+    summary.put("blocks", List.copyOf(blocks));
+    return new ReportResult(rows, summary);
+  }
+
+  /** One account's journal for the range; each row names the account ({@code accountLabel}). */
+  private List<Map<String, Object>> accountRows(
+      UUID trustAccountId, String accountLabel, LocalDate dateFrom, LocalDate dateTo) {
     // Query transactions filtered by date range and status at database level
     var transactions =
         transactionRepository.findForReceiptsPayments(trustAccountId, dateFrom, dateTo);
@@ -150,6 +226,7 @@ public class TrustReceiptsPaymentsQuery implements ReportQuery {
       row.put("debit", BigDecimal.ZERO);
       row.put("balance", broughtForward);
       row.put(BROUGHT_FORWARD, true);
+      row.put("accountLabel", accountLabel);
       runningBalance = broughtForward;
       rows.add(row);
     }
@@ -187,6 +264,7 @@ public class TrustReceiptsPaymentsQuery implements ReportQuery {
       }
       runningBalance = runningBalance.add(effect);
       row.put("balance", runningBalance);
+      row.put("accountLabel", accountLabel);
       rows.add(row);
     }
     return rows;

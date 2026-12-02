@@ -417,6 +417,96 @@ class TrustReconciliationDiscardDraftIntegrationTest {
     assertThat(books.statusOf(row)).as("the recorded entry is reversed").isEqualTo("REVERSED");
   }
 
+  // --- review round 5: no silent takeover (rule 3) ----------------------------------------------
+
+  /**
+   * Round 5 red: a fresh wizard made a draft on S1 and recorded a line, then (period changed and
+   * back) uploaded a different statement S2 and asked for the same period end. Get-or-create
+   * re-pointed the draft to S2 and stranded S1 with a RECORDED line no screen can reach — the same
+   * bank line could then be recorded again on S2. The re-point is refused while the statement it
+   * would leave behind has a recorded line: the draft stays on S1, nothing moves.
+   */
+  @Test
+  void aDraftIsNotRepointedAwayFromAStatementWithARecordedLine() throws Exception {
+    var account = books.freshAccount(false);
+    var s1 =
+        importStatement(
+            account, "fu952-r5-s1.csv", "05/03/2026,Interest earned,5.00,5.00,FU952-R5");
+    var draft = createAndCalculate(account, MARCH_END, s1.id());
+    var line = s1.lines().getFirst().id();
+    recordFundInterest(line);
+    var s2 =
+        importStatement(
+            account, "fu952-r5-s2.csv", "10/03/2026,Interest earned,5.00,5.00,FU952-R5-B");
+
+    var response = new org.springframework.mock.web.MockHttpServletResponse[1];
+    books.as(
+        memberId,
+        () ->
+            harness.assertMoves(
+                account,
+                Expected.none(),
+                () ->
+                    perform(
+                        () ->
+                            response[0] =
+                                mockMvc
+                                    .perform(
+                                        post("/api/trust-accounts/{id}/reconciliations", account)
+                                            .with(owner())
+                                            .contentType(MediaType.APPLICATION_JSON)
+                                            .content(
+                                                "{\"periodEnd\":\"2026-03-31\",\"bankStatementId\":\""
+                                                    + s2.id()
+                                                    + "\"}"))
+                                    .andReturn()
+                                    .getResponse())));
+
+    assertThat(reconciliationStatement(draft.id()))
+        .as("the draft stays on the statement with the recorded line")
+        .isEqualTo(s1.id());
+    assertThat(response[0].getStatus()).isEqualTo(400);
+    assertThat(response[0].getContentAsString())
+        .contains("Cannot change the draft's statement")
+        .contains(
+            "The draft reconciliation to 31 March 2026 uses statement fu952-r5-s1.csv, and 1 line"
+                + " of it was recorded from the statement and created trust entries. Continue the"
+                + " draft with that statement and unmatch the line first, which reverses those"
+                + " entries.");
+    assertThat(lineState(line)).isEqualTo("RECORDED/FUND_INTEREST");
+    assertThat(reconciliationRows(account)).isEqualTo(1L);
+  }
+
+  /** A re-point away from a statement with matched lines only keeps today's behaviour. */
+  @Test
+  void aDraftWithOnlyMatchedLines_isStillRepointedToAnotherStatement() throws Exception {
+    var account = books.freshAccount(false);
+    var client = books.newClient("fu952 r5 matched");
+    books.deposit(account, client, "1000.00", LocalDate.of(2026, 3, 6));
+    var s1 =
+        importStatement(
+            account, "fu952-r5-m1.csv", "06/03/2026,Deposit received,1000.00,1000.00,FU952-R5M");
+    autoMatch(s1.id());
+    var draft = createAndCalculate(account, MARCH_END, s1.id());
+    var s2 =
+        importStatement(
+            account,
+            "fu952-r5-m2.csv",
+            "06/03/2026,Deposit received,1000.00,1000.00,FU952-R5M",
+            "09/03/2026,Bank charge,-1.00,999.00,FU952-R5M-C");
+
+    mockMvc
+        .perform(
+            post("/api/trust-accounts/{id}/reconciliations", account)
+                .with(owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"periodEnd\":\"2026-03-31\",\"bankStatementId\":\"" + s2.id() + "\"}"))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.id").value(draft.id().toString()))
+        .andExpect(jsonPath("$.bankStatementId").value(s2.id().toString()));
+    assertThat(reconciliationStatement(draft.id())).isEqualTo(s2.id());
+  }
+
   // --- refusals --------------------------------------------------------------------------------
 
   /**
@@ -791,6 +881,15 @@ class TrustReconciliationDiscardDraftIntegrationTest {
             + " FROM \"%s\".bank_statement_lines WHERE id = ?".formatted(books.schema()),
         String.class,
         lineId);
+  }
+
+  /** The statement a reconciliation uses. */
+  private UUID reconciliationStatement(UUID reconciliationId) {
+    return jdbc.queryForObject(
+        "SELECT bank_statement_id FROM \"%s\".trust_reconciliations WHERE id = ?"
+            .formatted(books.schema()),
+        UUID.class,
+        reconciliationId);
   }
 
   /** The status of the unidentified-deposit item recorded from a line. */

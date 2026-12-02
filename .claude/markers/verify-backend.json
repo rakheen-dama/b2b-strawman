@@ -1,7 +1,7 @@
 {
-  "commit": "32a363468883e25d989ef986d1b09a9dc3d0c973",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-recon-draft-resume-discard, review round 2, worktree agent-ab5970ad152b1ddf6, /tmp/kazi-heavy.lock held)",
+  "commit": "51467a563b5e9e1a3c6e113e227fbdd7dec1464c",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-recon-draft-resume-discard, review round 3, worktree agent-ab5970ad152b1ddf6, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-02T17:56:11Z",
-  "summary": "FU-95-2 round 2 (discard refused while a line is RECORDED; only matched lines released): 991 reports, 8733 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8720/0/55; TrustReconciliationDiscardDraftIntegrationTest 12, +1 AuditEventTypeRegistryTest) — BUILD SUCCESS in 31:05"
+  "ts": "2026-12-02T18:35:09Z",
+  "summary": "FU-95-2 round 3 (recorded-line refusal only when the discard would release the statement's lines): 991 reports, 8734 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8720/0/55; TrustReconciliationDiscardDraftIntegrationTest 13, +1 AuditEventTypeRegistryTest) — BUILD SUCCESS in 30:51"
 }

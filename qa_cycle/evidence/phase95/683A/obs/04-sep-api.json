@@ -1,0 +1,23 @@
+{
+ "periodEnd": "2026-09-30",
+ "fullyLocked": false,
+ "accounts": [],
+ "comparison": {
+  "creditorTotal": 0,
+  "bankTotal": 0,
+  "investmentAccountTotal": 0,
+  "difference": 0,
+  "trustCashNote": "Trust cash is not recorded in Kazi"
+ },
+ "rows": {
+  "content": [],
+  "page": {
+   "size": 50,
+   "number": 0,
+   "totalElements": 0,
+   "totalPages": 0
+  }
+ },
+ "afterLock": [],
+ "interAccountNote": null
+}

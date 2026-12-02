@@ -1,0 +1,9 @@
+# 683A OBS backend log scan (2026-12-02T06:16:30Z); docker compose -f compose/docker-compose.e2e.yml logs backend
+lines total:      336
+level ERROR lines: 0
+grep -i -E 'error|exception' (excluding the GlobalExceptionHandler logger name and the boot CglibAopProxy WARN):
+--- WARN/ERROR lines from GlobalExceptionHandler (all):
+2026-12-02T06:15:51.349112219Z WARN Access denied: path=/api/trust-creditors/all-accounts, method=GET, reason=insufficient_role
+2026-12-02T06:15:59.711455167Z WARN Access denied: path=/api/trust-creditors/all-accounts, method=GET, reason=insufficient_role
+frontend log error|exception lines: 0
+Playwright MCP browser console (Alice session, all): 0 errors, 0 warnings

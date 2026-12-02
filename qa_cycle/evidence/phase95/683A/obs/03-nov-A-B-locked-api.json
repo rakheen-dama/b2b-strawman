@@ -1,0 +1,148 @@
+{
+ "periodEnd": "2026-11-30",
+ "fullyLocked": false,
+ "accounts": [
+  {
+   "trustAccountId": "967c9e55-2634-42f2-9c2a-48757463f595",
+   "accountName": "Mathebula & Partners Trust Account",
+   "accountNumberLast4": "6789",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "ACTIVE",
+   "source": "LOCKED",
+   "note": "Locked 2 December 2026 by Alice Owner",
+   "monthlyListId": "4f3e9e9c-8bf7-4a56-98e3-cc70f0f9d174",
+   "lockedOn": "2026-12-02",
+   "moneySide": 14000,
+   "bankKnown": true,
+   "creditorTotal": 14000
+  },
+  {
+   "trustAccountId": "acfeb259-76a0-4d53-8be7-bdbaca0625b0",
+   "accountName": "Conveyancing Trust Account",
+   "accountNumberLast4": "4321",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "ACTIVE",
+   "source": "LOCKED",
+   "note": "Locked 2 December 2026 by Alice Owner",
+   "monthlyListId": "0e754bfd-9b2a-44f0-a4e3-a3c971d4462f",
+   "lockedOn": "2026-12-02",
+   "moneySide": 5000,
+   "bankKnown": true,
+   "creditorTotal": 5000
+  },
+  {
+   "trustAccountId": "158420aa-21f1-455f-998c-5aad17b17f17",
+   "accountName": "Estates Trust Account",
+   "accountNumberLast4": "7777",
+   "accountType": "GENERAL",
+   "investmentBasis": null,
+   "status": "CLOSED",
+   "source": "LIVE",
+   "note": "Not locked — this account's reconciliation for the month is not complete",
+   "monthlyListId": null,
+   "lockedOn": null,
+   "moneySide": 0,
+   "bankKnown": false,
+   "creditorTotal": 0
+  }
+ ],
+ "comparison": {
+  "creditorTotal": 19000,
+  "bankTotal": 19000,
+  "investmentAccountTotal": 0,
+  "difference": 0,
+  "trustCashNote": "Trust cash is not recorded in Kazi"
+ },
+ "rows": {
+  "content": [
+   {
+    "kind": "CLIENT",
+    "name": "Acme Corp",
+    "clientId": "631f68af-eac9-45db-92e8-4dc1b3ebea8d",
+    "trustAccountId": null,
+    "accountCount": 2,
+    "generalBalance": 13000,
+    "investedBalance": 0,
+    "total": 13000,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "CLIENT",
+    "name": "Beta Holdings",
+    "clientId": "6ae58fa5-b493-41f3-a697-41a6f9344e20",
+    "trustAccountId": "967c9e55-2634-42f2-9c2a-48757463f595",
+    "accountCount": 1,
+    "generalBalance": 4000,
+    "investedBalance": 0,
+    "total": 4000,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "CLIENT",
+    "name": "Gamma Trading",
+    "clientId": "a435d5c3-6dbe-4a8b-b86f-137dc99aea83",
+    "trustAccountId": "acfeb259-76a0-4d53-8be7-bdbaca0625b0",
+    "accountCount": 1,
+    "generalBalance": 2000,
+    "investedBalance": 0,
+    "total": 2000,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "acfeb259-76a0-4d53-8be7-bdbaca0625b0",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "158420aa-21f1-455f-998c-5aad17b17f17",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LIVE"
+   },
+   {
+    "kind": "FUND",
+    "name": "Legal Practitioners' Fidelity Fund — interest and charges",
+    "clientId": null,
+    "trustAccountId": "967c9e55-2634-42f2-9c2a-48757463f595",
+    "accountCount": 1,
+    "generalBalance": 0,
+    "investedBalance": 0,
+    "total": 0,
+    "receivedDate": null,
+    "bankDescription": null,
+    "source": "LOCKED"
+   }
+  ],
+  "page": {
+   "size": 50,
+   "number": 0,
+   "totalElements": 6,
+   "totalPages": 1
+  }
+ },
+ "afterLock": [],
+ "interAccountNote": null
+}

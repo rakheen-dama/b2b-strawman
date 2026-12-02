@@ -16,7 +16,7 @@
 | E2E-LEGAL, FE-GATE | not required (M-6; no frontend file) |
 | OBS | round 1 at 45fca44ff: figures, R-7, clones, upgrade, withheld, closure PASS; PDF layout FAIL (F-1, F-2), fixed in the fix round (`obs/README.md`). Round 2 at b9d61e156: PASS (`obs/round2/README.md`: 28 one-account documents identical to main, 154 PDFs with 0 clipped, 282 of 282 figures, upgrade, `trust_accounting` off for the CTS). DEFERRED: a posting during generation (tests only), the SoA with the module off (not reachable in the product), the portal in round 2 (passed in round 1) |
 | Reviews | two Opus reviews APPROVE at 45fca44ff; CodeRabbit round 1 addressed; delta reviews at the final head in the PR body |
-| Full verify, Backend CI | orchestrator, on the final head |
+| Full verify, Backend CI | orchestrator at 65d509bd2 (the merged head): `./mvnw clean && bash scripts/verify.sh -q` exit 0, 979 reports, **8621 testcases / 0 failures / 0 errors / 55 skipped** (681A: 8556 / 55 skipped). Backend CI pass (30m24s). CodeRabbit round 2 on 65d509bd2: 10 Minor, all in OBS scripts, deferred (F-681B-23) |
 | HB-3 | `git diff origin/main --stat` on `TrustPostingService`, `TrustTransactionType`, `TrustLedgerQueryRepository`: empty |
 | HB-8 | golden, above |
 | HB-9 | `everyRowEqualsItsAccountsLedger_andTheTotalsAreTheRows` (7 documents) |

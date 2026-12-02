@@ -196,7 +196,7 @@ Each slice is one gap of one requirement epic as cut in §20.11, which the found
 | 678 | Trust Account Management — One Enforced Primary, Close Guard, Closed Accounts, Opened Date (E1) | Backend + Frontend (together) | — | XL | 678A (1 verify) | **Done** (PR #1914) |
 | 679 | Account In View — Switcher Foundation, Bank-Side Screens, Posting Dialogs, Investments (E2 + E3 dialogs) | Backend + Frontend | 678A | XL | 679A, 679B (1 verify) | **Done** (PR #1915, #1916) |
 | 680 | Firm-Wide Approvals — Awaiting Approval Page, Panel and Home Count (E3) | Backend + Frontend (together) | 679A | M | 680A (1 verify) | **Done** (PR #1917) |
-| 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | 681A done (PR #1918) |
+| 681 | Clients Across Accounts — Balances, Trust Tabs, Statement of Account and Client Trust Statement (E4 + E3 Trust tabs) | Backend + Frontend; packs | 679A, 679B | L | 681A, 681B (2 verifies) | **Done** (681A PR #1918, 681B PR #1919) |
 | 682 | Reports and MCP Across Accounts (E5) | Backend + Frontend; Backend | 678A; 681A for 682B | M | 682A, 682B (2 verifies) | |
 | 683 | Trust Creditors, All Accounts — Monthly View and Stored Firm List (E6) | Backend + Frontend (together) | 678A, 679A | M | 683A, 683B (2 verifies) | |
 | 684 | QA Capstone — A Balanced Month With Two Accounts (E7) | e2e + QA / Docs | every slice merged | L | 684A (0 verifies; +1 per defect-fix PR) | |
@@ -319,7 +319,7 @@ Cross-slice facts a builder must not rediscover:
 | **1 — Accounts** | 678A **Done** (PR #1914) | BE-VERIFY · FE-GATE · **E2E-LEGAL + take-on (checkpoint)** · OBS by API, then in the browser: edit opened date, make B primary (stale tab → message), close refused with names, closed at zero, auto-promotion toast, closed row read-only | — |
 | **2 — Account in view** | 679A **Done** (PR #1915) → 679B **Done** (PR #1916) | BE-VERIFY (679A) · FE-GATE ×2 · **E2E-LEGAL + take-on at 679B only (checkpoint)** · OBS: switch A↔B on every bank-side screen, foreign/closed/investment id notices, dialog lines, All banking accounts | 679B ∥ 680A after 679A |
 | **3 — Approvals** | 680A **Done** (PR #1917) | BE-VERIFY · FE-GATE · (no E2E-LEGAL, M-6) · OBS: payment raised on B approved from the page and from the panel; Carol sees it without buttons; closed-matter item refused with the message, then rejected | 680A ∥ 679B |
-| **4 — Clients** | 681A **Done** (PR #1918) → 681B | BE-VERIFY ×2 · FE-GATE (681A) · **E2E-LEGAL (681A, checkpoint, covers 680A)** · OBS: client with money on A and B: tile, tab, chooser default, matter with two clients; SoA and CTS PDFs with both accounts, single-account PDF unchanged | 681B ∥ 682A |
+| **4 — Clients** | 681A **Done** (PR #1918) → 681B **Done** (PR #1919) | BE-VERIFY ×2 · FE-GATE (681A) · **E2E-LEGAL (681A, checkpoint, covers 680A)** · OBS: client with money on A and B: tile, tab, chooser default, matter with two clients; SoA and CTS PDFs with both accounts, single-account PDF unchanged | 681B ∥ 682A |
 | **5 — Reports and MCP** | 682A → 682B | BE-VERIFY ×2 · FE-GATE (682A; no E2E-LEGAL, M-6) · OBS: R&P all banking accounts, firm-level Section 35 exported; MCP calls over the real transport, bodies saved | 682A ∥ 682B (tests share no pack) |
 | **6 — Firm month** | 683A → 683B | BE-VERIFY ×2 · FE-GATE ×2 · **E2E-LEGAL at 683B only (checkpoint, covers 682A, 683A)** · OBS: month with one account locked, then both; stored row shown; totals tie to the per-account lists | — |
 | **7 — Capstone** | 684A | fresh stacks: two-accounts spec + the five suites green; BE-VERIFY once on `main`; gap report; closure | Serial, last |
@@ -530,14 +530,14 @@ Every reviewer checks each line against the diff and the changed files. A bounda
 
 **Dependencies**: 679A, 679B (681A); 681A (681B). **Scope**: Backend + Frontend (681A), Backend + packs (681B). **Verifies: 2.** **Estimated Effort**: L
 
-**Status**: 681A **Done** (PR #1918), squash `4f8792d57`, 2026-12-01
+**Status**: **Done**. 681A (PR #1918), squash `4f8792d57`, 2026-12-01 · 681B (PR #1919), squash `a80482023`, 2026-12-02
 
 ### Slices
 
 | Slice | Scope | Delivers | Files (est.) main · test · FE | Migration | Verify | PW / OBS | Depends on |
 |-------|-------|----------|-------------------------------|-----------|--------|----------|------------|
 | **681A** | `clientBalancesByAccount`, `matterBalancesByAccount`, `ClientTrustBalancesService`, `GET /api/clients/{id}/trust-balances`, matter `accounts[]`; hero tile; `TrustBalanceCard` total + rows + chooser + every client; allow-list empty | E4 balances | ≈ 8 · 8 · 22 = ≈ 38 | — | **yes** | ✓ **E2E-LEGAL (checkpoint)**; OBS | 679A, 679B · **Done** (PR #1918) |
-| **681B** | Golden first; `statementAccounts`; multi-account blocks in SoA and CTS; both templates + pack bump + reconcile; metadata + format hints; CTS inclusion (FD-16 a); delete `statementAccountId` and `findByAccountTypeAndPrimaryTrue` | E4 documents | ≈ 8 · 24 · 0 = ≈ 32 | — | **yes** | — (no UI); OBS with rendered PDFs | 681A |
+| **681B** | Golden first; `statementAccounts`; multi-account blocks in SoA and CTS; both templates + pack bump + reconcile; metadata + format hints; CTS inclusion (FD-16 a); delete `statementAccountId` and `findByAccountTypeAndPrimaryTrue` | E4 documents | ≈ 8 · 24 · 0 = ≈ 32 | — | **yes** | — (no UI); OBS with rendered PDFs | 681A · **Done** (PR #1919) |
 
 ### Tasks
 

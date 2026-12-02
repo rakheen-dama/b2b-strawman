@@ -1,0 +1,4 @@
+# take-on — fresh e2e stack, run window 2026-12-02T11:11:33Z → 2026-12-02T11:14:20Z; code = branch epic-684A/phase95-two-account-capstone working tree on base 79ec8cb8b, identical to this PR's commit (spec files unchanged after the run; files-sha256.txt)
+# command: cd frontend && E2E_AUTH_MODE=mock PLAYWRIGHT_BASE_URL=http://localhost:3001 MAILPIT_URL=http://localhost:8026 TAKE_ON_EVIDENCE_DIR=/tmp/684A-take-on-131133 pnpm test:e2e:take-on --reporter=list
+  17 passed (2.6m)
+rc=0

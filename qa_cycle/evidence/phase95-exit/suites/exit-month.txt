@@ -1,0 +1,4 @@
+# exit-month — fresh e2e stack, run window 2026-12-02T11:04:05Z → 2026-12-02T11:05:22Z; production portal on :3002 (NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081); code = branch epic-684A/phase95-two-account-capstone working tree on base 79ec8cb8b, identical to this PR's commit (spec files unchanged after the run; files-sha256.txt)
+# command: cd frontend && E2E_AUTH_MODE=mock PLAYWRIGHT_BASE_URL=http://localhost:3001 PORTAL_BASE_URL=http://localhost:3002 EXIT_MONTH_EVIDENCE_DIR=/tmp/684A-exit-month-130405 pnpm test:e2e:exit-month --reporter=list
+  16 passed (1.2m)
+rc=0

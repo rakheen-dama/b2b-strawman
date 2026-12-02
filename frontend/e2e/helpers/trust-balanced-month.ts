@@ -327,7 +327,7 @@ export function exactText(text: string): RegExp {
 
 // ── Sessions ─────────────────────────────────────────────────────────────────────────────────
 
-export type FirmUser = "alice" | "bob";
+export type FirmUser = "alice" | "bob" | "carol";
 
 /**
  * A browser context signed in as `user` (mock IDP cookie, as `loginAs` sets it), with the

@@ -1,0 +1,66 @@
+
+> frontend@0.1.0 test:e2e:two-accounts /Users/rakheendama/Projects/2026/worktree-epic-684A/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project two-accounts --reporter=list
+
+
+Running 13 tests using 1 worker
+
+two-accounts month: November 2026; today 2026-12-02; evidence: /tmp/684A-two-accounts-123412
+  ✓   1 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:622:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 1 · fresh stack; Settings as Alice: A opened on the 1st, B (General, not primary) and I (s86(4)) created; client, matter and a sent fee note (11.5s)
+  ✓   2 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:715:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 2 · deposits: R 100 000,00 into A from Transactions?account=A; R 60 000,00 into B from the client's Trust tab (chooser defaults to A, switched to B) (5.1s)
+  ✓   3 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:745:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 3 · payment R 10 000,00 from B (From: B); on Awaiting approval with B's label; Alice may not approve her own; Bob approves from the page (3.5s)
+  ✓   4 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:788:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 4 · fee transfer R 5 000,00 from the client's Trust tab, account chosen B (From: B); Bob approves; the fee note owes R 4 200,00 (3.7s)
+  ✓   5 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:814:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 5 · s86(4) placement R 20 000,00 funded from B (Investments → All banking accounts → B; From: B) into I; Bob approves (2.6s)
+  ✓   6 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:865:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 6 · reconcile B: 5 lines, 4 auto-matched; CASH DEPOSIT BRANCH 0099 recorded as an unidentified deposit (On: B); R 26 500,00 balanced; list locked (1.9s)
+  ✓   7 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:891:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 7 · reconcile A: 1 line auto-matched; R 100 000,00 balanced; list locked (1.2s)
+  ✓   8 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:905:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 8 · reconcile I: the placement auto-matched; investment creditors R 20 000,00; list locked (1.2s)
+  ✓   9 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:921:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 9 · Trust creditors, all accounts for the month: three accounts locked; 146 500,00 = 126 500,00 + 20 000,00; the firm list is stored (386ms)
+two-accounts run state: {"aId":"afd92195-21c4-4f42-a6e0-655d8ba21fa3","bId":"00f75ab0-0f5d-4acb-8b75-b0d5889508bc","iId":"62e5a716-741d-408a-ba67-13f4c42241a5","clientId":"bbffaeca-0ad4-4862-b508-4bd75137a9e8","matterId":"46296efb-d847-49f2-9326-01c6e2009d25","feeNoteId":"4900225c-8fee-40f2-94ea-c879d590b321","investmentId":"c41a614a-03c4-4612-a225-7010b7cdf21a","invRef":"INV-C41A614A"}
+  ✘  10 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:954:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00 (8.9s)
+  -  11 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1041:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 11 · make B primary; close A refused (the client holds R 100 000,00 on A); paid out today (Bob approves); A closed at zero and listed read-only
+  -  12 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1131:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 12 · Transactions: no ?account= opens on B; a foreign id and I's id show B with "isn't available here"; the client's Trust tab shows A closed
+  -  13 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1154:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 13 · Carol sees it read-only: Awaiting approval without actions, no Record on B, no Settings, no chooser, no trust reports; Bob then rejects the item
+
+
+  1) [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:954:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('statement-of-account-dialog').getByTestId('statement-preview-container').locator('iframe[title="Document Preview"]').contentFrame().locator('body').locator('tr').filter({ hasText: 'Mathebula & Partners Trust Account · ••••6789' })
+    Expected: 1
+    Received: 2
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 5000ms
+      - waiting for getByTestId('statement-of-account-dialog').getByTestId('statement-preview-container').locator('iframe[title="Document Preview"]').contentFrame().locator('body').locator('tr').filter({ hasText: 'Mathebula & Partners Trust Account · ••••6789' })
+        9 × locator resolved to 2 elements
+          - unexpected value "2"
+
+
+       996 |     await expect(soaBody).toContainText("Trust accounts");
+       997 |     const soaA = soaBody.locator("tr", { hasText: A.label });
+    >  998 |     await expect(soaA).toHaveCount(1);
+           |                        ^
+       999 |     await expect(soaA).toContainText(randIn(FIG.client.a.total));
+      1000 |     const soaB = soaBody.locator("tr", { hasText: B.label });
+      1001 |     await expect(soaB).toHaveCount(1);
+        at /Users/rakheendama/Projects/2026/worktree-epic-684A/frontend/e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:998:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/trust-two-accounts-Phase-9-9f57b--and-the-total-R-145-000-00-two-accounts/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/trust-two-accounts-Phase-9-9f57b--and-the-total-R-145-000-00-two-accounts/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/trust-two-accounts-Phase-9-9f57b--and-the-total-R-145-000-00-two-accounts/error-context.md
+
+    Error Context: test-results/trust-two-accounts-Phase-9-9f57b--and-the-total-R-145-000-00-two-accounts/error-context.md
+
+  1 failed
+    [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:954:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00 
+  3 did not run
+  9 passed (41.2s)
+ ELIFECYCLE  Command failed with exit code 1.

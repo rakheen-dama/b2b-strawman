@@ -5,8 +5,10 @@
 # The values MUST equal TRUST_ACCOUNT in frontend/e2e/helpers/legal-lifecycle.ts and the depth-ii
 # Day 5 create: the lifecycle Day 0 / depth-ii Day 5 specs take their "account exists" branch on this
 # name, and legal-lifecycle Day 45 asserts the option text "Standard Bank - 0123456789".
-# Only one primary GENERAL account may exist (unique index), so a differently named ACTIVE GENERAL
-# account is a hard failure rather than a second POST.
+# Since Phase 95 (678A) one primary among ACTIVE banking accounts is enforced
+# (uq_trust_accounts_one_primary); the default seed stays single-account (684A: the two-account
+# fixture is created in the browser by trust-two-accounts.spec.ts), and a differently named ACTIVE
+# GENERAL account before the seed runs is still a hard failure.
 
 TRUST_ACCOUNT_NAME="Mathebula & Partners Trust Account"
 

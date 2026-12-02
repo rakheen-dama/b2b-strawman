@@ -1,0 +1,27 @@
+# Read-only psql on the two-accounts run-of-record stack (2026-12-02T11:03:00Z), SET default_transaction_read_only = on
+SET
+            account_name            | account_type | is_primary | status | opened_date | closed_date 
+------------------------------------+--------------+------------+--------+-------------+-------------
+ Mathebula & Partners Trust Account | GENERAL      | f          | CLOSED | 2026-11-01  | 2026-12-02
+ Second Banking Trust Account       | GENERAL      | t          | ACTIVE | 2026-11-01  | 
+ Section 86(4) investment — Mlambo  | INVESTMENT   | f          | ACTIVE | 2026-11-01  | 
+(3 rows)
+
+ period_end | creditor_total | bank_total | investment_account_total | difference |           locked_at           
+------------+----------------+------------+--------------------------+------------+-------------------------------
+ 2026-11-30 |      146500.00 |  126500.00 |                 20000.00 |       0.00 | 2026-12-02 11:02:10.970978+00
+(1 row)
+
+            account_name            |    reference    |   transaction_type   |  amount   |  status  | transaction_date 
+------------------------------------+-----------------+----------------------+-----------+----------+------------------
+ Mathebula & Partners Trust Account | DEP-A-001       | DEPOSIT              | 100000.00 | RECORDED | 2026-11-02
+ Second Banking Trust Account       | DEP-B-001       | DEPOSIT              |  60000.00 | RECORDED | 2026-11-03
+ Second Banking Trust Account       | PAY-B-001       | PAYMENT              |  10000.00 | APPROVED | 2026-11-05
+ Second Banking Trust Account       | FT-B-001        | FEE_TRANSFER         |   5000.00 | APPROVED | 2026-11-06
+ Second Banking Trust Account       | INV-0D9867A3    | INV_PLACE            |  20000.00 | APPROVED | 2026-11-08
+ Section 86(4) investment — Mlambo  | INV-0D9867A3    | INV_RECEIVE          |  20000.00 | APPROVED | 2026-11-08
+ Second Banking Trust Account       | STMT-5-20261120 | UNIDENTIFIED_DEPOSIT |   1500.00 | RECORDED | 2026-11-20
+ Mathebula & Partners Trust Account | PAY-A-002       | PAYMENT              | 100000.00 | APPROVED | 2026-12-02
+ Second Banking Trust Account       | PAY-B-002       | PAYMENT              |   1000.00 | REJECTED | 2026-12-02
+(9 rows)
+

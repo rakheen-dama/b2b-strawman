@@ -23,6 +23,16 @@ const EXIT_MONTH_SPEC = "**/trust-balanced-month.spec.ts";
  */
 const TAKE_ON_SPEC = "**/take-on.spec.ts";
 
+/**
+ * The Phase 95 capstone (684A, P-16): its own project, not part of the default lifecycle run. One
+ * firm with two banking accounts and one s86(4) investment account, a month posted, reconciled and
+ * locked on all three, the firm list stored, then B made primary and A closed — all committed, so it
+ * is single-shot per stack and runs alone on a fresh stack: `pnpm test:e2e:two-accounts`
+ * (= `--project two-accounts`). `chromium` ignores it, so the default seed stays single-account for
+ * every other suite.
+ */
+const TWO_ACCOUNTS_SPEC = "**/trust-two-accounts.spec.ts";
+
 export default defineConfig({
   testDir: "./tests/legal-lifecycle",
   snapshotPathTemplate: "{testDir}/../../screenshots/legal-lifecycle/{arg}{ext}",
@@ -51,7 +61,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: [EXIT_MONTH_SPEC, TAKE_ON_SPEC],
+      testIgnore: [EXIT_MONTH_SPEC, TAKE_ON_SPEC, TWO_ACCOUNTS_SPEC],
       use: {
         ...devices["Desktop Chrome"],
         deviceScaleFactor: 2,
@@ -68,6 +78,14 @@ export default defineConfig({
     {
       name: "take-on",
       testMatch: TAKE_ON_SPEC,
+      use: {
+        ...devices["Desktop Chrome"],
+        deviceScaleFactor: 2,
+      },
+    },
+    {
+      name: "two-accounts",
+      testMatch: TWO_ACCOUNTS_SPEC,
       use: {
         ...devices["Desktop Chrome"],
         deviceScaleFactor: 2,

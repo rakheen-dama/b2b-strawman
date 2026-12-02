@@ -193,19 +193,25 @@ last day:
 | M-01 | Opening Balance (not a line) | 0.00 | 418 500.00 | — the opening = the take-on bank balance |
 | M-02 | EFT B-0001 | +5 000.00 | 423 500.00 | auto-match → the deposit in transit |
 | M-05 | PAY-778 | −20 000.00 | 403 500.00 | auto-match → the unpresented cheque |
-| M-10 | CASH DEPOSIT BRANCH 0045 | +1 000.00 | 404 500.00 | record: Unidentified deposit |
-| M-20 | LPFF INTEREST TRANSFER | −1 250.00 | 403 250.00 | record: Interest paid to the Fund (Fund sweep) |
+| M-10 | CASH DEPOSIT BRANCH 0045 | +1 000.00 | 404 500.00 | auto-match → the client deposit DEP-M-001 (Amahle Zulu / TR-A1), posted from Transactions?account=G |
+| M-20 | LPFF INTEREST TRANSFER | −1 250.00 | 403 250.00 | auto-match → the client payment PAY-M-001 (Amahle Zulu / TR-A1), posted from Transactions?account=G, approved by Bob |
 | M-last | INTEREST | +312.40 | 403 562.40 | record: Fund interest |
 | M-last | SERVICE FEE | −85.00 | 403 477.40 | record: Bank charge, recoverable, VAT 0 |
 
-Expected: "Lines imported: 6", no import warning (no line ≤ C); "Auto-matched 2 lines", 4
-remaining. After recording the four lines:
+Before the statement (Phase 95 684A, B-1 removed): Alice posts the client deposit R 1 000,00
+(DEP-M-001, M-10) and the client payment R 1 250,00 (PAY-M-001, M-20) for Amahle Zulu / Transfer
+of Erf 101 Brooklyn on G from Trust → Transactions?account=G (the dialogs read "Into: / From: Take-on
+Trust Banking Account · ••••0001"); Bob approves the payment. The statement lines keep their
+descriptions (the CSV is unchanged); the two postings match them on amount and exact date.
+
+Expected: "Lines imported: 6", no import warning (no line ≤ C); "Auto-matched 4 lines", 2
+remaining. After recording the two bank lines (interest, service fee):
 
 - EQ-1: bank **403 477,40** + 0 − 0 = adjusted 403 477,40 = cashbook 403 477,40 (403 500 + 1 000 −
   1 250 + 312,40 − 85,00). Difference R 0,00.
-- EQ-2: client ledgers 499 500,00 + Fund 227,40 (1 250 − 1 250 + 312,40 − 85,00) + unidentified
-  3 750,00 (2 750 + 1 000) − placed in s86(3) 100 000,00 = **403 477,40** = cashbook. Difference
-  R 0,00.
+- EQ-2: client ledgers 499 250,00 (499 500 + 1 000 − 1 250 on Amahle Zulu) + Fund 1 477,40
+  (1 250 at cutover + 312,40 − 85,00; no sweep) + unidentified 2 750,00 (as taken on) − placed in
+  s86(3) 100 000,00 = **403 477,40** = cashbook. Difference R 0,00.
 - 0 unresolved lines; the only flag is the warning "Unidentified deposit held over a year"; no
   "Statement balance at the take-on date differs from the take-on".
 - Complete → "{M} list locked — R 403 477,40 agrees with the cashbook and the adjusted bank
@@ -214,6 +220,8 @@ remaining. After recording the four lines:
   "Balance brought forward — take-on" R 403 500,00 and the footnote "The opening position taken on
   at {C long} is shown as one brought-forward line, not as receipts."
 
-A client deposit or a client payment in M cannot be posted to G in the UI (every client posting
-screen binds to the primary account, F-657C-8 / FR-1), so M's "deposit" and "payment" are the
-unidentified deposit and the Fund sweep (D-259; gap report).
+Until Phase 95 a client deposit or payment in M could not be posted to G in the UI (every client
+posting screen bound to the primary account, F-657C-8 / FR-1, G93-1), so M's "deposit" and
+"payment" were recorded from the statement as an unidentified deposit and the Fund sweep (option B,
+D-259). Phase 95 (684A) removed that workaround: they are client postings on G, as above, and
+statement-line posting stays covered by `trust-balanced-month.spec.ts`.

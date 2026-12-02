@@ -36,6 +36,12 @@ interface EntityPickerProps {
   disabled?: boolean;
   hasError?: boolean;
   id?: string;
+  /**
+   * 682A (§20.3.10): the label of the empty choice ("All banking accounts", "All trust
+   * accounts") of an optional parameter — the trigger text while nothing is chosen, and the first
+   * item, which submits "". Required parameters never get one.
+   */
+  allLabel?: string;
 }
 
 export function EntityPicker({
@@ -45,6 +51,7 @@ export function EntityPicker({
   disabled,
   hasError,
   id,
+  allLabel,
 }: EntityPickerProps) {
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<EntityOption[]>([]);
@@ -86,11 +93,12 @@ export function EntityPicker({
             disabled={disabled}
             className={cn(
               "w-full justify-between font-normal",
-              !value && "text-muted-foreground",
+              !value && !allLabel && "text-muted-foreground",
               hasError && "border-red-500"
             )}
           >
-            {selectedOption ? selectedOption.label : `Select a ${entityNoun}…`}
+            {selectedOption?.label ??
+              (value === "" && allLabel ? allLabel : `Select a ${entityNoun}…`)}
             <ChevronsUpDown className="ml-auto size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -110,6 +118,20 @@ export function EntityPicker({
                 <>
                   <CommandEmpty>No {entityNoun}s found.</CommandEmpty>
                   <CommandGroup>
+                    {allLabel && (
+                      <CommandItem
+                        value={allLabel}
+                        onSelect={() => {
+                          onChange("");
+                          setOpen(false);
+                        }}
+                      >
+                        <Check
+                          className={cn("mr-2 size-4", value === "" ? "opacity-100" : "opacity-0")}
+                        />
+                        <span>{allLabel}</span>
+                      </CommandItem>
+                    )}
                     {options.map((option) => (
                       <CommandItem
                         key={option.id}

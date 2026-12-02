@@ -116,6 +116,49 @@ describe("ReportRunner", () => {
     expect(screen.getByText("Total Hours")).toBeInTheDocument();
   });
 
+  // Phase 95 682A (§20.3.10): "All banking accounts" is the empty choice of the optional account,
+  // so running the report without choosing an account sends trust_account_id "".
+  it("runs an optional trust account parameter with an allOption as the firm-wide choice", async () => {
+    const user = userEvent.setup();
+    mockExecuteReportAction.mockResolvedValue({ data: makeExecutionResponse() });
+    const definition: ReportDefinitionDetail = {
+      ...makeDefinition(),
+      slug: "trust-receipts-payments",
+      name: "Trust Receipts & Payments",
+      category: "TRUST",
+      parameterSchema: {
+        parameters: [
+          {
+            name: "trust_account_id",
+            type: "uuid",
+            label: "Trust Account",
+            required: false,
+            entityType: "trustAccount",
+            allOption: "ALL_BANKING",
+          },
+          { name: "dateFrom", type: "date", label: "Date From", required: true },
+        ],
+      },
+    };
+
+    render(<ReportRunner definition={definition} />);
+
+    expect(document.getElementById("param-trust_account_id")).toHaveTextContent(
+      "All banking accounts"
+    );
+    await user.type(screen.getByLabelText(/date from/i), "2026-03-01");
+    await user.click(screen.getByRole("button", { name: /run report/i }));
+
+    await waitFor(() => {
+      expect(mockExecuteReportAction).toHaveBeenCalledWith(
+        "trust-receipts-payments",
+        { trust_account_id: "", dateFrom: "2026-03-01" },
+        0,
+        25
+      );
+    });
+  });
+
   it("calls executeReportAction with correct arguments", async () => {
     const user = userEvent.setup();
     mockExecuteReportAction.mockResolvedValue({

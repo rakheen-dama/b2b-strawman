@@ -32,6 +32,8 @@ export interface ParameterDefinition {
   optionLabels?: Record<string, string>;
   default?: string;
   entityType?: string;
+  /** 682A (§20.3.10): the picker's empty-choice label; absent on required params. */
+  allOption?: "ALL_BANKING" | "ALL_TRUST";
 }
 
 export interface ParameterSchema {

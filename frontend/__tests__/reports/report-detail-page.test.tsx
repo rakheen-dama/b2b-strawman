@@ -19,8 +19,12 @@ vi.mock("@/lib/api", () => ({
   }),
 }));
 
+const runnerProps = vi.fn();
 vi.mock("@/components/reports/report-runner", () => ({
-  ReportRunner: () => <div data-testid="report-runner" />,
+  ReportRunner: (props: unknown) => {
+    runnerProps(props);
+    return <div data-testid="report-runner" />;
+  },
 }));
 
 vi.mock("@/components/breadcrumb-label-provider", () => ({
@@ -106,5 +110,40 @@ describe("reports/[reportSlug] — FINANCIAL_VISIBILITY gate (K-64)", () => {
     ).rejects.toBe(expired);
     expect(handleApiError).toHaveBeenCalledWith(expired);
     expect(mockGetReportDefinition).not.toHaveBeenCalled();
+  });
+});
+
+// Phase 95 682A (§20.3.10): the definition's allOption reaches the runner as the backend sent it
+// (a plain, serialisable value across the server/client boundary).
+describe("reports/[reportSlug] — the account parameter's allOption", () => {
+  it("passes an optional trust account's allOption to the runner unchanged", async () => {
+    const trustDefinition = {
+      ...DEFINITION,
+      slug: "trust-receipts-payments",
+      name: "Trust Receipts & Payments",
+      category: "TRUST",
+      parameterSchema: {
+        parameters: [
+          {
+            name: "trust_account_id",
+            type: "uuid",
+            label: "Trust Account",
+            required: false,
+            entityType: "trustAccount",
+            allOption: "ALL_BANKING",
+          },
+        ],
+      },
+    };
+    mockGetReportDefinition.mockResolvedValue(trustDefinition);
+    asRole("owner");
+    await renderPage();
+    expect(runnerProps).toHaveBeenCalledWith(
+      expect.objectContaining({ definition: trustDefinition })
+    );
+    const passed = runnerProps.mock.calls[0][0] as {
+      definition: typeof trustDefinition;
+    };
+    expect(passed.definition.parameterSchema.parameters[0].allOption).toBe("ALL_BANKING");
   });
 });

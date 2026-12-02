@@ -11,6 +11,7 @@ import { api, ApiError } from "@/lib/api";
 import { listMatters } from "@/lib/api/matters";
 import { listClients } from "@/lib/api/clients";
 import type { OrgMember, TrustAccount } from "@/lib/types";
+import { trustAccountLabel } from "@/lib/trust/account-label";
 
 interface ActionResult<T> {
   data: T | null;
@@ -106,20 +107,16 @@ export async function fetchEntityOptionsAction(
       };
     }
     if (type === "trustaccount") {
-      // Section 35 trust_account_id parameter (630A); GET /api/trust-accounts is VIEW_TRUST.
-      const accounts = await api.get<TrustAccount[]>("/api/trust-accounts");
+      // Every trust report's trust_account_id parameter; GET /api/trust-accounts is VIEW_TRUST.
+      // Phase 95 682A (§20.3.10): closed accounts too (a past period's report), in the server's
+      // order, each named with the one shared label (never the full number), closed ones marked.
+      const accounts = await api.get<TrustAccount[]>("/api/trust-accounts?includeClosed=true");
       return {
-        data: accounts.map((a) => {
-          // Name + bank need not be unique, so the label carries a masked account-number suffix
-          // (the picker trigger shows only `label`). Never expose the full number.
-          const accountNumber = a.accountNumber?.trim() ?? "";
-          const maskedSuffix = accountNumber.length > 4 ? ` ••••${accountNumber.slice(-4)}` : "";
-          return {
-            id: a.id,
-            label: `${a.accountName}${maskedSuffix}`,
-            secondaryLabel: a.bankName,
-          };
-        }),
+        data: accounts.map((a) => ({
+          id: a.id,
+          label: trustAccountLabel(a) + (a.status === "CLOSED" ? " (Closed)" : ""),
+          secondaryLabel: a.bankName,
+        })),
       };
     }
     return { data: null, error: `Unknown entity type: ${entityType}` };

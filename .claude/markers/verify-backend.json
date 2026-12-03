@@ -1,7 +1,7 @@
 {
-  "commit": "76f6ab4c5c3ea6133560bc03937f64586ffedb1e",
-  "command": "cd backend && bash scripts/verify.sh -q (orchestrator, detached worktree at 76f6ab4c5, /tmp/kazi-heavy.lock held)",
+  "commit": "a90fbb6b52fa5617debdea7dd85c580582a80e7b",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-8 builder, worktree agent-abca880bfa955c493, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-03T22:05:49Z",
-  "summary": "PR #1933 round 2 (FU-95-7): full verify on the round-2 code — 8785 testcases / 0 failures / 0 errors / 55 skipped (log /tmp/1933-verify.log); round 2 changed a backend test file, so the full bar was re-run per root CLAUDE.md §1"
+  "ts": "2026-12-03T22:55:35Z",
+  "summary": "FU-95-8 MCP_ACCESS front door (F-682B-2, D-210): full verify on a90fbb6b5 — 8792 testcases / 0 failures / 0 errors / 55 skipped, 32:21 min (main baseline 8785; +4 McpFrontDoorTest, +3 McpAuthEnforcementTest)"
 }

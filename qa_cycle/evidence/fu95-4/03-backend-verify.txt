@@ -1,0 +1,19 @@
+# Full backend verify on 22b1c2d6e (branch fix/trust-soa-general-balance-label)
+# command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held, no other Maven JVM)
+[WARNING] Tests run: 8766, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  30:27 min
+[INFO] Finished at: 2026-12-03T17:35:53+02:00
+surefire reports: 993
+<testcase>: 8766
+<skipped: 55
+<failure / <error: 0
+main baseline (FU-95-3 marker, 89ba1bfc0): 8761 / 0 / 55; this PR +5 (3 SoA HTML, 2 pack reconcile v17 -> v18)
+
+## the classes this PR touches
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.193 s -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.488 s -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.886 s -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.408 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.227 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.783 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest

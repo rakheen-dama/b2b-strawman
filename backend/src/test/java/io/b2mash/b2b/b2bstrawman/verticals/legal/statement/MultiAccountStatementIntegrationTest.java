@@ -456,9 +456,60 @@ class MultiAccountStatementIntegrationTest {
         .contains("<tr><td>" + escaped(BETA) + "</td><td>20 February 2026</td><td>Deposit</td>")
         .contains("<tr><td>" + escaped(BETA) + "</td><td>25 February 2026</td><td>Payment</td>")
         .contains("<p><strong>Section 86(4) investment</strong></p>")
-        .contains("<strong>Trust balance held: </strong>" + currency("49500.00"))
+        .contains(GENERAL_PART + currency("49500.00"))
         // the accounts table prints them per account
         .doesNotContain("<strong>Closing balance: </strong>");
+  }
+
+  // --- 4a. D-166 (follow-up 4): the summary names the general part of the total -----------------
+
+  /** The summary line of the general money when the total of several accounts prints (v18). */
+  private static final String GENERAL_PART =
+      "<strong>Of the total held in trust, general trust money: </strong>";
+
+  /** The same line with one account (and in a firm's own v16/v17 body). */
+  private static final String TRUST_BALANCE_HELD = "<strong>Trust balance held: </strong>";
+
+  @Test
+  void statementOfAccount_severalAccountsWithInvestedMoney_summaryNamesTheGeneralPartOfTheTotal()
+      throws Exception {
+    String html = soaHtml(two, "2026-02-01", "2026-03-31");
+
+    assertThat(html)
+        .containsOnlyOnce("<strong>Total held in trust, all accounts: </strong>")
+        .contains("<strong>Total held in trust, all accounts: </strong>" + currency("149500.00"))
+        .containsOnlyOnce(GENERAL_PART)
+        .contains(GENERAL_PART + currency("49500.00"))
+        .doesNotContain("Trust balance held");
+  }
+
+  @Test
+  void statementOfAccount_severalAccountsGeneralMoneyOnly_summaryNamesTheGeneralPartOfTheTotal()
+      throws Exception {
+    String html = soaHtml(emptied, "2026-02-01", "2026-03-31");
+
+    assertThat(html)
+        .contains(
+            accountRow(ALPHA, "0", "0", "0", "0")
+                + accountRow(BETA, "0", "2000.00", "0", "2000.00"))
+        .contains("<strong>Total held in trust, all accounts: </strong>" + currency("2000.00"))
+        .containsOnlyOnce(GENERAL_PART)
+        .contains(GENERAL_PART + currency("2000.00"))
+        .doesNotContain("Trust balance held");
+  }
+
+  @Test
+  void statementOfAccount_oneAccountWithInvestedMoney_keepsTrustBalanceHeld() throws Exception {
+    String html = soaHtml(takenOn, "2026-03-01", "2026-03-31");
+
+    assertThat(html)
+        .doesNotContain("Total held in trust, all accounts")
+        .contains(
+            "<strong>Invested on your instruction (section 86(4)): </strong>"
+                + currency("200000.00"))
+        .containsOnlyOnce(TRUST_BALANCE_HELD)
+        .contains(TRUST_BALANCE_HELD + currency("0"))
+        .doesNotContain("Of the total held in trust");
   }
 
   @Test

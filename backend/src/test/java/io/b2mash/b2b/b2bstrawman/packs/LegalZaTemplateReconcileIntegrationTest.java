@@ -57,8 +57,10 @@ import tools.jackson.databind.ObjectMapper;
  * terms (a v13 tenant lands on the v15 head through the re-pointed v13 entry). Phase 92 v16 (648F):
  * a v15 tenant's statement of account and client trust statement reach the "Section 86(4)
  * investment" bodies on the same terms. Phase 95 v17 (681B): a v16 tenant's two client statements
- * reach the several-accounts bodies on the same terms (every older tenant lands on the v17 heads
- * through the re-pointed entries).
+ * reach the several-accounts bodies on the same terms. Phase 95 v18 (follow-up 4, D-166): a v17
+ * tenant's statement of account reaches the body whose summary names the general part of the total
+ * held in trust when several accounts print, on the same terms (every older tenant lands on the v18
+ * head through the re-pointed entries).
  *
  * <p>A v7 (v8) tenant is simulated by writing each rewritten row's exact v7 (v8) body (test fixture
  * copied from git before the edit) with its install-time hash pinned (pristine), then rewinding
@@ -73,7 +75,7 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   private static final String ORG_ID = "org_legal_za_template_reconcile_test";
   private static final String PACK_ID = "legal-za";
-  private static final String CURRENT_VERSION = "17";
+  private static final String CURRENT_VERSION = "18";
   private static final List<String> RECONCILED_KEYS =
       List.of(
           "engagement-letter-litigation",
@@ -144,6 +146,12 @@ class LegalZaTemplateReconcileIntegrationTest {
    */
   private static final List<String> V17_EDITED_KEYS =
       List.of("statement-of-account", "client-trust-statement");
+
+  /** The SoA summary label with several accounts since v18 (D-166); one account keeps the old. */
+  private static final String GENERAL_PART_LABEL =
+      "Of the total held in trust, general trust money: ";
+
+  private static final String LEGACY_LABEL = "Trust balance held: ";
 
   /**
    * A legal-za template outside the reconcile block with no clause links: deleted to force a
@@ -1387,11 +1395,11 @@ class LegalZaTemplateReconcileIntegrationTest {
   }
 
   /**
-   * (ff) Equal version at v17: the gate stays closed — the v16 bodies stay, and nothing is written
-   * (each row's body hash, stored content_hash and updatedAt are unchanged).
+   * (ff) Equal version (the head): the gate stays closed — the v16 bodies stay, and nothing is
+   * written (each row's body hash, stored content_hash and updatedAt are unchanged).
    */
   @Test
-  void equalVersionV17_isANoOp_forTheV16StatementBodies() {
+  void equalVersion_isANoOp_forTheV16StatementBodies() {
     simulateV16Tenant(rows -> {}, false);
     // bodies restored by restoreInstallVersionAndStatementBodies
     Map<String, RowSnapshot> before = inTenantTx(this::statementRowSnapshots);
@@ -1411,6 +1419,75 @@ class LegalZaTemplateReconcileIntegrationTest {
           assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
           return null;
         });
+  }
+
+  /**
+   * (gg) Phase 95 v18 (follow-up 4, D-166): a pristine v17 tenant's statement of account reaches
+   * the v18 body (the summary names the general part of the total when several accounts print) and
+   * stays pristine; the client trust statement, unchanged since v17, stays on its body.
+   */
+  @Test
+  void pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine() {
+    simulateV17Tenant(rows -> {}, true);
+
+    packInstallService.internalInstall(PACK_ID, schema);
+
+    inTenantTx(
+        () -> {
+          for (String key : V17_EDITED_KEYS) {
+            var row = packRow(key);
+            assertThat(ContentHashUtil.hashOf(row.getContent()))
+                .as("%s carries the shipped body", key)
+                .isEqualTo(ContentHashUtil.hashOf(shippedBody(key)));
+            assertThat(row.getContentHash())
+                .as("%s stays pristine", key)
+                .isEqualTo(
+                    templatePackInstaller.computeContentHash(row.getContent(), row.getCss()));
+          }
+          String soa = JSON.writeValueAsString(packRow("statement-of-account").getContent());
+          assertThat(soa)
+              .as("v18: the general part of the total, with several accounts")
+              .contains(GENERAL_PART_LABEL)
+              .as("one account keeps the old label")
+              .contains(LEGACY_LABEL);
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+  }
+
+  /**
+   * (hh) A firm-edited v17 statement of account keeps its body, and with it the old label, and is
+   * logged at INFO.
+   */
+  @Test
+  void firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo() {
+    Map<String, Object> edited =
+        withExtraParagraph(v17Body("statement-of-account"), "Our own statement wording");
+    simulateV17Tenant(
+        rows -> {
+          var soa = rows.get("statement-of-account");
+          soa.updateContent(soa.getName(), soa.getDescription(), edited, null);
+        },
+        true);
+    // body + version restored by restoreInstallVersionAndStatementBodies (also when this fails
+    // early)
+    var logs = captureSeederLogs(() -> packInstallService.internalInstall(PACK_ID, schema));
+
+    inTenantTx(
+        () -> {
+          var soa = packRow("statement-of-account").getContent();
+          assertThat(ContentHashUtil.hashOf(soa)).isEqualTo(ContentHashUtil.hashOf(edited));
+          assertThat(JSON.writeValueAsString(soa))
+              .contains(LEGACY_LABEL)
+              .doesNotContain(GENERAL_PART_LABEL);
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+    assertThat(logs)
+        .anyMatch(
+            m ->
+                m.startsWith("Reconcile skipped (edited)")
+                    && m.contains("'statement-of-account' field content"));
   }
 
   /** What an equal-version run must not touch on a row. */
@@ -1675,6 +1752,36 @@ class LegalZaTemplateReconcileIntegrationTest {
         });
   }
 
+  /**
+   * A v17 tenant: the statement of account carries its v17 body (pristine, fixture copied before
+   * the v18 edit), every other rewritten row its shipped body; {@code firmEdits} applied, then
+   * (optionally) rewound to 17.
+   */
+  private void simulateV17Tenant(
+      Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
+    inTenantTx(
+        () -> {
+          var rows = new LinkedHashMap<String, DocumentTemplate>();
+          rows.put(
+              "statement-of-account",
+              packRowWithPinnedBody("statement-of-account", v17Body("statement-of-account")));
+          for (String key : V17_EDITED_KEYS) {
+            rows.computeIfAbsent(key, k -> packRowWithPinnedBody(k, shippedBody(k)));
+          }
+          for (String key : RECONCILED_KEYS) {
+            rows.computeIfAbsent(key, k -> packRowWithPinnedBody(k, shippedBody(k)));
+          }
+          firmEdits.accept(rows);
+          documentTemplateRepository.saveAll(rows.values());
+          if (rewind) {
+            assertThat(packInstallRepository.compareAndSetVersion(PACK_ID, CURRENT_VERSION, "17"))
+                .as("rewind %s %s -> 17", PACK_ID, CURRENT_VERSION)
+                .isEqualTo(1);
+          }
+          return null;
+        });
+  }
+
   private DocumentTemplate packRowWithPinnedBody(String key, Map<String, Object> body) {
     var row = packRow(key);
     row.updateContent(row.getName(), row.getDescription(), body, null);
@@ -1781,6 +1888,10 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   private static Map<String, Object> v16Body(String key) {
     return readBody("fixtures/template-packs/legal-za-v16/" + key + ".json");
+  }
+
+  private static Map<String, Object> v17Body(String key) {
+    return readBody("fixtures/template-packs/legal-za-v17/" + key + ".json");
   }
 
   private static Map<String, Object> shippedBody(String key) {

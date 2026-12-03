@@ -1,0 +1,134 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-a29a1891-20261203
+
+Period: 1 November 2026 — 30 November 2026
+
+Generated: 3 December 2026
+
+
+
+To
+
+Dlamini Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: Dlamini Matter
+
+Opened: 3 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust accounts
+                                                                             Invested (section 86
+Account                     Opening balance         General balance                                    Total held in trust
+                                                                             (4))
+
+Mathebula & Partners
+                            R0,00                   R42 000,00               R100 000,00               R142 000,00
+Trust Account · ••••6789
+
+Obs B Trust · ••••2222      R0,00                   R7 500,00                R0,00                     R7 500,00
+
+
+
+Total held in trust, all accounts: R149 500,00
+
+Trust Activity
+
+Deposits
+
+Account                  Date          Type                   Reference              Description            Amount
+
+Mathebula &
+                         2 November
+Partners Trust                         Deposit                DL-A1                  obs DL-A1              R142 000,00
+                         2026
+Account · ••••6789
+
+Obs B Trust ·            5 November
+                                       Deposit                DL-B1                  obs DL-B1              R8 000,00
+••••2222                 2026
+
+
+
+Payments
+
+Account                  Date          Type                   Reference              Description            Amount
+
+                                                                                     Placed in section 86
+Mathebula &
+                         10 November   Placed in section 86                          (4) investment at
+Partners Trust                                                INV-3326DC35                                  R100 000,00
+                         2026          (4) investment                                Nedbank (Obs I4
+Account · ••••6789
+                                                                                     Invest)
+
+Obs B Trust ·            11 November
+                                       Payment                DL-B2                  obs DL-B2              R500,00
+••••2222                 2026
+
+
+
+Section 86(4) investment
+
+Opening balance: R0,00
+
+Placed in section 86(4) investment: R100 000,00
+
+Gross interest: R0,00
+
+Fund share of section 86(4) interest (5%): R0,00
+
+Net interest: R0,00
+
+Investment returned to trust: R0,00
+
+Invested on your instruction (section 86(4)): R100 000,00
+
+
+
+Summary
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Of the total held in trust, general trust money: R49 500,00
+
+Unbilled work in progress (not yet billed): R0,00
+

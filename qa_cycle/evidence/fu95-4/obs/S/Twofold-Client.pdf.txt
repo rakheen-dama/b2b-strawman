@@ -1,0 +1,106 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-9a9b822f-20261203
+
+Period: 1 November 2026 — 30 November 2026
+
+Generated: 3 December 2026
+
+
+
+To
+
+Twofold Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: Twofold Matter
+
+Opened: 3 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust accounts
+                                                                      Invested (section 86
+Account                     Opening balance     General balance                              Total held in trust
+                                                                      (4))
+
+Mathebula & Partners
+                            R0,00               R300,00               R0,00                  R300,00
+Trust Account · ••••6789
+
+Obs B Trust · ••••2222      R0,00               R700,00               R0,00                  R700,00
+
+
+
+Total held in trust, all accounts: R1 000,00
+
+Trust Activity
+
+Deposits
+
+Account                  Date         Type                Reference           Description        Amount
+
+Mathebula &
+                         3 November
+Partners Trust                        Deposit             TW-A1               obs TW-A1          R300,00
+                         2026
+Account · ••••6789
+
+Obs B Trust ·            4 November
+                                      Deposit             TW-B1               obs TW-B1          R700,00
+••••2222                 2026
+
+
+
+Payments
+
+Account                  Date         Type                Reference           Description        Amount
+
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Of the total held in trust, general trust money: R1 000,00
+
+Unbilled work in progress (not yet billed): R0,00
+

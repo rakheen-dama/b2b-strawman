@@ -1,0 +1,19 @@
+# 01-fixtures.txt 2026-12-03T15:38:03.728Z
+primary: Mathebula & Partners Trust Account (dda3d203-48ce-4c85-b36c-d815a8f22dea)
+Dlamini Client | Mathebula & Partners Trust Account | CLIENT | DEPOSIT | 142000.00
+Dlamini Client | Mathebula & Partners Trust Account | CLIENT | INV_PLACE | -100000.00
+Dlamini Client | Obs B Trust | CLIENT | DEPOSIT | 8000.00
+Dlamini Client | Obs B Trust | CLIENT | PAYMENT | -500.00
+Dlamini Client | Obs I4 Invest | CLIENT_INVESTMENT | INV_RECEIVE | 100000.00
+Plain Client | Mathebula & Partners Trust Account | CLIENT | DEPOSIT | 1000.00
+SoloInvest Client | Mathebula & Partners Trust Account | CLIENT | DEPOSIT | 20000.00
+SoloInvest Client | Mathebula & Partners Trust Account | CLIENT | INV_PLACE | -5000.00
+SoloInvest Client | Obs I4 Invest | CLIENT_INVESTMENT | INV_RECEIVE | 5000.00
+Twofold Client | Mathebula & Partners Trust Account | CLIENT | DEPOSIT | 300.00
+Twofold Client | Obs B Trust | CLIENT | DEPOSIT | 700.00
+PASS [F] Dlamini Client: posted general / invested (psql) :: [49500,100000]
+PASS [F] Twofold Client: posted general / invested (psql) :: [1000,0]
+PASS [F] Plain Client: posted general / invested (psql) :: [1000,0]
+PASS [F] SoloInvest Client: posted general / invested (psql) :: [15000,5000]
+
+4 PASS, 0 FAIL

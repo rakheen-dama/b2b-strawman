@@ -1,0 +1,70 @@
+# Red run: e3e01c542 + the red tests (pack still v17), 2026-12-03T15:03:14Z
+# raw log: Maven targeted run of MultiAccountStatementIntegrationTest, MultiAccountStatementPdfIntegrationTest,
+#   LegalZaTemplateReconcileIntegrationTest, TemplatePackSeederReconcileTest, TemplatePackReconcileIntegrationTest
+
+[ERROR] Tests run: 13, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.318 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+[ERROR] Tests run: 40, Failures: 24, Errors: 0, Skipped: 0, Time elapsed: 27.17 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 3.682 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.577 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[ERROR] Tests run: 22, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 3.171 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+[ERROR] Tests run: 82, Failures: 31, Errors: 0, Skipped: 0
+
+## Key failures
+### statementOfAccount_html
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest.statementOfAccount_html -- Time elapsed: 0.047 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+<style>@page {
+
+### statementOfAccount_severalAccountsWithInvestedMoney_summaryNamesTheGeneralPartOfTheTotal
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest.statementOfAccount_severalAccountsWithInvestedMoney_summaryNamesTheGeneralPartOfTheTotal -- Time elapsed: 0.055 s <<< FAILU
+java.lang.AssertionError: 
+
+Expecting actual:
+  "<strong>Of the total held in trust, general trust money: </strong>"
+to appear only once in:
+
+### statementOfAccount_severalAccountsGeneralMoneyOnly_summaryNamesTheGeneralPartOfTheTotal
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest.statementOfAccount_severalAccountsGeneralMoneyOnly_summaryNamesTheGeneralPartOfTheTotal -- Time elapsed: 0.044 s <<< FAILUR
+java.lang.AssertionError: 
+
+Expecting actual:
+  "<strong>Of the total held in trust, general trust money: </strong>"
+to appear only once in:
+
+### pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine -- Time elapsed: 0.044 s <<< FAILURE!
+java.lang.AssertionError: 
+[v18: the general part of the total, with several accounts] 
+Expecting actual:
+  "{"type":"doc","content":[{"type":"conditionalBlock","attrs":{"fieldKey":"org.logoUrl","operator":"isNotEmpty"},"content":[{"type":"paragraph","content":[{"type":"variable","attrs":{"key":"org.logoUrl"}}]}]},{"type":"h
+to contain:
+  "Of the total held in trust, general trust money: " 
+	at io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.lambda$pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine$1(LegalZaTemplateReconcileIntegrationTest.java:1450)
+
+### firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo -- Time elapsed: 0.034 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "18"
+ but was: "17"
+	at io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.lambda$firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo$2(LegalZaTemplateReconcileIntegrationTest.java:1483)
+	at io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.lambda$inTenantTx$1(LegalZaTemplateReconcileIntegrationTest.java:1854)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+
+### shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody
+[ERROR] io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody -- Time elapsed: 0.008 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 18
+ but was: 17
+	at io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody(TemplatePackSeederReconcileTest.java:210)
+
+[INFO] Running io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+
+### statementOfAccount_everyFigureWholeAndInsideThePage (PDF text, the summary lines)
+Total held in trust, all accounts: R332 716 048,20
+Trust balance held: R222 222 222,00
+to contain:
+  "Of the total held in trust, general trust money: R222 222 222,00" 

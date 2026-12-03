@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import {
   FileText,
   FileImage,
@@ -194,6 +195,7 @@ interface DownloadButtonProps {
 function DownloadButton({ documentId, fileName, containsTrustData }: DownloadButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const flash = useFlashTimer();
 
   const handleDownload = async () => {
     setIsLoading(true);
@@ -204,7 +206,7 @@ function DownloadButton({ documentId, fileName, containsTrustData }: DownloadBut
 
     if (!result.success || !result.presignedUrl) {
       setError(result.error ?? "Download failed.");
-      setTimeout(() => setError(null), 5000);
+      flash(() => setError(null), 5000);
       return;
     }
 

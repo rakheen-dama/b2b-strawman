@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { CreditCard, KeyRound, Copy, Check, Info } from "lucide-react";
 import { Badge } from "@b2mash/ui/badge";
 import { Button } from "@b2mash/ui/button";
@@ -46,6 +47,7 @@ export function PaymentIntegrationCard({
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const flash = useFlashTimer();
 
   // Stripe config state
   const [webhookSigningSecret, setWebhookSigningSecret] = useState("");
@@ -200,7 +202,7 @@ export function PaymentIntegrationCard({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      flash(() => setCopied(false), 2000);
     } catch {
       // Clipboard API may not be available
     }

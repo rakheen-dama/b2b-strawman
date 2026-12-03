@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { useRouter } from "next/navigation";
 import type {
   InvoiceResponse,
@@ -87,6 +88,7 @@ export function useInvoiceDetail({ initialInvoice, slug, taxRates }: UseInvoiceD
 
   // Copy link state
   const [copied, setCopied] = useState(false);
+  const flash = useFlashTimer();
 
   // Send validation override state
   const [showSendOverride, setShowSendOverride] = useState(false);
@@ -124,7 +126,7 @@ export function useInvoiceDetail({ initialInvoice, slug, taxRates }: UseInvoiceD
     try {
       await navigator.clipboard.writeText(invoice.paymentUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      flash(() => setCopied(false), 2000);
     } catch {
       setError("Failed to copy link");
     }

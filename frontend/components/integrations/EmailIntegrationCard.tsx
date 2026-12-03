@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { Mail, Send, ChevronDown, ChevronUp } from "lucide-react";
 import { Badge } from "@b2mash/ui/badge";
 import { Button } from "@b2mash/ui/button";
@@ -14,6 +15,7 @@ export function EmailIntegrationCard() {
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testCooldown, setTestCooldown] = useState(false);
+  const flash = useFlashTimer();
   const [testResult, setTestResult] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function EmailIntegrationCard() {
     if (result.success) {
       setTestResult("Test email sent successfully.");
       setTestCooldown(true);
-      setTimeout(() => setTestCooldown(false), 10_000);
+      flash(() => setTestCooldown(false), 10_000);
     } else {
       setError(result.error ?? "Failed to send test email.");
     }

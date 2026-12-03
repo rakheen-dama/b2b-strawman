@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { FileText, Upload, Copy, Check } from "lucide-react";
 import { Button } from "@b2mash/ui/button";
 import { Label } from "@b2mash/ui/label";
@@ -74,13 +75,14 @@ interface VariableReferencePanelProps {
 
 export function VariableReferencePanel({ variableMetadata }: VariableReferencePanelProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const flash = useFlashTimer();
 
   function handleCopyVariable(key: string) {
     navigator.clipboard
       .writeText(`{{${key}}}`)
       .then(() => {
         setCopiedKey(key);
-        setTimeout(() => setCopiedKey(null), 2000);
+        flash(() => setCopiedKey(null), 2000);
       })
       .catch(() => {
         /* clipboard access denied */

@@ -1,7 +1,7 @@
 {
-  "commit": "89ba1bfc013cb4df19308b174ff7e755a5e6ca46",
-  "command": "cd backend && ./mvnw spotless:check && bash scripts/verify.sh (branch fix/trust-client-ledger-statement-header, worktree .claude/worktrees/agent-ab63d01cc95e9b501, /tmp/kazi-heavy.lock held)",
+  "commit": "22b1c2d6edea2b7d0f85f99e9a7bae91aa6ccdfb",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-soa-general-balance-label, worktree .claude/worktrees/agent-acd91b133f5eb6977, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-03T13:50:08Z",
-  "summary": "FU-95-3 (client ledger statement names the client and the trust account; trust-reports pack v6; CSV header lines escaped): 993 reports, 8761 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8753/0/55; +8: 3 header, 3 pack-seeder v6, 2 CSV header) — BUILD SUCCESS in 28:57"
+  "ts": "2026-12-03T15:35:53Z",
+  "summary": "FU-95-4 (D-166: SoA summary names the general part of the total with several trust accounts; legal-za template pack v18): 993 reports, 8766 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8761/0/55; +5: 3 SoA HTML, 2 pack reconcile v17 -> v18) — BUILD SUCCESS in 30:27; SingleAccountStatementGoldenTest 33/33 with its snapshots unchanged"
 }

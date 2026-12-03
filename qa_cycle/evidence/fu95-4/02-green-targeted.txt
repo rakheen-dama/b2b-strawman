@@ -1,0 +1,32 @@
+# Green targeted run on 22b1c2d6e, 2026-12-03T15:05:18Z
+# SingleAccountStatementGoldenTest (33 tests) passes; it and src/test/resources/golden/statements/single-account/
+# are unchanged since e3e01c542 (empty diff over those paths)
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.48 s -- in io.b2mash.b2b.b2bstrawman.seeder.LegalProjectTemplatePackTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.341 s -- in io.b2mash.b2b.b2bstrawman.seeder.ProjectTemplatePackSeederTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.859 s -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in io.b2mash.b2b.b2bstrawman.template.TiptapRendererConditionalLabelTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.847 s -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+[INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in io.b2mash.b2b.b2bstrawman.template.TiptapRendererTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in io.b2mash.b2b.b2bstrawman.template.CommonTemplatePackReconcileTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackJsonValidationTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.497 s -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.568 s -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackInstallerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.154 s -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackInstallerReconcileTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.834 s -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.649 s -- in io.b2mash.b2b.b2bstrawman.packs.ConveyancingTemplatePackTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.769 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementServicePortalDocumentTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.476 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementControllerIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.208 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementRenderingIntegrationTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.333 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.453 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementOfAccountContextBuilderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.217 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.122 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementBuilderClosedPrimaryAccountIntegrationTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.594 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.829 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementTrustVisibilityIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.785 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementOfAccountClosingBalanceIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.705 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementListIntegrationTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.773 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.296 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLinePostingIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.589 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.StatementLineClassificationMigrationTest
+[INFO] Tests run: 358, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

@@ -1,0 +1,34 @@
+# FU-95-7 e2e gates — each suite on a fresh stack (e2e-down.sh + e2e-up.sh) built from the worktree;
+# PLAYWRIGHT_BASE_URL=http://localhost:3001; /tmp/kazi-heavy.lock held; no Maven running. Times UTC.
+2026-12-03T20:03:52Z legal-lifecycle e2e-up rc=0
+2026-12-03T20:03:52Z legal-lifecycle start commit 2d78faf35
+2026-12-03T20:06:42Z legal-lifecycle rc=1
+2026-12-03T20:07:21Z legal-depth-ii e2e-up rc=0
+2026-12-03T20:07:21Z legal-depth-ii start commit 2d78faf35
+2026-12-03T20:09:12Z legal-depth-ii rc=0
+2026-12-03T20:09:50Z two-accounts e2e-up rc=0
+2026-12-03T20:09:50Z two-accounts start commit 2d78faf35
+2026-12-03T20:10:43Z two-accounts rc=0
+2026-12-03T20:12:10Z take-on e2e-up rc=0
+2026-12-03T20:12:10Z take-on start commit 2d78faf35
+2026-12-03T20:14:49Z take-on rc=0
+2026-12-03T20:15:28Z obs e2e-up rc=0
+2026-12-03T20:15:38Z obs rc=0
+2026-12-03T20:16:38Z legal-lifecycle (rerun) e2e-up rc=0
+2026-12-03T20:16:38Z legal-lifecycle (rerun) start commit 034a67186
+2026-12-03T20:19:33Z legal-lifecycle (rerun) rc=0
+
+test:e2e:legal-lifecycle  (2d78faf35)  85 passed, 2 failed, 18 did not run  — see below
+test:e2e:legal-depth-ii   (2d78faf35)  40 passed, 4 skipped (1.8m)          — the usual baseline (4 opt-in probes)
+test:e2e:two-accounts     (2d78faf35)  13 passed (52.2s)
+test:e2e:take-on          (2d78faf35)  17 passed (2.6m)
+test:e2e:legal-lifecycle  (034a67186)  105 passed (2.9m)                    — fresh stack, after the spec fix
+
+legal-lifecycle run 1: day-60 "Place investment — s86(3)" looked for the register row by the full
+deposit number (locator('main tbody tr').filter({ hasText: 'FD-0987654321' }) -> 0 rows). The register
+now shows "Standard Bank · ••••4321", so the masking worked; the spec was out of date. Day-90 "five fee
+notes" failed as a cascade (run-state siphoFeeNote2 not recorded; 18 did not run). 034a67186 finds the
+row by its masked label; the rerun on a fresh stack passed all 105.
+
+OBS (fresh stack, code 2d78faf35; the spec fix does not touch the app): 23 PASS / 0 FAIL (obs/obs.txt).
+Backend ERROR lines on the OBS stack: 0.

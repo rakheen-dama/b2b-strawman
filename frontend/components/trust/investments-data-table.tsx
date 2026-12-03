@@ -9,7 +9,7 @@ import { defineColumns, type DataTableColumn } from "@/components/data-table/def
 import { InvestmentPageClient } from "@/app/(app)/org/[slug]/trust-accounting/investments/InvestmentPageClient";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { buildPageHref } from "@/lib/page-href";
-import { trustAccountLabel } from "@/lib/trust/account-label";
+import { investmentLabel, trustAccountLabel } from "@/lib/trust/account-label";
 import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
 import { cn } from "@/lib/utils";
 import type {
@@ -235,8 +235,8 @@ export function InvestmentsDataTable({
         cell: ({ row }) => (
           <div data-testid="investment-account-cell">
             <span className="block">{row.original.investmentAccountName}</span>
-            <span className={SUB}>{row.original.institution}</span>
-            <span className={SUB}>{row.original.accountNumber}</span>
+            {/* FU-95-7: the placement by institution and its last four, never the full number */}
+            <span className={SUB}>{investmentLabel(row.original)}</span>
           </div>
         ),
       },

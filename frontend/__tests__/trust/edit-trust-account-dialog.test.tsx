@@ -6,10 +6,18 @@ import userEvent from "@testing-library/user-event";
 
 vi.mock("server-only", () => ({}));
 
-const { mockPut, mockRefresh } = vi.hoisted(() => ({ mockPut: vi.fn(), mockRefresh: vi.fn() }));
+const { mockGet, mockPut, mockRefresh } = vi.hoisted(() => ({
+  mockGet: vi.fn(),
+  mockPut: vi.fn(),
+  mockRefresh: vi.fn(),
+}));
 
 vi.mock("@/lib/api", () => ({
-  api: { get: vi.fn(), post: vi.fn(), put: (...args: unknown[]) => mockPut(...args) },
+  api: {
+    get: (...args: unknown[]) => mockGet(...args),
+    post: vi.fn(),
+    put: (...args: unknown[]) => mockPut(...args),
+  },
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: mockRefresh, push: vi.fn() }),
@@ -23,7 +31,6 @@ const ACCOUNT: TrustAccount = {
   accountName: "Trust A",
   bankName: "Standard Bank",
   branchCode: "051001",
-  accountNumber: "0000001111",
   accountType: "GENERAL",
   investmentBasis: null,
   section: "S86_2",
@@ -45,7 +52,6 @@ const OTHER: TrustAccount = {
   ...ACCOUNT,
   id: "b",
   accountName: "Trust B",
-  accountNumber: "9999994821",
   accountNumberLast4: "4821",
   isPrimary: false,
 };
@@ -55,10 +61,14 @@ async function openDialog() {
   render(<EditTrustAccountDialog account={ACCOUNT} accounts={[ACCOUNT, OTHER]} />);
   await user.click(screen.getByRole("button", { name: "Edit Trust A · ••••1111" }));
   await screen.findByRole("dialog", { name: "Edit trust account" });
+  // FU-95-7: the full number is read from its own endpoint; the form is editable once it is
+  await waitFor(() => expect(screen.getByLabelText("Account Number")).toHaveValue("0000001111"));
   return user;
 }
 
 beforeEach(() => {
+  mockGet.mockReset();
+  mockGet.mockResolvedValue({ id: "a", accountNumber: "0000001111" });
   mockPut.mockReset();
   mockRefresh.mockReset();
   window.sessionStorage.clear();

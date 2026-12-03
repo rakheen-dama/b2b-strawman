@@ -36,7 +36,6 @@ const ACCOUNT: TrustAccount = {
   accountName: "Trust A",
   bankName: "Standard Bank",
   branchCode: "051001",
-  accountNumber: "0000001111",
   accountType: "GENERAL",
   investmentBasis: null,
   section: "S86_2",

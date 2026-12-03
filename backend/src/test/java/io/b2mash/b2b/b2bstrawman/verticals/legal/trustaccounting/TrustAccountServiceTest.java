@@ -112,7 +112,10 @@ class TrustAccountServiceTest {
                   assertThat(response.accountName()).isEqualTo("Test Trust Account");
                   assertThat(response.bankName()).isEqualTo("First National Bank");
                   assertThat(response.branchCode()).isEqualTo("250655");
-                  assertThat(response.accountNumber()).isEqualTo("1234567890");
+                  assertThat(response.accountNumberLast4()).isEqualTo("7890");
+                  assertThat(
+                          trustAccountService.getTrustAccountNumber(response.id()).accountNumber())
+                      .isEqualTo("1234567890");
                   assertThat(response.accountType()).isEqualTo(TrustAccountType.GENERAL);
                   assertThat(response.isPrimary()).isTrue();
                   assertThat(response.status()).isEqualTo(TrustAccountStatus.ACTIVE);
@@ -244,7 +247,10 @@ class TrustAccountServiceTest {
                   assertThat(updated.accountName()).isEqualTo("Updated Account Name");
                   assertThat(updated.bankName()).isEqualTo("New Bank");
                   assertThat(updated.branchCode()).isEqualTo("222222");
-                  assertThat(updated.accountNumber()).isEqualTo("0000000002");
+                  assertThat(updated.accountNumberLast4()).isEqualTo("0002");
+                  assertThat(
+                          trustAccountService.getTrustAccountNumber(updated.id()).accountNumber())
+                      .isEqualTo("0000000002");
                   assertThat(updated.requireDualApproval()).isTrue();
                   assertThat(updated.paymentApprovalThreshold())
                       .isEqualByComparingTo(new BigDecimal("50000.00"));

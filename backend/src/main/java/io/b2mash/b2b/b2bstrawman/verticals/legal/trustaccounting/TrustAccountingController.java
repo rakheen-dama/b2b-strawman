@@ -4,6 +4,7 @@ import io.b2mash.b2b.b2bstrawman.orgrole.RequiresCapability;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuard.CloseCheck;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.CreateTrustAccountRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.MakePrimaryRequest;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.TrustAccountNumberResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.TrustAccountResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService.UpdateTrustAccountRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.idempotency.IdempotentTrustWrite;
@@ -43,6 +44,16 @@ public class TrustAccountingController {
   @RequiresCapability("VIEW_TRUST")
   public ResponseEntity<TrustAccountResponse> getById(@PathVariable UUID id) {
     return ResponseEntity.ok(trustAccountService.getTrustAccount(id));
+  }
+
+  /**
+   * FU-95-7 (XC-2): the full account number, which no other response carries — for the Settings
+   * edit dialog, so only for a member who may manage the account.
+   */
+  @GetMapping("/{id}/account-number")
+  @RequiresCapability("MANAGE_TRUST")
+  public ResponseEntity<TrustAccountNumberResponse> getAccountNumber(@PathVariable UUID id) {
+    return ResponseEntity.ok(trustAccountService.getTrustAccountNumber(id));
   }
 
   @PostMapping

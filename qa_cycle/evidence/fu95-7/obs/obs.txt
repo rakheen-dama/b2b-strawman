@@ -1,0 +1,37 @@
+# obs.mjs 2026-12-03T20:15:28.234Z
+banking: Mathebula & Partners Trust Account (f888a095-7f77-41c8-a30d-5eb7ffc66675)
+investment account: FU95-7 Fixed Deposit (a6400057-f470-42e9-987f-03511b075e8a)
+placement: 5f6d7da2-0d67-4699-8da6-cca961938053 (ABSA Bank)
+full numbers on the stack (psql, read-only): 3 — …4321, …6789, …7771
+PASS [F] the stack holds the seeded account, the new investment account and the placement
+PASS [API] carol GET /api/trust-accounts?includeClosed=true -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] carol GET /api/trust-accounts/a6400057-f470-42e9-987f-03511b075e8a -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] carol GET /api/trust-accounts/f888a095-7f77-41c8-a30d-5eb7ffc66675 -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] carol GET /api/trust-investments?size=100 -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] carol GET /api/trust-accounts/f888a095-7f77-41c8-a30d-5eb7ffc66675/investments?size=100 -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] carol GET /api/trust-investments/5f6d7da2-0d67-4699-8da6-cca961938053 -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] alice GET /api/trust-accounts?includeClosed=true -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] alice GET /api/trust-investments/5f6d7da2-0d67-4699-8da6-cca961938053 -> 200, no "accountNumber" key, no full number :: {"status":200,"leaks":[],"hasKey":false}
+PASS [API] carol's single account names it by the last four :: 7771
+PASS [API] carol's investment carries institution + last four :: {"institution":"ABSA Bank","last4":"4321"}
+PASS [API] carol GET .../account-number -> 403 :: {"status":403,"title":"Access denied"}
+PASS [API] alice GET .../account-number -> 200 with the full number :: {"status":200,"last4":"7771"}
+carol settings: section not shown; url http://localhost:3001/org/e2e-test-org/settings/fees?tab=trust-accounting
+carol settings rows: null
+PASS [UI] carol Settings page HTML (RSC payload included) carries no full number :: []
+carol investments cell: FU95-7 Fixed Deposit | ABSA Bank · ••••4321
+PASS [UI] carol's investments register names the placement 'ABSA Bank · ••••4321' :: FU95-7 Fixed Deposit | ABSA Bank · ••••4321
+PASS [UI] carol Investments page HTML carries no full number :: []
+alice settings row: FU95-7 Fixed Deposit · ••••7771 | Active | Investec · 580105 | Section 86(4) investment account | Invested on a client's instruction | Edit | Close
+PASS [UI] alice's Settings row reads 'FU95-7 Fixed Deposit · ••••7771' and 'Investec · 580105' :: FU95-7 Fixed Deposit · ••••7771 | Active | Investec · 580105 | Section 86(4) investment account | Invested on a client's instruction | Edit | Close
+PASS [UI] alice Settings page HTML carries no full number before Edit :: []
+PASS [UI] alice's Edit dialog shows the full number (MANAGE_TRUST read) :: …7771
+PASS [UI] the edit saves (notes now 'FU95-7 OBS edit'; number unchanged — psql) :: FU95-7 OBS edit
+alice place-investment options: ["FU95-7 Fixed Deposit · ••••7771 (Investec)"]
+PASS [UI] the Place Investment option reads 'FU95-7 Fixed Deposit · ••••7771 (Investec)' :: ["FU95-7 Fixed Deposit · ••••7771 (Investec)"]
+PASS [UI] alice Investments page with the open picker carries no full number :: []
+restored notes: obs
+browser 5xx / page errors: none
+PASS [UI] no 5xx response and no page error in the browser :: 0
+
+23 PASS, 0 FAIL

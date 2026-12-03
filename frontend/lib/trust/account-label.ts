@@ -8,6 +8,56 @@ export function trustAccountLabel(a: {
   return a.accountNumberLast4 ? `${a.accountName} · ••••${a.accountNumberLast4}` : a.accountName;
 }
 
+/**
+ * FU-95-7: an investment placement named like an account — "{institution} · ••••{last4}", or the
+ * institution alone when its number is too short to mask. Never the full number.
+ */
+export function investmentLabel(i: {
+  institution: string;
+  accountNumberLast4?: string | null;
+}): string {
+  return trustAccountLabel({
+    accountName: i.institution,
+    accountNumberLast4: i.accountNumberLast4,
+  });
+}
+
+/**
+ * FU-95-7 review: a picker's option texts, one per item id, none the same as another. Masked
+ * labels can collide (FD-12 only warns about a second account with the same name and last four),
+ * so items whose `label` is shared get `detail` appended (when given), and items still alike are
+ * numbered "(1 of 2)" in id order — stable however the list is ordered.
+ */
+export function distinctOptionLabels<T extends { id: string }>(
+  items: readonly T[],
+  label: (item: T) => string,
+  detail?: (item: T) => string
+): Map<string, string> {
+  const shared = (texts: Map<string, string>) => {
+    const count = new Map<string, number>();
+    for (const text of texts.values()) count.set(text, (count.get(text) ?? 0) + 1);
+    return (text: string) => (count.get(text) ?? 0) > 1;
+  };
+  const texts = new Map(items.map((item) => [item.id, label(item)]));
+  if (detail) {
+    const isShared = shared(texts);
+    for (const item of items) {
+      const text = texts.get(item.id)!;
+      if (isShared(text)) texts.set(item.id, `${text} · ${detail(item)}`);
+    }
+  }
+  const isShared = shared(texts);
+  const alike = new Map<string, string[]>();
+  for (const id of [...texts.keys()].sort()) {
+    const text = texts.get(id)!;
+    if (isShared(text)) alike.set(text, [...(alike.get(text) ?? []), id]);
+  }
+  for (const [text, ids] of alike) {
+    ids.forEach((id, i) => texts.set(id, `${text} (${i + 1} of ${ids.length})`));
+  }
+  return texts;
+}
+
 /** X3: the Investments page's option over every banking account (679A). */
 export const ALL_BANKING_ACCOUNTS = "All banking accounts";
 

@@ -1,0 +1,27 @@
+# Frontend GREEN (after the fix), 2026-12-03T19:23:29Z
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > TrustAccountRef ↔ TrustPositionResponse.TrustAccountRef (679A) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > TrustAccount ↔ TrustAccountService.TrustAccountResponse (648C, 650D, FU-95-7) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > TrustAccountNumber ↔ TrustAccountService.TrustAccountNumberResponse (FU-95-7) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > CreateTrustAccountRequest ↔ TrustAccountService.CreateTrustAccountRequest (648C) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > UpdateTrustAccountRequest ↔ TrustAccountService.UpdateTrustAccountRequest (678A) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > MakePrimaryRequest ↔ TrustAccountService.MakePrimaryRequest (678A) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > the close check ↔ TrustAccountCloseGuard's records (678A) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > TrustInvestment ↔ TrustInvestmentService.TrustInvestmentResponse (648A, FU-95-7) 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > the TrustAccountSection TS union members equal the backend enum constants 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > the TrustAccountStatus TS union members equal the backend enum constants 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > the TrustAccountType TS union members equal the backend enum constants 0ms
+ ✓ __tests__/trust-wire-shapes.test.ts > trust wire shapes match the backend contract (ADR-365) > the TrustAccountCloseGuard.CloseBlockerKind TS union members equal the backend enum constants 0ms
+ ✓ __tests__/trust/edit-trust-account-dialog.test.tsx > EditTrustAccountDialog (678A) > opens with the account's values and has no type, primary or approval fields 79ms
+ ✓ __tests__/trust/edit-trust-account-dialog.test.tsx > EditTrustAccountDialog (678A) > sends only what changed, with a key, then closes and refreshes 73ms
+ ✓ __tests__/trust/edit-trust-account-dialog.test.tsx > EditTrustAccountDialog (678A) > nothing changed: nothing is sent 47ms
+ ✓ __tests__/trust/edit-trust-account-dialog.test.tsx > EditTrustAccountDialog (678A) > a refused opened date shows the server's sentence and keeps the dialog open 52ms
+ ✓ __tests__/trust/edit-trust-account-dialog.test.tsx > EditTrustAccountDialog (678A) > an empty name is refused before any request 52ms
+ ✓ __tests__/trust/account-number-masking.test.tsx > Settings › trust accounts rows (D-43) > names the account by its label and shows bank and branch, never the full number 17ms
+ ✓ __tests__/trust/edit-trust-account-dialog.test.tsx > EditTrustAccountDialog (678A) > warns (never blocks) when name and last four match another account, not its own 127ms
+ ✓ __tests__/trust/edit-trust-account-dialog.test.tsx > EditTrustAccountDialog (678A) > the dialog scrolls within the viewport 22ms
+ ✓ __tests__/trust/account-number-masking.test.tsx > Place Investment › investment account option (F-683B-2) > offers the account by its label and bank, never the full number 90ms
+ ✓ __tests__/trust/account-number-masking.test.tsx > Investments register › investment account cell > names the placement by institution and the last four only 12ms
+ ✓ __tests__/trust/account-number-masking.test.tsx > Settings › edit trust account (MANAGE_TRUST) > reads the full number from its own endpoint when it opens, and only then 33ms
+ ✓ __tests__/trust/account-number-masking.test.tsx > Settings › edit trust account (MANAGE_TRUST) > cannot be saved while the number is unread; a failed read says so 31ms
+ Test Files  3 passed (3)
+      Tests  86 passed (86)

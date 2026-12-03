@@ -59,6 +59,7 @@ import type {
   TrustAccountCloseCheck,
   TrustAccountClosePromotion,
   TrustAccountCloseSuccessor,
+  TrustAccountNumber,
   TrustAccountSection,
   TrustAccountStatus,
   TrustAccountType,
@@ -220,6 +221,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "RecordInvestmentInterestRequest",
       "SaveInterestMemoRequest",
       "TotalBalanceResponse",
+      "TrustAccountNumberResponse",
       "TrustAccountRef",
       "TrustAccountResponse",
       "TrustBalanceTrendPoint",
@@ -749,13 +751,13 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
     expect(Object.keys(literal)).toEqual(componentNames(records.PayToFundRequest));
   });
 
-  it("TrustAccount ↔ TrustAccountService.TrustAccountResponse (648C, 650D)", () => {
+  it("TrustAccount ↔ TrustAccountService.TrustAccountResponse (648C, 650D, FU-95-7)", () => {
+    // FU-95-7 (XC-2): no full account number on the account response
     const literal: Required<TrustAccount> = {
       id: "",
       accountName: "",
       bankName: "",
       branchCode: "",
-      accountNumber: "",
       accountType: "GENERAL",
       investmentBasis: null,
       section: "S86_2",
@@ -774,6 +776,11 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       isDefault: false,
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.TrustAccountResponse));
+  });
+
+  it("TrustAccountNumber ↔ TrustAccountService.TrustAccountNumberResponse (FU-95-7)", () => {
+    const literal: Required<TrustAccountNumber> = { id: "", accountNumber: "" };
+    expect(Object.keys(literal)).toEqual(componentNames(records.TrustAccountNumberResponse));
   });
 
   it("CreateTrustAccountRequest ↔ TrustAccountService.CreateTrustAccountRequest (648C)", () => {
@@ -839,7 +846,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
     expect(Object.keys(check)).toEqual(componentNames(records.CloseCheck));
   });
 
-  it("TrustInvestment ↔ TrustInvestmentService.TrustInvestmentResponse (648A)", () => {
+  it("TrustInvestment ↔ TrustInvestmentService.TrustInvestmentResponse (648A, FU-95-7)", () => {
     const literal: Required<TrustInvestment> = {
       id: "",
       trustAccountId: "",
@@ -849,7 +856,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       clientName: null,
       matterId: null,
       institution: "",
-      accountNumber: "",
+      accountNumberLast4: null,
       principal: 0,
       interestRate: 0,
       depositDate: "",

@@ -1,7 +1,17 @@
 import type { TrustAccount } from "@/lib/types/trust";
 
-/** A trust account with every field the API sends (Phase 95). Not a test file. */
-export function trustAccount(id: string, overrides: Partial<TrustAccount> = {}): TrustAccount {
+/**
+ * A trust account with every field the API sends (Phase 95), plus `accountNumber`: the full number
+ * the server holds, which no response carries since FU-95-7 (XC-2). Tests keep it on the fixture
+ * to assert it never reaches a page, even if something handed it on.
+ */
+export type TrustAccountFixture = TrustAccount & { accountNumber: string };
+
+/** A trust account fixture (see {@link TrustAccountFixture}). Not a test file. */
+export function trustAccount(
+  id: string,
+  overrides: Partial<TrustAccountFixture> = {}
+): TrustAccountFixture {
   return {
     id,
     accountName: "Trust",

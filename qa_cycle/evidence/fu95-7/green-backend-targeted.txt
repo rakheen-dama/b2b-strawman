@@ -1,0 +1,20 @@
+# Backend GREEN targeted (after the fix), 2026-12-03T19:19:29Z — suite tests failures (from surefire XML)
+io.b2mash.b2b.b2bstrawman.mcp.tool.TrustToolsDefaultAccountTest tests=9 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuardIntegrationTest tests=11 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest tests=10 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.mcp.tool.TrustToolsPagingTest tests=4 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountServiceTest tests=18 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustInvestmentSchemaTest tests=2 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustWireContractTest tests=1 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountingControllerTest tests=10 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentInterestMigrationTest tests=5 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityServiceIntegrationTest tests=15 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentAccountsMigrationTest tests=6 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.FirmInvestmentsIntegrationTest tests=6 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationCompletionGateIntegrationTest tests=15 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentInterestIntegrationTest tests=11 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentPlacementGuardIntegrationTest tests=6 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentControllerTest tests=23 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentWithdrawReverseRaceIntegrationTest tests=5 errors=0 failures=0
+io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentServiceIntegrationTest tests=22 errors=0 failures=0
+testcases total: 179

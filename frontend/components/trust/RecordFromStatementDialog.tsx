@@ -31,6 +31,7 @@ import { InterestShares } from "@/components/trust/InterestShares";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { nativeSelectClassName } from "@/lib/styles/native-select";
 import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
+import { distinctOptionLabels, investmentLabel } from "@/lib/trust/account-label";
 import {
   INTEREST_PRESENTATION_LABELS,
   STATEMENT_LINE_CLASSIFICATIONS,
@@ -114,6 +115,13 @@ export function RecordFromStatementDialog({
     control: form.control,
     name: ["classification", "presentation", "grossAmount"],
   });
+  // FU-95-7 review: an investment is named by its masked label, so each option also carries the
+  // placement date and amount, and options still alike are numbered (never two the same text)
+  const investmentOptions = distinctOptionLabels(
+    investments,
+    (inv) =>
+      `${inv.clientName ?? "—"} — ${investmentLabel(inv)} · placed ${formatLocalDate(inv.depositDate)} · ${formatCurrency(inv.principal, currency)}`
+  );
   // GROSS: the line is the gross (shown, never typed); NET: the gross the bank advised
   const shownGross = presentation === "GROSS" ? Math.abs(line.amount) : grossAmount;
 
@@ -241,7 +249,7 @@ export function RecordFromStatementDialog({
                             <option value="">Select an investment</option>
                             {investments.map((inv) => (
                               <option key={inv.id} value={inv.id}>
-                                {`${inv.clientName ?? "—"} — ${inv.institution} ${inv.accountNumber}`}
+                                {investmentOptions.get(inv.id)}
                               </option>
                             ))}
                           </select>

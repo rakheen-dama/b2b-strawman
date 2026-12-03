@@ -14,6 +14,7 @@ import io.b2mash.b2b.b2bstrawman.template.VariableFormatter;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
@@ -276,7 +277,9 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
    * {@code awaitingApproval} is true while the placement row awaits approval (nothing has moved).
    * {@code grossInterest}, {@code fundShare} and {@code netInterest} (648B, replacing the typed
    * {@code interestEarned}) sum the investment's POSTED interest entries — zero for section 86(3),
-   * whose interest is the Fund's.
+   * whose interest is the Fund's. FU-95-7 (XC-2 family): the placement's account number is never
+   * sent in full — {@code accountNumberLast4} (null when too short to mask) names it beside the
+   * institution, as {@link TrustAccountLabels} names an account.
    */
   public record TrustInvestmentResponse(
       UUID id,
@@ -287,7 +290,7 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
       String clientName,
       UUID matterId,
       String institution,
-      String accountNumber,
+      String accountNumberLast4,
       BigDecimal principal,
       BigDecimal interestRate,
       LocalDate depositDate,
@@ -1587,7 +1590,7 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
                         : clientNames.getOrDefault(inv.getCustomerId(), "(deleted customer)"),
                     inv.getProjectId(),
                     inv.getInstitution(),
-                    inv.getAccountNumber(),
+                    TrustAccountLabels.maskedLast4(inv.getAccountNumber()),
                     inv.getPrincipal(),
                     inv.getInterestRate(),
                     inv.getDepositDate(),

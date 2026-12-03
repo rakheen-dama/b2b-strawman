@@ -1,0 +1,11 @@
+# FU-95-7 round 2 — backend (test-only change: the 403/404 tests in TrustAccountNumberMaskingIntegrationTest
+# now assert ProblemDetail status/title/detail). No backend main code changed since 2d78faf35, so no full
+# verify was rerun: the backend marker stays on 2d78faf35 (8785/0/55).
+cmd: cd backend && ./mvnw spotless:check && ./mvnw test -Dtest='io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.**.*Test,TrustToolsPagingTest,TrustToolsDefaultAccountTest'
+     (/tmp/kazi-heavy.lock held; 2026-12-03 ~21:07–21:12Z)
+[WARNING] Tests run: 1354, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS
+[INFO] Total time:  05:10 min
+TrustAccountNumberMaskingIntegrationTest: 10 tests, 0 failures (the 403 asserts status 403 / "Access denied" /
+"Insufficient permissions for this operation" and no accountNumber; the 404 asserts status 404 /
+"TrustAccount not found" / "No trustaccount found with id <id>").

@@ -320,7 +320,6 @@ describe("Trust settings page", () => {
       accountName: "Account",
       bankName: "Standard Bank",
       branchCode: "051001",
-      accountNumber: "1234567890",
       accountType: "GENERAL",
       investmentBasis: null,
       section: "S86_2",

@@ -477,7 +477,7 @@ async function placeInvestment(
     .check();
   await dialog.getByTestId("investment-account-select").click();
   await page
-    .getByRole("option", { name: new RegExp(`^${escapeRegExp(o.account.name)} \\(`) })
+    .getByRole("option", { name: new RegExp(`^${escapeRegExp(o.account.name)} · `) })
     .click();
   await dialog.getByLabel("Client ID", { exact: true }).fill(o.clientId);
   await dialog.getByLabel("Matter ID", { exact: true }).fill(o.matterId);

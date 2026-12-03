@@ -1,0 +1,24 @@
+# Frontend RED (before the fix), 2026-12-03T19:16:36Z, base e939373d1 — vitest __tests__/trust/account-number-masking.test.tsx
+     × names the account by its label and shows bank and branch, never the full number 19ms
+     × offers the account by its label and bank, never the full number 103ms
+     × names the placement by institution and the last four only 17ms
+     × reads the full number from its own endpoint when it opens, and only then 1040ms
+     × cannot be saved while the number is unread; a failed read says so 1038ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/trust/account-number-masking.test.tsx > Settings › trust accounts rows (D-43) > names the account by its label and shows bank and branch, never the full number
+TestingLibraryElementError: Unable to find an element with the text: Standard Bank · 051001. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your match
+ FAIL  __tests__/trust/account-number-masking.test.tsx > Place Investment › investment account option (F-683B-2) > offers the account by its label and bank, never the full number
+TestingLibraryElementError: Unable to find an accessible element with the role "option" and name "Fixed Deposit · ••••4444 (Investec)"
+ FAIL  __tests__/trust/account-number-masking.test.tsx > Investments register › investment account cell > names the placement by institution and the last four only
+Expected element to have text content:
+Received:
+ FAIL  __tests__/trust/account-number-masking.test.tsx > Settings › edit trust account (MANAGE_TRUST) > reads the full number from its own endpoint when it opens, and only then
+Expected the element to have value:
+Received:
+ FAIL  __tests__/trust/account-number-masking.test.tsx > Settings › edit trust account (MANAGE_TRUST) > cannot be saved while the number is unread; a failed read says so
+TestingLibraryElementError: Unable to find an element by: [data-testid="edit-account-error"]
+      Tests  5 failed (5)
+Expected the element to have value:
+[32m  6200009911[39m
+Received:
+[31m  9000000001[39m

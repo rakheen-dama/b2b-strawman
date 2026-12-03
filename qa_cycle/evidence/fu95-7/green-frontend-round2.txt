@@ -1,0 +1,4 @@
+# Round 2 GREEN, 2026-12-03T21:06:11Z
+ ✓ __tests__/trust/account-number-masking.test.tsx > Place Investment › investment account option (F-683B-2) > tells two accounts with the same label and bank apart 110ms
+ ✓ __tests__/trust-reconciliation.test.tsx > Trust Reconciliation > record from statement (647A) > names every investment option apart: placement date and amount, then a numbered suffix 112ms
+      Tests  2 passed | 96 skipped (98)

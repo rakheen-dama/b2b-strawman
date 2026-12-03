@@ -1,0 +1,6 @@
+# FU-95-7 backend full verify — code head 2d78faf35 (cd backend && ./mvnw spotless:check && bash scripts/verify.sh; lock held)
+[WARNING] Tests run: 8785, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  29:05 min
+[INFO] Finished at: 2026-12-03T21:53:38+02:00
+surefire XML: 995 reports, 8785 <testcase> / 0 <failure|error> / 55 <skipped> (main baseline 8775/0/55; +10 TrustAccountNumberMaskingIntegrationTest)

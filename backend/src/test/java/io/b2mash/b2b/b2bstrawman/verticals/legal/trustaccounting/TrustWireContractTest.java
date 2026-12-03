@@ -97,6 +97,9 @@ class TrustWireContractTest {
           // 648C: the account response (investmentBasis + derived section) and the create request
           TrustAccountService.TrustAccountResponse.class,
           TrustAccountService.CreateTrustAccountRequest.class,
+          // FU-95-7 (XC-2): the full number, read only by the Settings edit dialog (MANAGE_TRUST);
+          // the account response loses accountNumber, the investment response carries last four
+          TrustAccountService.TrustAccountNumberResponse.class,
           // 648A: an investment held in an investment account, and its place / withdraw requests
           TrustInvestmentService.TrustInvestmentResponse.class,
           TrustInvestmentService.PlaceInvestmentRequest.class,

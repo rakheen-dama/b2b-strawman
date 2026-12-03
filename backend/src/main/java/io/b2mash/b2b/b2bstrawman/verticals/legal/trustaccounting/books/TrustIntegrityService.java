@@ -6,6 +6,7 @@ import io.b2mash.b2b.b2bstrawman.customer.Customer;
 import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustBooksService.BankPosition;
@@ -581,7 +582,8 @@ public class TrustIntegrityService {
       if (row.getBalance().compareTo(expected) == 0) {
         continue;
       }
-      var name = row.getInstitution() + " " + row.getAccountNumber();
+      // FU-95-7: named as every screen names it — the institution and the last four only
+      var name = TrustAccountLabels.label(row.getInstitution(), row.getAccountNumber());
       sentences.add(
           "Investment "
               + name

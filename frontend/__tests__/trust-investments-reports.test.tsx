@@ -41,7 +41,6 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/actions", () => ({
       accountName: "Main Trust",
       bankName: "FNB",
       branchCode: "250655",
-      accountNumber: "1234567890",
       accountType: "GENERAL",
       investmentBasis: null,
       accountNumberLast4: "7890",
@@ -136,7 +135,7 @@ function makeInvestment(overrides: Record<string, unknown> = {}) {
     clientName: "Acme Corp",
     matterId: "mat-1",
     institution: "FNB Money Market",
-    accountNumber: "INV-001",
+    accountNumberLast4: "0001",
     principal: 500000,
     interestRate: 0.075,
     depositDate: "2026-01-15",
@@ -165,7 +164,6 @@ function investmentAccount(id: string, name: string, basis: InvestmentBasis): Tr
     accountName: name,
     bankName: "Investec",
     branchCode: "580105",
-    accountNumber: "7770001234",
     accountType: "INVESTMENT",
     investmentBasis: basis,
     section: basis === "FIRM_DISCRETION" ? "S86_3" : "S86_4",
@@ -259,8 +257,8 @@ describe("Trust Investments & Reports", () => {
     await renderInvestmentsPage();
 
     expect(screen.getByTestId("investments-table")).toBeInTheDocument();
-    expect(screen.getByText("FNB Money Market")).toBeInTheDocument();
-    expect(screen.getByText("Nedbank Call Account")).toBeInTheDocument();
+    expect(screen.getByText("FNB Money Market · ••••0001")).toBeInTheDocument();
+    expect(screen.getByText("Nedbank Call Account · ••••0001")).toBeInTheDocument();
     expect(screen.getByText("Smith & Associates")).toBeInTheDocument();
     expect(screen.getByText("Jones Trust")).toBeInTheDocument();
     expect(screen.getByText("2 investments found")).toBeInTheDocument();
@@ -538,7 +536,7 @@ describe("Trust Investments & Reports", () => {
     expect(within(s864).getByText(/Fund 5%/).textContent).toMatch(/20,00/);
     expect(within(s864).getByText(/Net interest/).textContent).toMatch(/380,00/);
 
-    const s863 = screen.getByText("Investec Call").closest("tr") as HTMLElement;
+    const s863 = screen.getByText("Investec Call · ••••0001").closest("tr") as HTMLElement;
     expect(within(s863).queryByRole("button", { name: "Record interest" })).toBeNull();
     expect(within(s863).getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
     expect(within(s863).getByTestId("investment-interest-fund-note")).toHaveTextContent(

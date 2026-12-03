@@ -118,7 +118,7 @@ function investment(id: string, trustAccountId: string): TrustInvestment {
     clientName: null,
     matterId: null,
     institution: "FNB",
-    accountNumber: "INV-1",
+    accountNumberLast4: null,
     principal: 100,
     interestRate: 0.07,
     depositDate: "2026-03-01",
@@ -557,7 +557,8 @@ describe("Investments — the funding account in view (679A)", () => {
     expect(unserializableProps(tableProps, new Set(["toolbar", "empty"]))).toEqual([]);
     expect(unserializableProps(placeProps, new Set())).toEqual([]);
     expect(placeProps.fundingAccounts).toHaveLength(2);
-    // `investmentAccounts` of the Place dialog carries them since 648A (XC-2)
+    // `investmentAccounts` of the Place dialog are the API's rows, which carry no full number since
+    // FU-95-7 (XC-2); the option names each by its label (account-number-masking.test.tsx)
     for (const payload of [
       JSON.stringify(switcherProps.resolved),
       JSON.stringify(tableProps.fundingAccounts),

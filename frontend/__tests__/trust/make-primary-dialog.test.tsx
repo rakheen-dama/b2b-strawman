@@ -36,7 +36,6 @@ function account(overrides: Partial<TrustAccount>): TrustAccount {
     accountName: "Trust A",
     bankName: "Standard Bank",
     branchCode: "051001",
-    accountNumber: "0000001111",
     accountType: "GENERAL",
     investmentBasis: null,
     section: "S86_2",
@@ -61,14 +60,12 @@ const A = account({ isPrimary: true, isDefault: true });
 const B = account({
   id: "b",
   accountName: "Trust B",
-  accountNumber: "0000004821",
   accountNumberLast4: "4821",
   accountType: "SECTION_86",
 });
 const INVESTMENT = account({
   id: "i",
   accountName: "Call account",
-  accountNumber: "0000007777",
   accountNumberLast4: "7777",
   accountType: "INVESTMENT",
   investmentBasis: "FIRM_DISCRETION",
@@ -77,7 +74,6 @@ const INVESTMENT = account({
 const CLOSED = account({
   id: "c",
   accountName: "Old trust",
-  accountNumber: "0000009999",
   accountNumberLast4: "9999",
   status: "CLOSED",
   closedDate: "2026-10-31",

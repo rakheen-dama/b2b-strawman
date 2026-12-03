@@ -1,0 +1,15 @@
+# FU-95-7 FE-GATE (node v20.11.1, /opt/homebrew/bin/pnpm, rm -rf .next first; /tmp/kazi-heavy.lock held)
+## code head 2d78faf35
+2026-12-03T19:56:28Z lint rc=0
+2026-12-03T19:56:35Z typecheck rc=0
+2026-12-03T19:56:52Z format:check rc=0
+2026-12-03T19:58:24Z test rc=0   — 593 files / 6442 passed + 2 skipped
+2026-12-03T19:58:55Z build rc=0
+## code head 034a67186 (after the day-60 e2e spec fix) — run again in full
+2026-12-03T20:20:06Z lint rc=0 (commit 034a67186)
+2026-12-03T20:20:10Z typecheck rc=0 (commit 034a67186)
+2026-12-03T20:20:27Z format:check rc=0 (commit 034a67186)
+2026-12-03T20:21:59Z test rc=0 (commit 034a67186)
+2026-12-03T20:22:30Z build rc=0 (commit 034a67186)
+lint: ✖ 74 problems (0 errors, 74 warnings) — main baseline, none in changed files
+vitest: Test Files 593 passed (593); Tests 6442 passed | 2 skipped (6444) — main baseline 6436 + 2; +6

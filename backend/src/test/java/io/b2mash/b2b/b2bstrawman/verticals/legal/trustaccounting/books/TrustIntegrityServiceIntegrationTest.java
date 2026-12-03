@@ -90,6 +90,7 @@ class TrustIntegrityServiceIntegrationTest {
   @Autowired private TrustTransactionService transactionService;
   @Autowired private TrustTransactionRepository transactionRepository;
   @Autowired private EntityManagerFactory entityManagerFactory;
+  @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
   private TrustBooksFixture.Tenant books;
   private UUID memberId;
@@ -597,6 +598,16 @@ class TrustIntegrityServiceIntegrationTest {
               assertThat(s.amount()).isEqualByComparingTo("200.00");
             });
     assertThat(flag.message()).contains(rand("200.00")).contains(rand("250.00"));
+    // FU-95-7: the investment is named by its institution and the last four of its number only
+    var number =
+        jdbc.queryForObject(
+            "SELECT account_number FROM \"%s\".trust_investments WHERE id = ?"
+                .formatted(broken.schema()),
+            String.class,
+            investment);
+    var masked = "Trust Books Bank · ••••" + number.substring(number.length() - 4);
+    assertThat(flag.message()).contains("Investment " + masked + ":").doesNotContain(number);
+    assertThat(flag.subjects().getFirst().name()).isEqualTo(masked);
     assertThat(report.balanced()).isFalse();
 
     // Repair (the break was a direct write, so is the fix): the record agrees with its rows again

@@ -1,7 +1,7 @@
 {
-  "commit": "7a1345f10beccc39847c781fe087ec90d81ff916",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-no-client-postings-on-investment-account, worktree .claude/worktrees/agent-a35ceb8f4b35bd762, /tmp/kazi-heavy.lock held)",
+  "commit": "2d78faf35fc4e11b9681fa79b08de975c4a33993",
+  "command": "cd backend && ./mvnw spotless:check && bash scripts/verify.sh (branch fix/trust-mask-account-numbers, worktree .claude/worktrees/agent-a66f771f822113037, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-03T18:03:22Z",
-  "summary": "FU-95-6 (D-130 / F-681A-1: no client postings on an investment trust account): 994 reports, 8775 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8766/0/55; +9: InvestmentAccountClientPostingIntegrationTest) — BUILD SUCCESS in 31:46"
+  "ts": "2026-12-03T19:53:38Z",
+  "summary": "FU-95-7 (XC-2 / D-43 / F-683B-2: mask full trust and investment account numbers): 995 reports, 8785 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8775/0/55; +10: TrustAccountNumberMaskingIntegrationTest) — BUILD SUCCESS in 29:05"
 }

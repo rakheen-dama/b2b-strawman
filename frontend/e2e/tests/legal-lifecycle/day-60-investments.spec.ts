@@ -77,6 +77,8 @@ const INVESTMENT_ACCOUNTS = {
 
 const S863_DEPOSIT = "FD-0987654321";
 const S864_DEPOSIT = "CALL-1122334455";
+/** FU-95-7: the register names a placement by its institution and last four, never the full number. */
+const S863_ROW = `Standard Bank · ••••${S863_DEPOSIT.slice(-4)}`;
 
 /**
  * Picks the basis's investment account in the Place Investment dialog, adding it first ("Add
@@ -157,7 +159,8 @@ async function placeInvestment(
 
 interface InvestmentWire {
   id: string;
-  accountNumber: string;
+  /** FU-95-7: the placement's number is never sent in full, only its last four. */
+  accountNumberLast4: string | null;
   clientId: string | null;
   matterId: string | null;
   balance: number;
@@ -179,7 +182,7 @@ async function investmentNumbered(accountNumber: string): Promise<InvestmentWire
   const page = await apiOk<{ content: InvestmentWire[] }>(
     `/api/trust-accounts/${funding}/investments?size=100`
   );
-  const matches = page.content.filter((i) => i.accountNumber === accountNumber);
+  const matches = page.content.filter((i) => i.accountNumberLast4 === accountNumber.slice(-4));
   expect(matches, `one investment numbered ${accountNumber}`).toHaveLength(1);
   return matches[0];
 }
@@ -258,7 +261,7 @@ test.describe.serial("Day 60 — Investments", () => {
       maturityDate: isoDate(90),
       notes: "90-day fixed deposit — the firm's surplus trust money",
     });
-    const row = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const row = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(row).toHaveCount(1, { timeout: 15_000 });
     await expect(row).toContainText("Firm (section 86(3))");
     await expect(row).not.toContainText(morokaClient());
@@ -295,7 +298,7 @@ test.describe.serial("Day 60 — Investments", () => {
     expect(await generalBalance(clientId("moroka"))).toBe(morokaBefore);
 
     await openInvestments(page);
-    const row = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const row = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(row).toContainText("Active", { timeout: 15_000 });
     await expect(row).not.toContainText("Awaiting approval");
   });
@@ -325,7 +328,7 @@ test.describe.serial("Day 60 — Investments", () => {
     await expect(row).toContainText("Awaiting approval");
 
     // 60.20: the register tells the two bases apart
-    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(firmRow).toContainText("Section 86(3)");
   });
 
@@ -438,7 +441,7 @@ test.describe.serial("Day 60 — Investments", () => {
   }) => {
     await loginAs(page, "alice");
     await openInvestments(page);
-    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(firmRow).toContainText("Active", { timeout: 15_000 });
     await expect(firmRow.getByRole("button", { name: "Withdraw" })).toBeVisible();
     await expect(firmRow.getByRole("button", { name: "Record interest" })).toHaveCount(0);

@@ -12,7 +12,7 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 | 3 | D-98 printed Client Ledger Statement names account and client | MEDIUM | Done #1929 |
 | 4 | D-166 SoA "general" relabel (RG-2 wording: "Of the total held in trust, general trust money:") | MEDIUM | Done #1930 (legal-za pack v18) |
 | 5 | F-679B-22 wizard Back during completion | MEDIUM | Done #1931 |
-| 6 | D-130 refuse a client deposit on an INVESTMENT account | MEDIUM | Open |
+| 6 | D-130 refuse client postings (deposit, payment, refund, fee transfer, transfer) on an INVESTMENT account | MEDIUM | Done #1932 |
 | 7 | G95-1 + XC-2 family: mask full account/investment numbers (S35 export, Place Investment option, Settings rows, `TrustAccountResponse`) | LOW | Open |
 | 8 | F-682B-2 MCP_ACCESS not enforced on MCP tools (before/inside Phase 94) | MEDIUM | Open |
 | 9 | F-682A-8 invoice timer test flake (`use-invoice-detail.ts:127`) | LOW | Open |

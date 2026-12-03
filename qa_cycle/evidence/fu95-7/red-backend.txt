@@ -1,0 +1,54 @@
+# Backend RED (before the fix), 2026-12-03T19:16:06Z, base e939373d1
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 28.95 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityServiceIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityServiceIntegrationTest.investmentBalanceMismatch_isBlocking -- Time elapsed: 0.754 s <<< FAILURE!
+java.lang.AssertionError: 
+  "Investment Trust Books Bank INVACC-TB-7: its ledger rows total R200,00 against R250,00 placed, credited and withdrawn as at 3 December 2026."
+to contain:
+  "Investment Trust Books Bank · ••••TB-7:" 
+[ERROR] Tests run: 10, Failures: 9, Errors: 0, Skipped: 0, Time elapsed: 1.255 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.createAndPlaceResponses_carryNoFullNumber -- Time elapsed: 0.008 s <<< FAILURE!
+java.lang.AssertionError: 
+not to contain:
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.memberSingleAccount_carriesNoFullNumber -- Time elapsed: 0.016 s <<< FAILURE!
+java.lang.AssertionError: Expected no value at JSON path "$.accountNumber" but found: '62000071234'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.memberListOfAccounts_carriesNoFullNumber -- Time elapsed: 0.015 s <<< FAILURE!
+java.lang.AssertionError: Expected an empty value at JSON path "$[*].accountNumber" but found: ["62000071234","62000075678"]
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.memberIsRefusedTheFullNumber -- Time elapsed: 0.015 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.ownerListAndSingleAccount_areMaskedToo -- Time elapsed: 0.013 s <<< FAILURE!
+java.lang.AssertionError: 
+not to contain:
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.ownerInvestmentReads_areMaskedToo -- Time elapsed: 0.017 s <<< FAILURE!
+java.lang.AssertionError: 
+not to contain:
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.memberInvestmentReads_carryNoFullPlacementNumber -- Time elapsed: 0.027 s <<< FAILURE!
+java.lang.AssertionError: Expected no value at JSON path "$.content[0].accountNumber" but found: 'FD-9012348765'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.ownerAndAdminReadTheFullNumberForTheEditDialog -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountNumberMaskingIntegrationTest.updateResponse_carriesNoFullNumber -- Time elapsed: 0.020 s <<< FAILURE!
+java.lang.AssertionError: Expected no value at JSON path "$.accountNumber" but found: '62000071234'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+not to contain:
+[ERROR]   TrustAccountNumberMaskingIntegrationTest.memberInvestmentReads_carryNoFullPlacementNumber:283 Expected no value at JSON path "$.content[0].accountNumber" but found: 'FD-9012348765'
+[ERROR]   TrustAccountNumberMaskingIntegrationTest.memberIsRefusedTheFullNumber:256 Status expected:<403> but was:<404>
+[ERROR]   TrustAccountNumberMaskingIntegrationTest.memberListOfAccounts_carriesNoFullNumber:198 Expected an empty value at JSON path "$[*].accountNumber" but found: ["62000071234","62000075678"]
+[ERROR]   TrustAccountNumberMaskingIntegrationTest.memberSingleAccount_carriesNoFullNumber:212 Expected no value at JSON path "$.accountNumber" but found: '62000071234'
+[ERROR]   TrustAccountNumberMaskingIntegrationTest.ownerAndAdminReadTheFullNumberForTheEditDialog:264 Status expected:<200> but was:<404>
+not to contain:
+not to contain:
+[ERROR]   TrustAccountNumberMaskingIntegrationTest.updateResponse_carriesNoFullNumber:243 Expected no value at JSON path "$.accountNumber" but found: '62000071234'
+  "Investment Trust Books Bank INVACC-TB-7: its ledger rows total R200,00 against R250,00 placed, credited and withdrawn as at 3 December 2026."
+to contain:
+  "Investment Trust Books Bank · ••••TB-7:" 
+[ERROR] Tests run: 11, Failures: 10, Errors: 0, Skipped: 0

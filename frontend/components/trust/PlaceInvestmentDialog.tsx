@@ -42,6 +42,7 @@ import { placeInvestment } from "@/app/(app)/org/[slug]/trust-accounting/investm
 import { DialogAccountLine } from "./DialogAccountLine";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
+import { trustAccountLabel } from "@/lib/trust/account-label";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 const INVESTMENT_BASIS_HELP: Record<InvestmentBasis, string> = {
@@ -234,7 +235,8 @@ export function PlaceInvestmentDialog({
                     <SelectContent>
                       {accountsOfBasis.map((a) => (
                         <SelectItem key={a.id} value={a.id}>
-                          {a.accountName} ({a.bankName} {a.accountNumber})
+                          {/* FU-95-7 (F-683B-2): the label, never the full number */}
+                          {`${trustAccountLabel(a)} (${a.bankName})`}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -52,7 +52,7 @@ public record McpTrustAccountDto(
     }
   }
 
-  /** Projects an account; never reads {@link TrustAccountResponse#accountNumber()}. */
+  /** Projects an account; the response carries no full number since FU-95-7, only the last four. */
   public static McpTrustAccountDto from(TrustAccountResponse account) {
     return new McpTrustAccountDto(
         account.id(),

@@ -181,7 +181,7 @@ class TrustAccountCloseGuardIntegrationTest {
         Expected.cashbookAndInvestment("400.00"),
         placed.depositTransactionId(),
         approverId);
-    var reference = TrustAccountLabels.label(placed.institution(), placed.accountNumber());
+    var reference = TrustAccountLabels.labelOf(placed.institution(), placed.accountNumberLast4());
     assertThat(reference).startsWith(placed.institution() + " · ••••");
 
     var message =

@@ -157,7 +157,8 @@ async function placeInvestment(
 
 interface InvestmentWire {
   id: string;
-  accountNumber: string;
+  /** FU-95-7: the placement's number is never sent in full, only its last four. */
+  accountNumberLast4: string | null;
   clientId: string | null;
   matterId: string | null;
   balance: number;
@@ -179,7 +180,7 @@ async function investmentNumbered(accountNumber: string): Promise<InvestmentWire
   const page = await apiOk<{ content: InvestmentWire[] }>(
     `/api/trust-accounts/${funding}/investments?size=100`
   );
-  const matches = page.content.filter((i) => i.accountNumber === accountNumber);
+  const matches = page.content.filter((i) => i.accountNumberLast4 === accountNumber.slice(-4));
   expect(matches, `one investment numbered ${accountNumber}`).toHaveLength(1);
   return matches[0];
 }

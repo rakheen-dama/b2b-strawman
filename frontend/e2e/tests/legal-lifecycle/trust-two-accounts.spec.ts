@@ -847,7 +847,7 @@ test.describe.serial("Phase 95 exit — a balanced month with two trust accounts
       .getByRole("radio", { name: "Section 86(4) — invested on a client's instruction" })
       .check();
     await dialog.getByTestId("investment-account-select").click();
-    await alice.getByRole("option", { name: new RegExp(`^${escapeRegExp(I.name)} \\(`) }).click();
+    await alice.getByRole("option", { name: new RegExp(`^${escapeRegExp(I.name)} · `) }).click();
     await dialog.getByLabel("Client ID", { exact: true }).fill(need("clientId"));
     await dialog.getByLabel("Matter ID", { exact: true }).fill(need("matterId"));
     await dialog.getByLabel("Institution", { exact: true }).fill(I.bank);

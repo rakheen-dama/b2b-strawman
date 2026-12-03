@@ -24,13 +24,16 @@ export const INVESTMENT_BASIS_ACCOUNT_LABELS: Record<InvestmentBasis, string> = 
   CLIENT_INSTRUCTION: "Invested on a client's instruction",
 };
 
-/** Mirrors TrustAccountService.TrustAccountResponse (pinned: trust-wire-shapes.test.ts). */
+/**
+ * Mirrors TrustAccountService.TrustAccountResponse (pinned: trust-wire-shapes.test.ts). No full
+ * account number (FU-95-7, XC-2): `accountNumberLast4` names the account; the Settings edit dialog
+ * reads the full number through {@link TrustAccountNumber} (MANAGE_TRUST).
+ */
 export interface TrustAccount {
   id: string;
   accountName: string;
   bankName: string;
   branchCode: string;
-  accountNumber: string;
   accountType: TrustAccountType;
   /** Null unless the account is an investment account (ADR-379). */
   investmentBasis: InvestmentBasis | null;
@@ -55,6 +58,15 @@ export interface TrustAccount {
   accountNumberLast4: string | null;
   /** 678A (ADR-405): the account screens open on. At most one account of the firm. */
   isDefault: boolean;
+}
+
+/**
+ * Mirrors TrustAccountService.TrustAccountNumberResponse (FU-95-7, pinned: trust-wire-shapes.test.ts):
+ * `GET /api/trust-accounts/{id}/account-number`, MANAGE_TRUST only — the edit dialog's read.
+ */
+export interface TrustAccountNumber {
+  id: string;
+  accountNumber: string;
 }
 
 /**
@@ -1080,11 +1092,13 @@ export interface TrustInvestment {
   clientName: string | null;
   matterId: string | null;
   institution: string;
-  accountNumber: string;
+  /** FU-95-7: the last four of the placement's account number; null when too short to mask. */
+  accountNumberLast4: string | null;
   principal: number;
   interestRate: number;
   depositDate: string;
   maturityDate: string | null;
+  /** Σ| null;
   /** Σ of the POSTED interest entries (648B, section 86(4)): gross = Fund 5% + net. */
   grossInterest: number;
   fundShare: number;

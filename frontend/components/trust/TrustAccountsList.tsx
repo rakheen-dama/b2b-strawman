@@ -75,8 +75,9 @@ export function TrustAccountsList({ accounts, canManage }: TrustAccountsListProp
                     {account.status === "ACTIVE" ? "Active" : "Closed"}
                   </Badge>
                 </div>
+                {/* FU-95-7 (D-43): the label above carries the last four; never the full number */}
                 <p className="text-muted-foreground text-sm">
-                  {account.bankName} &middot; {account.branchCode} &middot; {account.accountNumber}
+                  {account.bankName} &middot; {account.branchCode}
                 </p>
                 {account.status === "CLOSED" && account.closedDate && (
                   <p className="text-muted-foreground text-sm">

@@ -8,6 +8,20 @@ export function trustAccountLabel(a: {
   return a.accountNumberLast4 ? `${a.accountName} · ••••${a.accountNumberLast4}` : a.accountName;
 }
 
+/**
+ * FU-95-7: an investment placement named like an account — "{institution} · ••••{last4}", or the
+ * institution alone when its number is too short to mask. Never the full number.
+ */
+export function investmentLabel(i: {
+  institution: string;
+  accountNumberLast4?: string | null;
+}): string {
+  return trustAccountLabel({
+    accountName: i.institution,
+    accountNumberLast4: i.accountNumberLast4,
+  });
+}
+
 /** X3: the Investments page's option over every banking account (679A). */
 export const ALL_BANKING_ACCOUNTS = "All banking accounts";
 

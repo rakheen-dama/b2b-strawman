@@ -40,7 +40,7 @@ function investment(overrides: Partial<TrustInvestment> = {}): TrustInvestment {
     clientName: "Khumalo Holdings",
     matterId: "matter-1",
     institution: "Standard Bank",
-    accountNumber: "INV-4001",
+    accountNumberLast4: "4001",
     principal: 20000,
     interestRate: 0.075,
     depositDate: "2026-10-01",

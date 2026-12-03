@@ -1172,6 +1172,13 @@
       "name" : "creditorBreakdown",
       "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService$CreditorBreakdown"
     } ],
+    "TrustAccountNumberResponse" : [ {
+      "name" : "id",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "accountNumber",
+      "type" : "java.lang.String"
+    } ],
     "TrustAccountRef" : [ {
       "name" : "id",
       "type" : "java.util.UUID"
@@ -1205,9 +1212,6 @@
       "type" : "java.lang.String"
     }, {
       "name" : "branchCode",
-      "type" : "java.lang.String"
-    }, {
-      "name" : "accountNumber",
       "type" : "java.lang.String"
     }, {
       "name" : "accountType",
@@ -1352,7 +1356,7 @@
       "name" : "institution",
       "type" : "java.lang.String"
     }, {
-      "name" : "accountNumber",
+      "name" : "accountNumberLast4",
       "type" : "java.lang.String"
     }, {
       "name" : "principal",

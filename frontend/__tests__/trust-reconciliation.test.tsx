@@ -2253,7 +2253,7 @@ describe("Trust Reconciliation", () => {
         clientName: "Sipho Dlamini",
         matterId: "matter-1",
         institution: "Investec",
-        accountNumber: "INV-864",
+        accountNumberLast4: "0864",
         principal: 30000,
         interestRate: 0.065,
         depositDate: "2026-09-01",

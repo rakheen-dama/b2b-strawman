@@ -10,6 +10,7 @@ import type {
   TrustAccount,
   TrustAccountCloseBlocker,
   TrustAccountCloseCheck,
+  TrustAccountNumber,
   UpdateTrustAccountRequest,
 } from "@/lib/types";
 
@@ -57,6 +58,23 @@ function refusal(error: unknown, fallback: string): TrustAccountRefusal {
     ...primaryRefusalTitle(error),
     ...(typeof code === "string" ? { code } : {}),
   };
+}
+
+export type TrustAccountNumberResult =
+  | { success: true; accountNumber: string }
+  | { success: false };
+
+/**
+ * FU-95-7 (XC-2): the account's full number, which no list or account response carries — read by
+ * the edit dialog when it opens. The server refuses it without MANAGE_TRUST.
+ */
+export async function fetchTrustAccountNumber(id: string): Promise<TrustAccountNumberResult> {
+  try {
+    const result = await api.get<TrustAccountNumber>(`/api/trust-accounts/${id}/account-number`);
+    return { success: true, accountNumber: result.accountNumber };
+  } catch {
+    return { success: false };
+  }
 }
 
 export async function updateTrustAccount(

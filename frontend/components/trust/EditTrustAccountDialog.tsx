@@ -25,7 +25,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
-import { updateTrustAccount } from "@/app/(app)/org/[slug]/settings/fees/_tabs/trust-accounting-actions";
+import {
+  fetchTrustAccountNumber,
+  updateTrustAccount,
+} from "@/app/(app)/org/[slug]/settings/fees/_tabs/trust-accounting-actions";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { updateTrustAccountSchema, type UpdateTrustAccountFormData } from "@/lib/schemas/trust";
 import {
@@ -42,16 +45,25 @@ interface EditTrustAccountDialogProps {
   accounts: TrustAccount[];
 }
 
-function valuesOf(account: TrustAccount): UpdateTrustAccountFormData {
+/**
+ * The form's values. `accountNumber` is the full number, which no account response carries
+ * (FU-95-7): it is read from its own endpoint when the dialog opens, "" until then.
+ */
+function valuesOf(account: TrustAccount, accountNumber = ""): UpdateTrustAccountFormData {
   return {
     accountName: account.accountName,
     bankName: account.bankName,
     branchCode: account.branchCode,
-    accountNumber: account.accountNumber,
+    accountNumber,
     openedDate: account.openedDate,
     notes: account.notes ?? "",
   };
 }
+
+/** Where the full account number's read stands; the form is editable only once it is read. */
+type NumberRead = "reading" | "read" | "failed";
+
+const NUMBER_READ_FAILED = "Couldn't read the account number. Close and try again.";
 
 /** Only what the user changed: an absent field is left as it is (it may have changed meanwhile). */
 function changesFrom(
@@ -77,6 +89,8 @@ function changesFrom(
  * 678A (§20.3.1.4): edits an open account's details, its opened date included (the server bounds it
  * by today, the take-on date and the first entry). The type, basis, primary flag and approval
  * settings are not edited here. The dialog owns its trigger button (Dialog Trigger Composition).
+ * FU-95-7 (XC-2): the only screen that shows a full account number — read when it opens, through a
+ * MANAGE_TRUST endpoint; until it is read the form cannot be edited or saved.
  */
 export function EditTrustAccountDialog({ account, accounts }: EditTrustAccountDialogProps) {
   const router = useRouter();
@@ -86,7 +100,11 @@ export function EditTrustAccountDialog({ account, accounts }: EditTrustAccountDi
   const [error, setError] = useState<string | null>(null);
   // The values the form opened with: what counts as a change
   const [initial, setInitial] = useState(() => valuesOf(account));
+  const [numberRead, setNumberRead] = useState<NumberRead>("reading");
+  // The open the number's read belongs to: a read that answers after a close or reopen is dropped
+  const openSeq = useRef(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const editable = numberRead === "read" && !isSubmitting;
 
   const form = useForm<UpdateTrustAccountFormData>({
     resolver: zodResolver(updateTrustAccountSchema),
@@ -102,12 +120,28 @@ export function EditTrustAccountDialog({ account, accounts }: EditTrustAccountDi
     // Escape / overlay / X while the save is in flight: stay open so its outcome is shown.
     if (isSubmitting) return;
     setOpen(next);
+    const seq = ++openSeq.current;
     if (next) {
-      // Fresh values on every open
+      // Fresh values on every open; the full number is read now, then the form is filled
       const values = valuesOf(account);
       setInitial(values);
       form.reset(values);
       setError(null);
+      setNumberRead("reading");
+      void fetchTrustAccountNumber(account.id)
+        .catch(() => ({ success: false as const }))
+        .then((result) => {
+          if (seq !== openSeq.current) return;
+          if (result.success) {
+            const read = valuesOf(account, result.accountNumber);
+            setInitial(read);
+            form.reset(read);
+            setNumberRead("read");
+          } else {
+            setError(NUMBER_READ_FAILED);
+            setNumberRead("failed");
+          }
+        });
     } else if (error) {
       // A refusal means the list may be out of date
       router.refresh();
@@ -170,7 +204,7 @@ export function EditTrustAccountDialog({ account, accounts }: EditTrustAccountDi
 
         <Form {...form}>
           <form noValidate onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-            <fieldset disabled={isSubmitting} className="space-y-4">
+            <fieldset disabled={!editable} className="space-y-4">
               <FormField
                 control={form.control}
                 name="accountName"
@@ -219,7 +253,11 @@ export function EditTrustAccountDialog({ account, accounts }: EditTrustAccountDi
                     <FormItem>
                       <FormLabel>Account Number</FormLabel>
                       <FormControl>
-                        <Input maxLength={30} {...field} />
+                        <Input
+                          maxLength={30}
+                          placeholder={numberRead === "reading" ? "Loading…" : undefined}
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -285,7 +323,7 @@ export function EditTrustAccountDialog({ account, accounts }: EditTrustAccountDi
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting} data-testid="edit-trust-account-save">
+              <Button type="submit" disabled={!editable} data-testid="edit-trust-account-save">
                 {isSubmitting && <Loader2 className="mr-1.5 size-4 animate-spin" />}
                 Save changes
               </Button>

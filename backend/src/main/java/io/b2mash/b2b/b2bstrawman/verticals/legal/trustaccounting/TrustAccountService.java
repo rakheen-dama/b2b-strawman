@@ -200,12 +200,16 @@ public class TrustAccountService {
    */
   public record MakePrimaryRequest(UUID expectedPrimaryId) {}
 
+  /**
+   * One trust account as every screen reads it. FU-95-7 (XC-2, §20.6.7): no full account number —
+   * {@code accountNumberLast4} names the account ({@link TrustAccountLabels}); the full number is
+   * read only through {@link #getTrustAccountNumber} (MANAGE_TRUST, the Settings edit dialog).
+   */
   public record TrustAccountResponse(
       UUID id,
       String accountName,
       String bankName,
       String branchCode,
-      String accountNumber,
       TrustAccountType accountType,
       // Null unless the account is INVESTMENT (ADR-379).
       InvestmentBasis investmentBasis,
@@ -231,6 +235,12 @@ public class TrustAccountService {
       String accountNumberLast4,
       // 678A (ADR-405): the account screens open on ({@link TrustAccountDefaults}); at most one.
       boolean isDefault) {}
+
+  /**
+   * FU-95-7: an account's full number, for the Settings edit dialog only (MANAGE_TRUST, enforced on
+   * the controller). Every other response carries the last four.
+   */
+  public record TrustAccountNumberResponse(UUID id, String accountNumber) {}
 
   // --- Service Methods ---
 
@@ -341,6 +351,19 @@ public class TrustAccountService {
             .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", id));
 
     return toResponse(account);
+  }
+
+  /** FU-95-7: the full account number, for the edit dialog; a pure read like getTrustAccount. */
+  @Transactional(readOnly = true)
+  public TrustAccountNumberResponse getTrustAccountNumber(UUID id) {
+    moduleGuard.requireModule(MODULE_ID);
+
+    var account =
+        trustAccountRepository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", id));
+
+    return new TrustAccountNumberResponse(account.getId(), account.getAccountNumber());
   }
 
   /**
@@ -810,7 +833,6 @@ public class TrustAccountService {
         entity.getAccountName(),
         entity.getBankName(),
         entity.getBranchCode(),
-        entity.getAccountNumber(),
         entity.getAccountType(),
         entity.getInvestmentBasis(),
         entity.getSection(),

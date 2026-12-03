@@ -32,7 +32,6 @@ const { account, FIRM_ACCOUNT, CLIENT_ACCOUNT } = vi.hoisted(() => {
     accountName: "Account",
     bankName: "Investec",
     branchCode: "580105",
-    accountNumber: "1234567890",
     accountType: "GENERAL",
     investmentBasis: null,
     section: "S86_2",
@@ -154,7 +153,7 @@ function makeInvestment(overrides: Record<string, unknown> = {}) {
     clientName: null,
     matterId: null,
     institution: "FNB Money Market",
-    accountNumber: "INV-001",
+    accountNumberLast4: "0001",
     principal: 500000,
     interestRate: 0.075,
     depositDate: "2026-01-15",
@@ -432,8 +431,8 @@ describe("Epic 455 / 648A — Investment Basis and investment accounts", () => {
     expect(within(clientCell).getByText("Section 86(3)")).toBeInTheDocument();
     const accountCell = within(held).getByTestId("investment-account-cell");
     expect(within(accountCell).getByText("Section 86(3) Call Account")).toBeInTheDocument();
-    expect(within(accountCell).getByText("FNB Money Market")).toBeInTheDocument();
-    expect(within(accountCell).getByText("INV-001")).toBeInTheDocument();
+    // FU-95-7: the institution and the last four of the placement's number, never the full number
+    expect(within(accountCell).getByText("FNB Money Market · ••••0001")).toBeInTheDocument();
     // The LPFF share under the rate, the maturity under the deposit date; a section 86(3)
     // investment's interest is the Fund's, so the principal cell says where it is recorded (648B)
     expect(held.textContent).toContain("7.50%");

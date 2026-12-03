@@ -113,7 +113,8 @@ class TrustAccountingControllerTest {
         .andExpect(jsonPath("$.accountName").value("Main Trust Account"))
         .andExpect(jsonPath("$.bankName").value("First National Bank"))
         .andExpect(jsonPath("$.branchCode").value("250655"))
-        .andExpect(jsonPath("$.accountNumber").value("62000000001"))
+        .andExpect(jsonPath("$.accountNumber").doesNotExist())
+        .andExpect(jsonPath("$.accountNumberLast4").value("0001"))
         .andExpect(jsonPath("$.accountType").value("GENERAL"))
         .andExpect(jsonPath("$.status").value("ACTIVE"))
         .andExpect(jsonPath("$.id").isNotEmpty());

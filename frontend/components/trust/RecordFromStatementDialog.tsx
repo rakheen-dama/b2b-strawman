@@ -31,6 +31,7 @@ import { InterestShares } from "@/components/trust/InterestShares";
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import { nativeSelectClassName } from "@/lib/styles/native-select";
 import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
+import { investmentLabel } from "@/lib/trust/account-label";
 import {
   INTEREST_PRESENTATION_LABELS,
   STATEMENT_LINE_CLASSIFICATIONS,
@@ -241,7 +242,7 @@ export function RecordFromStatementDialog({
                             <option value="">Select an investment</option>
                             {investments.map((inv) => (
                               <option key={inv.id} value={inv.id}>
-                                {`${inv.clientName ?? "—"} — ${inv.institution} ${inv.accountNumber}`}
+                                {`${inv.clientName ?? "—"} — ${investmentLabel(inv)}`}
                               </option>
                             ))}
                           </select>

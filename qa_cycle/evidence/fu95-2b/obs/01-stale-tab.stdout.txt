@@ -1,0 +1,23 @@
+run at 2026-12-03T00:10:00.451Z on e2e stack (schema tenant_7d218705360b)
+  api alice POST /api/trust-accounts -> 201 {"id":"64c8fbc7-2c5c-4a5f-8efa-6b63d56e6eaa","accountName":"Obs Stale Record","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660004444","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-03T00:10:00.571811089Z","updatedAt":"2026-12-03T00:10:00.571811089Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"4444","isDefault":false}
+  api alice POST /api/trust-accounts -> 201 {"id":"f4231f1b-dd76-4f23-8342-13b747539a72","accountName":"Obs Stale Match","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660005555","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-03T00:10:00.592940172Z","updatedAt":"2026-12-03T00:10:00.592940172Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"5555","isDefault":false}
+  api alice POST /api/trust-accounts/f4231f1b-dd76-4f23-8342-13b747539a72/transactions/deposit -> 201 {"id":"e39f50c2-8fd1-4b76-a2b3-f2674a37bc52","trustAccountId":"f4231f1b-dd76-4f23-8342-13b747539a72","transactionType":"DEPOSIT","typeLabel":"Deposit","direction":"IN","ledger":"CLIENT","amount":250,"clientId":"c1b94443-698c-4593-bb38-e05382e0638a","matterId":"282e43ea-3a2d-44bc-9924-6182cf9ea07f","creditorAccountId":null,"investmentId":null,"counterpartyClientId":null,"invoiceId":null,"reference":"OBS-STALE-DEP","description":"Deposit","transactionDate":"2026-11-11","status":"RECORDED","postedAt":"2026-12-03T00:10:00.694276797Z","approvedBy":null,"approvedAt":null,"secondApprovedBy":null,"sec
+== X: tab A on step 4 of the draft; tab B discards it; tab A clicks Record
+PASS [X1] tab A: draft made at Review Matches :: 1
+PASS [X2] tab B: the draft is offered :: 1
+PASS [X3] tab B: draft discarded :: 0
+PASS [X4] tab A: Record refused in the dialog with the server's sentence :: No draft reconciliation uses this bank statement any more: since you opened it, the reconciliation was continued with another statement or discarded. Nothing was recorded. Reload the reconciliation and work on the statement it now uses.
+PASS [X5] nothing recorded, no money moved :: ["UNMATCHED/-","0","0"]
+  psql> select event_type from tenant_7d218705360b.audit_events where entity_id='03bb1623-222d-4582-8185-576bb8bc95d9' order by occurred_at
+    
+== Y: tab A on step 4 (a deposit to match); tab B discards the draft; tab A clicks Match
+PASS [Y0] deposit posted for the match (set-up) :: 201
+PASS [Y1] auto-match left the line unmatched (different reference and date) :: UNMATCHED
+PASS [Y2] tab B: draft discarded :: 0
+PASS [Y3] tab A: Match refused in the banner with the server's sentence :: No draft reconciliation uses this bank statement any more: since you opened it, the reconciliation was continued with another statement or discarded. Nothing was matched. Reload the reconciliation and work on the statement it now uses.
+PASS [Y4] nothing matched :: ["UNMATCHED","-"]
+== Z: one tab, the draft in place: Record goes through as before
+  api alice POST /api/trust-accounts -> 201 {"id":"0bdbb1c3-402a-4424-8036-85d8cb82e095","accountName":"Obs Stale Control","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660006666","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-03T00:10:16.333917930Z","updatedAt":"2026-12-03T00:10:16.333917930Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"6666","isDefault":false}
+PASS [Z1] recorded under the draft :: ["RECORDED/FUND_INTEREST","4.00"]
+console / http >= 400 during the run:
+TOTAL 11/11 PASS

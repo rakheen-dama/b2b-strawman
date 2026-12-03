@@ -1,0 +1,10 @@
+Full backend verify — head 54e723f20c4084d7c2605b2dc51bd38a9cd351aa (fix/trust-recon-stale-tab-record)
+Command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+Started 2026-12-02T23:27Z, finished 2026-12-03T00:00:55Z, exit 0
+[WARNING] Tests run: 8748, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  33:11 min
+surefire-reports: 992 TEST-*.xml, 8748 <testcase>, 0 <failure>, 0 <error>, 55 <skipped>
+Main baseline (verify-backend.json at 5edd2e540): 991 reports, 8738 / 0 / 0 / 55
+Delta: +9 StatementLineStaleTabIntegrationTest, +1 BankStatementReplaceDiscardIntegrationTest.discard_ofAStatementWithInterestRecordedOnTheInvestmentsScreen_isRefused
+Full log: raw/verify.log

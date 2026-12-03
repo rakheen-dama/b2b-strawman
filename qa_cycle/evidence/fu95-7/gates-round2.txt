@@ -1,0 +1,19 @@
+# FU-95-7 round 2 (CodeRabbit Major: picker options alike; Minor: ProblemDetail asserts; Low: garbled comment)
+# code head 76f6ab4c5; /tmp/kazi-heavy.lock held; node v20.11.1, /opt/homebrew/bin/pnpm, rm -rf .next first.
+# e2e: each suite on a fresh stack (e2e-down.sh + e2e-up.sh), PLAYWRIGHT_BASE_URL=http://localhost:3001.
+2026-12-03T21:13:26Z fe lint rc=0 (commit 76f6ab4c5)          ✖ 74 problems (0 errors, 74 warnings) — main baseline
+2026-12-03T21:13:44Z fe typecheck rc=0 (commit 76f6ab4c5)
+2026-12-03T21:14:03Z fe format:check rc=0 (commit 76f6ab4c5)
+2026-12-03T21:16:01Z fe test rc=0 (commit 76f6ab4c5)          593 files / 6444 passed + 2 skipped (+2 vs round 1)
+2026-12-03T21:16:36Z fe build rc=0 (commit 76f6ab4c5)
+2026-12-03T21:18:25Z legal-depth-ii e2e-up rc=0
+2026-12-03T21:20:24Z legal-depth-ii rc=0                      40 passed, 4 skipped (2.0m) — baseline (opt-in probes)
+2026-12-03T21:21:04Z two-accounts e2e-up rc=0
+2026-12-03T21:21:59Z two-accounts rc=0                        13 passed (54.8s) — Place Investment picker
+2026-12-03T21:22:39Z legal-lifecycle e2e-up rc=0
+2026-12-03T21:25:48Z legal-lifecycle rc=0                     105 passed (3.1m) — day-60 Place Investment
+2026-12-03T21:26:26Z exit-month e2e-up rc=0
+2026-12-03T21:26:29Z exit-month start, portal dev :3002 = 307 (NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081; PORTAL_BASE_URL=http://localhost:3002)
+2026-12-03T21:27:49Z exit-month rc=0                          16 passed (1.3m) — both changed pickers (place + record s86(4) interest)
+two-accounts, legal-lifecycle and exit-month go beyond the brief's legal-depth-ii: they drive the two pickers changed here.
+Raw logs (not committed): /tmp/fu95-7-raw-logs/round2/.

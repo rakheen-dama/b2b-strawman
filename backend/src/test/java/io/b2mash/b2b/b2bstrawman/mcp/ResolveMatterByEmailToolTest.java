@@ -15,8 +15,6 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestChecklistHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestEntityHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
-import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
-import io.modelcontextprotocol.spec.McpSchema.TextContent;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -32,12 +30,12 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Epic 584A — {@code resolve_matter_by_email} read tool on {@link ClientTools}. Asserts the read
  * shape (match / no-match / multi-matter), the {@code mcp.tool.invoked} read-audit family (never
- * {@code mcp.write.*}), and that the tool is gated on {@code MCP_ACCESS} (not {@code MCP_WRITE}).
+ * {@code mcp.write.*}), and that a read-only caller ({@code MCP_ACCESS}, no {@code MCP_WRITE}) may
+ * call it; the {@code MCP_ACCESS} refusal is the front door, see {@code McpAuthEnforcementTest}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -55,7 +53,6 @@ class ResolveMatterByEmailToolTest {
   @Autowired private TransactionTemplate transactionTemplate;
   @Autowired private ClientTools tools;
   @Autowired private AuditEventRepository auditEventRepository;
-  @Autowired private ObjectMapper objectMapper;
 
   private String tenantSchema;
   private UUID ownerMemberId;
@@ -251,30 +248,11 @@ class ResolveMatterByEmailToolTest {
 
   @Test
   void requiresMcpAccessNotMcpWrite() {
-    // A caller holding MCP_ACCESS (no MCP_WRITE) succeeds — proves this is a read tool.
+    // A caller holding MCP_ACCESS (no MCP_WRITE) succeeds — proves this is a read tool. The
+    // MCP_ACCESS refusal itself is the transport-level front door (McpFrontDoor), asserted for
+    // this tool and every other one over /mcp in McpAuthEnforcementTest — a direct bean call like
+    // this one does not pass through it.
     var allowed = asReadOnly(() -> tools.resolveMatterByEmail(SINGLE_EMAIL, null, null));
     assertThat(allowed).isInstanceOf(ResolveMatterResponse.class);
-
-    // A caller WITHOUT MCP_ACCESS is forbidden and triggers the mcp.access.denied audit.
-    var denied =
-        runWithCapabilities(
-            Set.of("MCP_WRITE"), // holds an unrelated capability, but NOT MCP_ACCESS
-            () -> tools.resolveMatterByEmail(SINGLE_EMAIL, null, null));
-    assertThat(denied).isInstanceOf(CallToolResult.class);
-    var ctr = (CallToolResult) denied;
-    assertThat(ctr.isError()).isTrue();
-    assertThat(errorCode(ctr)).isEqualTo("forbidden");
-
-    var deniedEvents =
-        readEvents("mcp.access.denied").stream()
-            .filter(e -> "resolve_matter_by_email".equals(e.getDetails().get("tool")))
-            .toList();
-    assertThat(deniedEvents).isNotEmpty();
-    assertThat(deniedEvents.get(0).getDetails()).containsEntry("deniedGate", "MCP_ACCESS");
-  }
-
-  private String errorCode(CallToolResult ctr) {
-    String text = ((TextContent) ctr.content().get(0)).text();
-    return objectMapper.readTree(text).get("error").asString();
   }
 }

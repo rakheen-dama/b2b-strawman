@@ -25,6 +25,9 @@ import tools.jackson.databind.ObjectMapper;
  * audit + {@link McpMetrics} the MCP layer requires on every refusal. The gate therefore stays
  * inline; this helper makes it DRY and uniform instead.
  *
+ * <p>This guards the per-tool capability (e.g. {@code VIEW_TRUST}); the {@code MCP_ACCESS} front
+ * door every tool and resource passes first is {@link McpFrontDoor}, applied once to every handler.
+ *
  * <p>The body is a {@link LongFunction} of {@code startNanos} (a {@link System#nanoTime()} reading
  * captured before the capability check) so the success path keeps the single timing origin it uses
  * for the {@code mcp.tool.invoked} latency.

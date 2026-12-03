@@ -1,10 +1,14 @@
 package io.b2mash.b2b.b2bstrawman.testutil;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.util.List;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -124,5 +128,32 @@ public final class TestMemberHelper {
         subjectPrefix + "_member@test.com",
         subjectPrefix.substring(0, 1).toUpperCase() + subjectPrefix.substring(1) + " Member",
         "member");
+  }
+
+  /**
+   * Keeps {@code memberId} on the system Member role and grants it {@code capabilities} as {@code
+   * +CAP} overrides, through {@code PUT /api/members/{id}/role} as {@code owner} — the API path a
+   * firm uses (e.g. {@code MCP_ACCESS}, the MCP front door, which the Member role does not hold).
+   */
+  public static void grantMemberCapabilities(
+      MockMvc mockMvc, JwtRequestPostProcessor owner, String memberId, String... capabilities)
+      throws Exception {
+    var roles = mockMvc.perform(get("/api/org-roles").with(owner)).andReturn();
+    List<String> memberRole =
+        JsonPath.read(roles.getResponse().getContentAsString(), "$[?(@.slug == 'member')].id");
+    var overrides =
+        java.util.Arrays.stream(capabilities)
+            .map(c -> "\"+" + c + "\"")
+            .reduce((a, b) -> a + "," + b)
+            .orElse("");
+    mockMvc
+        .perform(
+            put("/api/members/" + memberId + "/role")
+                .with(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"orgRoleId\":\"%s\",\"capabilityOverrides\":[%s]}"
+                        .formatted(memberRole.getFirst(), overrides)))
+        .andExpect(status().isOk());
   }
 }

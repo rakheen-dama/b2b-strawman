@@ -1,0 +1,8 @@
+# Full backend verify — fu95-8 (MCP_ACCESS front door)
+head: a90fbb6b52fa5617debdea7dd85c580582a80e7b
+command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh
+[WARNING] Tests run: 8792, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  32:21 min
+[INFO] Finished at: 2026-12-04T00:55:35+02:00
+<testcase> count in target/surefire-reports: 8792 (main baseline 8785; +4 McpFrontDoorTest, +3 McpAuthEnforcementTest)

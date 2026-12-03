@@ -253,7 +253,11 @@ class TrustAccountNumberMaskingIntegrationTest {
   void memberIsRefusedTheFullNumber() throws Exception {
     mockMvc
         .perform(get("/api/trust-accounts/" + bankingId + "/account-number").with(member()))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.status").value(403))
+        .andExpect(jsonPath("$.title").value("Access denied"))
+        .andExpect(jsonPath("$.detail").value("Insufficient permissions for this operation"))
+        .andExpect(jsonPath("$.accountNumber").doesNotExist());
   }
 
   @Test
@@ -269,9 +273,13 @@ class TrustAccountNumberMaskingIntegrationTest {
 
   @Test
   void unknownAccount_fullNumberIs404() throws Exception {
+    var unknown = UUID.randomUUID();
     mockMvc
-        .perform(get("/api/trust-accounts/" + UUID.randomUUID() + "/account-number").with(owner()))
-        .andExpect(status().isNotFound());
+        .perform(get("/api/trust-accounts/" + unknown + "/account-number").with(owner()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.title").value("TrustAccount not found"))
+        .andExpect(jsonPath("$.detail").value("No trustaccount found with id " + unknown));
   }
 
   // --- Investments: the placement's number is masked on every read ---

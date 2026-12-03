@@ -2341,6 +2341,46 @@ describe("Trust Reconciliation", () => {
       expect(screen.queryByRole("radio", { name: "Unidentified deposit" })).not.toBeInTheDocument();
     });
 
+    // FU-95-7 review (CodeRabbit Major): the investment is named by its masked label, so two
+    // placements of one client at one institution with the same last four must still read apart
+    it("names every investment option apart: placement date and amount, then a numbered suffix", async () => {
+      const user = userEvent.setup({ pointerEventsCheck: 0 });
+      const same = {
+        clientName: "Sipho Dlamini",
+        institution: "Investec",
+        accountNumberLast4: "0864",
+      };
+      renderPane(
+        [makeBankLine({ id: "line-cr", amount: 400 })],
+        {},
+        {
+          accountSection: "S86_4",
+          investments: [
+            makeInvestment({ id: "inv-1", ...same, depositDate: "2026-09-01", principal: 30000 }),
+            makeInvestment({ id: "inv-2", ...same, depositDate: "2026-10-01", principal: 50000 }),
+            makeInvestment({ id: "inv-4", ...same, depositDate: "2026-11-01", principal: 10000 }),
+            makeInvestment({ id: "inv-3", ...same, depositDate: "2026-11-01", principal: 10000 }),
+          ],
+        }
+      );
+      const dialog = await openRecordDialog("line-cr");
+      await user.click(screen.getByRole("radio", { name: INVESTMENT_INTEREST }));
+      const options = within(within(dialog).getByLabelText("Investment"))
+        .getAllByRole("option")
+        .filter((o) => o.getAttribute("value"));
+      const texts = options.map((o) => o.textContent);
+
+      expect(new Set(texts).size).toBe(4);
+      const byId = Object.fromEntries(options.map((o) => [o.getAttribute("value"), o.textContent]));
+      expect(byId["inv-1"]).toBe(
+        `Sipho Dlamini — Investec · ••••0864 · placed ${formatLocalDate("2026-09-01")} · ${formatCurrency(30000, "ZAR")}`
+      );
+      // Two placements alike in every shown detail: numbered by id, so each keeps its number
+      const twin = `Sipho Dlamini — Investec · ••••0864 · placed ${formatLocalDate("2026-11-01")} · ${formatCurrency(10000, "ZAR")}`;
+      expect(byId["inv-3"]).toBe(`${twin} (1 of 2)`);
+      expect(byId["inv-4"]).toBe(`${twin} (2 of 2)`);
+    });
+
     it("on a section 86(3) account offers a credit Fund interest and a charge refund, no unidentified deposit", async () => {
       renderPane([makeBankLine({ id: "line-cr", amount: 400 })], {}, { accountSection: "S86_3" });
       await openRecordDialog("line-cr");

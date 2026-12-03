@@ -45,6 +45,7 @@ import { EditTrustAccountDialog } from "@/components/trust/EditTrustAccountDialo
 import { PlaceInvestmentDialog } from "@/components/trust/PlaceInvestmentDialog";
 import { InvestmentsDataTable } from "@/components/trust/investments-data-table";
 import type { TrustAccount, TrustInvestment } from "@/lib/types/trust";
+import { formatLocalDate } from "@/lib/format";
 import { trustAccount } from "../helpers/trust-accounts";
 
 // The full numbers the server holds; none of them may reach the screen except through the edit
@@ -149,6 +150,31 @@ describe("Place Investment › investment account option (F-683B-2)", () => {
     const option = screen.getByRole("option", { name: "Fixed Deposit · ••••4444 (Investec)" });
     expect(option).toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain(FD_NUMBER);
+  });
+
+  // FU-95-7 review: FD-12 only warns about a second account with the same name and last four, so
+  // two such accounts at one bank must still read apart in the picker (the opened date, then a number)
+  it("tells two accounts with the same label and bank apart", async () => {
+    const user = userEvent.setup();
+    const twinA = { ...FD, id: "acc-fd-a", openedDate: "2026-02-01" };
+    const twinB = { ...FD, id: "acc-fd-b", openedDate: "2026-05-01" };
+    const twinC = { ...FD, id: "acc-fd-c", openedDate: "2026-05-01" };
+    render(
+      <PlaceInvestmentDialog
+        account={MAIN}
+        investmentAccounts={[twinC, twinA, twinB]}
+        open={true}
+        onOpenChange={vi.fn()}
+        onSuccess={vi.fn()}
+      />
+    );
+    await user.click(screen.getByTestId("investment-account-select"));
+    const names = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(new Set(names).size).toBe(3);
+    const base = "Fixed Deposit · ••••4444 (Investec)";
+    expect(names).toContain(`${base} · opened ${formatLocalDate("2026-02-01")}`);
+    expect(names).toContain(`${base} · opened ${formatLocalDate("2026-05-01")} (1 of 2)`);
+    expect(names).toContain(`${base} · opened ${formatLocalDate("2026-05-01")} (2 of 2)`);
   });
 });
 

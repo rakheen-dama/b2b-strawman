@@ -42,7 +42,8 @@ import { placeInvestment } from "@/app/(app)/org/[slug]/trust-accounting/investm
 import { DialogAccountLine } from "./DialogAccountLine";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import type { PostingAccount } from "@/lib/trust/resolve-trust-account";
-import { trustAccountLabel } from "@/lib/trust/account-label";
+import { distinctOptionLabels, trustAccountLabel } from "@/lib/trust/account-label";
+import { formatLocalDate } from "@/lib/format";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 const INVESTMENT_BASIS_HELP: Record<InvestmentBasis, string> = {
@@ -108,6 +109,13 @@ export function PlaceInvestmentDialog({
     ...addedAccounts.filter((added) => !investmentAccounts.some((a) => a.id === added.id)),
   ].filter(
     (a) => a.accountType === "INVESTMENT" && a.status === "ACTIVE" && a.investmentBasis === basis
+  );
+  // FU-95-7 (F-683B-2): named by the masked label and bank; two accounts alike there (FD-12 only
+  // warns) also show their opened date, then a number — never two options with the same text
+  const accountOptions = distinctOptionLabels(
+    accountsOfBasis,
+    (a) => `${trustAccountLabel(a)} (${a.bankName})`,
+    (a) => `opened ${formatLocalDate(a.openedDate)}`
   );
 
   function handleOpenChange(newOpen: boolean) {
@@ -235,8 +243,7 @@ export function PlaceInvestmentDialog({
                     <SelectContent>
                       {accountsOfBasis.map((a) => (
                         <SelectItem key={a.id} value={a.id}>
-                          {/* FU-95-7 (F-683B-2): the label, never the full number */}
-                          {`${trustAccountLabel(a)} (${a.bankName})`}
+                          {accountOptions.get(a.id)}
                         </SelectItem>
                       ))}
                     </SelectContent>

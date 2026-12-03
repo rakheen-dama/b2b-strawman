@@ -1098,7 +1098,6 @@ export interface TrustInvestment {
   interestRate: number;
   depositDate: string;
   maturityDate: string | null;
-  /** Σ| null;
   /** Σ of the POSTED interest entries (648B, section 86(4)): gross = Fund 5% + net. */
   grossInterest: number;
   fundShare: number;

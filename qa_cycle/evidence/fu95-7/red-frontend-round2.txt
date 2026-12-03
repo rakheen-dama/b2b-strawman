@@ -1,0 +1,7 @@
+# Round 2 RED (CodeRabbit Major: identical picker options), 2026-12-03T21:05:28Z, code 034a67186 — vitest -t apart
+     × tells two accounts with the same label and bank apart 112ms
+       × names every investment option apart: placement date and amount, then a numbered suffix 121ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 1 to be 4 // Object.is equality
+AssertionError: expected 1 to be 3 // Object.is equality
+      Tests  2 failed | 96 skipped (98)

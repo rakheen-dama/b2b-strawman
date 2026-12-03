@@ -1,0 +1,5 @@
+[WARNING] Tests run: 8775, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  31:46 min
+[INFO] Finished at: 2026-12-03T20:03:22+02:00
+surefire-reports: 994 TEST-*.xml, <testcase> 8775, <failure|error> 0, <skipped> 55 (main baseline 8766/0/55, 993 reports; +9 = InvestmentAccountClientPostingIntegrationTest)

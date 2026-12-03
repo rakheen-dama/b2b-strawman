@@ -1,0 +1,19 @@
+# FU-95-6 e2e gates — each suite on a fresh stack (e2e-down.sh + e2e-up.sh) built from the
+# worktree at code head 7a1345f10; /tmp/kazi-heavy.lock held; no Maven running. Times UTC.
+2026-12-03T18:06:31Z legal-depth-ii e2e-up rc=0
+2026-12-03T18:06:31Z legal-depth-ii start commit 7a1345f10
+2026-12-03T18:08:27Z legal-depth-ii rc=0
+2026-12-03T18:09:06Z take-on e2e-up rc=0
+2026-12-03T18:09:06Z take-on start commit 7a1345f10
+2026-12-03T18:11:46Z take-on rc=0
+2026-12-03T18:12:25Z exit-month e2e-up rc=0
+2026-12-03T18:12:29Z exit-month start commit 7a1345f10 portal=307   (portal dev :3002, NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081; PORTAL_BASE_URL=http://localhost:3002)
+2026-12-03T18:13:47Z exit-month rc=0
+2026-12-03T18:14:26Z obs e2e-up rc=0
+2026-12-03T18:14:28Z obs rc=0
+
+test:e2e:legal-depth-ii   40 passed, 4 skipped (1.9m)   — the usual baseline (4 opt-in probes)
+test:e2e:take-on          17 passed (2.7m)
+test:e2e:exit-month       16 passed (1.3m)
+
+backend ERROR lines on the OBS stack after obs.mjs: 0

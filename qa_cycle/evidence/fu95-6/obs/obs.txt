@@ -1,0 +1,21 @@
+# obs.mjs 2026-12-03T18:14:26.131Z
+banking: Mathebula & Partners Trust Account GENERAL (d9c6b9d7-392c-4e0c-9d40-1f9b64b7678a)
+investment: FU95-6 Invest INVESTMENT (6443987e-c0be-42ee-8061-103fd932db57)
+PASS [B] client deposit on the banking account still posts (Mokoena Client) :: {"status":201,"rowStatus":"RECORDED"}
+PASS [B] client deposit on the banking account still posts (Naidoo Client) :: {"status":201,"rowStatus":"RECORDED"}
+investment account before (rows | cashbook | CLIENT | CLIENT_INVESTMENT): 0 | 0 | 0 | 0
+PASS [R] deposit on the investment account -> 400 "Cannot record deposit" :: {"status":400,"title":"Cannot record deposit","detail":"A client deposit is recorded on a trust banking account, not on an investment account. To invest a client's money, place an investment from the banking account."}
+PASS [R] payment on the investment account -> 400 "Cannot record payment" :: {"status":400,"title":"Cannot record payment","detail":"A payment is made from a trust banking account, not from an investment account. To pay out invested money, withdraw the investment first."}
+PASS [R] refund on the investment account -> 400 "Cannot record refund" :: {"status":400,"title":"Cannot record refund","detail":"A refund is made from a trust banking account, not from an investment account. To refund invested money, withdraw the investment first."}
+PASS [R] transfer on the investment account -> 400 "Cannot record transfer" :: {"status":400,"title":"Cannot record transfer","detail":"A transfer between clients is recorded on a trust banking account, not on an investment account. To move invested money, withdraw the investment first."}
+PASS [R] fee-transfer on the investment account -> 400 "Cannot record fee transfer" :: {"status":400,"title":"Cannot record fee transfer","detail":"A fee transfer is made from a trust banking account, not from an investment account. To use invested money for fees, withdraw the investment first."}
+investment account after  (rows | cashbook | CLIENT | CLIENT_INVESTMENT): 0 | 0 | 0 | 0
+PASS [N] nothing recorded or moved on the investment account (psql) :: {"before":"0 | 0 | 0 | 0","after":"0 | 0 | 0 | 0"}
+PASS [N] no row anywhere carries the refused references (psql)
+PASS [P] s86(4) placement requested -> 201 :: {"status":201}
+PASS [P] placement approved by a second member -> 200 :: {"status":200,"rowStatus":"APPROVED"}
+investment account after the placement: 1 | 4000.00 | 0 | 4000.00
+PASS [P] the investment account holds 4 000 invested (1 INV_RECEIVE row, CLIENT ledger still 0) (psql) :: 1 | 4000.00 | 0 | 4000.00
+PASS [P] the placement's receive leg is an INV_RECEIVE on the CLIENT_INVESTMENT ledger (psql)
+
+13 PASS, 0 FAIL

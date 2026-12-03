@@ -1,7 +1,7 @@
 {
-  "commit": "22b1c2d6edea2b7d0f85f99e9a7bae91aa6ccdfb",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-soa-general-balance-label, worktree .claude/worktrees/agent-acd91b133f5eb6977, /tmp/kazi-heavy.lock held)",
+  "commit": "7a1345f10beccc39847c781fe087ec90d81ff916",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-no-client-postings-on-investment-account, worktree .claude/worktrees/agent-a35ceb8f4b35bd762, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-03T15:35:53Z",
-  "summary": "FU-95-4 (D-166: SoA summary names the general part of the total with several trust accounts; legal-za template pack v18): 993 reports, 8766 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8761/0/55; +5: 3 SoA HTML, 2 pack reconcile v17 -> v18) — BUILD SUCCESS in 30:27; SingleAccountStatementGoldenTest 33/33 with its snapshots unchanged"
+  "ts": "2026-12-03T18:03:22Z",
+  "summary": "FU-95-6 (D-130 / F-681A-1: no client postings on an investment trust account): 994 reports, 8775 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8766/0/55; +9: InvestmentAccountClientPostingIntegrationTest) — BUILD SUCCESS in 31:46"
 }

@@ -77,6 +77,8 @@ const INVESTMENT_ACCOUNTS = {
 
 const S863_DEPOSIT = "FD-0987654321";
 const S864_DEPOSIT = "CALL-1122334455";
+/** FU-95-7: the register names a placement by its institution and last four, never the full number. */
+const S863_ROW = `Standard Bank · ••••${S863_DEPOSIT.slice(-4)}`;
 
 /**
  * Picks the basis's investment account in the Place Investment dialog, adding it first ("Add
@@ -259,7 +261,7 @@ test.describe.serial("Day 60 — Investments", () => {
       maturityDate: isoDate(90),
       notes: "90-day fixed deposit — the firm's surplus trust money",
     });
-    const row = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const row = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(row).toHaveCount(1, { timeout: 15_000 });
     await expect(row).toContainText("Firm (section 86(3))");
     await expect(row).not.toContainText(morokaClient());
@@ -296,7 +298,7 @@ test.describe.serial("Day 60 — Investments", () => {
     expect(await generalBalance(clientId("moroka"))).toBe(morokaBefore);
 
     await openInvestments(page);
-    const row = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const row = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(row).toContainText("Active", { timeout: 15_000 });
     await expect(row).not.toContainText("Awaiting approval");
   });
@@ -326,7 +328,7 @@ test.describe.serial("Day 60 — Investments", () => {
     await expect(row).toContainText("Awaiting approval");
 
     // 60.20: the register tells the two bases apart
-    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(firmRow).toContainText("Section 86(3)");
   });
 
@@ -439,7 +441,7 @@ test.describe.serial("Day 60 — Investments", () => {
   }) => {
     await loginAs(page, "alice");
     await openInvestments(page);
-    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_DEPOSIT });
+    const firmRow = page.locator("main tbody tr").filter({ hasText: S863_ROW });
     await expect(firmRow).toContainText("Active", { timeout: 15_000 });
     await expect(firmRow.getByRole("button", { name: "Withdraw" })).toBeVisible();
     await expect(firmRow.getByRole("button", { name: "Record interest" })).toHaveCount(0);

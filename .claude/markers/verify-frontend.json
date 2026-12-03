@@ -1,7 +1,7 @@
 {
-  "commit": "c726f5e533eace218bc1e9c1e2e9134d9a62b358",
-  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/trust-invest-interest-needs-draft, /tmp/kazi-heavy.lock held)",
+  "commit": "6cbeb7f2bf0b26f9263337328edf12bbcce145d4",
+  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/trust-recon-wizard-back-during-complete; each step run in turn, each exit 0)",
   "exit": 0,
-  "ts": "2026-12-03T11:37:18Z",
-  "summary": "FU-95-2c (investments-screen Record interest: picker lists only the draft reconciliation's statement lines; no-draft explanation): lint 0 errors (74 warnings, main baseline, none in changed files), typecheck/format/build exit 0, vitest 592 files / 6434 passed + 2 skipped (main baseline 6430 + 2; +2 picker action tests, +2 dialog tests). e2e: see qa_cycle/evidence/fu95-2c/raw/e2e-summary.txt."
+  "ts": "2026-12-03T16:33:00Z",
+  "summary": "FU-95-5 (F-679B-22, wizard Back / back link / account switch blocked while Complete runs): lint 0 errors (74 warnings, main baseline, none in changed files), typecheck/format/build exit 0, vitest 592 files / 6436 passed + 2 skipped (main baseline 6434 + 2; +2 wizard tests). Full vitest ran without /tmp/kazi-heavy.lock (no other holder at the time). e2e on fresh stacks: legal-lifecycle 105 passed, exit-month 16 passed, two-accounts 13 passed; OBS 14/14 (qa_cycle/evidence/fu95-5/raw/e2e-summary.txt)."
 }

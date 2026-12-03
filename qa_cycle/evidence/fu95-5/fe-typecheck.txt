@@ -1,0 +1,6 @@
+
+> frontend@0.1.0 typecheck /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ac648a347adc522cb/frontend
+> next typegen && tsc --noEmit -p .
+
+Generating route types...
+✓ Types generated successfully

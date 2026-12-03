@@ -1,0 +1,28 @@
+FU-95-5 OBS start 2026-12-03T16:39:38.222Z schema tenant_7d218705360b
+today 2026-12-03; month 2026-11; period end 2026-11-30
+  api alice POST /api/trust-accounts -> 201 {"id":"4a49de88-88d4-41da-9071-1dc9e80f2554","accountName":"OBS FU-95-5 Trust b393","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6215978482","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-11-01","closedDate":null,"notes":null,"createdAt":"2026-12-03T16:39:38.527291875Z","updatedAt":"2026-12-03T16:39:38.527291875Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"8482","isDefault":false}
+PASS [O-1] a fresh GENERAL account is created (set-up) :: 201
+PASS [O-2] review step balanced, Complete enabled :: As at 30 Nov 2026 | Bank and cashbook
+  psql> select id from tenant_7d218705360b.trust_reconciliations where trust_account_id='4a49de88-88d4-41da-9071-1dc9e80f2554' and status='DRAFT'
+    bd3c39df-c275-48f2-a3b4-73836a514683
+  held server action http://localhost:3001/org/e2e-test-org/trust-accounting/reconciliation/new?account=4a49de88-88d4-41da-9071-1dc9e80f2554 body ["bd3c39df-c275-48f2-a3b4-73836a514683","ca766fae-3a7f-4907-8ff8-84d1747240e5","0aefd35b-e862-467c-865d-2ef0cf4491d4"]
+PASS [O-3] the completion request is held in the browser
+PASS [O-4] Complete shows "Completing..." and is disabled :: Completing...
+PASS [O-5] review step Back is disabled
+PASS [O-6] "Back to Reconciliation" is disabled
+PASS [O-7] Discard draft is not offered
+PASS [O-8] after forced clicks on Back and Back to Reconciliation: still on the review step, no period end field, same URL :: http://localhost:3001/org/e2e-test-org/trust-accounting/reconciliation/new?account=4a49de88-88d4-41da-9071-1dc9e80f2554
+PASS [O-9] a switch of account is refused without a confirm dialog; URL and chip unchanged :: {"dialogs":[],"url":"http://localhost:3001/org/e2e-test-org/trust-accounting/reconciliation/new?account=4a49de88-88d4-41da-9071-1dc9e80f2554"}
+  psql> select status from tenant_7d218705360b.trust_reconciliations where id='bd3c39df-c275-48f2-a3b4-73836a514683'
+    DRAFT
+PASS [O-10] while held the reconciliation is still DRAFT in the database :: DRAFT
+  released after 6004 ms
+PASS [O-11] the completion screen is shown :: Reconciliation Complete | The reconciliation has been completed successfully
+PASS [O-12] the month's list is locked on the completion screen :: November 2026 list locked — R 250,00 agrees with the cashbook and the adjusted bank balance.
+  psql> select status from tenant_7d218705360b.trust_reconciliations where id='bd3c39df-c275-48f2-a3b4-73836a514683'
+    COMPLETED
+PASS [O-13] the database has the reconciliation COMPLETED :: COMPLETED
+PASS [O-14] no page errors :: []
+TOTAL 14/14 PASS
+console (errors/warnings/4xx+): 0
+  

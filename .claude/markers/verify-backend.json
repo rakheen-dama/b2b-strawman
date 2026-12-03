@@ -1,7 +1,7 @@
 {
-  "commit": "2d78faf35fc4e11b9681fa79b08de975c4a33993",
-  "command": "cd backend && ./mvnw spotless:check && bash scripts/verify.sh (branch fix/trust-mask-account-numbers, worktree .claude/worktrees/agent-a66f771f822113037, /tmp/kazi-heavy.lock held)",
+  "commit": "76f6ab4c5c3ea6133560bc03937f64586ffedb1e",
+  "command": "cd backend && bash scripts/verify.sh -q (orchestrator, detached worktree at 76f6ab4c5, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-03T19:53:38Z",
-  "summary": "FU-95-7 (XC-2 / D-43 / F-683B-2: mask full trust and investment account numbers): 995 reports, 8785 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8775/0/55; +10: TrustAccountNumberMaskingIntegrationTest) — BUILD SUCCESS in 29:05"
+  "ts": "2026-12-03T22:05:49Z",
+  "summary": "PR #1933 round 2 (FU-95-7): full verify on the round-2 code — 8785 testcases / 0 failures / 0 errors / 55 skipped (log /tmp/1933-verify.log); round 2 changed a backend test file, so the full bar was re-run per root CLAUDE.md §1"
 }

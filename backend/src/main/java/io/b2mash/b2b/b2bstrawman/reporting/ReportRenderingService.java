@@ -144,6 +144,16 @@ public class ReportRenderingService {
     writer.newLine();
     writer.write("# Parameters: " + formatParametersForCsv(parameters));
     writer.newLine();
+    // What the report is about, by name (ReportResult.HEADER): one "# label: value" line each
+    if (result.summary() != null
+        && result.summary().get(ReportResult.HEADER) instanceof Map<?, ?> header) {
+      for (var line : header.entrySet()) {
+        if (line.getValue() != null) {
+          writer.write("# " + oneLine(line.getKey()) + ": " + oneLine(line.getValue()));
+          writer.newLine();
+        }
+      }
+    }
 
     // Column headers
     var columns = getColumns(definition);
@@ -160,6 +170,11 @@ public class ReportRenderingService {
     }
 
     writer.flush();
+  }
+
+  /** A metadata value on one line: a line break in a name would end the {@code #} line early. */
+  private static String oneLine(Object value) {
+    return String.valueOf(value).replaceAll("[\\r\\n]+", " ");
   }
 
   private String escapeCsv(String value) {

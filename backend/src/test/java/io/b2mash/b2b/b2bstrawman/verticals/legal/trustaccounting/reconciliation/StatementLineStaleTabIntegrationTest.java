@@ -15,6 +15,7 @@ import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.InterestPresentation;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentService.RecordInvestmentInterestRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLinePostingService.RecordFromLineRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
@@ -58,9 +59,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * lock; a re-point and a discard lock every line of the statement they leave, so a Record waiting
  * on its line sees their commit ({@link #aRecordWaitingOnARepoint_isRefusedOnceItCommits}).
  *
- * <p>The investments screen's "record interest from a statement line" is not this path (it needs no
- * draft, by design, 648B) and still records with no draft: {@link
- * #theInvestmentsScreen_stillRecordsInterestFromALine_withNoDraft}.
+ * <p>FU-95-2c: the investments screen's "record interest from a statement line" (648B) follows the
+ * same rule — refused (409) unless a DRAFT reconciliation uses the line's statement, whether a
+ * draft left it or none ever used it ({@link
+ * #investmentsScreen_fromALineOfAStatementNoReconciliationUses_isRefused}); a bank advice (no line)
+ * still needs no reconciliation.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -78,6 +81,12 @@ class StatementLineStaleTabIntegrationTest {
       "No draft reconciliation uses this bank statement any more: since you opened it, the"
           + " reconciliation was continued with another statement or discarded. Nothing was"
           + " recorded. Reload the reconciliation and work on the statement it now uses.";
+  static final String INTEREST_TITLE = "No reconciliation uses this statement";
+  static final String INTEREST_REFUSAL =
+      "Interest is recorded from a bank statement line only while a draft reconciliation uses"
+          + " that line's statement, and no draft uses this one. Nothing was recorded. Start or"
+          + " continue the investment account's reconciliation and record the interest from its"
+          + " statement, or record it from the bank advice.";
   static final String MATCH_REFUSAL =
       "No draft reconciliation uses this bank statement any more: since you opened it, the"
           + " reconciliation was continued with another statement or discarded. Nothing was"
@@ -89,6 +98,7 @@ class StatementLineStaleTabIntegrationTest {
   @Autowired private TrustBooksHarness harness;
   @Autowired private TrustReconciliationService reconciliationService;
   @Autowired private StatementLinePostingService postingService;
+  @Autowired private TrustInvestmentService investmentService;
   @Autowired private TransactionTemplate transactionTemplate;
   @Autowired private EntityManager entityManager;
   @Autowired private JdbcTemplate jdbc;
@@ -258,31 +268,107 @@ class StatementLineStaleTabIntegrationTest {
     assertThat(interestEntries(placed.id())).isZero();
   }
 
+  // --- the investments screen's Record interest from a line (FU-95-2c) -------------------------
+
   /**
-   * Not changed: the investments screen records section 86(4) interest from a line of the
-   * investment account's statement before any reconciliation exists (648B) — it is not the wizard's
-   * Record, and needs no draft.
+   * FU-95-2c: the investments screen records interest from a line of a statement a draft has left
+   * (here continued with S2, which holds the same bank movement) — it is refused, and neither the
+   * client's 95% nor anything else moves. The same movement on S2, the statement the draft uses,
+   * records as before.
    */
   @Test
-  void theInvestmentsScreen_stillRecordsInterestFromALine_withNoDraft() {
-    var funding = books.freshAccount(false);
-    var investmentAccount = books.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
-    var client = books.newClient("fu952b s86(4) screen");
-    books.deposit(funding, client, "3000.00");
-    var placed = books.requestPlacement(funding, investmentAccount, client, "3000.00");
-    books.approvePlacement(
-        funding,
-        Expected.cashbookAndClient("-3000.00"),
-        investmentAccount,
-        Expected.cashbookAndInvestment("3000.00"),
-        placed.depositTransactionId(),
-        approverId);
+  void investmentsScreen_fromALineOfAStatementTheDraftLeft_isRefused() throws Exception {
+    var placed = placedInvestment("fu952c left", "4000.00");
+    var s1 =
+        importStatement(
+            placed.account(), "fu952c-left-s1.csv", "05/03/2026,Interest,95.00,95.00,B-L1");
+    var draft = createAndCalculate(placed.account(), MARCH_END, s1.id());
+    var s2 =
+        importStatement(
+            placed.account(),
+            "fu952c-left-s2.csv",
+            "05/03/2026,Interest,95.00,95.00,B-L2",
+            "12/03/2026,Bank fee,-1.00,94.00,B-L2F");
+    createHttp(placed.account(), "2026-03-31", s2.id()).andExpect(status().isCreated());
+    assertThat(reconciliationStatement(draft.id())).isEqualTo(s2.id());
+
+    var s1Line = s1.lines().getFirst().id();
+    var response = recordInterestRefusedMovingNothing(placed, s1Line);
+    assertThat(response.getStatus()).isEqualTo(409);
+    assertThat(response.getContentAsString())
+        .contains("\"title\":\"" + INTEREST_TITLE + "\"")
+        .contains(INTEREST_REFUSAL);
+    assertThat(lineState(s1Line)).isEqualTo("UNMATCHED/null");
+    assertThat(interestEntries(placed.id())).isZero();
+
+    // The same movement on the statement the draft uses records as before
+    var s2Line = s2.lines().getFirst().id();
+    recordInterestFrom(placed, s2Line);
+    assertThat(lineState(s2Line)).isEqualTo("RECORDED/INVESTMENT_INTEREST");
+  }
+
+  /** FU-95-2c: after the draft is discarded its statement's line is refused; nothing moves. */
+  @Test
+  void investmentsScreen_fromALineOfADiscardedDraftsStatement_isRefused() throws Exception {
+    var placed = placedInvestment("fu952c discarded", "4000.00");
     var statement =
         importStatement(
-            investmentAccount, "fu952b-inv-screen.csv", "05/03/2026,Interest,95.00,95.00,B-IS");
+            placed.account(), "fu952c-discarded.csv", "05/03/2026,Interest,95.00,95.00,B-DD");
+    var draft = createAndCalculate(placed.account(), MARCH_END, statement.id());
+    discardHttp(draft.id()).andExpect(status().isNoContent());
+
     var line = statement.lines().getFirst().id();
+    var response = recordInterestRefusedMovingNothing(placed, line);
+    assertThat(response.getStatus()).isEqualTo(409);
+    assertThat(response.getContentAsString()).contains(INTEREST_REFUSAL);
+    assertThat(lineState(line)).isEqualTo("UNMATCHED/null");
+    assertThat(interestEntries(placed.id())).isZero();
+  }
+
+  /**
+   * FU-95-2c (was {@code theInvestmentsScreen_stillRecordsInterestFromALine_withNoDraft}, 648B): a
+   * line of a statement no reconciliation has ever used is refused too. Once recorded, such a line
+   * could not be unmatched from any screen (the wizard never opens an imported statement), the
+   * statement could not be replaced or discarded, and the same movement on the statement the
+   * reconciliation later uses could be recorded a second time.
+   */
+  @Test
+  void investmentsScreen_fromALineOfAStatementNoReconciliationUses_isRefused() throws Exception {
+    var placed = placedInvestment("fu952c never used", "3000.00");
+    var statement =
+        importStatement(
+            placed.account(), "fu952c-never.csv", "05/03/2026,Interest,95.00,95.00,B-NU");
+
+    var line = statement.lines().getFirst().id();
+    var response = recordInterestRefusedMovingNothing(placed, line);
+    assertThat(response.getStatus()).isEqualTo(409);
+    assertThat(response.getContentAsString())
+        .contains("\"title\":\"" + INTEREST_TITLE + "\"")
+        .contains(INTEREST_REFUSAL);
+    assertThat(lineState(line)).isEqualTo("UNMATCHED/null");
+    assertThat(interestEntries(placed.id())).isZero();
+  }
+
+  /** Unchanged: while a draft uses the statement, the investments screen records from its line. */
+  @Test
+  void investmentsScreen_fromALineOfTheDraftsStatement_records() {
+    var placed = placedInvestment("fu952c draft", "3000.00");
+    var statement =
+        importStatement(
+            placed.account(), "fu952c-draft.csv", "05/03/2026,Interest,95.00,95.00,B-DR");
+    createAndCalculate(placed.account(), MARCH_END, statement.id());
+
+    var line = statement.lines().getFirst().id();
+    recordInterestFrom(placed, line);
+    assertThat(lineState(line)).isEqualTo("RECORDED/INVESTMENT_INTEREST");
+  }
+
+  /** Unchanged: a bank advice (no statement line) needs no reconciliation at all. */
+  @Test
+  void investmentsScreen_fromABankAdvice_needsNoDraft() {
+    var placed = placedInvestment("fu952c advice", "3000.00");
     books.recordInterest(
-        investmentAccount,
+        placed.account(),
         Expected.cashbookAndInvestment("95.00"),
         placed.id(),
         new RecordInvestmentInterestRequest(
@@ -290,8 +376,8 @@ class StatementLineStaleTabIntegrationTest {
             new BigDecimal("100.00"),
             null,
             InterestPresentation.NET,
-            line));
-    assertThat(lineState(line)).isEqualTo("RECORDED/INVESTMENT_INTEREST");
+            null));
+    assertThat(interestEntries(placed.id())).isEqualTo(1L);
   }
 
   // --- the stale tab, at the same time ---------------------------------------------------------
@@ -361,7 +447,108 @@ class StatementLineStaleTabIntegrationTest {
     assertThat(linkedLine(deposit)).isNull();
   }
 
+  /**
+   * FU-95-2c, as above for the investments screen: its Record interest from an S1 line waits on a
+   * re-point that holds S1's lines, then finds no draft on S1 and is refused. Nothing is recorded.
+   */
+  @Test
+  void anInvestmentsScreenRecordWaitingOnARepoint_isRefusedOnceItCommits() throws Exception {
+    var placed = placedInvestment("fu952c race", "3000.00");
+    var s1 =
+        importStatement(
+            placed.account(), "fu952c-r-s1.csv", "05/03/2026,Interest,95.00,95.00,B-CR1");
+    var draft = createAndCalculate(placed.account(), MARCH_END, s1.id());
+    var s2 =
+        importStatement(
+            placed.account(), "fu952c-r-s2.csv", "06/03/2026,Bank fee,-1.00,-1.00,B-CR2");
+    var line = s1.lines().getFirst().id();
+
+    var race =
+        race(
+            () -> reconciliationService.createReconciliation(placed.account(), MARCH_END, s2.id()),
+            () -> investmentService.recordInterest(placed.id(), interestRequest(line)));
+
+    assertThat(race.secondBlockedOnFirst()).as("the record waited on the re-point").isTrue();
+    assertThat(race.second())
+        .as("the stale record is refused")
+        .isInstanceOfSatisfying(
+            ResourceConflictException.class,
+            e -> {
+              assertThat(e.getBody().getTitle()).isEqualTo(INTEREST_TITLE);
+              assertThat(e.getBody().getDetail()).isEqualTo(INTEREST_REFUSAL);
+            });
+    assertThat(reconciliationStatement(draft.id())).isEqualTo(s2.id());
+    assertThat(lineState(line)).isEqualTo("UNMATCHED/null");
+    assertThat(interestEntries(placed.id())).isZero();
+  }
+
   // --- helpers ---------------------------------------------------------------------------------
+
+  /** A section 86(4) investment placed and approved: its investment account and its id. */
+  private record Placed(UUID account, UUID id) {}
+
+  private Placed placedInvestment(String clientName, String amount) {
+    var funding = books.freshAccount(false);
+    var investmentAccount = books.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
+    var client = books.newClient(clientName);
+    books.deposit(funding, client, amount);
+    var placed = books.requestPlacement(funding, investmentAccount, client, amount);
+    books.approvePlacement(
+        funding,
+        Expected.cashbookAndClient("-" + amount),
+        investmentAccount,
+        Expected.cashbookAndInvestment(amount),
+        placed.depositTransactionId(),
+        approverId);
+    return new Placed(investmentAccount, placed.id());
+  }
+
+  /** The investments screen's entry from a NET R95,00 line dated 5 March: gross R100,00. */
+  private static RecordInvestmentInterestRequest interestRequest(UUID lineId) {
+    return new RecordInvestmentInterestRequest(
+        LocalDate.of(2026, 3, 5), new BigDecimal("100.00"), null, InterestPresentation.NET, lineId);
+  }
+
+  /** Records {@link #interestRequest} on the investments screen's path; the client's 95% moves. */
+  private void recordInterestFrom(Placed placed, UUID lineId) {
+    books.recordInterest(
+        placed.account(),
+        Expected.cashbookAndInvestment("95.00"),
+        placed.id(),
+        interestRequest(lineId));
+  }
+
+  /** POSTs {@link #interestRequest} and asserts (harness) that no balance of the account moved. */
+  private MockHttpServletResponse recordInterestRefusedMovingNothing(Placed placed, UUID lineId) {
+    var body =
+        "{\"entryDate\":\"2026-03-05\",\"grossAmount\":100.00,\"presentation\":\"NET\","
+            + "\"bankStatementLineId\":\""
+            + lineId
+            + "\"}";
+    var response = new MockHttpServletResponse[1];
+    books.as(
+        memberId,
+        () ->
+            harness.assertMoves(
+                placed.account(),
+                Expected.none(),
+                () -> {
+                  try {
+                    response[0] =
+                        mockMvc
+                            .perform(
+                                post("/api/trust-investments/{id}/interest", placed.id())
+                                    .with(owner())
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(body))
+                            .andReturn()
+                            .getResponse();
+                  } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                  }
+                }));
+    return response[0];
+  }
 
   private static final String FUND_INTEREST = "{\"classification\":\"FUND_INTEREST\"}";
   private static final String BANK_CHARGE =

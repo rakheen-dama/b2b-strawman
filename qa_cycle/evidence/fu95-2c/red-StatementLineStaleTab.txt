@@ -1,0 +1,327 @@
+Thu Dec  3 01:01:10 UTC 2026
+production code at 6ac0514d2 (base, no fix); test file modified only
+01:01:33.425 [main] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from file:/Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/fu95-2c/backend/target/test-classes/archunit.properties
+01:01:33.524 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest]: StatementLineStaleTabIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:01:33.763 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.b2mash.b2b.b2bstrawman.BackendApplication for test class io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/Users/rakheendama/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/trust-reconciliations/eacea47c-ca10-45f3-9f90-93c6c9349fb8/discard
+       Parameters = {}
+          Headers = [Idempotency-Key:"85140b00-1530-4c3e-abae-bc025583dec3"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationController#discardReconciliation(UUID)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 204
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = null
+             Body = 
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/trust-investments/1657cc38-4ffc-4f04-94ae-f7fe415f1119/interest
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"129", Idempotency-Key:"a6c13fe7-3e91-4675-9616-e1b22c00c6f0"]
+             Body = {"entryDate":"2026-03-05","grossAmount":100.00,"presentation":"NET","bankStatementLineId":"8dd226b4-cbf4-40e0-ae59-4fb1150f3b10"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentController#recordInterest(UUID, RecordInvestmentInterestRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Content-Length:"400", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"3e5297ca-58ae-40cd-adab-4de7dc7da2e3","investmentId":"1657cc38-4ffc-4f04-94ae-f7fe415f1119","entryDate":"2026-03-05","grossAmount":100.00,"fundShareAmount":5.00,"netAmount":95.00,"presentation":"NET","status":"POSTED","netTransactionId":"9c085516-3c0d-4335-be87-c2054d7f6e8a","fundShareTransactionId":null,"bankStatementLineId":"8dd226b4-cbf4-40e0-ae59-4fb1150f3b10","clientTaxReference":null}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/trust-accounts/a12ceb6e-6e46-4523-bf18-46587cc34721/reconciliations
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"83", Idempotency-Key:"ae6114bd-0fe3-4c0b-8ee7-553290d14a06"]
+             Body = {"periodEnd":"2026-03-31","bankStatementId":"ac03c94e-69b5-4c21-a368-50855954d654"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationController#createReconciliation(UUID, CreateReconciliationRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Content-Length:"1323", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"68e13d75-2487-4895-be78-870126e0ade7","trustAccountId":"a12ceb6e-6e46-4523-bf18-46587cc34721","periodEnd":"2026-03-31","bankStatementId":"ac03c94e-69b5-4c21-a368-50855954d654","bankBalance":94.00,"outstandingDeposits":4000.00,"outstandingPayments":0,"adjustedBankBalance":4094.00,"cashbookBalance":4000.00,"clientLedgerTotal":0,"creditorBreakdown":{"clientLedgers":0,"investmentCreditors":4000.00,"fundInterestAndCharges":0,"unidentifiedDeposits":0,"otherNonClient":0.00,"interAccount":0,"total":4000.00},"bankToCashbookDifference":94.00,"cashbookToCreditorsDifference":0.00,"difference":94.00,"excludedLinesTotal":0,"unresolvedLineCount":2,"isBalanced":false,"integrityFlags":[{"code":"BANK_DIFFERENCE","severity":"BLOCKING","message":"Adjusted bank balance R4 094,00 differs from the cashbook R4 000,00 by R94,00 as at 31 March 2026.","amount":94.00,"subjects":[]},{"code":"UNRESOLVED_STATEMENT_LINES","severity":"BLOCKING","message":"2 statement lines are neither matched, recorded nor excluded.","amount":null,"subjects":[{"kind":"BANK_STATEMENT","id":"ac03c94e-69b5-4c21-a368-50855954d654","name":"fu952c-left-s2.csv","amount":null}]}],"status":"DRAFT","completedBy":null,"completedAt":null,"monthlyListId":null,"notes":null,"createdAt":"2026-12-03T01:02:01.781077Z","updatedAt":"2026-12-03T01:02:01.828065Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/trust-investments/5b80b199-83f6-4bfe-bc64-2aca41e3d2d8/interest
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"129", Idempotency-Key:"a4ac1aab-bdef-443e-9742-a8d5fc2bdcbc"]
+             Body = {"entryDate":"2026-03-05","grossAmount":100.00,"presentation":"NET","bankStatementLineId":"03952f8f-af32-45e3-9650-9d1d7d070143"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentController#recordInterest(UUID, RecordInvestmentInterestRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Content-Length:"400", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"7cb57f52-311f-4329-b86e-2533dc11353e","investmentId":"5b80b199-83f6-4bfe-bc64-2aca41e3d2d8","entryDate":"2026-03-05","grossAmount":100.00,"fundShareAmount":5.00,"netAmount":95.00,"presentation":"NET","status":"POSTED","netTransactionId":"55d84594-9b4d-4099-b743-377eb47b6ea2","fundShareTransactionId":null,"bankStatementLineId":"03952f8f-af32-45e3-9650-9d1d7d070143","clientTaxReference":null}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/trust-investments/adfdbdbe-e9cc-4a5f-8368-2bf1779ecbe2/interest
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"129", Idempotency-Key:"dab7ac8c-6ecb-4187-9490-3c5f586ab5f9"]
+             Body = {"entryDate":"2026-03-05","grossAmount":100.00,"presentation":"NET","bankStatementLineId":"e3c62b16-768e-4c9a-9e07-20dae52ec7dc"}
+    Session Attrs = {}
+
+Handler:
+             Type = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentController
+           Method = io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentController#recordInterest(UUID, RecordInvestmentInterestRequest)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 201
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Content-Length:"400", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"id":"d33c3136-a571-4045-a62c-3d457edeee2c","investmentId":"adfdbdbe-e9cc-4a5f-8368-2bf1779ecbe2","entryDate":"2026-03-05","grossAmount":100.00,"fundShareAmount":5.00,"netAmount":95.00,"presentation":"NET","status":"POSTED","netTransactionId":"097b3a82-8f2a-4f67-892d-5fb07e8ce7e5","fundShareTransactionId":null,"bankStatementLineId":"e3c62b16-768e-4c9a-9e07-20dae52ec7dc","clientTaxReference":null}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 14, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 28.85 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfADiscardedDraftsStatement_isRefused -- Time elapsed: 0.194 s <<< FAILURE!
+org.assertj.core.error.AssertJMultipleFailuresError: 
+
+Multiple Failures (2 failures)
+-- failure 1 --
+[cashbook moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+-- failure 2 --
+[investmentCreditors moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.assertMoves(TrustBooksHarness.java:801)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.lambda$recordInterestRefusedMovingNothing$0(StatementLineStaleTabIntegrationTest.java:532)
+	at java.base/jdk.internal.vm.ScopedValueContainer.runWithoutScope(ScopedValueContainer.java:112)
+	at java.base/jdk.internal.vm.ScopedValueContainer.run(ScopedValueContainer.java:98)
+	at java.base/java.lang.ScopedValue$Carrier.run(ScopedValue.java:466)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture$Tenant.as(TrustBooksFixture.java:383)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.recordInterestRefusedMovingNothing(StatementLineStaleTabIntegrationTest.java:529)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfADiscardedDraftsStatement_isRefused(StatementLineStaleTabIntegrationTest.java:321)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.anInvestmentsScreenRecordWaitingOnARepoint_isRefusedOnceItCommits -- Time elapsed: 0.181 s <<< FAILURE!
+java.lang.AssertionError: 
+[the stale record is refused] 
+Expecting actual not to be null
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.anInvestmentsScreenRecordWaitingOnARepoint_isRefusedOnceItCommits(StatementLineStaleTabIntegrationTest.java:474)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfAStatementTheDraftLeft_isRefused -- Time elapsed: 0.181 s <<< FAILURE!
+org.assertj.core.error.AssertJMultipleFailuresError: 
+
+Multiple Failures (2 failures)
+-- failure 1 --
+[cashbook moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+-- failure 2 --
+[investmentCreditors moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.assertMoves(TrustBooksHarness.java:801)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.lambda$recordInterestRefusedMovingNothing$0(StatementLineStaleTabIntegrationTest.java:532)
+	at java.base/jdk.internal.vm.ScopedValueContainer.runWithoutScope(ScopedValueContainer.java:112)
+	at java.base/jdk.internal.vm.ScopedValueContainer.run(ScopedValueContainer.java:98)
+	at java.base/java.lang.ScopedValue$Carrier.run(ScopedValue.java:466)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture$Tenant.as(TrustBooksFixture.java:383)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.recordInterestRefusedMovingNothing(StatementLineStaleTabIntegrationTest.java:529)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfAStatementTheDraftLeft_isRefused(StatementLineStaleTabIntegrationTest.java:296)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfAStatementNoReconciliationUses_isRefused -- Time elapsed: 0.128 s <<< FAILURE!
+org.assertj.core.error.AssertJMultipleFailuresError: 
+
+Multiple Failures (2 failures)
+-- failure 1 --
+[cashbook moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+-- failure 2 --
+[investmentCreditors moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.assertMoves(TrustBooksHarness.java:801)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.lambda$recordInterestRefusedMovingNothing$0(StatementLineStaleTabIntegrationTest.java:532)
+	at java.base/jdk.internal.vm.ScopedValueContainer.runWithoutScope(ScopedValueContainer.java:112)
+	at java.base/jdk.internal.vm.ScopedValueContainer.run(ScopedValueContainer.java:98)
+	at java.base/java.lang.ScopedValue$Carrier.run(ScopedValue.java:466)
+	at io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture$Tenant.as(TrustBooksFixture.java:383)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.recordInterestRefusedMovingNothing(StatementLineStaleTabIntegrationTest.java:529)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfAStatementNoReconciliationUses_isRefused(StatementLineStaleTabIntegrationTest.java:343)
+
+[ERROR] Failures: 
+[ERROR]   StatementLineStaleTabIntegrationTest.anInvestmentsScreenRecordWaitingOnARepoint_isRefusedOnceItCommits:474 [the stale record is refused] 
+Expecting actual not to be null
+[ERROR]   StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfADiscardedDraftsStatement_isRefused:321->recordInterestRefusedMovingNothing:529->lambda$recordInterestRefusedMovingNothing$0:532 
+Multiple Failures (2 failures)
+-- failure 1 --
+[cashbook moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+-- failure 2 --
+[investmentCreditors moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+[ERROR]   StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfAStatementNoReconciliationUses_isRefused:343->recordInterestRefusedMovingNothing:529->lambda$recordInterestRefusedMovingNothing$0:532 
+Multiple Failures (2 failures)
+-- failure 1 --
+[cashbook moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+-- failure 2 --
+[investmentCreditors moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+[ERROR]   StatementLineStaleTabIntegrationTest.investmentsScreen_fromALineOfAStatementTheDraftLeft_isRefused:296->recordInterestRefusedMovingNothing:529->lambda$recordInterestRefusedMovingNothing$0:532 
+Multiple Failures (2 failures)
+-- failure 1 --
+[cashbook moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+-- failure 2 --
+[investmentCreditors moved by 95.00, expected 0] 
+expected: 0
+ but was: 95.00
+at TrustBooksHarness.term(TrustBooksHarness.java:819)
+[ERROR] Tests run: 14, Failures: 4, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/fu95-2c/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

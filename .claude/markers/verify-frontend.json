@@ -1,7 +1,7 @@
 {
-  "commit": "76f6ab4c5c3ea6133560bc03937f64586ffedb1e",
-  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/trust-mask-account-numbers; each step run in turn, each exit 0; /tmp/kazi-heavy.lock held)",
+  "commit": "eeace203a1e233f6601a95941787a92ea1537de8",
+  "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/frontend-uncleared-flash-timers; each step run in turn, each exit 0)",
   "exit": 0,
-  "ts": "2026-12-03T21:16:36Z",
-  "summary": "FU-95-7 round 2 (picker options never alike; ProblemDetail asserts; garbled comment removed): lint 0 errors (74 warnings, main baseline), typecheck/format/build exit 0, vitest 593 files / 6444 passed + 2 skipped (main baseline 6436 + 2; +8). e2e on fresh stacks at 76f6ab4c5: legal-depth-ii 40 passed + 4 skipped, two-accounts 13, legal-lifecycle 105, exit-month 16 (qa_cycle/evidence/fu95-7/gates-round2.txt). Round 1: take-on 17, OBS 23/23."
+  "ts": "2026-12-03T23:53:00Z",
+  "summary": "FU-95-9 / F-682A-8 uncleared flash timers (useFlashTimer hook, 15 sites in 11 files): lint 0 errors (74 warnings, main baseline), typecheck/format/build exit 0, vitest 595 files / 6452 passed + 2 skipped (main baseline 6444 + 2; +8). No portal/packages change; no e2e (no user-visible change). Evidence qa_cycle/evidence/fu95-9/README.md."
 }

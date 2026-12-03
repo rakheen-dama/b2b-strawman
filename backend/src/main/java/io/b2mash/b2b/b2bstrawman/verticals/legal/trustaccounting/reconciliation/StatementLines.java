@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
 import io.b2mash.b2b.b2bstrawman.audit.AuditService;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
+import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.template.VariableFormatter;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransaction;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionType;
@@ -85,6 +86,34 @@ public final class StatementLines {
           "This bank statement was "
               + (statement.getReplacedByStatementId() != null ? "replaced" : "discarded")
               + ", so its lines cannot be matched, recorded or excluded.");
+    }
+  }
+
+  /**
+   * FU-95-2b (PR #1926's money review): the wizard records or manually matches a line only while a
+   * DRAFT reconciliation uses its statement. A stale tab — its draft continued with another
+   * statement, or discarded, in another tab — would otherwise leave a RECORDED line (real money) or
+   * a match on a statement no reconciliation uses: no screen reaches it to unmatch it, and the same
+   * bank movement on the draft's statement can no longer match that entry. Refused (409) with
+   * nothing changed; {@code whatNothing} is "recorded" or "matched".
+   *
+   * <p>Call while holding the line's lock ({@code findByIdForUpdate}); a plain scalar read. A
+   * re-point ({@code TrustReconciliationService#createReconciliation}) and a discard of a draft
+   * lock every line of the statement they leave before they commit, so a write waiting on its line
+   * lock reads their committed result here; one that took its line first is seen by them (a
+   * RECORDED line refuses both). No new lock, so the lock order is unchanged. The investments
+   * screen's "record interest from a statement line" (648B) needs no draft and does not call this.
+   */
+  public static void requireUsedByDraft(
+      TrustReconciliationRepository reconciliations, BankStatementLine line, String whatNothing) {
+    if (!reconciliations.existsByBankStatementIdAndStatus(
+        line.getBankStatementId(), ReconciliationStatus.DRAFT)) {
+      throw new ResourceConflictException(
+          "The reconciliation has changed",
+          "No draft reconciliation uses this bank statement any more: since you opened it, the"
+              + " reconciliation was continued with another statement or discarded. Nothing was "
+              + whatNothing
+              + ". Reload the reconciliation and work on the statement it now uses.");
     }
   }
 

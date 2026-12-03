@@ -1,0 +1,62 @@
+run at 2026-12-03T00:05:37.583Z on e2e stack (schema tenant_7d218705360b)
+  api alice POST /api/trust-accounts -> 201 {"id":"d5ac72f5-2984-47e6-b47e-25305da9376b","accountName":"Obs Stale Record","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660004444","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-03T00:05:37.690809842Z","updatedAt":"2026-12-03T00:05:37.690809842Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"4444","isDefault":false}
+  api alice POST /api/trust-accounts -> 201 {"id":"bceca940-10b6-43b1-a303-54dfeeaa5511","accountName":"Obs Stale Match","bankName":"Standard Bank","branchCode":"051001","accountNumber":"6660005555","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-03T00:05:37.710562509Z","updatedAt":"2026-12-03T00:05:37.710562509Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"5555","isDefault":false}
+  api alice POST /api/trust-accounts/bceca940-10b6-43b1-a303-54dfeeaa5511/transactions/deposit -> 201 {"id":"839bc137-822c-445e-b697-8de0b4ef55f9","trustAccountId":"bceca940-10b6-43b1-a303-54dfeeaa5511","transactionType":"DEPOSIT","typeLabel":"Deposit","direction":"IN","ledger":"CLIENT","amount":250,"clientId":"43e2cec6-d533-4c9f-b7da-2527097da162","matterId":"9f8b636f-58d1-4d84-821d-884c55887f74","creditorAccountId":null,"investmentId":null,"counterpartyClientId":null,"invoiceId":null,"reference":"OBS-STALE-DEP","description":"Deposit","transactionDate":"2026-11-11","status":"RECORDED","postedAt":"2026-12-03T00:05:37.813170134Z","approvedBy":null,"approvedAt":null,"secondApprovedBy":null,"sec
+== X: tab A on step 4 of the draft; tab B discards it; tab A clicks Record
+PASS [X1] tab A: draft made at Review Matches :: 1
+PASS [X2] tab B: the draft is offered :: 1
+PASS [X3] tab B: draft discarded :: 0
+PASS [X4] tab A: Record refused in the dialog with the server's sentence :: No draft reconciliation uses this bank statement any more: since you opened it, the reconciliation was continued with another statement or discarded. Nothing was recorded. Reload the reconciliation and work on the statement it now uses.
+PASS [X5] nothing recorded, no money moved :: ["UNMATCHED/-","0","0"]
+ERROR:  column "created_at" does not exist
+LINE 1: ...d='ff11ab6b-f6eb-4139-94be-9737775871c3' order by created_at
+                                                             ^
+node:internal/errors:932
+  const err = new Error(message);
+              ^
+
+Error: Command failed: docker exec e2e-postgres psql -U postgres -d app -At -F  |  -c SET default_transaction_read_only = on -c select event_type from tenant_7d218705360b.audit_events where entity_id='ff11ab6b-f6eb-4139-94be-9737775871c3' order by created_at
+ERROR:  column "created_at" does not exist
+LINE 1: ...d='ff11ab6b-f6eb-4139-94be-9737775871c3' order by created_at
+                                                             ^
+
+    at checkExecSyncError (node:child_process:890:11)
+    at execFileSync (node:child_process:926:15)
+    at sql (file:///Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a334a3f5babd0d459/qa_cycle/evidence/fu95-2b/obs/lib.mjs:65:10)
+    at psql (file:///Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a334a3f5babd0d459/qa_cycle/evidence/fu95-2b/obs/lib.mjs:74:15)
+    at file:///Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a334a3f5babd0d459/qa_cycle/evidence/fu95-2b/obs/01-stale-tab.mjs:78:1 {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(4) [Uint8Array] [ 83, 69, 84, 10 ],
+    Buffer(178) [Uint8Array] [
+       69,  82,  82,  79,  82,  58,  32,  32,  99, 111, 108, 117,
+      109, 110,  32,  34,  99, 114, 101,  97, 116, 101, 100,  95,
+       97, 116,  34,  32, 100, 111, 101, 115,  32, 110, 111, 116,
+       32, 101, 120, 105, 115, 116,  10,  76,  73,  78,  69,  32,
+       49,  58,  32,  46,  46,  46, 100,  61,  39, 102, 102,  49,
+       49,  97,  98,  54,  98,  45, 102,  54, 101,  98,  45,  52,
+       49,  51,  57,  45,  57,  52,  98, 101,  45,  57,  55,  51,
+       55,  55,  55,  53,  56,  55,  49,  99,  51,  39,  32, 111,
+      114, 100, 101, 114,
+      ... 78 more items
+    ]
+  ],
+  pid: 8042,
+  stdout: Buffer(4) [Uint8Array] [ 83, 69, 84, 10 ],
+  stderr: Buffer(178) [Uint8Array] [
+     69,  82,  82,  79,  82,  58,  32,  32,  99, 111, 108, 117,
+    109, 110,  32,  34,  99, 114, 101,  97, 116, 101, 100,  95,
+     97, 116,  34,  32, 100, 111, 101, 115,  32, 110, 111, 116,
+     32, 101, 120, 105, 115, 116,  10,  76,  73,  78,  69,  32,
+     49,  58,  32,  46,  46,  46, 100,  61,  39, 102, 102,  49,
+     49,  97,  98,  54,  98,  45, 102,  54, 101,  98,  45,  52,
+     49,  51,  57,  45,  57,  52,  98, 101,  45,  57,  55,  51,
+     55,  55,  55,  53,  56,  55,  49,  99,  51,  39,  32, 111,
+    114, 100, 101, 114,
+    ... 78 more items
+  ]
+}
+
+Node.js v20.11.1

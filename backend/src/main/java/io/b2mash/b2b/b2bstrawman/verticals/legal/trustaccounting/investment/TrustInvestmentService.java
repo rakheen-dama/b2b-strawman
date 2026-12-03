@@ -29,6 +29,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.BankStatementRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLineClassification;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLines;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.InvestmentBalanceRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.InvestmentPlacementHooks;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustAmounts;
@@ -145,6 +146,7 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
   private final BankStatementLineRepository lineRepository;
   private final BankStatementRepository statementRepository;
   private final TrustCreditorAccountRepository creditorAccountRepository;
+  private final TrustReconciliationRepository reconciliationRepository;
 
   public TrustInvestmentService(
       TrustInvestmentRepository investmentRepository,
@@ -161,7 +163,8 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
       TrustInvestmentInterestRepository interestRepository,
       BankStatementLineRepository lineRepository,
       BankStatementRepository statementRepository,
-      TrustCreditorAccountRepository creditorAccountRepository) {
+      TrustCreditorAccountRepository creditorAccountRepository,
+      TrustReconciliationRepository reconciliationRepository) {
     this.investmentRepository = investmentRepository;
     this.trustAccountRepository = trustAccountRepository;
     this.customerRepository = customerRepository;
@@ -177,6 +180,7 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
     this.lineRepository = lineRepository;
     this.statementRepository = statementRepository;
     this.creditorAccountRepository = creditorAccountRepository;
+    this.reconciliationRepository = reconciliationRepository;
   }
 
   // --- DTO Records ---
@@ -792,7 +796,8 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
    * investmentId} — {@code StatementLinePostingService}'s {@code INVESTMENT_INTEREST}
    * classification (§16.3.5): the entry is dated the line's date; for {@code GROSS} the gross is
    * the line ({@code grossAmount} may be omitted), for {@code NET} the gross is required and its
-   * net must be the line. Lock order: the line, the investment row, the statement.
+   * net must be the line. Lock order: the line, the investment row, the statement. Refused (409)
+   * unless a DRAFT reconciliation uses the line's statement (FU-95-2b: a stale wizard tab).
    */
   @Transactional
   public RecordedFromLine recordInterestFromLine(
@@ -806,6 +811,9 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
     var line = lockUnmatchedLine(lineId);
     var investment = lockInvestment(investmentId);
     var statement = lockStatement(line);
+    // FU-95-2b: the wizard's Record only while a draft reconciliation uses the statement (read
+    // under the line lock). recordInterest — the investments screen — needs no draft (648B).
+    StatementLines.requireUsedByDraft(reconciliationRepository, line, "recorded");
     var recorded =
         record(
             investment,

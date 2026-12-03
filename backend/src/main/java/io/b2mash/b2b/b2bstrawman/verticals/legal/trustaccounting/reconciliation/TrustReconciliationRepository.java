@@ -85,4 +85,11 @@ public interface TrustReconciliationRepository extends JpaRepository<TrustReconc
       "SELECT r2.id FROM TrustReconciliation r1, TrustReconciliation r2 WHERE r1.id = :id"
           + " AND (r2.id = r1.id OR r2.bankStatementId = r1.bankStatementId) ORDER BY r2.id")
   List<UUID> findIdsSharingStatementWith(@Param("id") UUID id);
+
+  /**
+   * Whether a reconciliation of {@code status} uses statement {@code bankStatementId} — a scalar
+   * read, never a cached entity (FU-95-2b: a line is recorded or manually matched only while a
+   * DRAFT uses its statement; {@link StatementLines#requireUsedByDraft}).
+   */
+  boolean existsByBankStatementIdAndStatus(UUID bankStatementId, ReconciliationStatus status);
 }

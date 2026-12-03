@@ -387,6 +387,7 @@ class TrustPositionAsAtIntegrationTest {
             .findFirst()
             .orElseThrow()
             .id();
+    books.draftOnLine(depositLine); // FU-95-2b: matched and recorded under a draft
     books.as(memberId, () -> reconciliationService.manualMatch(depositLine, depositId));
     var unidentifiedLine =
         march.lines().stream()
@@ -601,12 +602,16 @@ class TrustPositionAsAtIntegrationTest {
   /** Matches the statement's only line to {@code transactionId} (production manual match). */
   private void match(BankStatementResponse statement, UUID transactionId) {
     var lineId = statement.lines().getFirst().id();
+    // FU-95-2b: the wizard matches only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(memberId, () -> reconciliationService.manualMatch(lineId, transactionId));
   }
 
   /** Creates and calculates a reconciliation of {@code account} as at {@code periodEnd}. */
   private TrustReconciliationResponse reconcile(
       UUID account, LocalDate periodEnd, UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    books.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     books.as(
         memberId,

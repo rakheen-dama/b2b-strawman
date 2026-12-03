@@ -1534,6 +1534,8 @@ class UnidentifiedDepositIntegrationTest {
 
   /** Records {@code line} with {@code json} (201): cashbook and unidentified move together. */
   private String recordMoves(UUID account, StatementLine line, String json, String signedAmount) {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOn(line.statementId());
     var body = new String[1];
     moves(
         account,

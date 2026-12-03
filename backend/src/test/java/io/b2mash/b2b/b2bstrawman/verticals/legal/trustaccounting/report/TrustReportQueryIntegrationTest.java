@@ -387,10 +387,11 @@ class TrustReportQueryIntegrationTest {
     books.as(
         ownerMemberId,
         () -> {
-          trustReconciliationService.manualMatch(march.lines().getFirst().id(), deposit);
+          // FU-95-2b: as the wizard does, the draft first, then the match on its statement
           var created =
               trustReconciliationService.createReconciliation(
                   account, LocalDate.of(2026, 3, 31), march.id());
+          trustReconciliationService.manualMatch(march.lines().getFirst().id(), deposit);
           trustReconciliationService.calculateReconciliation(
               created.id(), created.bankStatementId());
           listId[0] =

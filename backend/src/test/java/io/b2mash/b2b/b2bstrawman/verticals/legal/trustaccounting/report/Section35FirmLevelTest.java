@@ -581,6 +581,8 @@ class Section35FirmLevelTest {
 
   /** Records the line as {@code json} classifies it (201); returns its first row's id. */
   private UUID record(ReportFirms.Books books, UUID lineId, String json) throws Exception {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.tenant().draftOnLine(lineId);
     var body =
         mockMvc
             .perform(
@@ -598,6 +600,8 @@ class Section35FirmLevelTest {
   /** Starts the reconciliation of {@code account} at {@code periodEnd} and calculates it. */
   private void reconcile(ReportFirms.Books books, UUID account, LocalDate periodEnd, UUID statement)
       throws Exception {
+    // FU-95-2b: the draft the lines were recorded under is the one this continues
+    books.tenant().draftAsAt(statement, periodEnd);
     var body =
         mockMvc
             .perform(

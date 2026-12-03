@@ -955,6 +955,9 @@ public class TrustReconciliationService {
             .orElseThrow(
                 () -> new ResourceNotFoundException("BankStatement", line.getBankStatementId()));
     StatementLines.requireNotRetired(statement);
+    // FU-95-2b: only while a draft reconciliation uses the statement (a stale tab's draft may have
+    // been continued with another statement or discarded) — read under the line lock
+    StatementLines.requireUsedByDraft(trustReconciliationRepository, line, "matched");
     if (!statement.getTrustAccountId().equals(transaction.getTrustAccountId())) {
       throw new InvalidStateException(
           "Trust account mismatch",
@@ -1381,6 +1384,8 @@ public class TrustReconciliationService {
       // 2. No reconciliation uses the statement any more, so its lines would be released: every
       // line locked; a RECORDED line refuses (unmatch it first). A shared statement releases
       // nothing, so it never refuses (review round 3: a draft beside a completed reconciliation).
+      // A Record or manual match waiting on one of these line locks then finds no draft on the
+      // statement and is refused (FU-95-2b).
       var lines = bankStatementLineRepository.findByStatementIdForUpdate(statementId);
       if (lines.stream().anyMatch(l -> "RECORDED".equals(l.getMatchStatus()))) {
         throw new InvalidStateException(
@@ -1470,7 +1475,9 @@ public class TrustReconciliationService {
    * own, against the id order every multi-row writer uses (a deadlock with a concurrent discard).
    * So beside drafts only this fails closed — unmatch first, which such a statement (not
    * RECONCILED) allows. The old statement's lines are locked after the reconciliation row and
-   * before any statement (prepareRetirement's order).
+   * before any statement (prepareRetirement's order); a Record or manual match of one of them that
+   * waits on its line lock then finds no draft on the statement and is refused (FU-95-2b, {@link
+   * StatementLines#requireUsedByDraft}).
    */
   private void requireNoRecordedLineLeftBehind(TrustReconciliation draft, UUID newStatementId) {
     UUID oldStatementId = draft.getBankStatementId();

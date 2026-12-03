@@ -704,6 +704,8 @@ class TrustCreditorAccountIntegrationTest {
   }
 
   private void recordLine(UUID lineId, String json) throws Exception {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     mockMvc
         .perform(
             post("/api/bank-statement-lines/{lineId}/record", lineId)

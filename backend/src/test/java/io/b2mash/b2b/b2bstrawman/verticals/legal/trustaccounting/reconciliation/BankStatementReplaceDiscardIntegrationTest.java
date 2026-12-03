@@ -16,14 +16,18 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FlagSubject;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityFlag;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustIntegrityService;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.InterestPresentation;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.investment.TrustInvestmentService.RecordInvestmentInterestRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.MatchResult;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.TrustReconciliationResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionService;
 import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -372,6 +376,7 @@ class BankStatementReplaceDiscardIntegrationTest {
     var a =
         importStatement(account, "fu6b-rec.csv", "05/03/2026,Interest earned,5.00,5.00,FU6B-INT");
     var lineId = a.lines().getFirst().id();
+    books.draftOnLine(lineId); // FU-95-2b: the wizard records under a draft
     books.as(
         memberId,
         () ->
@@ -404,6 +409,8 @@ class BankStatementReplaceDiscardIntegrationTest {
                                 + " trust entries. Unmatch it first, which reverses those"
                                 + " entries.");
                   });
+          // FU-95-2b: a line is recorded only under a draft, and that draft refuses the discard
+          // first (prepareRetirement checks the reconciliations before the lines)
           assertThatThrownBy(() -> reconciliationService.discardBankStatement(a.id(), "wrong"))
               .satisfies(
                   e ->
@@ -411,9 +418,9 @@ class BankStatementReplaceDiscardIntegrationTest {
                           e,
                           400,
                           "Cannot discard statement",
-                          "1 line of this statement was recorded from the statement and created"
-                              + " trust entries. Unmatch it first, which reverses those"
-                              + " entries."));
+                          "The draft reconciliation to 5 March 2026 uses this statement. Continue"
+                              + " that reconciliation with another statement, or import the"
+                              + " corrected statement as its replacement."));
         });
     assertThat(statementCount(account)).isEqualTo(1L);
     assertThat(matchStatus(lineId)).as("the recorded line is untouched").isEqualTo("RECORDED");
@@ -423,6 +430,59 @@ class BankStatementReplaceDiscardIntegrationTest {
         replace(account, a.id(), "fu6b-rec-b.csv", "05/03/2026,Interest earned,5.00,5.00,FU6B-INT");
     assertThat(statementStatus(a.id())).isEqualTo("RETIRED");
     assertThat(b.status()).isEqualTo("IMPORTED");
+  }
+
+  /**
+   * FU-95-2b review: in the wizard a line is recorded only under a draft, which refuses a statement
+   * discard first (above). The investments screen records section 86(4) interest from a line with
+   * no draft (648B), so the discard's own recorded-line refusal still guards that statement: it is
+   * refused while the line is recorded, and nothing changes.
+   */
+  @Test
+  void discard_ofAStatementWithInterestRecordedOnTheInvestmentsScreen_isRefused() {
+    var funding = books.freshAccount(false);
+    var investmentAccount = books.freshInvestmentAccount(InvestmentBasis.CLIENT_INSTRUCTION);
+    var client = books.newClient("fu95-2b s86(4) discard");
+    books.deposit(funding, client, "2000.00");
+    var placed = books.requestPlacement(funding, investmentAccount, client, "2000.00");
+    books.approvePlacement(
+        funding,
+        Expected.cashbookAndClient("-2000.00"),
+        investmentAccount,
+        Expected.cashbookAndInvestment("2000.00"),
+        placed.depositTransactionId(),
+        approverId);
+    var s =
+        importStatement(
+            investmentAccount, "fu952b-inv.csv", "05/03/2026,Interest,95.00,95.00,FU952B-INV");
+    var lineId = s.lines().getFirst().id();
+    books.recordInterest(
+        investmentAccount,
+        Expected.cashbookAndInvestment("95.00"),
+        placed.id(),
+        new RecordInvestmentInterestRequest(
+            LocalDate.of(2026, 3, 5),
+            new BigDecimal("100.00"),
+            null,
+            InterestPresentation.NET,
+            lineId));
+    assertThat(reconciliationRows(investmentAccount)).as("no draft uses the statement").isZero();
+
+    books.as(
+        memberId,
+        () ->
+            assertThatThrownBy(() -> reconciliationService.discardBankStatement(s.id(), "wrong"))
+                .satisfies(
+                    e ->
+                        assertProblem(
+                            e,
+                            400,
+                            "Cannot discard statement",
+                            "1 line of this statement was recorded from the statement and created"
+                                + " trust entries. Unmatch it first, which reverses those"
+                                + " entries.")));
+    assertThat(matchStatus(lineId)).isEqualTo("RECORDED");
+    assertThat(statementStatus(s.id())).isEqualTo("IMPORTED");
   }
 
   /** A statement completed in a reconciliation (RECONCILED) is never replaced or discarded. */
@@ -867,6 +927,9 @@ class BankStatementReplaceDiscardIntegrationTest {
         importStatement(
             account, "fu6b-rev-race.csv", "01/03/2026,Payment,-3000.00,-3000.00,FU6B-RV");
     match(s, 0, paymentId);
+    // FU-95-2b: matched under a draft that then moved to another statement, so no reconciliation
+    // uses this one and its discard releases the match (a draft on it would refuse the discard)
+    books.draftLeaves(s.id());
 
     var holder =
         holdInTransaction(
@@ -1054,6 +1117,9 @@ class BankStatementReplaceDiscardIntegrationTest {
             "02/03/2026,Deposit lo," + loAmount + ",0.00,FU6B-OL");
     match(s, 0, hi);
     match(s, 1, lo);
+    // FU-95-2b: matched under a draft that then moved to another statement, so no reconciliation
+    // uses this one and its discard releases the matches (a draft on it would refuse the discard)
+    books.draftLeaves(s.id());
 
     var pool = dataSource.unwrap(HikariDataSource.class);
     Throwable gateError = null;
@@ -1223,6 +1289,8 @@ class BankStatementReplaceDiscardIntegrationTest {
 
   private TrustReconciliationResponse createAndCalculate(
       UUID account, LocalDate periodEnd, UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    books.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     books.as(
         memberId,
@@ -1237,6 +1305,8 @@ class BankStatementReplaceDiscardIntegrationTest {
 
   private void match(BankStatementResponse statement, int index, UUID transactionId) {
     var lineId = statement.lines().get(index).id();
+    // FU-95-2b: the wizard matches only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(memberId, () -> reconciliationService.manualMatch(lineId, transactionId));
   }
 

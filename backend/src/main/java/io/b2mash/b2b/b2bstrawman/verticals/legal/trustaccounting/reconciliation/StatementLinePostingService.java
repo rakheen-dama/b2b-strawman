@@ -67,6 +67,7 @@ public class StatementLinePostingService {
 
   private final BankStatementLineRepository lineRepository;
   private final BankStatementRepository statementRepository;
+  private final TrustReconciliationRepository reconciliationRepository;
   private final TrustAccountRepository trustAccountRepository;
   private final TrustCreditorAccountRepository creditorAccountRepository;
   private final TrustTransactionRepository transactionRepository;
@@ -81,6 +82,7 @@ public class StatementLinePostingService {
   public StatementLinePostingService(
       BankStatementLineRepository lineRepository,
       BankStatementRepository statementRepository,
+      TrustReconciliationRepository reconciliationRepository,
       TrustAccountRepository trustAccountRepository,
       TrustCreditorAccountRepository creditorAccountRepository,
       TrustTransactionRepository transactionRepository,
@@ -93,6 +95,7 @@ public class StatementLinePostingService {
       Clock clock) {
     this.lineRepository = lineRepository;
     this.statementRepository = statementRepository;
+    this.reconciliationRepository = reconciliationRepository;
     this.trustAccountRepository = trustAccountRepository;
     this.creditorAccountRepository = creditorAccountRepository;
     this.transactionRepository = transactionRepository;
@@ -148,9 +151,10 @@ public class StatementLinePostingService {
    * the line; the line becomes {@code RECORDED} and the statement's {@code matched_count} rises by
    * one. An {@code UNIDENTIFIED_DEPOSIT} also opens a HELD item, saved before the row so the row
    * names it (647B), and is refused on an investment account. A line dated after today is refused
-   * (FU-6a; section 86(4) interest by its entry-date rule). Every check runs before the first
-   * write, so a refusal moves nothing. No sufficiency check: a Fund ledger in debit is allowed
-   * (ADR-381).
+   * (FU-6a; section 86(4) interest by its entry-date rule), and so is a line of a statement no
+   * DRAFT reconciliation uses (FU-95-2b, 409: a stale wizard tab). Every check runs before the
+   * first write, so a refusal moves nothing. No sufficiency check: a Fund ledger in debit is
+   * allowed (ADR-381).
    */
   @Transactional
   public RecordFromLineResponse recordFromLine(UUID lineId, RecordFromLineRequest request) {
@@ -186,6 +190,9 @@ public class StatementLinePostingService {
             .orElseThrow(
                 () -> new ResourceNotFoundException("BankStatement", line.getBankStatementId()));
     StatementLines.requireNotRetired(statement);
+    // FU-95-2b: only while a draft reconciliation uses the statement (a stale tab's draft may have
+    // been continued with another statement or discarded) — read under the line lock
+    StatementLines.requireUsedByDraft(reconciliationRepository, line, "recorded");
     var account =
         trustAccountRepository
             .findById(statement.getTrustAccountId())

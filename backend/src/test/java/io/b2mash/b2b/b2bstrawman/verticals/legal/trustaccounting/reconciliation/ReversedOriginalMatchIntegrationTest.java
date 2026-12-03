@@ -305,6 +305,7 @@ class ReversedOriginalMatchIntegrationTest {
             "01/03/2026,Deposit received,900.00,900.00," + referenceOf(depositId),
             "02/03/2026,EFT payment,-300.00,600.00,H-UNPOSTED");
     var lineId = march.lines().get(1).id();
+    books.draftOnLine(lineId); // FU-95-2b: matched on a statement a draft uses
 
     books.as(
         memberId,
@@ -1040,6 +1041,8 @@ class ReversedOriginalMatchIntegrationTest {
 
   /** Records the debit line as a (non-recoverable) bank charge; returns the row it created. */
   private UUID recordCharge(UUID lineId) {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     var rowId = new UUID[1];
     books.as(
         memberId,
@@ -1150,12 +1153,16 @@ class ReversedOriginalMatchIntegrationTest {
   /** Matches the statement's line {@code index} to {@code transactionId} (production match). */
   private void match(BankStatementResponse statement, int index, UUID transactionId) {
     var lineId = statement.lines().get(index).id();
+    // FU-95-2b: the wizard matches only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(memberId, () -> reconciliationService.manualMatch(lineId, transactionId));
   }
 
   /** Creates and calculates a reconciliation of {@code account} as at {@code periodEnd}. */
   private TrustReconciliationResponse reconcile(
       UUID account, LocalDate periodEnd, UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    books.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     books.as(
         memberId,

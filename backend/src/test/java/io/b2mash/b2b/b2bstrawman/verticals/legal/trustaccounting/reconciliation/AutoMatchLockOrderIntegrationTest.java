@@ -113,6 +113,7 @@ class AutoMatchLockOrderIntegrationTest {
     var statement =
         importStatement(account, "cf3-record.csv", "01/03/2026,Deposit,100.00,100.00,CF3-REC");
     var lineId = statement.lines().getFirst().id();
+    books.draftOn(statement.id()); // FU-95-2b: the record is made under a draft
 
     var outcome =
         gatedOnRow(
@@ -172,6 +173,7 @@ class AutoMatchLockOrderIntegrationTest {
             "02/03/2026,Old deposit,250.00,350.00,");
     var autoLine = statement.lines().get(0).id();
     var manualLine = statement.lines().get(1).id();
+    books.draftOn(statement.id()); // FU-95-2b: the match is made under a draft
 
     var outcome =
         gatedOnRow(
@@ -208,6 +210,7 @@ class AutoMatchLockOrderIntegrationTest {
     var duplicate = importStatement(account, "cf3-x-dup.csv", "03/03/2026,Deposit,300.00,300.00,");
     var autoLine = march.lines().getFirst().id();
     var manualLine = duplicate.lines().getFirst().id();
+    books.draftOn(duplicate.id()); // FU-95-2b: the match is made under a draft
 
     var outcome =
         gatedOnRow(
@@ -278,6 +281,7 @@ class AutoMatchLockOrderIntegrationTest {
     var statement =
         importStatement(account, "cf3-deadlock.csv", "01/03/2026,Deposit,500.00,500.00,CF3-DL");
     var lineId = statement.lines().getFirst().id();
+    books.draftOn(statement.id()); // FU-95-2b: the match is made under a draft
 
     var outcome =
         gatedOnRow(
@@ -379,6 +383,7 @@ class AutoMatchLockOrderIntegrationTest {
             "02/03/2026,Deposit Y,175.00,325.00,CF3-ST-Y");
     var lineX = statement.lines().get(0).id();
     var lineY = statement.lines().get(1).id();
+    books.draftOn(statement.id()); // FU-95-2b: the match is made under a draft
     books.as(memberId, () -> reconciliationService.manualMatch(lineX, rowX));
     assertThat(matchedCount(statement.id())).as("X matched before the run").isEqualTo(1);
 

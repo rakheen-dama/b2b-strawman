@@ -451,6 +451,8 @@ class FirstPostCutoverReconciliationIntegrationTest {
   }
 
   private void record(String lineId, String request) throws Exception {
+    // FU-95-2b: the wizard records only on a statement a draft reconciliation uses
+    books.draftOnLine(UUID.fromString(lineId));
     mockMvc
         .perform(
             post("/api/bank-statement-lines/{lineId}/record", lineId)
@@ -462,6 +464,8 @@ class FirstPostCutoverReconciliationIntegrationTest {
 
   private String reconciliation(UUID account, String statementId, LocalDate periodEnd)
       throws Exception {
+    // FU-95-2b: the draft the lines were recorded under is the one this continues
+    books.draftAsAt(UUID.fromString(statementId), periodEnd);
     return JsonPath.read(
         json(
             mockMvc

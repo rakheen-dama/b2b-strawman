@@ -141,9 +141,10 @@ class TrustReconciliationDraftIntegrationTest {
     var a =
         importStatement(
             account, "draft-a.csv", "01/03/2026,Deposit received,1000.00,1000.00,TRD-A");
-    match(a, 0, deposit);
+    // FU-95-2b: as the wizard does, the draft first, then the match on its statement
     var draft = createAndCalculate(account, MARCH_END, a.id());
     assertThat(draft.bankBalance()).isEqualByComparingTo("1000.00");
+    match(a, 0, deposit);
 
     var b =
         importStatement(
@@ -411,10 +412,15 @@ class TrustReconciliationDraftIntegrationTest {
     var b =
         importStatement(
             account, "draft-stale-b.csv", "02/03/2026,Deposit received,1000.00,1000.00,TRD-SA");
-    match(b, 0, deposit);
     var repointed = create(account, MARCH_END, b.id()); // the other tab's continuation
     assertThat(repointed.id()).isEqualTo(draft.id());
-    assertThat(repointed.isBalanced()).as("B is completable").isTrue();
+    // FU-95-2b: the other tab matches on B once its draft uses B, then calculates
+    match(b, 0, deposit);
+    var calculated = new TrustReconciliationResponse[1];
+    books.as(
+        memberId,
+        () -> calculated[0] = reconciliationService.calculateReconciliation(draft.id(), b.id()));
+    assertThat(calculated[0].isBalanced()).as("B is completable").isTrue();
     var before = getReconciliation(draft.id());
 
     books.as(
@@ -708,6 +714,8 @@ class TrustReconciliationDraftIntegrationTest {
 
   /** The wizard's create alone (no calculate). */
   private TrustReconciliationResponse create(UUID account, LocalDate periodEnd, UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    books.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     books.as(
         memberId,
@@ -735,6 +743,8 @@ class TrustReconciliationDraftIntegrationTest {
 
   private void match(BankStatementResponse statement, int index, UUID transactionId) {
     var lineId = statement.lines().get(index).id();
+    // FU-95-2b: the wizard matches only on a statement a draft reconciliation uses
+    books.draftOnLine(lineId);
     books.as(memberId, () -> reconciliationService.manualMatch(lineId, transactionId));
   }
 
@@ -850,6 +860,8 @@ class TrustReconciliationDraftIntegrationTest {
   /** The wizard's "Review Matches": create, then calculate (production service calls). */
   private TrustReconciliationResponse createAndCalculate(
       UUID account, LocalDate periodEnd, UUID statementId) {
+    // FU-95-2b: the draft the matches were made under is the one this continues
+    books.draftAsAt(statementId, periodEnd);
     var recon = new TrustReconciliationResponse[1];
     books.as(
         memberId,

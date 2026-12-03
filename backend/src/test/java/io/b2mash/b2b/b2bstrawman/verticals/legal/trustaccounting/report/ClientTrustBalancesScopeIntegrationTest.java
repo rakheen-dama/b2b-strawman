@@ -307,13 +307,14 @@ class ClientTrustBalancesScopeIntegrationTest {
     var statement = new BankStatementResponse[1];
     tenant.as(owner, () -> statement[0] = reconciliationService.importBankStatement(account, file));
     var lineId = statement[0].lines().getFirst().id();
-    tenant.as(owner, () -> reconciliationService.manualMatch(lineId, deposit));
     var completed = new TrustReconciliationResponse[1];
     tenant.as(
         owner,
         () -> {
+          // FU-95-2b: as the wizard does, the draft first, then the match on its statement
           var created =
               reconciliationService.createReconciliation(account, MARCH_END, statement[0].id());
+          reconciliationService.manualMatch(lineId, deposit);
           var draft =
               reconciliationService.calculateReconciliation(
                   created.id(), created.bankStatementId());

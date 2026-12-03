@@ -148,6 +148,8 @@ class ReverseInterestAutoMatchLockOrderIntegrationTest {
                                     + " debit).")));
 
     var line = books.unmatchedLine(held.investmentAccount(), date, "400.00", "RIL-GROSS");
+    // FU-95-2c: the investments screen records from a line only while a draft uses its statement
+    books.draftOnLine(line.lineId());
     var gross =
         books.recordInterest(
             held.investmentAccount(),

@@ -117,6 +117,9 @@ class TakenOnInvestmentLifecycleIntegrationTest {
                 .formatted(schema),
             UUID.class,
             statementId);
+    // FU-95-2c: the investments screen records from a line only while a draft uses its statement;
+    // the reconciliation below continues this draft (same period end)
+    books.draftOn(UUID.fromString(statementId));
     var entry =
         books.recordInterest(
             acc.i4(),

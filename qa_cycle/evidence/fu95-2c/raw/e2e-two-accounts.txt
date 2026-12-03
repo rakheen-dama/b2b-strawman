@@ -1,0 +1,24 @@
+
+> frontend@0.1.0 test:e2e:two-accounts /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/fu95-2c/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project two-accounts
+
+
+Running 13 tests using 1 worker
+
+two-accounts month: November 2026; today 2026-12-03; evidence: /var/folders/1w/txk09s_536d50t3dcn9mj0zr0000gn/T/exit-month-2026-12-03T11-47-30-653Z
+  ✓   1 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:643:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 1 · fresh stack; Settings as Alice: A opened on the 1st, B (General, not primary) and I (s86(4)) created; client, matter and a sent fee note (11.5s)
+  ✓   2 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:736:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 2 · deposits: R 100 000,00 into A from Transactions?account=A; R 60 000,00 into B from the client's Trust tab (chooser defaults to A, switched to B) (4.8s)
+  ✓   3 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:766:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 3 · payment R 10 000,00 from B (From: B); on Awaiting approval with B's label; Alice may not approve her own; Bob approves from the page (3.4s)
+  ✓   4 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:809:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 4 · fee transfer R 5 000,00 from the client's Trust tab, account chosen B (From: B); Bob approves; the fee note owes R 4 200,00 (3.6s)
+  ✓   5 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:835:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 5 · s86(4) placement R 20 000,00 funded from B (Investments → All banking accounts → B; From: B) into I; Bob approves (2.6s)
+  ✓   6 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:886:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 6 · reconcile B: 5 lines, 4 auto-matched; CASH DEPOSIT BRANCH 0099 recorded as an unidentified deposit (On: B); R 26 500,00 balanced; list locked (2.0s)
+  ✓   7 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:912:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 7 · reconcile A: 1 line auto-matched; R 100 000,00 balanced; list locked (970ms)
+  ✓   8 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:926:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 8 · reconcile I: the placement auto-matched; investment creditors R 20 000,00; list locked (1.2s)
+  ✓   9 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:942:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 9 · Trust creditors, all accounts for the month: three accounts locked; 146 500,00 = 126 500,00 + 20 000,00; the firm list is stored (384ms)
+  ✓  10 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:975:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00; Carol sees both read-only, no chooser (7.2s)
+  ✓  11 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1099:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 11 · make B primary; close A refused (the client holds R 100 000,00 on A); paid out today (Bob approves); A closed at zero and listed read-only (6.7s)
+  ✓  12 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1200:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 12 · Transactions: no ?account= opens on B; a foreign id and I's id show B with "isn't available here"; the client's Trust tab shows A closed (1.9s)
+two-accounts run state: {"aId":"a5aa4a06-3f49-4af7-a352-aeb18dd138e7","bId":"bfa5bb6a-56d8-4c5c-8229-0d1495c78074","iId":"3c14caf3-47c3-4703-bd1b-bf0f45b997d1","clientId":"00a12f8b-e32d-435b-8d24-f0557669e61f","matterId":"0fc920ac-695f-42da-97a5-5e3e204d52f6","feeNoteId":"be4d7721-7f14-4091-b5d0-381a9a84eeac","investmentId":"81c6ef67-88f1-417f-8313-7c14e483af20","invRef":"INV-81C6EF67"}
+  ✓  13 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1223:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 13 · Carol sees it read-only: Awaiting approval without actions, no Record on B, no Settings, no chooser, no trust reports; Bob then rejects the item (5.3s)
+
+  13 passed (52.8s)

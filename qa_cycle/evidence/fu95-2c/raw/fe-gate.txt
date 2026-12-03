@@ -1,0 +1,15 @@
+2026-12-03T11:33:12Z
+head c726f5e533eace218bc1e9c1e2e9134d9a62b358 node v20.11.1
+✖ 74 problems (0 errors, 74 warnings)
+  0 errors and 3 warnings potentially fixable with the `--fix` option.
+
+lint exit 0
+typecheck exit 0
+Checking formatting...
+All matched files use Prettier code style!
+format exit 0
+vitest exit 0
+ Test Files  592 passed (592)
+      Tests  6434 passed | 2 skipped (6436)
+   Duration  93.31s (transform 29.20s, setup 50.22s, import 294.31s, tests 250.46s, environment 146.07s)
+build exit 0 (2026-12-03T11:37:18Z)

@@ -1,0 +1,16 @@
+head c726f5e533eace218bc1e9c1e2e9134d9a62b358 node v20.11.1
+== legal-lifecycle stack down/up 2026-12-03T11:37:23Z
+   stack up exit=0 2026-12-03T11:39:03Z
+   legal-lifecycle exit=0 2026-12-03T11:42:03Z ::  105 passed (3.0m);
+   OBS exit=0 2026-12-03T11:42:19Z :: TOTAL 14/14 PASS
+== legal-depth-ii stack down/up 2026-12-03T11:42:19Z
+   stack up exit=0 2026-12-03T11:42:58Z
+   legal-depth-ii exit=0 2026-12-03T11:44:52Z ::  4 skipped; 40 passed (1.9m);
+== exit-month stack down/up 2026-12-03T11:44:52Z
+   stack up exit=0 2026-12-03T11:45:30Z
+   portal :3002 307 2026-12-03T11:45:32Z
+   exit-month exit=0 2026-12-03T11:46:50Z ::  16 passed (1.3m);
+== two-accounts stack down/up 2026-12-03T11:46:50Z
+   stack up exit=0 2026-12-03T11:47:29Z
+   two-accounts exit=0 2026-12-03T11:48:22Z ::  13 passed (52.8s);
+DONE 2026-12-03T11:48:22Z

@@ -433,10 +433,16 @@ class BankStatementReplaceDiscardIntegrationTest {
   }
 
   /**
-   * FU-95-2b review: in the wizard a line is recorded only under a draft, which refuses a statement
-   * discard first (above). The investments screen records section 86(4) interest from a line with
-   * no draft (648B), so the discard's own recorded-line refusal still guards that statement: it is
-   * refused while the line is recorded, and nothing changes.
+   * FU-95-2b review, reworked for FU-95-2c: a statement with a recorded line and no reconciliation
+   * on it is refused a discard by the discard's own recorded-line rule, and nothing changes.
+   *
+   * <p>Since FU-95-2c no API path leaves that state: the investments screen, like the wizard,
+   * records from a line only while a draft uses its statement, and that draft can leave only by a
+   * discard or a re-point, which both refuse while the line is recorded (asserted here for the
+   * discard). It remains in data recorded before FU-95-2c (investments-screen interest with no
+   * draft, 648B). So the setup records under the fixture's draft, shows the draft cannot be
+   * discarded, then removes that placeholder draft straight from the table ({@code draftLeaves}) —
+   * the pre-FU-95-2c state — and pins the statement discard's refusal word for word.
    */
   @Test
   void discard_ofAStatementWithInterestRecordedOnTheInvestmentsScreen_isRefused() {
@@ -456,6 +462,7 @@ class BankStatementReplaceDiscardIntegrationTest {
         importStatement(
             investmentAccount, "fu952b-inv.csv", "05/03/2026,Interest,95.00,95.00,FU952B-INV");
     var lineId = s.lines().getFirst().id();
+    var draftId = fixture.draftOn(books.schema(), s.id());
     books.recordInterest(
         investmentAccount,
         Expected.cashbookAndInvestment("95.00"),
@@ -466,6 +473,22 @@ class BankStatementReplaceDiscardIntegrationTest {
             null,
             InterestPresentation.NET,
             lineId));
+    // The allowed way for the draft to leave is refused while the line is recorded
+    books.as(
+        memberId,
+        () ->
+            assertThatThrownBy(() -> reconciliationService.discardReconciliation(draftId))
+                .satisfies(
+                    e ->
+                        assertProblem(
+                            e,
+                            400,
+                            "Cannot discard reconciliation",
+                            "A line of this draft's statement was recorded from the statement."
+                                + " Unmatch it first (this reverses its entry), then discard the"
+                                + " draft.")));
+    // The pre-FU-95-2c state: interest recorded from the line, no reconciliation on the statement
+    fixture.draftLeaves(books.schema(), s.id());
     assertThat(reconciliationRows(investmentAccount)).as("no draft uses the statement").isZero();
 
     books.as(

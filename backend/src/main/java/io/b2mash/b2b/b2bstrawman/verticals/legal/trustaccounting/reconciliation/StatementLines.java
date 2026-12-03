@@ -102,12 +102,12 @@ public final class StatementLines {
    * lock every line of the statement they leave before they commit, so a write waiting on its line
    * lock reads their committed result here; one that took its line first is seen by them (a
    * RECORDED line refuses both). No new lock, so the lock order is unchanged. The investments
-   * screen's "record interest from a statement line" (648B) needs no draft and does not call this.
+   * screen's "record interest from a statement line" (648B) has its own wording: {@link
+   * #requireUsedByDraftForInterest}.
    */
   public static void requireUsedByDraft(
       TrustReconciliationRepository reconciliations, BankStatementLine line, String whatNothing) {
-    if (!reconciliations.existsByBankStatementIdAndStatus(
-        line.getBankStatementId(), ReconciliationStatus.DRAFT)) {
+    if (!usedByDraft(reconciliations, line)) {
       throw new ResourceConflictException(
           "The reconciliation has changed",
           "No draft reconciliation uses this bank statement any more: since you opened it, the"
@@ -115,6 +115,36 @@ public final class StatementLines {
               + whatNothing
               + ". Reload the reconciliation and work on the statement it now uses.");
     }
+  }
+
+  /**
+   * FU-95-2c (PR #1927's money review, orchestrator ruling 2026-12-03): the investments screen's
+   * "record interest from a statement line" (648B) follows the wizard's rule — only while a DRAFT
+   * reconciliation uses the line's statement. A statement a draft has left (continued with another
+   * statement, or discarded) or that no reconciliation has used is refused: its RECORDED line could
+   * not be unmatched from any screen (the wizard opens only a draft's statement), the statement
+   * could not be replaced or discarded, and the same bank movement on the statement the
+   * reconciliation uses could be recorded a second time. Refused (409) with nothing changed; a bank
+   * advice (no line) is not checked. Same locking as {@link #requireUsedByDraft}: call while
+   * holding the line's lock.
+   */
+  public static void requireUsedByDraftForInterest(
+      TrustReconciliationRepository reconciliations, BankStatementLine line) {
+    if (!usedByDraft(reconciliations, line)) {
+      throw new ResourceConflictException(
+          "No reconciliation uses this statement",
+          "Interest is recorded from a bank statement line only while a draft reconciliation uses"
+              + " that line's statement, and no draft uses this one. Nothing was recorded. Start or"
+              + " continue the investment account's reconciliation and record the interest from its"
+              + " statement, or record it from the bank advice.");
+    }
+  }
+
+  /** Whether a DRAFT reconciliation uses the line's statement (a plain scalar read). */
+  private static boolean usedByDraft(
+      TrustReconciliationRepository reconciliations, BankStatementLine line) {
+    return reconciliations.existsByBankStatementIdAndStatus(
+        line.getBankStatementId(), ReconciliationStatus.DRAFT);
   }
 
   /** Rule 2: the classification agrees with the line's sign; a zero line is never recorded. */

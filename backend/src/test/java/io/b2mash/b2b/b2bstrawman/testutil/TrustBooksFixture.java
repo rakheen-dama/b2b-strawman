@@ -600,6 +600,36 @@ public final class TrustBooksFixture {
      * F-646D-1).
      */
     public FeeTransfer requestFeeTransfer(UUID account, Client client, LocalDate transactionDate) {
+      var invoiceId = sentFeeNote(client);
+
+      var id = new UUID[1];
+      as(
+          memberId,
+          () ->
+              harness.assertMoves(
+                  account,
+                  Expected.none(),
+                  () ->
+                      id[0] =
+                          transactionService
+                              .recordFeeTransfer(
+                                  account,
+                                  new RecordFeeTransferRequest(
+                                      client.id(),
+                                      invoiceId,
+                                      new BigDecimal("1150.00"),
+                                      reference("FT"),
+                                      transactionDate))
+                              .id()));
+      assertThat(statusOf(id[0])).isEqualTo("AWAITING_APPROVAL");
+      return new FeeTransfer(id[0], invoiceId);
+    }
+
+    /**
+     * A SENT fee note of R1 150,00 for the client, with one line on the client's matter, written
+     * straight to the tables (FU-95-6: shared with {@link #requestDirect}). Returns its id.
+     */
+    public UUID sentFeeNote(Client client) {
       var invoiceId = UUID.randomUUID();
       jdbc.update(
           """
@@ -625,28 +655,7 @@ public final class TrustBooksFixture {
               .formatted(schema),
           invoiceId,
           client.matter());
-
-      var id = new UUID[1];
-      as(
-          memberId,
-          () ->
-              harness.assertMoves(
-                  account,
-                  Expected.none(),
-                  () ->
-                      id[0] =
-                          transactionService
-                              .recordFeeTransfer(
-                                  account,
-                                  new RecordFeeTransferRequest(
-                                      client.id(),
-                                      invoiceId,
-                                      new BigDecimal("1150.00"),
-                                      reference("FT"),
-                                      transactionDate))
-                              .id()));
-      assertThat(statusOf(id[0])).isEqualTo("AWAITING_APPROVAL");
-      return new FeeTransfer(id[0], invoiceId);
+      return invoiceId;
     }
 
     /** An inter-client transfer: cashbook-neutral, client total unchanged; returns OUT, IN. */
@@ -1040,6 +1049,38 @@ public final class TrustBooksFixture {
                 : postingService
                     .postOnApproval(postingService.recordAwaitingApproval(draft), memberId)
                     .getId();
+          });
+    }
+
+    /**
+     * A {@code PAYMENT}, {@code REFUND} or {@code FEE_TRANSFER} request recorded straight through
+     * {@link TrustPostingService#recordAwaitingApproval}, bypassing {@link TrustTransactionService}
+     * and its checks: a request raised before a rule that now refuses it existed (FU-95-6: one on
+     * an investment account). It awaits approval and moves nothing; a fee transfer gets its own
+     * SENT fee note ({@link #sentFeeNote}). Returns its id.
+     */
+    public UUID requestDirect(UUID account, String type, String amount, Client client) {
+      if (TrustTransactionType.of(type).approval() != TrustTransactionType.Approval.REQUIRED) {
+        throw new IllegalArgumentException(type + " is not a request that awaits approval");
+      }
+      UUID feeNote = "FEE_TRANSFER".equals(type) ? sentFeeNote(client) : null;
+      return read(
+          () -> {
+            var draft =
+                new TrustTransaction(
+                    account,
+                    type,
+                    new BigDecimal(amount),
+                    client.id(),
+                    client.matter(),
+                    null,
+                    reference(type.substring(0, 3)),
+                    "requested straight through TrustPostingService",
+                    POSTING_DATE,
+                    "AWAITING_APPROVAL",
+                    memberId);
+            draft.setInvoiceId(feeNote);
+            return postingService.recordAwaitingApproval(draft).getId();
           });
     }
 

@@ -114,6 +114,20 @@ public class TrustTransactionService {
           TrustTransactionType.INV_PLACE, "section 86(4) placement",
           TrustTransactionType.UNIDENT_FUND_PAY, "payment to the Fund");
 
+  /**
+   * FU-95-6 (D-130 / F-681A-1, founder ruling): the requests a trust banking account (GENERAL,
+   * SECTION_86) takes and an investment account never does, each with the noun its refusal names.
+   * They are refused when recorded on an investment account ({@link #requireBankingAccount}); one
+   * raised there before that rule is not approved ({@link #approveTransaction}), only rejected.
+   * Money reaches or leaves an investment account only through the investment flows ({@code
+   * TrustInvestmentService}).
+   */
+  private static final Map<TrustTransactionType, String> BANKING_ONLY_REQUESTS =
+      Map.of(
+          TrustTransactionType.PAYMENT, "payment",
+          TrustTransactionType.REFUND, "refund",
+          TrustTransactionType.FEE_TRANSFER, "fee transfer");
+
   private final TrustTransactionRepository transactionRepository;
   private final TrustPostingService postingService;
   private final TrustLedgerQueryRepository ledgerQueries;
@@ -516,6 +530,11 @@ public class TrustTransactionService {
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
       throw new InvalidStateException("Cannot record deposit", "Trust account is closed");
     }
+    requireBankingAccount(
+        account,
+        "Cannot record deposit",
+        "A client deposit is recorded on a trust banking account, not on an investment account. To"
+            + " invest a client's money, place an investment from the banking account.");
 
     var customer =
         customerRepository
@@ -600,6 +619,11 @@ public class TrustTransactionService {
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
       throw new InvalidStateException("Cannot record transfer", "Trust account is closed");
     }
+    requireBankingAccount(
+        account,
+        "Cannot record transfer",
+        "A transfer between clients is recorded on a trust banking account, not on an investment"
+            + " account. To move invested money, withdraw the investment first.");
 
     if (request.sourceClientId().equals(request.targetClientId())) {
       throw new InvalidStateException(
@@ -761,6 +785,11 @@ public class TrustTransactionService {
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
       throw new InvalidStateException("Cannot record payment", "Trust account is closed");
     }
+    requireBankingAccount(
+        account,
+        "Cannot record payment",
+        "A payment is made from a trust banking account, not from an investment account. To pay"
+            + " out invested money, withdraw the investment first.");
 
     var customer =
         customerRepository
@@ -840,6 +869,11 @@ public class TrustTransactionService {
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
       throw new InvalidStateException("Cannot record fee transfer", "Trust account is closed");
     }
+    requireBankingAccount(
+        account,
+        "Cannot record fee transfer",
+        "A fee transfer is made from a trust banking account, not from an investment account. To"
+            + " use invested money for fees, withdraw the investment first.");
 
     var customer =
         customerRepository
@@ -959,6 +993,11 @@ public class TrustTransactionService {
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
       throw new InvalidStateException("Cannot record refund", "Trust account is closed");
     }
+    requireBankingAccount(
+        account,
+        "Cannot record refund",
+        "A refund is made from a trust banking account, not from an investment account. To refund"
+            + " invested money, withdraw the investment first.");
 
     var customer =
         customerRepository
@@ -1061,6 +1100,21 @@ public class TrustTransactionService {
             .orElseThrow(
                 () ->
                     new ResourceNotFoundException("TrustAccount", transaction.getTrustAccountId()));
+
+    // FU-95-6: a payment, refund or fee transfer raised on an investment account before the rule
+    // refused it is not approved (first or final approval); it can still be rejected.
+    var bankingOnly =
+        BANKING_ONLY_REQUESTS.get(TrustTransactionType.of(transaction.getTransactionType()));
+    if (bankingOnly != null && !account.isBanking()) {
+      throw new InvalidStateException(
+          "Cannot approve transaction",
+          "This "
+              + bankingOnly
+              + " is on an investment account. A "
+              + bankingOnly
+              + " is made only from a trust banking account: reject it and record it on the"
+              + " banking account.");
+    }
 
     // Determine if dual approval is required (441.7 + 441.8)
     if (account.approvalModeFor(transaction.getAmount()) == TrustApprovalMode.DUAL) {
@@ -1641,6 +1695,20 @@ public class TrustTransactionService {
         ? "This entry placed a trust investment. Withdraw the investment instead of reversing its"
             + " placement."
         : "Investment entries cannot be reversed. Withdraw the investment instead.";
+  }
+
+  /**
+   * FU-95-6 (D-130 / F-681A-1, founder ruling): a client deposit, payment, refund, fee transfer or
+   * client-to-client transfer is recorded only on a trust banking account (GENERAL, SECTION_86) —
+   * an investment account takes money only through the investment flows ({@code
+   * TrustInvestmentService}). 400 {@code title} / {@code detail}, after the closed-account refusal
+   * (as {@code StatementLinePostingService} orders its own account-type rule). An account's type
+   * never changes, so no posting-lock re-read is needed (unlike the closed status, 678A FD-14).
+   */
+  private static void requireBankingAccount(TrustAccount account, String title, String detail) {
+    if (!account.isBanking()) {
+      throw new InvalidStateException(title, detail);
+    }
   }
 
   /**

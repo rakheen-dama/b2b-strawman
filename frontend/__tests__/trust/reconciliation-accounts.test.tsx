@@ -527,6 +527,77 @@ describe("New Reconciliation — the account in view (679B)", () => {
     expect(nav.replace).toHaveBeenCalledTimes(1);
   });
 
+  describe("while Complete runs (F-679B-22)", () => {
+    // The completion's answer, held until the test gives it
+    let answer: (result: Record<string, unknown>) => void = () => {};
+
+    async function startCompleting() {
+      const balanced = recon({ status: "DRAFT", isBalanced: true });
+      actions.fetchBankStatement.mockResolvedValue(
+        statement("stmt-1", {
+          lines: [line({ matchStatus: "AUTO_MATCHED", trustTransactionId: "tx-1" })],
+        })
+      );
+      actions.calculateReconciliation.mockResolvedValue({ success: true, data: balanced });
+      actions.completeReconciliation.mockReturnValue(
+        new Promise((resolve) => {
+          answer = resolve;
+        })
+      );
+      await renderNew({ account: "acc-b" });
+      await toReview();
+      fireEvent.click(screen.getByTestId("complete-reconciliation-btn"));
+      await waitFor(() => expect(actions.completeReconciliation).toHaveBeenCalledTimes(1));
+      expect(screen.getByTestId("complete-reconciliation-btn")).toHaveTextContent("Completing...");
+    }
+
+    it("nothing leaves the review step, and the completion screen is shown when it succeeds", async () => {
+      await startCompleting();
+
+      const back = screen.getByRole("button", { name: "Back" });
+      expect(back).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Back to Reconciliation" })).toBeDisabled();
+      expect(screen.queryByTestId("discard-draft-btn")).not.toBeInTheDocument();
+
+      // Back pressed anyway: still on the review step, no period end to change
+      fireEvent.click(back);
+      fireEvent.click(screen.getByRole("button", { name: "Back to Reconciliation" }));
+      expect(screen.getByTestId("reconciliation-split-pane")).toBeInTheDocument();
+      expect(screen.queryByTestId("period-end-input")).not.toBeInTheDocument();
+      expect(nav.push).not.toHaveBeenCalled();
+
+      // Another account is refused without asking: the answer would land on no wizard
+      const confirm = stubConfirm(true);
+      await switchTo(/Main Trust/);
+      expect(confirm).not.toHaveBeenCalled();
+      expect(nav.replace).not.toHaveBeenCalled();
+
+      await act(async () => answer({ success: true, data: recon() }));
+      expect(await screen.findByTestId("step-complete")).toBeInTheDocument();
+      expect(screen.getByTestId("view-locked-list")).toHaveAttribute(
+        "href",
+        `${LIST}/lists/list-1?account=acc-b`
+      );
+    });
+
+    it("a refusal is shown on the review step, and Back works again", async () => {
+      await startCompleting();
+      await act(async () =>
+        answer({
+          success: false,
+          errorTitle: "Reconciliation cannot be completed",
+          error: "The reconciliation does not balance.",
+        })
+      );
+      expect(await screen.findByTestId("reconciliation-error-title")).toHaveTextContent(
+        "Reconciliation cannot be completed"
+      );
+      expect(screen.getByTestId("reconciliation-split-pane")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Back" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Back to Reconciliation" })).toBeEnabled();
+    });
+  });
+
   it("step 1 with no statement switches without asking", async () => {
     const confirm = stubConfirm(false);
     await renderNew({ account: "acc-a" });

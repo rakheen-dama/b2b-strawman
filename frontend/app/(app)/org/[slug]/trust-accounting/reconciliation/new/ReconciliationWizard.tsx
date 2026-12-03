@@ -764,12 +764,14 @@ export function ReconciliationWizard({
         ["completeReconciliation", reconciliation.id, statement.id],
         (idempotencyKey) => completeReconciliation(reconciliation.id, statement.id, idempotencyKey)
       );
-      if (generation !== wizardGeneration.current) return;
+      // F-679B-22: a completed reconciliation is locked on the server, so its screen is always
+      // shown — never dropped as belonging to an older wizard
       if (result.success) {
         setCurrentStep(5);
         setReconciliation(result.data ?? null);
         return;
       }
+      if (generation !== wizardGeneration.current) return;
       const [calcResult, refreshedStatement, refreshedTransactions] = await Promise.all([
         calculateReconciliation(reconciliation.id, statement.id, freshIdempotencyKey()),
         fetchBankStatement(statement.id).catch(() => null),
@@ -800,12 +802,14 @@ export function ReconciliationWizard({
   }, [reconciliation, statement, account.id, idempotency]);
 
   // Work a switch of account would leave behind: steps 2 to 4, a statement already uploaded or one
-  // still uploading. "Show closed accounts" and a refresh keep the wizard as it is.
+  // still uploading. "Show closed accounts" and a refresh keep the wizard as it is. While Complete
+  // runs no switch is made (F-679B-22): its answer must land on this wizard.
   const confirmSwitch = useCallback(() => {
+    if (isCompleting) return false;
     const hasDraft =
       currentStep !== 5 && (currentStep > 1 || statement !== null || uploadsInFlight.current > 0);
     return !hasDraft || window.confirm(SWITCH_CONFIRMATION);
-  }, [currentStep, statement]);
+  }, [currentStep, statement, isCompleting]);
 
   // FU-95-1: Discard draft on steps 2 to 4 (never once completing has begun)
   const discardButton =
@@ -821,11 +825,12 @@ export function ReconciliationWizard({
 
   return (
     <div className="space-y-8">
-      {/* Back link */}
+      {/* Back link (not while Complete runs: F-679B-22) */}
       <button
         type="button"
         onClick={() => router.push(trustHref(slug, "reconciliation", account.id))}
-        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
+        disabled={isCompleting}
+        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm disabled:pointer-events-none disabled:opacity-50"
       >
         <ArrowLeft className="size-4" />
         Back to Reconciliation
@@ -1217,7 +1222,14 @@ export function ReconciliationWizard({
             investments={investments}
           />
           <div className="flex flex-wrap justify-between gap-2">
-            <Button type="button" variant="outline" onClick={() => setCurrentStep(3)}>
+            {/* F-679B-22: blocked while Complete runs, so its answer is never dropped by a changed period */}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCurrentStep(3)}
+              disabled={isCompleting}
+              data-testid="review-back-btn"
+            >
               Back
             </Button>
             {discardButton}

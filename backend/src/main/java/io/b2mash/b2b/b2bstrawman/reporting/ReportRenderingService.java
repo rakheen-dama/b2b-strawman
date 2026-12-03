@@ -144,12 +144,14 @@ public class ReportRenderingService {
     writer.newLine();
     writer.write("# Parameters: " + formatParametersForCsv(parameters));
     writer.newLine();
-    // What the report is about, by name (ReportResult.HEADER): one "# label: value" line each
+    // What the report is about, by name (ReportResult.HEADER): one "# label: value" line each. The
+    // value is firm-typed text (a client's name): the whole line is one CSV cell, escaped as the
+    // data cells are, so a comma cannot open a second cell that a spreadsheet runs as a formula.
     if (result.summary() != null
         && result.summary().get(ReportResult.HEADER) instanceof Map<?, ?> header) {
       for (var line : header.entrySet()) {
         if (line.getValue() != null) {
-          writer.write("# " + oneLine(line.getKey()) + ": " + oneLine(line.getValue()));
+          writer.write(escapeCsv("# " + oneLine(line.getKey()) + ": " + oneLine(line.getValue())));
           writer.newLine();
         }
       }

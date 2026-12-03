@@ -524,4 +524,41 @@ class ReportRenderingServiceTest {
               assertThat(plain.get(3)).isEqualTo(lines.get(5));
             });
   }
+
+  @Test
+  void writeCsvHeaderLine_withACommaAndAFormula_isOneQuotedCellThatIsNeverAFormula() {
+    // Security review (FU-95-3): a client name is firm-typed text. "Acme, =HYPERLINK(...)" written
+    // raw splits into a second cell that a spreadsheet runs as a formula. The whole metadata line
+    // goes through the data rows' CSV escaping: one quoted cell that starts "# " (never a formula
+    // prefix), its quotes doubled.
+    ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
+        .where(RequestScopes.ORG_ID, ORG_ID)
+        .where(RequestScopes.MEMBER_ID, memberId)
+        .where(RequestScopes.ORG_ROLE, "owner")
+        .run(
+            () -> {
+              var definition = reportDefinitionRepository.findBySlug("invoice-aging").orElseThrow();
+              var header = new LinkedHashMap<String, Object>();
+              header.put("Client", "Acme, =HYPERLINK(\"http://evil\",\"x\")");
+              header.put("Trust account", "=cmd|' /C calc'!A0");
+              Map<String, Object> summary = new HashMap<>();
+              summary.put(ReportResult.HEADER, header);
+
+              var out = new ByteArrayOutputStream();
+              try {
+                reportRenderingService.writeCsv(
+                    definition, new ReportResult(List.of(), summary), Map.of(), out);
+              } catch (Exception e) {
+                throw new RuntimeException(e);
+              }
+
+              var lines = out.toString(StandardCharsets.UTF_8).lines().toList();
+              // One cell: the comma and the formula stay inside the quotes
+              assertThat(lines.get(3))
+                  .isEqualTo("\"# Client: Acme, =HYPERLINK(\"\"http://evil\"\",\"\"x\"\")\"");
+              // No comma or quote, so unquoted; the cell starts "# ", never "=": not a formula
+              assertThat(lines.get(4)).isEqualTo("# Trust account: =cmd|' /C calc'!A0");
+              assertThat(lines).hasSize(6);
+            });
+  }
 }

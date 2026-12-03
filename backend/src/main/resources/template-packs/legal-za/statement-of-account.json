@@ -681,10 +681,33 @@
       "attrs": { "fieldKey": "trust.status", "operator": "neq", "value": "withheld" },
       "content": [
         {
-          "type": "paragraph",
+          "type": "conditionalBlock",
+          "attrs": { "fieldKey": "trust.multi_account", "operator": "isEmpty" },
           "content": [
-            { "type": "text", "marks": [{ "type": "bold" }], "text": "Trust balance held: " },
-            { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
+            {
+              "type": "paragraph",
+              "content": [
+                { "type": "text", "marks": [{ "type": "bold" }], "text": "Trust balance held: " },
+                { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "conditionalBlock",
+          "attrs": { "fieldKey": "trust.multi_account", "operator": "isNotEmpty" },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [{ "type": "bold" }],
+                  "text": "Of the total held in trust, general trust money: "
+                },
+                { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
+              ]
+            }
           ]
         }
       ]

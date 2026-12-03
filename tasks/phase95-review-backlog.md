@@ -14,7 +14,8 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 | 5 | F-679B-22 wizard Back during completion | MEDIUM | Done #1931 |
 | 6 | D-130 refuse client postings (deposit, payment, refund, fee transfer, transfer) on an INVESTMENT account | MEDIUM | Done #1932 |
 | 7 | XC-2 family: mask full account/investment numbers on screens and API (Place Investment option, Settings rows, `TrustAccountResponse`). **G95-1 (S35 auditor export) NOT masked** — legal opinion `qa_cycle/evidence/phase95/legal/G95-1-auditor-export-account-numbers.md` recommends full numbers for the auditor; safe default (no change) applied, founder sign-off pending | LOW | In progress |
-| 7b | Section 35 auditor export: restrict generation to trust-management permission, audit-log each generation, mark the file confidential (legal opinion, POPIA s19) | LOW | Open |
+| 7b | Section 35 auditor export **and the investment register report** (`InvestmentRegisterQuery`, FINANCIAL_VISIBILITY; a custom role could hold it without MANAGE_TRUST): restrict generation to trust-management permission, audit-log each generation, mark the file confidential (legal opinion, POPIA s19) | LOW | Open |
+| 7c | Take-on report (`/api/take-on/reports/**`, VIEW_TRUST) prints full trust and investment account numbers in its stored JSON/PDF/CSV (`TakeOnReportService:365,435`, `TakeOnReportRenderer:295,454,580`) — the one API a member without MANAGE_TRUST can still read a full number from; restrict reading to MANAGE_TRUST (stored renders are immutable, so masking at render leaves old ones) | MEDIUM (privacy) | Open |
 | 8 | F-682B-2 MCP_ACCESS not enforced on MCP tools (before/inside Phase 94) | MEDIUM | Open |
 | 9 | F-682A-8 invoice timer test flake (`use-invoice-detail.ts:127`) | LOW | Open |
 | 10 | F-682B-1 paging NPE in activity + audit MCP tools | LOW | Open |

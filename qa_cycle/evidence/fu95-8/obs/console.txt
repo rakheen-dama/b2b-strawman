@@ -1,0 +1,39 @@
+01-mcp-enable 204
+02-members 200
+03-carol-capabilities-before 200
+04-org-roles 200
+10-carol-init {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"kazi","version":"1.0.0"},"instructions":"Kazi is this firm's practice-management system of record. All 
+10-carol-initialized 
+12-carol-tools-list {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"get_matter_activity","title":"get_matter_activity","description":"List the activity timeline for one matter (project), newest first. Project-access is enforced — a non-member receives a non-leaking not-found error. Paginated — page size capped 
+13-carol-list-trust-accounts {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"error\":\"forbidden\",\"message\":\"You do not have permission to access this data.\"}"}],"isError":true}}
+14-carol-get-trust-balance {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"error\":\"forbidden\",\"message\":\"You do not have permission to access this data.\"}"}],"isError":true}}
+15-carol-list-matters {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"error\":\"forbidden\",\"message\":\"You do not have permission to access this data.\"}"}],"isError":true}}
+16-carol-list-clients {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"error\":\"forbidden\",\"message\":\"You do not have permission to access this data.\"}"}],"isError":true}}
+17-carol-kazi-ping {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"error\":\"forbidden\",\"message\":\"You do not have permission to access this data.\"}"}],"isError":true}}
+18-carol-read-client-resource {"jsonrpc":"2.0","id":1,"result":{"contents":[{"uri":"kazi://client/a6c548bb-0ade-4d14-bc69-b95f16c5b709","mimeType":"application/json","text":"{\"error\":\"forbidden\",\"message\":\"You do not have permission to access this data.\"}"}]}}
+20-grant-carol-mcp-access 200
+21-carol-granted-init {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"kazi","version":"1.0.0"},"instructions":"Kazi is this firm's practice-management system of record. All 
+21-carol-granted-initialized 
+23-granted-list-trust-accounts {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"accounts\":[{\"id\":\"2cc3cb9d-4402-4319-bec2-2de2bcb038e3\",\"name\":\"Mathebula & Partners Trust Account\",\"type\":\"GENERAL\",\"section\":\"Section 86(2) trust banking account\",\"maskedNumber\":\"••••6789\",\"isPrima
+24-granted-get-trust-balance {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"trustAccountId\":\"2cc3cb9d-4402-4319-bec2-2de2bcb038e3\",\"customerId\":null,\"balanceMinor\":0,\"currency\":\"ZAR\",\"investedMinor\":0,\"fundLedgerMinor\":0,\"unidentifiedDepositsMinor\":0,\"totalTrustCreditorsMinor\":0,\"cash
+25-granted-list-matters {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false}}
+26-granted-list-clients {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"items\":[{\"id\":\"2d5a56cd-6093-445b-9ebc-ce16cb1806a1\",\"name\":\"Acme Corp\",\"type\":\"INDIVIDUAL\",\"lifecycleStatus\":\"ACTIVE\"}],\"page\":0,\"size\":50,\"total\":1,\"truncated\":false}"}],"isError":false}}
+27-granted-kazi-ping {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ok"}],"isError":false}}
+90-restore-carol 200
+91-carol-capabilities-after 200
+     event_type     |    actor     |        tool         | denied_gate |          occurred_at          
+--------------------+--------------+---------------------+-------------+-------------------------------
+ mcp.session.opened | Carol Member |                     |             | 2026-12-03 23:04:58.5331+00
+ mcp.access.denied  | Carol Member | list_trust_accounts | MCP_ACCESS  | 2026-12-03 23:04:58.642308+00
+ mcp.access.denied  | Carol Member | get_trust_balance   | MCP_ACCESS  | 2026-12-03 23:04:58.678741+00
+ mcp.access.denied  | Carol Member | list_matters        | MCP_ACCESS  | 2026-12-03 23:04:58.705139+00
+ mcp.access.denied  | Carol Member | list_clients        | MCP_ACCESS  | 2026-12-03 23:04:58.734457+00
+ mcp.access.denied  | Carol Member | kazi_ping           | MCP_ACCESS  | 2026-12-03 23:04:58.759973+00
+ mcp.access.denied  | Carol Member | kazi://client       | MCP_ACCESS  | 2026-12-03 23:04:58.792857+00
+ mcp.session.opened | Carol Member |                     |             | 2026-12-03 23:04:59.128487+00
+ mcp.tool.invoked   | Carol Member | list_trust_accounts |             | 2026-12-03 23:04:59.224252+00
+ mcp.tool.invoked   | Carol Member | get_trust_balance   |             | 2026-12-03 23:04:59.281601+00
+ mcp.tool.invoked   | Carol Member | list_matters        |             | 2026-12-03 23:04:59.322561+00
+ mcp.tool.invoked   | Carol Member | list_clients        |             | 2026-12-03 23:04:59.358022+00
+(12 rows)
+

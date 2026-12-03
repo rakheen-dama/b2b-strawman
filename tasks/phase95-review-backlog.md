@@ -1,0 +1,40 @@
+# Phase 95 — review backlog (deferred findings)
+
+Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow-ups (#1925–#1929) that was **not** fixed in its PR, with the reason. High/Medium findings were fixed in-PR (house rule: only HIGH/MEDIUM in the PR; the rest come here). Each PR body's "Review audit trail" has the detail. Status: OPEN unless marked.
+
+## Queued follow-up PRs (founder order, `tasks/phase95-multiple-trust-accounts.md` header)
+| # | Item | Severity | Status |
+|---|---|---|---|
+| 1 | F-681B-19 template editor drops node attrs | HIGH | Done #1925 |
+| 2 | D-97 resume + FU-95-1 discard draft reconciliation | MEDIUM | Done #1926 |
+| 2b | Stale tab records/matches on a statement no draft uses | MEDIUM | Done #1927 |
+| 2c | Investments "Record interest" from a line needs a draft (orchestrator ruling; reverses 648B — founder to confirm) | MEDIUM | Done #1928 |
+| 3 | D-98 printed Client Ledger Statement names account and client | MEDIUM | Done #1929 |
+| 4 | D-166 SoA "general" relabel (RG-2 wording) | MEDIUM | In progress |
+| 5 | F-679B-22 wizard Back during completion | MEDIUM | Open |
+| 6 | D-130 refuse a client deposit on an INVESTMENT account | MEDIUM | Open |
+| 7 | G95-1 + XC-2 family: mask full account/investment numbers (S35 export, Place Investment option, Settings rows, `TrustAccountResponse`) | LOW | Open |
+| 8 | F-682B-2 MCP_ACCESS not enforced on MCP tools (before/inside Phase 94) | MEDIUM | Open |
+| 9 | F-682A-8 invoice timer test flake (`use-invoice-detail.ts:127`) | LOW | Open |
+| 10 | F-682B-1 paging NPE in activity + audit MCP tools | LOW | Open |
+
+## Deferred review findings, not yet queued
+| Source | Finding | Severity | Notes |
+|---|---|---|---|
+| #1929 review | CSV export `# Parameters:` / `# {report}` lines written raw; unknown free-text query params reach the file (`ReportRenderingService.java:141,145`, `ReportingController.java:79`) → crafted export link can plant a formula cell | LOW (security) | fix: `escapeCsv(oneLine(..))` and/or only declared params |
+| #1925, #1926, #1927, #1928, #1929 CodeRabbit | Evidence scripts (`qa_cycle/evidence/*/obs/*.mjs`, `raw/run-e2e.sh`) exit 0 when a check/suite fails; runner kills any :3002 process; one OBS balance regex can match the credit; README cites git-ignored `.log` files | LOW (tooling) | one shared exit-status helper for evidence runners |
+| #1926 review B | Draft whose recorded line cannot be unmatched (unidentified deposit already allocated/paid to Fund; s86(4) interest on a withdrawn investment) can only be completed, not discarded | LOW | follows from the ruling |
+| #1926 review B | Unreadable statement text; capability read failure blames permissions; no Discard on step 1 of a resumed draft; discard dialog does not name the account; discard audit lacks former classifications; round-5 refusal could say "open New Reconciliation again" | LOW | UI polish |
+| #1926 CodeRabbit | Draft lookup limited to the first page (1000 newer completed reconciliations); no retry after a failed next-draft read | LOW | |
+| #1927 / #1928 reviews | Auto-match / exclude / unmatch have no draft check (stale tab can change matches; no money moves); after a re-point the left statement's matched lines stay matched (652C D-5); Javadoc "locks every line" wording; `draftAsAt` can silently no-op | LOW | |
+| #1928 | Pre-change interest recorded with no draft: statement cannot be discarded/replaced; unmatch only after starting a reconciliation on it | LOW | no live tenants |
+| #1919 (681B) | D-184 firm-edited legacy SoA template prints combined totals without naming accounts | by design | founder list |
+| #1920 (682A) | F-682A-5 Section 35 without trust access shows "Something went wrong"; F-682A-6 interest rate 7.25 → 500; F-682A-7 export uses stale run settings; D-187 "Trust Account" column on R&P; D-199 " (2)" duplicate-label suffix (unratified wording) | LOW | founder list for wording |
+| #1921 (682B) | XC-4 `claude-for-legal-sa` trust-reconciliation skill should call `list_trust_accounts` first (issues disabled on that repo) | LOW | sibling repo |
+| #1922 (683A) | F-683A-1 `periodEnd=2026-02-29` answers for 28 Feb; OBS used one direct SQL update to backdate a close date (QA rule) | LOW | |
+| #1923 (683B) | F-683B-1 list endpoints load full lists for summaries (perf) | LOW | |
+| #1924 (684A) | F-684A-1 `evidenceShot` unbounded wait; F-684A-2 posting/reconciliation e2e helpers copied in three specs; re-seed unsupported after the two-accounts spec | LOW (tests) | |
+| decisions log | D-37 help text after unticking "Set as primary"; D-118 first approval on a closed account (dual); D-120 approval notifications do not name the account | LOW | founder-ruled backlog |
+
+## Attorney sign-off (release gates, not build blockers)
+RG-1 (firm-wide monthly list, FD-1/FD-11, P-1, D-218 sentence) and RG-2 (close guard, multi-account statement layout and wording incl. D-166 relabel, CTS inclusion, D-45/D-46 discard wording) — open.

@@ -10,7 +10,7 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 | 2b | Stale tab records/matches on a statement no draft uses | MEDIUM | Done #1927 |
 | 2c | Investments "Record interest" from a line needs a draft (orchestrator ruling; reverses 648B — founder to confirm) | MEDIUM | Done #1928 |
 | 3 | D-98 printed Client Ledger Statement names account and client | MEDIUM | Done #1929 |
-| 4 | D-166 SoA "general" relabel (RG-2 wording) | MEDIUM | In progress |
+| 4 | D-166 SoA "general" relabel (RG-2 wording: "Of the total held in trust, general trust money:") | MEDIUM | Done #1930 (legal-za pack v18) |
 | 5 | F-679B-22 wizard Back during completion | MEDIUM | Open |
 | 6 | D-130 refuse a client deposit on an INVESTMENT account | MEDIUM | Open |
 | 7 | G95-1 + XC-2 family: mask full account/investment numbers (S35 export, Place Investment option, Settings rows, `TrustAccountResponse`) | LOW | Open |
@@ -21,6 +21,8 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 ## Deferred review findings, not yet queued
 | Source | Finding | Severity | Notes |
 |---|---|---|---|
+| #1930 review | Firm-side matter Statements list column "Trust balance held" (`frontend/components/legal/project-statements-tab.tsx:137,154-159`) shows only the general part for a multi-account client — same mislabel as D-166 | MEDIUM | follow-up |
+| #1930 review | Single-account SoA with s86(4) money reads "Trust balance held: R0,00" beside the invested amount, while the CTS prints general + invested; changing it breaks HB-8 (single-account byte-identical) | founder / RG-2 | decision needed |
 | #1929 review | CSV export `# Parameters:` / `# {report}` lines written raw; unknown free-text query params reach the file (`ReportRenderingService.java:141,145`, `ReportingController.java:79`) → crafted export link can plant a formula cell | LOW (security) | fix: `escapeCsv(oneLine(..))` and/or only declared params |
 | #1925, #1926, #1927, #1928, #1929 CodeRabbit | Evidence scripts (`qa_cycle/evidence/*/obs/*.mjs`, `raw/run-e2e.sh`) exit 0 when a check/suite fails; runner kills any :3002 process; one OBS balance regex can match the credit; README cites git-ignored `.log` files | LOW (tooling) | one shared exit-status helper for evidence runners |
 | #1926 review B | Draft whose recorded line cannot be unmatched (unidentified deposit already allocated/paid to Fund; s86(4) interest on a withdrawn investment) can only be completed, not discarded | LOW | follows from the ruling |

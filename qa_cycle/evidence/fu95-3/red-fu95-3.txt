@@ -1,0 +1,115 @@
+# FU-95-3 red run: the new tests on main's product code (6d84045dc), 2026-12-03
+# cd backend && ./mvnw test -Dtest='ClientLedgerStatementHeaderIntegrationTest,TrustReportPackSeederIntegrationTest'
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 24.00 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest.csv_carriesTheClientAndTheMaskedAccountInItsMetadataLines -- Time elapsed: 0.302 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+expected: "# Client: Trust Books ledger header 1"
+ but was: "Date,Reference,Type,Description,Debit,Credit,Running Balance"
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest.summaryHeader_namesTheClientAndTheMaskedAccount_figuresUnchanged -- Time elapsed: 0.013 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+expected: {"Client"="Trust Books ledger header 1", "Trust account"="Header Conveyancing Trust · ••••4321"}
+ but was: null
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest.htmlAndPdf_printTheClientAndTheMaskedAccount_neverTheFullNumber -- Time elapsed: 0.184 s <<< FAILURE!
+java.lang.AssertionError: 
+to contain:
+[ERROR] Tests run: 17, Failures: 13, Errors: 0, Skipped: 0, Time elapsed: 4.301 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.freshLegalZaTenant_hasNineTrustDefinitionsAndLedgerRow -- Time elapsed: 0.023 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+expected: "6"
+ but was: "5"
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.secondPass_isANoOp -- Time elapsed: 0.015 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+expected: "6"
+ but was: "5"
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.v1Section35Template_isReconciledToTheHead -- Time elapsed: 0.011 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 1] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.v2Section35Template_isReconciledToTheHead -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 2] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.editedSection35Template_survivesReconcile -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 2] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.installedAtV3_isReconciledToV6_membershipAndFields -- Time elapsed: 0.022 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 3] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.installedAtV3_firmEditsSurvive_butTheRetiredReportIsDeletedEvenIfEdited -- Time elapsed: 0.016 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 3] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.reconcileBlock_v6_isMembershipThenTheCumulativeChainOverEveryReport -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+expected: 6
+ but was: 5
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.installedAtV4_isReconciledToV6_fieldsMove -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 4] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.installedAtV4_firmEditedFieldSurvives -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 4] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.v5Snapshot_isTheV5HeadOfTheV6Entry -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.installedAtV5_clientLedgerStatementBodyMovesToV6 -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 5] 
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest.installedAtV5_firmEditedClientLedgerStatementSurvives -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[rewind trust-reports 6 -> 5] 
+expected: 1
+ but was: 0
+expected: "# Client: Trust Books ledger header 1"
+ but was: "Date,Reference,Type,Description,Debit,Credit,Running Balance"
+to contain:
+expected: {"Client"="Trust Books ledger header 1", "Trust account"="Header Conveyancing Trust · ••••4321"}
+ but was: null
+expected: 1
+ but was: 0
+expected: "6"
+ but was: "5"
+expected: 1
+ but was: 0
+expected: 1
+ but was: 0
+expected: 1
+ but was: 0
+expected: 1
+ but was: 0
+expected: 1
+ but was: 0
+expected: 1
+ but was: 0
+expected: 6
+ but was: 5
+expected: "6"
+ but was: "5"
+expected: 1
+ but was: 0
+expected: 1
+ but was: 0
+[ERROR] Tests run: 20, Failures: 16, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+# The HTML on main (header + param-summary only; the expected 'Client:' line is absent):
+110:    <title>Client Ledger Statement</title>
+115:        h1 { font-size: 20px; margin: 0 0 5px 0; }
+117:        .scope-note { font-size: 10px; color: #444; margin: 4px 0 0 0; }
+119:        .param-summary { font-size: 10px; color: #666; margin-bottom: 20px; padding: 8px 12px; background: #f8f9fa; border-radius: 4px; }
+134:        <div class="header-left"><h1>Client Ledger Statement</h1><p class="scope-note">Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison.</p></div>
+137:    <div class="param-summary">
+138:        <strong>Period:</strong> <span>2026-01-01</span> to <span>2026-12-03</span>
+156:to contain:

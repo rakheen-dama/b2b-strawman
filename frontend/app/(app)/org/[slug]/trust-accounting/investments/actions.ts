@@ -10,6 +10,7 @@ import type {
   PlaceInvestmentRequest,
   RecordInvestmentInterestRequest,
   TrustInvestment,
+  TrustReconciliationResponse,
 } from "@/lib/types/trust";
 import type {
   InterestReversalReasonFormData,
@@ -206,24 +207,42 @@ export async function reverseInvestmentInterest(
   }
 }
 
+/** The statement lines the Record interest dialog offers (OQ-11, FU-95-2c). */
+export interface InterestCreditLines {
+  /** Whether a draft reconciliation of the investment account uses a bank statement. */
+  draftInUse: boolean;
+  /** The UNMATCHED credit lines of the statements draft reconciliations use, newest first. */
+  lines: BankStatementLineResponse[];
+}
+
 /**
- * The investment account's UNMATCHED credit lines, newest first — the lines an interest entry can
- * be recorded from (OQ-11). Only statements with an unresolved line are opened.
+ * The lines an interest entry can be recorded from (OQ-11): the UNMATCHED credits of the statement a
+ * DRAFT reconciliation of the investment account uses (FU-95-2c — the server refuses a line of any
+ * other statement: one a draft has left, or one no reconciliation has used). With no such draft,
+ * `draftInUse` is false and there are no lines: interest is then recorded from the bank advice.
  */
 export async function fetchUnmatchedCreditLines(
   investmentAccountId: string
-): Promise<BankStatementLineResponse[]> {
-  const statements = await api.get<BankStatementResponse[]>(
-    `/api/trust-accounts/${investmentAccountId}/bank-statements`
+): Promise<InterestCreditLines> {
+  const reconciliations = await api.get<TrustReconciliationResponse[]>(
+    `/api/trust-accounts/${investmentAccountId}/reconciliations`
   );
-  const open = statements.filter((s) => s.matchedCount < s.lineCount);
-  const details = await Promise.all(
-    open.map((s) => api.get<BankStatementResponse>(`/api/bank-statements/${s.id}`))
+  const statementIds = [
+    ...new Set(
+      reconciliations.flatMap((r) =>
+        r.status === "DRAFT" && r.bankStatementId ? [r.bankStatementId] : []
+      )
+    ),
+  ];
+  if (statementIds.length === 0) return { draftInUse: false, lines: [] };
+  const statements = await Promise.all(
+    statementIds.map((id) => api.get<BankStatementResponse>(`/api/bank-statements/${id}`))
   );
-  return details
+  const lines = statements
     .flatMap((s) => s.lines)
     .filter((line) => line.matchStatus === "UNMATCHED" && line.amount > 0)
     .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
+  return { draftInUse: true, lines };
 }
 
 /** The whole investment returns on the date (648A); the amount is derived, never typed. */

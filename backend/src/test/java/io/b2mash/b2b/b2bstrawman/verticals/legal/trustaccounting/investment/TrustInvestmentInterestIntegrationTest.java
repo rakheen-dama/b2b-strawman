@@ -132,6 +132,8 @@ class TrustInvestmentInterestIntegrationTest {
     books.setTaxNumberDirect(held.client(), "9012345678");
     var date = pastDate();
     var line = books.unmatchedLine(held.investmentAccount(), date, "400.00", "INT-OCT");
+    // FU-95-2c: the investments screen records from a line only while a draft uses its statement
+    books.draftOnLine(line.lineId());
 
     var entry =
         books.recordInterest(
@@ -378,6 +380,8 @@ class TrustInvestmentInterestIntegrationTest {
     var held = s86_4Investment("2000.00");
     var date = pastDate();
     var line = books.unmatchedLine(held.investmentAccount(), date, "95.00", "INT-NET");
+    // FU-95-2c: the investments screen records from a line only while a draft uses its statement
+    books.draftOnLine(line.lineId());
 
     var entry =
         books.recordInterest(
@@ -580,6 +584,8 @@ class TrustInvestmentInterestIntegrationTest {
 
     // From a line: its date, its amount, its account
     var line = books.unmatchedLine(held.investmentAccount(), date, "400.00", "INT-REF");
+    // FU-95-2c: the investments screen records from a line only while a draft uses its statement
+    books.draftOnLine(line.lineId());
     assertRecordRefused(
         held,
         new RecordInvestmentInterestRequest(
@@ -598,6 +604,7 @@ class TrustInvestmentInterestIntegrationTest {
         "The statement line is R400,00; a gross presentation records the line's whole amount as"
             + " gross.");
     var elsewhere = books.unmatchedLine(books.freshAccount(false), date, "400.00", "INT-ELSE");
+    books.draftOnLine(elsewhere.lineId());
     assertRecordRefused(
         held,
         new RecordInvestmentInterestRequest(

@@ -604,6 +604,8 @@ class TrustReconciliationDiscardDraftIntegrationTest {
         importStatement(
             investmentAccount, "fu952-inv.csv", "05/03/2026,Interest,95.00,95.00,FU952-INV");
     var line = statement.lines().getFirst().id();
+    // FU-95-2c: the investments screen records from a line only while a draft uses its statement
+    var draft = createAndCalculate(investmentAccount, MARCH_END, statement.id());
     books.recordInterest(
         investmentAccount,
         Expected.cashbookAndInvestment("95.00"),
@@ -614,7 +616,6 @@ class TrustReconciliationDiscardDraftIntegrationTest {
             null,
             InterestPresentation.NET,
             line));
-    var draft = createAndCalculate(investmentAccount, MARCH_END, statement.id());
 
     discard(draft.id())
         .andExpect(status().isBadRequest())

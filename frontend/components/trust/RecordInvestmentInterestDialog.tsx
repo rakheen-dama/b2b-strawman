@@ -44,13 +44,14 @@ import {
 import {
   fetchUnmatchedCreditLines,
   recordInvestmentInterest,
+  type InterestCreditLines,
 } from "@/app/(app)/org/[slug]/trust-accounting/investments/actions";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { UnsettledSubmitNotice } from "./unsettled-submit-notice";
 
 interface RecordInvestmentInterestDialogProps {
   investmentId: string;
-  /** The investment account that holds it: its UNMATCHED credit lines can be recorded from. */
+  /** The investment account that holds it: its draft reconciliation's statement lines are offered. */
   investmentAccountId: string;
   /** The investment's deposit date (ISO): the earliest entry date the server accepts. */
   depositDate: string;
@@ -80,7 +81,15 @@ const BEFORE_DEPOSIT_MESSAGE = "The entry date cannot be before the investment's
 
 const PRESENTATIONS: InterestPresentation[] = ["GROSS", "NET"];
 
-const NO_LINES: BankStatementLineResponse[] = [];
+/**
+ * FU-95-2c: no draft reconciliation of the investment account uses a statement, so no line is
+ * offered (the server would refuse one) — the firm starts the reconciliation or records the advice.
+ */
+const NO_DRAFT_MESSAGE =
+  "Interest is recorded from a statement line once the investment account's reconciliation has been started with that statement. Until then, record it from the bank advice.";
+
+/** Before the first read: no lines, and no claim yet that there is no draft. */
+const NOT_LOADED: InterestCreditLines = { draftInUse: true, lines: [] };
 
 const amountOrUndefined = (value: string) => (value === "" ? undefined : parseFloat(value));
 
@@ -109,13 +118,14 @@ export function RecordInvestmentInterestDialog({
   const lineDescriptionId = useId();
   const lineGoneId = useId();
   const presentationLabelId = useId();
-  // The account's unmatched credit lines, fetched while open (null key when closed)
+  // The unmatched credit lines of the statement the account's draft reconciliation uses, fetched
+  // while open (null key when closed)
   const {
-    data: lines = NO_LINES,
+    data: { draftInUse, lines } = NOT_LOADED,
     error: linesError,
     isLoading: loadingLines,
     mutate: reloadLines,
-  } = useSWR<BankStatementLineResponse[]>(
+  } = useSWR<InterestCreditLines>(
     open ? `unmatched-credit-lines-${investmentAccountId}` : null,
     () => fetchUnmatchedCreditLines(investmentAccountId)
   );
@@ -229,7 +239,13 @@ export function RecordInvestmentInterestDialog({
       }
       // The line is consumed: drop it from the cache and refetch (while the key is still live), so
       // a reopened dialog does not briefly offer it
-      void reloadLines((current) => current?.filter((l) => l.id !== payload.bankStatementLineId));
+      void reloadLines(
+        (current) =>
+          current && {
+            ...current,
+            lines: current.lines.filter((l) => l.id !== payload.bankStatementLineId),
+          }
+      );
       onSuccess();
       router.refresh();
       setDialogOpen(false);
@@ -290,10 +306,15 @@ export function RecordInvestmentInterestDialog({
                       ))}
                     </select>
                   </FormControl>
-                  <FormDescription id={lineDescriptionId}>
+                  <FormDescription
+                    id={lineDescriptionId}
+                    data-testid={draftInUse ? undefined : "interest-line-no-draft"}
+                  >
                     {loadingLines
                       ? "Loading the investment account's unmatched credits…"
-                      : "An unmatched credit on the investment account's statement."}
+                      : draftInUse
+                        ? "An unmatched credit on the statement of the investment account's draft reconciliation."
+                        : NO_DRAFT_MESSAGE}
                   </FormDescription>
                   {lineGone && (
                     <p

@@ -12,7 +12,7 @@ vi.mock("@/app/(app)/org/[slug]/trust-accounting/investments/actions", () => ({
   fetchInvestmentInterest: (...args: unknown[]) => mockFetchInvestmentInterest(...args),
   reverseInvestmentInterest: (...args: unknown[]) => mockReverseInvestmentInterest(...args),
   recordInvestmentInterest: vi.fn(),
-  fetchUnmatchedCreditLines: vi.fn().mockResolvedValue([]),
+  fetchUnmatchedCreditLines: vi.fn().mockResolvedValue({ draftInUse: true, lines: [] }),
   withdrawInvestment: vi.fn(),
   placeInvestment: vi.fn(),
 }));

@@ -11,6 +11,8 @@ const mockFetchInvestments = vi.fn();
 const mockPlaceInvestment = vi.fn();
 const mockRecordInvestmentInterest = vi.fn();
 const mockFetchUnmatchedCreditLines = vi.fn();
+/** The picker's read while a draft reconciliation uses a statement (FU-95-2c). */
+const draftLines = (lines: unknown[]) => ({ draftInUse: true, lines });
 const mockWithdrawInvestment = vi.fn();
 const mockFetchMaturing = vi.fn();
 
@@ -606,7 +608,7 @@ describe("Trust Investments & Reports", () => {
 
   it("interest dialog records a gross credit from its statement line: Fund R20,00, client R380,00", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
-    mockFetchUnmatchedCreditLines.mockResolvedValue([INTEREST_LINE]);
+    mockFetchUnmatchedCreditLines.mockResolvedValue(draftLines([INTEREST_LINE]));
     mockRecordInvestmentInterest.mockResolvedValue({ success: true });
     renderInterestDialog();
 
@@ -653,7 +655,9 @@ describe("Trust Investments & Reports", () => {
 
   it("interest dialog drops the consumed statement line from its cache after a record", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
-    mockFetchUnmatchedCreditLines.mockResolvedValueOnce([INTEREST_LINE]).mockResolvedValue([]);
+    mockFetchUnmatchedCreditLines
+      .mockResolvedValueOnce(draftLines([INTEREST_LINE]))
+      .mockResolvedValue(draftLines([]));
     mockRecordInvestmentInterest.mockResolvedValue({ success: true });
     renderInterestDialog();
 
@@ -678,7 +682,9 @@ describe("Trust Investments & Reports", () => {
   it("interest dialog blocks submit when the picked line disappears on a refetch — never a silent bank advice", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     // The second fetch: another user excluded the line
-    mockFetchUnmatchedCreditLines.mockResolvedValueOnce([INTEREST_LINE]).mockResolvedValue([]);
+    mockFetchUnmatchedCreditLines
+      .mockResolvedValueOnce(draftLines([INTEREST_LINE]))
+      .mockResolvedValue(draftLines([]));
     mockRecordInvestmentInterest.mockResolvedValue({ success: true });
     renderInterestDialog();
 
@@ -711,7 +717,7 @@ describe("Trust Investments & Reports", () => {
     // The invalid select itself carries the recovery instruction, beside its regular description
     const gone = within(dialog).getByTestId("interest-line-gone");
     const description = within(dialog).getByText(
-      "An unmatched credit on the investment account's statement."
+      "An unmatched credit on the statement of the investment account's draft reconciliation."
     );
     expect(gone.id).not.toBe("");
     expect(lineSelect).toHaveAttribute("aria-invalid", "true");
@@ -762,7 +768,7 @@ describe("Trust Investments & Reports", () => {
       transactionDate: "2026-11-05",
       amount: 600,
     };
-    mockFetchUnmatchedCreditLines.mockResolvedValue([INTEREST_LINE, otherLine]);
+    mockFetchUnmatchedCreditLines.mockResolvedValue(draftLines([INTEREST_LINE, otherLine]));
     mockRecordInvestmentInterest.mockResolvedValue({ success: true });
     renderInterestDialog();
 
@@ -821,7 +827,7 @@ describe("Trust Investments & Reports", () => {
     try {
       // Mounted closed at 23:30 SAST on 17 November
       vi.setSystemTime(new Date("2026-11-17T21:30:00Z"));
-      mockFetchUnmatchedCreditLines.mockResolvedValue([]);
+      mockFetchUnmatchedCreditLines.mockResolvedValue(draftLines([]));
       const { rerender } = render(interestDialogTree(false));
 
       // Opened at 00:30 SAST on 18 November: the default is that day, not the day it mounted
@@ -854,9 +860,9 @@ describe("Trust Investments & Reports", () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     // Gone on the second fetch, back on the third
     mockFetchUnmatchedCreditLines
-      .mockResolvedValueOnce([INTEREST_LINE])
-      .mockResolvedValueOnce([])
-      .mockResolvedValue([INTEREST_LINE]);
+      .mockResolvedValueOnce(draftLines([INTEREST_LINE]))
+      .mockResolvedValueOnce(draftLines([]))
+      .mockResolvedValue(draftLines([INTEREST_LINE]));
     mockRecordInvestmentInterest.mockResolvedValue({ success: true });
     renderInterestDialog();
 
@@ -903,7 +909,7 @@ describe("Trust Investments & Reports", () => {
   it("interest dialog clears a line's before-deposit date error when the firm switches to bank advice", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const earlyLine = { ...INTEREST_LINE, id: "line-early", transactionDate: "2026-01-10" };
-    mockFetchUnmatchedCreditLines.mockResolvedValue([earlyLine]);
+    mockFetchUnmatchedCreditLines.mockResolvedValue(draftLines([earlyLine]));
     renderInterestDialog();
 
     const dialog = screen.getByTestId("record-investment-interest-dialog");
@@ -936,7 +942,7 @@ describe("Trust Investments & Reports", () => {
 
   it("interest dialog records a bank advice net of the Fund's 5%: gross R100,00 → R5,00 / R95,00", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
-    mockFetchUnmatchedCreditLines.mockResolvedValue([]);
+    mockFetchUnmatchedCreditLines.mockResolvedValue(draftLines([]));
     mockRecordInvestmentInterest.mockResolvedValue({ success: true });
     renderInterestDialog();
 
@@ -976,11 +982,44 @@ describe("Trust Investments & Reports", () => {
     );
   });
 
+  it("interest dialog with no draft reconciliation offers no line and says why (FU-95-2c)", async () => {
+    mockFetchUnmatchedCreditLines.mockResolvedValue({ draftInUse: false, lines: [] });
+    renderInterestDialog();
+
+    const dialog = screen.getByTestId("record-investment-interest-dialog");
+    const note = await within(dialog).findByTestId("interest-line-no-draft");
+    expect(note).toHaveTextContent(
+      "Interest is recorded from a statement line once the investment account's reconciliation has been started with that statement. Until then, record it from the bank advice."
+    );
+    // The select names the explanation and offers the bank advice only
+    const lineSelect = within(dialog).getByLabelText<HTMLSelectElement>("Statement line");
+    expect(lineSelect.getAttribute("aria-describedby")).toBe(note.id);
+    expect(Array.from(lineSelect.options).map((o) => o.textContent)).toEqual([
+      "Bank advice — no statement line",
+    ]);
+    expect(within(dialog).getByTestId("interest-bank-advice-note")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Record interest" })).toBeEnabled();
+  });
+
+  it("interest dialog with a draft reconciliation offers its statement's credits (FU-95-2c)", async () => {
+    mockFetchUnmatchedCreditLines.mockResolvedValue(draftLines([INTEREST_LINE]));
+    renderInterestDialog();
+
+    const dialog = screen.getByTestId("record-investment-interest-dialog");
+    expect(await within(dialog).findByRole("option", { name: /Line #3/ })).toBeInTheDocument();
+    expect(within(dialog).queryByTestId("interest-line-no-draft")).toBeNull();
+    expect(
+      within(dialog).getByText(
+        "An unmatched credit on the statement of the investment account's draft reconciliation."
+      )
+    ).toBeInTheDocument();
+  });
+
   it("interest dialog shows a failed statement-line lookup and retries it", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     mockFetchUnmatchedCreditLines
       .mockRejectedValueOnce(new Error("network"))
-      .mockResolvedValue([INTEREST_LINE]);
+      .mockResolvedValue(draftLines([INTEREST_LINE]));
     renderInterestDialog();
 
     const dialog = screen.getByTestId("record-investment-interest-dialog");
@@ -996,7 +1035,7 @@ describe("Trust Investments & Reports", () => {
 
   it("interest dialog refuses a typed Fund share more than R0,01 from 5% of the gross", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
-    mockFetchUnmatchedCreditLines.mockResolvedValue([INTEREST_LINE]);
+    mockFetchUnmatchedCreditLines.mockResolvedValue(draftLines([INTEREST_LINE]));
     renderInterestDialog();
 
     const dialog = screen.getByTestId("record-investment-interest-dialog");

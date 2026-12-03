@@ -236,6 +236,8 @@ class TrustScheduleAndAgeAnalysisIntegrationTest {
         approverId);
     var mayDate = LocalDate.of(2026, 5, 10);
     var line = books.unmatchedLine(investmentAccount, mayDate, "400.00", "INT-MAY");
+    // FU-95-2c: the investments screen records from a line only while a draft uses its statement
+    books.draftOnLine(line.lineId());
     books.recordInterest(
         investmentAccount,
         new Expected(

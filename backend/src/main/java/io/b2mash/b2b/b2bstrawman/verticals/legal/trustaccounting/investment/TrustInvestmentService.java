@@ -764,6 +764,8 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
    * and its placement approved; {@code FIRM_DISCRETION} is refused (its interest is the Fund's).
    * {@code NET} posts {@code INV_INTEREST} for the client's 95%; {@code GROSS} also posts {@code
    * FUND_INV_SHARE} for the 5% on the account's Fund ledger. No approval: the bank credited it.
+   * From a line, refused (409) unless a DRAFT reconciliation uses the line's statement (FU-95-2c,
+   * {@link StatementLines#requireUsedByDraftForInterest}); a bank advice needs none.
    */
   @Transactional
   public InvestmentInterestResponse recordInterest(
@@ -777,6 +779,9 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
     var investment = lockInvestment(investmentId);
     if (line != null) {
       statement = lockStatement(line);
+      // FU-95-2c: from a line only while a draft reconciliation uses its statement (read under the
+      // line lock, as the wizard's Record); a bank advice needs no reconciliation
+      StatementLines.requireUsedByDraftForInterest(reconciliationRepository, line);
     }
     var recorded =
         record(
@@ -812,7 +817,7 @@ public class TrustInvestmentService implements InvestmentPlacementHooks {
     var investment = lockInvestment(investmentId);
     var statement = lockStatement(line);
     // FU-95-2b: the wizard's Record only while a draft reconciliation uses the statement (read
-    // under the line lock). recordInterest — the investments screen — needs no draft (648B).
+    // under the line lock). recordInterest — the investments screen — has the same rule (FU-95-2c).
     StatementLines.requireUsedByDraft(reconciliationRepository, line, "recorded");
     var recorded =
         record(

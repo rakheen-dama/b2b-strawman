@@ -1,0 +1,9 @@
+Client Ledger Statement
+Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison.
+Generated: 03 Dec 2026 15:55
+Client: Acme Corp
+Trust account: Obs FU3 Conveyancing M9SEA · ••••8690
+  to Period: 2026-11-01 2026-12-03
+DATE REFERENCE TYPE DESCRIPTION DEBIT CREDIT BALANCE
+2026-11-02 OBS-FU3-M9SEA Deposit FU3 deposit R 0,00 R 1 234,56 R 1 234,56
+Generated 03 Dec 2026 15:55

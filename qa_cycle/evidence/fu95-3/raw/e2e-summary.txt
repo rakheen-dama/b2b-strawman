@@ -1,0 +1,20 @@
+head 89ba1bfc013cb4df19308b174ff7e755a5e6ca46 node v20.11.1
+== legal-lifecycle stack down/up 2026-12-03T13:50:23Z
+   stack up exit=0 2026-12-03T13:52:00Z
+   legal-lifecycle exit=0 2026-12-03T13:54:58Z ::  105 passed (2.9m);
+   OBS exit=1 2026-12-03T13:55:06Z :: TOTAL 25/27 PASS
+== legal-depth-ii stack down/up 2026-12-03T13:55:07Z
+   stack up exit=0 2026-12-03T13:55:46Z
+   legal-depth-ii exit=0 2026-12-03T13:57:41Z ::  4 skipped; 40 passed (1.9m);
+== exit-month stack down/up 2026-12-03T13:57:41Z
+   stack up exit=0 2026-12-03T13:58:19Z
+   portal :3002 307 2026-12-03T13:58:23Z
+   exit-month exit=0 2026-12-03T13:59:41Z ::  16 passed (1.3m);
+DONE 2026-12-03T13:59:41Z failed=1
+# run 2: legal-lifecycle on a fresh stack again, then the OBS with the two script defects of run 1 fixed (1f/1g)
+head 89ba1bfc013cb4df19308b174ff7e755a5e6ca46 node v20.11.1
+== legal-lifecycle stack down/up 2026-12-03T14:00:06Z
+   stack up exit=0 2026-12-03T14:00:45Z
+   legal-lifecycle exit=0 2026-12-03T14:03:42Z ::  105 passed (2.9m);
+   OBS exit=0 2026-12-03T14:03:53Z :: TOTAL 27/27 PASS
+DONE 2026-12-03T14:03:53Z failed=0

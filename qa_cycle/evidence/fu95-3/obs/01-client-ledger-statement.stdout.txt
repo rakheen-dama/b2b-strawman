@@ -1,0 +1,54 @@
+run at 2026-12-03T14:03:43.185Z on the e2e stack (schema tenant_7d218705360b)
+account A (primary) 29589796-454e-4c80-a01b-74637817a547 "Mathebula & Partners Trust Account"; client 0b61dd6e-0ed5-4c73-b49a-afacd0aa0cf1 "Acme Corp"
+  api alice POST /api/trust-accounts -> 201 {"id":"f768ca41-0773-4e02-9f80-a4265e852c26","accountName":"Obs FU3 Conveyancing ML13M","bankName":"Standard Bank","branchCode":"051001","accountNumber":"62096623186","accountType":"GENERAL","investmentBasis":null,"section":"S86_2","isPrimary":false,"requireDualApproval":false,"paymentApprovalThreshold":null,"status":"ACTIVE","openedDate":"2026-09-01","closedDate":null,"notes":null,"createdAt":"2026-12-03T14:03:43.373100837Z","updatedAt":"2026-12-03T14:03:43.373100837Z","lockedThrough":null,"takeOnCutoverDate":null,"accountNumberLast4":"3186","isDefault":false}
+  api alice POST /api/trust-accounts/f768ca41-0773-4e02-9f80-a4265e852c26/transactions/deposit -> 201 {"id":"1e21f578-8b7d-4e38-8aa5-76070a3fb7c9","trustAccountId":"f768ca41-0773-4e02-9f80-a4265e852c26","transactionType":"DEPOSIT","typeLabel":"Deposit","direction":"IN","ledger":"CLIENT","amount":1234.56,"clientId":"0b61dd6e-0ed5-4c73-b49a-afacd0aa0cf1","matterId":"bdeeea73-8bdd-4170-b914-abab17cccf02","creditorAccountId":null,"investmentId":null,"counterpartyClientId":null,"invoiceId":null,"reference":"OBS-FU3-ML13M","description":"FU3 deposit","transactionDate":"2026-11-02","status":"RECORDED","postedAt":"2026-12-03T14:03:43.394805712Z","approvedBy":null,"approvedAt":null,"secondApprovedBy":n
+  psql> select a.account_name, a.is_primary, count(t.id), coalesce(sum(t.ledger_effect),0) from tenant_7d218705360b.trust_accounts a left join tenant_7d218705360b.trust_transactions t on t.trust_account_id=a.id and t.customer_id='0b61dd6e-0ed5-4c73-b49a-afacd0aa0cf1' and t.posted_at is not null where a.status='ACTIVE' and a.account_type='GENERAL' group by a.account_name, a.is_primary order by a.is_primary desc, a.account_name
+    Mathebula & Partners Trust Account | t | 0 | 0
+    Obs FU3 Conveyancing ML13M | f | 1 | 1234.56
+PASS [1.0] the card is on account B :: Obs FU3 Conveyancing ML13M
+  card PDF first lines:
+    Client Ledger Statement Generated: 03 Dec 2026 16:03
+    Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison.
+    Client: Acme Corp
+    Trust account: Obs FU3 Conveyancing ML13M · ••••3186
+    Period: 2026-11-01 to 2026-12-03
+    DATE REFERENCE TYPE DESCRIPTION DEBIT CREDIT BALANCE
+    2026-11-02 OBS-FU3-ML13M Deposit FU3 deposit R 0,00 R 1 234,56 R 1 234,56
+    Generated 03 Dec 2026 16:03
+PASS [1a] card PDF names the client
+PASS [1b] card PDF names account B, masked :: Obs FU3 Conveyancing ML13M · ••••3186
+PASS [1c] card PDF never shows B's full number
+PASS [1d] card PDF does not name account A
+PASS [1e] card PDF carries B's deposit row
+PASS [1f] card PDF keeps the period line
+PASS [1g] header order: title, client, account, period, then the table :: [0,162,180,233,266]
+PASS [2a] Reports PDF names the client
+PASS [2b] Reports PDF names account B, masked :: Obs FU3 Conveyancing ML13M · ••••3186
+PASS [2c] Reports PDF never shows B's full number
+PASS [2d] Reports PDF does not name account A
+PASS [2e] Reports PDF carries B's deposit row
+  CSV:
+    # Client Ledger Statement
+    # Generated: 2026-12-03T14:03:53.704565009Z
+    # Parameters: trust_account_id=f768ca41-0773-4e02-9f80-a4265e852c26, customer_id=0b61dd6e-0ed5-4c73-b49a-afacd0aa0cf1, dateFrom=2026-11-01, dateTo=2026-12-03
+    # Client: Acme Corp
+    # Trust account: Obs FU3 Conveyancing ML13M · ••••3186
+    Date,Reference,Type,Description,Debit,Credit,Running Balance
+    2026-11-02,OBS-FU3-ML13M,Deposit,FU3 deposit,0.00,1234.56,1234.56
+    
+PASS [3a] CSV names the client
+PASS [3b] CSV names account B, masked :: Obs FU3 Conveyancing ML13M · ••••3186
+PASS [3c] CSV never shows B's full number
+PASS [3d] CSV does not name account A
+PASS [3e] CSV carries B's deposit row
+PASS [3f] CSV line 1 is the report name :: # Client Ledger Statement
+PASS [3g] CSV line 3 is the parameters
+PASS [3h] CSV line 4 is the client :: # Client: Acme Corp
+PASS [3i] CSV line 5 is the account :: # Trust account: Obs FU3 Conveyancing ML13M · ••••3186
+PASS [3j] CSV column row unchanged :: Date,Reference,Type,Description,Debit,Credit,Running Balance
+PASS [3k] CSV row: credit 1234.56, running balance 1234.56 :: 2026-11-02,OBS-FU3-ML13M,Deposit,FU3 deposit,0.00,1234.56,1234.56
+  api alice GET /api/trust-accounts/f768ca41-0773-4e02-9f80-a4265e852c26/client-ledgers/0b61dd6e-0ed5-4c73-b49a-afacd0aa0cf1 -> 200 {"id":"7d9d206e-74f6-4e95-9c47-766a69f5e4ed","trustAccountId":"f768ca41-0773-4e02-9f80-a4265e852c26","clientId":"0b61dd6e-0ed5-4c73-b49a-afacd0aa0cf1","clientName":"Acme Corp","balance":1234.56,"totalDeposits":1234.56,"totalPayments":0,"totalFeeTransfers":0,"totalRefunds":0,"totalTransfersIn":0,"totalTransfersOut":0,"totalInvestmentPlacements":0,"totalInvestmentReturns":0,"broughtForward":0,"investedBalance":0,"lastTransactionDate":"2026-11-02","createdAt":"2026-12-03T14:03:43.389531Z","updatedAt":"2026-12-03T14:03:43.389531Z"}
+PASS [4a] client ledger balance on B (API) :: 1234.56
+PASS [4b] card PDF shows R 1 234,56
+PASS [5] no console errors or HTTP >= 400 in the browser :: []
+TOTAL 27/27 PASS

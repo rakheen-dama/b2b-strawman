@@ -1,0 +1,198 @@
+# RED: McpAuthEnforcementTest on main code (0e41ce857) + new tests only, 2026-12-04
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="io.b2mash.b2b.b2bstrawman.mcp.McpAuthEnforcementTest" time="28.776" tests="6" errors="0" skipped="0" failures="2"
+PASS mcpWithoutTokenReturns401WithResourceMetadataHint
+PASS memberGrantedMcpAccess_reachesTheTools
+PASS mcpWithInvalidTokenNeverAuthenticates
+PASS memberLacksMcpAccessCapability
+FAIL memberWithoutMcpAccess_isRefusedOnEveryResource_andEachRefusalIsAudited
+FAIL memberWithoutMcpAccess_isRefusedOnEveryCatalogueTool_andEachRefusalIsAudited
+=====
+
+Multiple Failures (5 failures)
+-- failure 1 --
+[kazi://firm-profile mcp.access.denied rows] 
+expected: 1L
+ but was: 0L
+-- failure 2 --
+[kazi://matter/db2d5d0f-89f0-472e-9d15-a152eaaecb4b ({"contents":[{"uri":"kazi://matter/db2d5d0f-89f0-472e-9d15-a152eaaecb4b","mimeType":"application/json","text":"{\"error\":\"not_found\",\"message\":\"No matter found for that id, or you do not have access.\"}"}]})] 
+expected: "forbidden"
+ but was: "not_found"
+-- failure 3 --
+[kazi://matter mcp.access.denied rows] 
+expected: 1L
+ but was: 0L
+-- failure 4 --
+[kazi://client/1b82c14d-9e3d-4b71-b930-4af27ab9ff7a ({"contents":[{"uri":"kazi://client/1b82c14d-9e3d-4b71-b930-4af27ab9ff7a","mimeType":"application/json","text":"{\"error\":\"not_found\",\"message\":\"No client found for that id, or you do not have access.\"}"}]})] 
+expected: "forbidden"
+ but was: "not_found"
+-- failure 5 --
+[kazi://client mcp.access.denied rows] 
+expected: 1L
+ but was: 0L
+=====
+
+Multiple Failures (41 failures)
+-- failure 1 --
+[get_matter_activity error ({"content":[{"type":"text","text":"Error invoking method: getMatterActivity\nCannot invoke \"java.lang.Integer.intValue()\" because \"size\" is null"}],"isError":true})] 
+expected: 
+  "forbidden"
+ but was: 
+  "Error invoking method: getMatterActivity
+  Cannot invoke "java.lang.Integer.intValue()" because "size" is null"
+-- failure 2 --
+[get_matter_activity mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 3 --
+[get_audit_events mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 4 --
+[get_invoice mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 5 --
+[get_unbilled_time mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 6 --
+[list_invoices mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 7 --
+[get_client error ({"content":[{"type":"text","text":"{\"error\":\"not_found\",\"message\":\"No client found for that id, or you do not have access.\"}"}],"isError":true})] 
+expected: "forbidden"
+ but was: "not_found"
+-- failure 8 --
+[get_client mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 9 --
+[list_clients isError ({"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false})] 
+Expecting value to be true but was false
+-- failure 10 --
+[list_clients error ({"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false})] 
+expected: "forbidden"
+ but was: null
+-- failure 11 --
+[list_clients mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 12 --
+[list_compliance_gaps mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 13 --
+[get_correspondence error ({"content":[{"type":"text","text":"{\"error\":\"not_found\",\"message\":\"No correspondence found for that id, or you do not have access.\"}"}],"isError":true})] 
+expected: "forbidden"
+ but was: "not_found"
+-- failure 14 --
+[get_correspondence mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 15 --
+[list_correspondence error ({"content":[{"type":"text","text":"{\"error\":\"invalid_request\",\"message\":\"provide exactly one of matterId or customerId\"}"}],"isError":true})] 
+expected: "forbidden"
+ but was: "invalid_request"
+-- failure 16 --
+[list_correspondence mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 17 --
+[attach_document mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 18 --
+[file_correspondence mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 19 --
+[propose_task mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 20 --
+[get_document_url error ({"content":[{"type":"text","text":"{\"error\":\"not_found\",\"message\":\"No document found for that id, or you do not have access.\"}"}],"isError":true})] 
+expected: "forbidden"
+ but was: "not_found"
+-- failure 21 --
+[get_document_url mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 22 --
+[search_documents error ({"content":[{"type":"text","text":"{\"error\":\"invalid_request\",\"message\":\"Provide either projectId or scope (ORG/CUSTOMER).\"}"}],"isError":true})] 
+expected: "forbidden"
+ but was: "invalid_request"
+-- failure 23 --
+[search_documents mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 24 --
+[get_matter error ({"content":[{"type":"text","text":"{\"error\":\"not_found\",\"message\":\"No matter found for that id, or you do not have access.\"}"}],"isError":true})] 
+expected: "forbidden"
+ but was: "not_found"
+-- failure 25 --
+[get_matter mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 26 --
+[list_matters isError ({"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false})] 
+Expecting value to be true but was false
+-- failure 27 --
+[list_matters error ({"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false}"}],"isError":false})] 
+expected: "forbidden"
+ but was: null
+-- failure 28 --
+[list_matters mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 29 --
+[kazi_ping isError ({"content":[{"type":"text","text":"ok"}],"isError":false})] 
+Expecting value to be true but was false
+-- failure 30 --
+[kazi_ping error ({"content":[{"type":"text","text":"ok"}],"isError":false})] 
+expected: "forbidden"
+ but was: "ok"
+-- failure 31 --
+[kazi_ping mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 32 --
+[get_trust_balance isError ({"content":[{"type":"text","text":"{\"trustAccountId\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"customerId\":null,\"balanceMinor\":0,\"currency\":\"USD\",\"investedMinor\":0,\"fundLedgerMinor\":0,\"unidentifiedDepositsMinor\":0,\"totalTrustCreditorsMinor\":0,\"cashbookMinor\":0,\"asAt\":\"2026-12-04\",\"accountUsed\":{\"id\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"name\":\"Front Door Trust\",\"maskedNumber\":\"â¢â¢â¢â¢4821\",\"status\":\"ACTIVE\",\"defaulted\":true},\"accounts\":null}"}],"isError":false})] 
+Expecting value to be true but was false
+-- failure 33 --
+[get_trust_balance error ({"content":[{"type":"text","text":"{\"trustAccountId\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"customerId\":null,\"balanceMinor\":0,\"currency\":\"USD\",\"investedMinor\":0,\"fundLedgerMinor\":0,\"unidentifiedDepositsMinor\":0,\"totalTrustCreditorsMinor\":0,\"cashbookMinor\":0,\"asAt\":\"2026-12-04\",\"accountUsed\":{\"id\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"name\":\"Front Door Trust\",\"maskedNumber\":\"â¢â¢â¢â¢4821\",\"status\":\"ACTIVE\",\"defaulted\":true},\"accounts\":null}"}],"isError":false})] 
+expected: "forbidden"
+ but was: null
+-- failure 34 --
+[get_trust_balance mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 35 --
+[list_trust_accounts isError ({"content":[{"type":"text","text":"{\"accounts\":[{\"id\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"name\":\"Front Door Trust\",\"type\":\"GENERAL\",\"section\":\"Section 86(2) trust banking account\",\"maskedNumber\":\"â¢â¢â¢â¢4821\",\"isPrimary\":true,\"isDefault\":true,\"status\":\"ACTIVE\",\"openedDate\":\"2026-01-01\",\"closedDate\":null}]}"}],"isError":false})] 
+Expecting value to be true but was false
+-- failure 36 --
+[list_trust_accounts error ({"content":[{"type":"text","text":"{\"accounts\":[{\"id\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"name\":\"Front Door Trust\",\"type\":\"GENERAL\",\"section\":\"Section 86(2) trust banking account\",\"maskedNumber\":\"â¢â¢â¢â¢4821\",\"isPrimary\":true,\"isDefault\":true,\"status\":\"ACTIVE\",\"openedDate\":\"2026-01-01\",\"closedDate\":null}]}"}],"isError":false})] 
+expected: "forbidden"
+ but was: null
+-- failure 37 --
+[list_trust_accounts mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 38 --
+[list_trust_transactions isError ({"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false,\"accountUsed\":{\"id\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"name\":\"Front Door Trust\",\"maskedNumber\":\"â¢â¢â¢â¢4821\",\"status\":\"ACTIVE\",\"defaulted\":true},\"clientAccountIds\":[]}"}],"isError":false})] 
+Expecting value to be true but was false
+-- failure 39 --
+[list_trust_transactions error ({"content":[{"type":"text","text":"{\"items\":[],\"page\":0,\"size\":50,\"total\":0,\"truncated\":false,\"accountUsed\":{\"id\":\"73ea249c-1cfd-4c3d-8e3d-af1e39823e94\",\"name\":\"Front Door Trust\",\"maskedNumber\":\"â¢â¢â¢â¢4821\",\"status\":\"ACTIVE\",\"defaulted\":true},\"clientAccountIds\":[]}"}],"isError":false})] 
+expected: "forbidden"
+ but was: null
+-- failure 40 --
+[list_trust_transactions mcp.access.denied (MCP_ACCESS) rows] 
+expected: 1L
+ but was: 0L
+-- failure 41 --
+[no tool body ran] 
+Expecting empty but was: [io.b2mash.b2b.b2bstrawman.audit.AuditEvent@108eee2c,
+    io.b2mash.b2b.b2bstrawman.audit.AuditEvent@3c979833,
+    io.b2mash.b2b.b2bstrawman.audit.AuditEvent@36c68f33,
+    io.b2mash.b2b.b2bstrawman.audit.AuditEvent@1ab98457,
+    io.b2mash.b2b.b2bstrawman.audit.AuditEvent@7d21f6a2]

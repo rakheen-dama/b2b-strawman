@@ -1,0 +1,48 @@
+RED on unfixed code (base 5505bf75b, ReconciliationWizard.tsx unchanged)
+The committed test fails at Back.toBeDisabled(); the temporary reproduction (Back x3 to step 1, a new period end, then the server answers success; not committed) fails because the completion screen never appears.
+
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ac648a347adc522cb/frontend
+
+ ❯ __tests__/trust/reconciliation-accounts.test.tsx (60 tests | 2 failed | 57 skipped) 1349ms
+       × nothing leaves the review step, and the completion screen is shown when it succeeds 137ms
+       × REPRO-TEMP: Back to step 1 and a new period end while completing, then success 1116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > while Complete runs (F-679B-22) > nothing leaves the review step, and the completion screen is shown when it succeeds
+Error: expect(element).toBeDisabled()
+
+Received element is not disabled:
+  [the review step Back <button>, no disabled attribute]
+ ❯ __tests__/trust/reconciliation-accounts.test.tsx:558:20
+    556|
+    557|       const back = screen.getByRole("button", { name: "Back" });
+    558|       expect(back).toBeDisabled();
+       |                    ^
+    559|       expect(screen.getByRole("button", { name: "Back to Reconciliatio…
+    560|       expect(screen.queryByTestId("discard-draft-btn")).not.toBeInTheD…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  __tests__/trust/reconciliation-accounts.test.tsx > New Reconciliation — the account in view (679B) > while Complete runs (F-679B-22) > REPRO-TEMP: Back to step 1 and a new period end while completing, then success
+TestingLibraryElementError: Unable to find an element by: [data-testid="step-complete"]
+
+  [DOM dump omitted]
+  [DOM dump omitted]
+ ❯ __tests__/trust/reconciliation-accounts.test.tsx:592:27
+    590|       });
+    591|       await act(async () => answer({ success: true, data: recon() }));
+    592|       expect(await screen.findByTestId("step-complete")).toBeInTheDocu…
+       |                           ^
+    593|     });
+    594|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 57 skipped (60)
+   Start at  18:29:05
+   Duration  2.51s (transform 476ms, setup 59ms, import 876ms, tests 1.35s, environment 135ms)
+

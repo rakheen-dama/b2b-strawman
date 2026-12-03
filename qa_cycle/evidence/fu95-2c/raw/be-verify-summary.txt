@@ -1,0 +1,9 @@
+commit c726f5e533eace218bc1e9c1e2e9134d9a62b358
+command: cd backend && ./mvnw spotless:check && bash scripts/verify.sh (lock held)
+start 2026-12-03T01:08:31Z ; done file mtime 2026-12-03T01:41:14Z ; exit 0
+spotless:check exit 0
+surefire reports: 992 ; <testcase> elements: 8753
+[WARNING] Tests run: 8753, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  32:39 min
+[INFO] Finished at: 2026-12-03T03:41:14+02:00

@@ -1,7 +1,7 @@
 {
-  "commit": "54e723f20c4084d7c2605b2dc51bd38a9cd351aa",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (branch fix/trust-recon-stale-tab-record, worktree agent-a334a3f5babd0d459, /tmp/kazi-heavy.lock held)",
+  "commit": "c726f5e533eace218bc1e9c1e2e9134d9a62b358",
+  "command": "cd backend && ./mvnw spotless:check && bash scripts/verify.sh (branch fix/trust-invest-interest-needs-draft, worktree .claude/worktrees/fu95-2c, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-03T00:00:55Z",
-  "summary": "FU-95-2b (Record / manual match refused unless a DRAFT uses the line's statement; 21 test classes record/match under a draft): 992 reports, 8748 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8738/0/55; +9 StatementLineStaleTabIntegrationTest, +1 BankStatementReplaceDiscardIntegrationTest) — BUILD SUCCESS in 33:11"
+  "ts": "2026-12-03T01:41:14Z",
+  "summary": "FU-95-2c (investments-screen Record interest from a line refused unless a DRAFT uses the line's statement): 992 reports, 8753 testcases / 0 failures / 0 errors / 55 skipped (main baseline 8748/0/55 at 54e723f20; +5 net in StatementLineStaleTabIntegrationTest: 1 no-draft test reversed, 5 added) — BUILD SUCCESS in 32:39"
 }

@@ -90,6 +90,9 @@ class MatterClientResourceTest {
         orgSchemaMappingRepository.findByClerkOrgId(ORG_ID).orElseThrow().getSchemaName();
 
     JwtRequestPostProcessor owner = TestJwtFactory.ownerJwt(ORG_ID, "user_owner");
+    // The member reaches the resources through the MCP_ACCESS front door; what is under test here
+    // is the per-resource gate behind it (project-access / org-wide).
+    TestMemberHelper.grantMemberCapabilities(mockMvc, owner, memberId, "MCP_ACCESS");
 
     assignedMatterId = TestEntityHelper.createProject(mockMvc, owner, "Assigned Matter");
     unassignedMatterId = TestEntityHelper.createProject(mockMvc, owner, "Owner-Only Matter");

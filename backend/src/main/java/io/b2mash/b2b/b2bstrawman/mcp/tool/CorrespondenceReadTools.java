@@ -36,9 +36,11 @@ import tools.jackson.databind.ObjectMapper;
  *   <li>{@code get_correspondence(id)} — one record with body + headers (587B).
  * </ul>
  *
- * <p><b>Gating:</b> project view-access (mirroring {@code get_matter}), NOT the org-wide {@code
- * MCP_ACCESS} capability — these tools never call {@code McpCapabilityGuard.gatedTool}. The matter
- * path goes through {@code requireViewAccess}; the customer-only path resolves on
+ * <p><b>Gating:</b> the {@code MCP_ACCESS} front door ({@link
+ * io.b2mash.b2b.b2bstrawman.mcp.McpFrontDoor}, applied to every tool before its body) and then
+ * project view-access (mirroring {@code get_matter}, ADR-324) — {@code MCP_ACCESS} alone would be
+ * wider than the in-app tab, so these tools never call {@code McpCapabilityGuard.gatedTool}. The
+ * matter path goes through {@code requireViewAccess}; the customer-only path resolves on
  * existence-in-tenant (search_path isolation makes a cross-tenant id invisible). Both ride the
  * existing read-egress consent via {@link McpEnablementService#effectiveState()}.
  *

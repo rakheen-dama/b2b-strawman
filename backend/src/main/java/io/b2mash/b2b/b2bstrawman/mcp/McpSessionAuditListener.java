@@ -36,7 +36,8 @@ import tools.jackson.databind.ObjectMapper;
  * MCP transport consumes the stream (which is what populates the cache), then the cached bytes are
  * parsed afterwards. Parse/emit failures are swallowed at WARN — audit emission must never break
  * the handshake. The handshake succeeds regardless of {@code MCP_ACCESS} (this filter performs no
- * capability check).
+ * capability check; §11.3 lets the client connect). The {@code MCP_ACCESS} front door is on every
+ * {@code tools/call} and {@code resources/read} instead — see {@link McpFrontDoor}.
  *
  * <p>Extension point: 567A extends this filter for {@code mcp.tool.invoked} / {@code
  * mcp.access.denied} by inspecting other JSON-RPC methods. Response-side instrumentation (row

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -102,8 +101,8 @@ class McpAuthEnforcementTest {
         TestMemberHelper.syncMember(
             mockMvc, ORG_ID, "user_granted", "granted@test.com", "Granted", "member");
 
-    // Firm data the plain Member could read today: the trust module on, one trust account, and the
-    // connector enabled with POPIA consent — so a pass can only mean the front door refused.
+    // Firm data the plain Member could otherwise read: the trust module on, one trust account, and
+    // the connector enabled with POPIA consent — so a refusal can only come from the front door.
     trustFixture.enableTrustModule(schema);
     JwtRequestPostProcessor owner = TestJwtFactory.ownerJwt(ORG_ID, "user_owner");
     mockMvc
@@ -131,19 +130,7 @@ class McpAuthEnforcementTest {
         UUID.fromString(JsonPath.read(account.getResponse().getContentAsString(), "$.id"));
 
     // The grant path a firm uses: the Member role plus a +MCP_ACCESS override (API, not SQL).
-    MvcResult roles =
-        mockMvc.perform(get("/api/org-roles").with(owner)).andExpect(status().isOk()).andReturn();
-    List<String> memberRoleIds =
-        JsonPath.read(roles.getResponse().getContentAsString(), "$[?(@.slug == 'member')].id");
-    mockMvc
-        .perform(
-            put("/api/members/" + grantedId + "/role")
-                .with(owner)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    "{\"orgRoleId\":\"%s\",\"capabilityOverrides\":[\"+MCP_ACCESS\"]}"
-                        .formatted(memberRoleIds.getFirst())))
-        .andExpect(status().isOk());
+    TestMemberHelper.grantMemberCapabilities(mockMvc, owner, grantedId, MCP_ACCESS);
   }
 
   // ---- (3a) no token → 401 + WWW-Authenticate resource-metadata hint ----------

@@ -1,0 +1,42 @@
+# GREEN: targeted MCP + inner-loop runs on the fix, 2026-12-03T22:22:58Z
+## mvnw test -Dtest='io.b2mash.b2b.b2bstrawman.mcp.**.*Test'
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.12 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpModuleAndEnablementHardeningTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.284 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpTenantIsolationTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.218 s -- in io.b2mash.b2b.b2bstrawman.mcp.CorrespondenceWriteToolsTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.138 s -- in io.b2mash.b2b.b2bstrawman.mcp.GetCorrespondenceTenantIsolationTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.604 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpHandshakeIntegrationTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpProtectedResourceMetadataIntegrationTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.617 s -- in io.b2mash.b2b.b2bstrawman.mcp.GetCorrespondenceToolTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.831 s -- in io.b2mash.b2b.b2bstrawman.mcp.CatalogueBatch2ComplianceAuditTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.785 s -- in io.b2mash.b2b.b2bstrawman.mcp.MatterClientResourceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.132 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpFrontDoorTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.162 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpPaginationCapTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.863 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpCapabilityGatingTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.098 s -- in io.b2mash.b2b.b2bstrawman.mcp.ListCorrespondenceTenantIsolationTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.572 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpToolContractTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.062 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpEnablementControllerTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.698 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpEnablementServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.612 s -- in io.b2mash.b2b.b2bstrawman.mcp.consent.McpEgressConsentTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpPaginationTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.713 s -- in io.b2mash.b2b.b2bstrawman.mcp.ResolveMatterByEmailToolTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.091 s -- in io.b2mash.b2b.b2bstrawman.mcp.Phase81BoundaryTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.601 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpWriteCapabilityGateTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.066 s -- in io.b2mash.b2b.b2bstrawman.mcp.CorrespondenceWriteToolsTenantIsolationTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.633 s -- in io.b2mash.b2b.b2bstrawman.mcp.AttachDocumentDocumentsListTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpCapabilityGuardTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.680 s -- in io.b2mash.b2b.b2bstrawman.mcp.ProposeTaskToolTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.734 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpAuditEmissionTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.281 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpAuthEnforcementTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.551 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpReadOnlyRegistryTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.724 s -- in io.b2mash.b2b.b2bstrawman.mcp.ListCorrespondenceToolTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.662 s -- in io.b2mash.b2b.b2bstrawman.mcp.AttachDocumentToolTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.552 s -- in io.b2mash.b2b.b2bstrawman.mcp.tool.TrustToolsDefaultAccountTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.049 s -- in io.b2mash.b2b.b2bstrawman.mcp.tool.CatalogueBatch1ToolsTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.288 s -- in io.b2mash.b2b.b2bstrawman.mcp.tool.TrustToolsPagingTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.503 s -- in io.b2mash.b2b.b2bstrawman.mcp.tool.ClientToolsCeilingTest
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.441 s -- in io.b2mash.b2b.b2bstrawman.mcp.tool.CatalogueBatch2TrustBillingTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.402 s -- in io.b2mash.b2b.b2bstrawman.mcp.tool.ListTrustAccountsToolTest
+[INFO] Tests run: 176, Failures: 0, Errors: 0, Skipped: 0
+
+## integration.ai.**, architecture.**, WireVocabularyContractTest, orgrole.**, security.**
+[INFO] Tests run: 371, Failures: 0, Errors: 0, Skipped: 0

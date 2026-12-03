@@ -9,7 +9,6 @@ import io.b2mash.b2b.b2bstrawman.customer.LifecycleStatus;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.mcp.McpAuditMetadata;
-import io.b2mash.b2b.b2bstrawman.mcp.McpCapabilityGuard;
 import io.b2mash.b2b.b2bstrawman.mcp.McpEnablementService;
 import io.b2mash.b2b.b2bstrawman.mcp.McpMetrics;
 import io.b2mash.b2b.b2bstrawman.mcp.McpPagination;
@@ -36,10 +35,10 @@ import tools.jackson.databind.ObjectMapper;
  * Read-only MCP tools over the firm's clients (customers): {@code list_clients} and {@code
  * get_client} (Epic 563A, §11.4).
  *
- * <p>Access model: <b>org-wide</b> (the whole authenticated tenant sees all clients). {@code
- * resolve_matter_by_email} (Epic 584A) is gated on {@code MCP_ACCESS} via {@link
- * McpCapabilityGuard#gatedTool}; {@code list_clients} and {@code get_client} remain ungated pending
- * the live MCP_ACCESS front-door gate in 565B.
+ * <p>Access model: <b>org-wide</b> (the whole authenticated tenant sees all clients) behind the
+ * {@code MCP_ACCESS} front door ({@link io.b2mash.b2b.b2bstrawman.mcp.McpFrontDoor}), which every
+ * tool here — {@code resolve_matter_by_email} (Epic 584A) included — passes before its body runs;
+ * no tool here needs a further capability.
  *
  * <p>{@code list_clients} deliberately OMITs the controller's tag/member-name enrichment ({@code
  * ClientResponse.from}) — the list row is {@code {id, name, type, lifecycleStatus}} only, keeping
@@ -50,8 +49,6 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Component
 public class ClientTools {
-
-  private static final String CAP_MCP_ACCESS = "MCP_ACCESS";
 
   private final CustomerService customerService;
   private final CustomerRepository customerRepository;
@@ -179,46 +176,31 @@ public class ClientTools {
       return McpToolErrors.asResult(McpError.notEnabled(), objectMapper);
     }
     // Spring AI 2.0.0-M6 does not guarantee non-null at dispatch for a required param; guard
-    // against
-    // a null/blank email so we return a clean MCP error rather than NPE inside the gatedTool
-    // lambda.
+    // against a null/blank email so we return a clean MCP error rather than an NPE.
     if (email == null || email.isBlank()) {
       return McpToolErrors.asResult(McpError.invalidRequest("email is required"), objectMapper);
     }
-    return McpCapabilityGuard.gatedTool(
-        CAP_MCP_ACCESS,
-        "resolve_matter_by_email",
-        auditService,
-        metrics,
-        objectMapper,
-        startNanos -> {
-          var actor = ActorContext.fromRequestScopes();
-          Optional<Customer> customer =
-              customerRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT));
-          List<Project> projects =
-              customer
-                  .map(c -> customerProjectService.listProjectsForCustomer(c.getId(), actor))
-                  .orElseGet(List::of);
-          List<McpMatterDto> matters =
-              projects.stream().map(p -> McpMatterDto.from(p, null)).toList();
-          var response =
-              new ResolveMatterResponse(
-                  customer.map(c -> McpClientDto.from(c, projects)).orElse(null), matters);
+    long startNanos = System.nanoTime();
+    var actor = ActorContext.fromRequestScopes();
+    Optional<Customer> customer =
+        customerRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT));
+    List<Project> projects =
+        customer
+            .map(c -> customerProjectService.listProjectsForCustomer(c.getId(), actor))
+            .orElseGet(List::of);
+    List<McpMatterDto> matters = projects.stream().map(p -> McpMatterDto.from(p, null)).toList();
+    var response =
+        new ResolveMatterResponse(
+            customer.map(c -> McpClientDto.from(c, projects)).orElse(null), matters);
 
-          // entityRefs carries matter ids only — never the resolved email/customer name (POPIA).
-          var meta =
-              McpAuditMetadata.builder()
-                  .rowCount(matters.size())
-                  .entityRefs(matters.stream().map(McpMatterDto::id).toList())
-                  .build();
-          McpToolAudit.emitInvoked(
-              "resolve_matter_by_email",
-              meta,
-              auditService,
-              metrics,
-              McpToolAudit.elapsed(startNanos));
-          return response;
-        });
+    // entityRefs carries matter ids only — never the resolved email/customer name (POPIA).
+    var meta =
+        McpAuditMetadata.builder()
+            .rowCount(matters.size())
+            .entityRefs(matters.stream().map(McpMatterDto::id).toList())
+            .build();
+    emitInvoked("resolve_matter_by_email", meta, startNanos);
+    return response;
   }
 
   private void emitInvoked(String tool, McpAuditMetadata meta, long startNanos) {

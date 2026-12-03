@@ -104,6 +104,9 @@ class CatalogueBatch1ToolsTest {
                     tx -> enablementService.enable("popia-egress-v1")));
 
     JwtRequestPostProcessor owner = TestJwtFactory.ownerJwt(ORG_ID, "user_owner");
+    // The member reaches the tools through the MCP_ACCESS front door; what is under test here is
+    // each tool's own gate behind it (project-access / org-wide).
+    TestMemberHelper.grantMemberCapabilities(mockMvc, owner, memberId, "MCP_ACCESS");
 
     assignedMatterId = TestEntityHelper.createProject(mockMvc, owner, "Assigned Matter");
     unassignedMatterId = TestEntityHelper.createProject(mockMvc, owner, "Owner-Only Matter");

@@ -31,8 +31,9 @@ import tools.jackson.databind.ObjectMapper;
  * with the SAME message whether the matter is absent or merely inaccessible
  * (security-by-obscurity).
  *
- * <p>The MCP_ACCESS front-door capability gate is intentionally <b>not</b> applied here — it lands
- * in 565B. Tools rely on the authenticated {@code /mcp} chain plus their own per-domain gates.
+ * <p>The {@code MCP_ACCESS} front door is applied in one place for every tool, before this body
+ * runs ({@link io.b2mash.b2b.b2bstrawman.mcp.McpFrontDoor}); these tools add enablement and
+ * project-access on top of it.
  *
  * <p>Unlike the other read tools, these methods are <b>not</b> routed through {@link
  * io.b2mash.b2b.b2bstrawman.mcp.McpCapabilityGuard} (issue #1463): the gate here is project-access

@@ -1,0 +1,25 @@
+# 03-ui.txt 2026-12-03T15:41:20.395Z
+Dlamini Client: preview lines ["Total held in trust, all accounts: R149 500,00","Of the total held in trust, general trust money: R49 500,00"]
+PASS [UI] Dlamini Client: the preview shows "Total held in trust, all accounts: R149 500,00"
+PASS [UI] Dlamini Client: the preview shows "Of the total held in trust, general trust money: R49 500,00"
+PASS [UI] Dlamini Client: the preview has no "Trust balance held"
+Dlamini Client: Download PDF gave no download in the e2e stack (recorded, not a check): ment on this matter in the last 5 minutes. Save as internal draft — the client will not see it. Failed to download document. Close Download PDF Regenerate Close
+PASS [UI] Dlamini Client: PDF of the document generated in the dialog (a1174c72-8f43-43a6-9204-15c180aa2067) downloads :: 200
+Dlamini Client: stored PDF lines ["Total held in trust, all accounts: R149 500,00","Of the total held in trust, general trust money: R49 500,00"]
+PASS [UI] Dlamini Client: the stored PDF prints "Total held in trust, all accounts: R149 500,00"
+PASS [UI] Dlamini Client: the stored PDF prints "Of the total held in trust, general trust money: R49 500,00"
+PASS [UI] Dlamini Client: the stored PDF has no "Trust balance held"
+Plain Client: preview lines ["Trust balance held: R1 000,00"]
+PASS [UI] Plain Client: the preview shows "Trust balance held: R1 000,00"
+PASS [UI] Plain Client: the preview has no "Total held in trust, all accounts"
+PASS [UI] Plain Client: the preview has no "Of the total held in trust"
+Plain Client: Download PDF gave no download in the e2e stack (recorded, not a check): ment on this matter in the last 5 minutes. Save as internal draft — the client will not see it. Failed to download document. Close Download PDF Regenerate Close
+PASS [UI] Plain Client: PDF of the document generated in the dialog (84a58a84-f7fc-4a04-b850-051ac8579385) downloads :: 200
+Plain Client: stored PDF lines ["Trust balance held: R1 000,00"]
+PASS [UI] Plain Client: the stored PDF prints "Trust balance held: R1 000,00"
+PASS [UI] Plain Client: the stored PDF has no "Total held in trust, all accounts"
+PASS [UI] Plain Client: the stored PDF has no "Of the total held in trust"
+page errors: []
+PASS [UI] no page errors
+
+15 PASS, 0 FAIL

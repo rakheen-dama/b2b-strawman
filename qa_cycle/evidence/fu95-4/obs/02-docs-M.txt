@@ -1,0 +1,25 @@
+# 02-docs-M.txt 2026-12-03T15:38:10.149Z
+Dlamini Client (SoA 85be4dc7-ce50-4182-a80a-7f456b1427a7, summary.trustBalanceHeld 49500):
+   Total held in trust, all accounts: R149 500,00
+   Invested on your instruction (section 86(4)): R100 000,00
+   Closing balance owing: R0,00
+   Trust balance held: R49 500,00
+PASS [M] Dlamini Client: SoA generated, PDF text saved :: 3161 chars
+Twofold Client (SoA 43114246-48d6-4ecf-a9b8-e9c2f622ac54, summary.trustBalanceHeld 1000):
+   Total held in trust, all accounts: R1 000,00
+   Closing balance owing: R0,00
+   Trust balance held: R1 000,00
+PASS [M] Twofold Client: SoA generated, PDF text saved :: 2029 chars
+Plain Client (SoA 94386d2b-1959-4ccd-89f6-1271e0c35525, summary.trustBalanceHeld 1000):
+   Closing balance: R1 000,00
+   Closing balance owing: R0,00
+   Trust balance held: R1 000,00
+PASS [M] Plain Client: SoA generated, PDF text saved :: 1147 chars
+SoloInvest Client (SoA 5a3e7792-ada3-48ac-ae17-c7b725e15ad6, summary.trustBalanceHeld 15000):
+   Closing balance: R15 000,00
+   Invested on your instruction (section 86(4)): R5 000,00
+   Closing balance owing: R0,00
+   Trust balance held: R15 000,00
+PASS [M] SoloInvest Client: SoA generated, PDF text saved :: 1785 chars
+
+4 PASS, 0 FAIL

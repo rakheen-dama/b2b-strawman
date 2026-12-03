@@ -1,0 +1,10 @@
+# 05-upgrade.txt 2026-12-03T15:39:42.218Z
+log: 2026-12-03T15:39:12.823565253Z INFO Reconciled template pack legal-za to v18 for tenant tenant_7d218705360b (0 new templates, 1 refreshed, 0 re-pinned after the reconcile block)
+PASS [U] boot log: "Reconciled template pack legal-za to v18"
+PASS [U] pack_install legal-za version :: 18
+statement-of-account rows: 1
+  c991b0ca-6334-4702-a211-9ff7025cfe8b PLATFORM clone-of - body sha256 c120a4f0bd0b3477a76df0cc298649ecd0b06b3558186be80c47946631342925 (v18)
+PASS [U] the platform SoA row carries the v18 body
+PASS [U] the platform CTS row keeps its v17 body (not edited in v18) :: 1ecdaaf13f97174bf2f2df75d70cf445ba5bc88a6f6877626178f0d5cb20c8d7
+
+4 PASS, 0 FAIL

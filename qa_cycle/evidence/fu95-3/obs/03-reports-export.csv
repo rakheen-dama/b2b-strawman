@@ -1,0 +1,7 @@
+# Client Ledger Statement
+# Generated: 2026-12-03T14:03:53.704565009Z
+# Parameters: trust_account_id=f768ca41-0773-4e02-9f80-a4265e852c26, customer_id=0b61dd6e-0ed5-4c73-b49a-afacd0aa0cf1, dateFrom=2026-11-01, dateTo=2026-12-03
+# Client: Acme Corp
+# Trust account: Obs FU3 Conveyancing ML13M · ••••3186
+Date,Reference,Type,Description,Debit,Credit,Running Balance
+2026-11-02,OBS-FU3-ML13M,Deposit,FU3 deposit,0.00,1234.56,1234.56

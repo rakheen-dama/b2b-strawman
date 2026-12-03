@@ -48,13 +48,16 @@ import org.springframework.stereotype.Service;
  * take an optional {@code trust_account_id} ("All banking accounts", the firm's pack); every
  * optional {@code trust_account_id} carries {@code allOption}; Receipts &amp; Payments gains the
  * "Trust Account" column (C-1) and the per-account blocks in its template.
+ *
+ * <p>v6 (Phase 95 follow-up 3, D-98 / F-679B-15): the {@code client-ledger-statement} body prints
+ * the client's name and the trust account's label above the period ({@code summary.header}).
  */
 @Service
 public class TrustReportPackSeeder {
 
   private static final Logger log = LoggerFactory.getLogger(TrustReportPackSeeder.class);
   static final String PACK_ID = "trust-reports";
-  static final int PACK_VERSION = 5;
+  static final int PACK_VERSION = 6;
 
   /** The ADR-356 field of an entry that adds a report to, or retires one from, the pack (650C). */
   static final String MEMBERSHIP_FIELD = "membership";
@@ -72,6 +75,14 @@ public class TrustReportPackSeeder {
       "sha256:0555f89cac9d83525760099e9442347cda3b5a1f8bda4605d89b3b589c4f808f";
   private static final String CLIENT_TRUST_BALANCES_PARAMETERS_V5_HASH =
       "sha256:60883fef3af13218d73e9a6386d53183e76f80f5a7c9cc60bb922616f6aedc2a";
+
+  /** The v6 head of the client ledger statement body (Phase 95 follow-up 3): re-pointed there. */
+  private static final String CLIENT_LEDGER_STATEMENT_TEMPLATE_V6_HASH =
+      "sha256:79202a8593287dee45cfd9f1f479c90b3519e0e37d29855be73766a9b2ebbfc7";
+
+  /** The v4 and v5 client ledger statement body (650C; unchanged by 682A): the v6 entry's from. */
+  private static final String CLIENT_LEDGER_STATEMENT_TEMPLATE_V5_HASH =
+      "sha256:4482088ddb901c18cc8e9957073a47f413e9c83452be494492daa8207edf4355";
 
   /**
    * The head {@code section-35-data-pack} template body hash (v4, Phase 92 650C; unchanged at v5).
@@ -128,6 +139,10 @@ public class TrustReportPackSeeder {
    * account, and the Receipts &amp; Payments columns and body. Cumulative chain: the v4 entries of
    * those three Receipts &amp; Payments / client-trust-balances fields are re-pointed at the v5
    * head, and one entry per changed field moves its v4 value ({@code TrustReportsV4}) to the head.
+   *
+   * <p>v6 (Phase 95 follow-up 3): the client ledger statement body. Cumulative chain: its v4 entry
+   * (from the v3 body) is re-pointed at the v6 head, and one entry moves the v5 body ({@code
+   * TrustReportsV5}, equal to v4's) to the head.
    */
   static final List<PackReconcileEntry> RECONCILE =
       List.of(
@@ -192,7 +207,7 @@ public class TrustReportPackSeeder {
               "client-ledger-statement",
               "templateBody",
               "sha256:f92c9fbba4344bdd3d8cab01323b9ff5d55e1a85078be3ab0ae7d1480cd4c205",
-              "sha256:4482088ddb901c18cc8e9957073a47f413e9c83452be494492daa8207edf4355"),
+              CLIENT_LEDGER_STATEMENT_TEMPLATE_V6_HASH),
           entry(
               "trust-reconciliation",
               "description",
@@ -264,7 +279,14 @@ public class TrustReportPackSeeder {
               "section-35-data-pack",
               "parameterSchema",
               "sha256:aef502f49530df94a27b2dc6c47572cdb42214af7ce31910999f61d9a03b65b5",
-              "sha256:cf74673ddcfe6c83ac17128c19d2d826c263cc495108b44933e19f201d3238df"));
+              "sha256:cf74673ddcfe6c83ac17128c19d2d826c263cc495108b44933e19f201d3238df"),
+          // v6 field entry (Phase 95 follow-up 3, F-679B-15): from = the v5 value (TrustReportsV5),
+          // to = the head. The v4 entry above of the same (slug, field) was re-pointed at the head.
+          entry(
+              "client-ledger-statement",
+              "templateBody",
+              CLIENT_LEDGER_STATEMENT_TEMPLATE_V5_HASH,
+              CLIENT_LEDGER_STATEMENT_TEMPLATE_V6_HASH));
 
   private final ReportDefinitionRepository reportDefinitionRepository;
   private final OrgSettingsRepository orgSettingsRepository;
@@ -1205,10 +1227,16 @@ public class TrustReportPackSeeder {
     return sb.toString();
   }
 
+  /**
+   * v6 (Phase 95 follow-up 3, F-679B-15): the header names whose ledger it is and on which account
+   * — one line per {@code summary.header} entry ("Client: …", "Trust account: {name} ·
+   * ••••{last4}") above the period. Rows, columns and the invested block are unchanged.
+   */
   private static final String CLIENT_LEDGER_STATEMENT_TEMPLATE =
       head("Client Ledger Statement")
           + """
               <div class="param-summary">
+                  <div th:each="line : ${summary['header']}"><strong th:text="${line.key} + ':'">Client:</strong> <span th:text="${line.value}"></span></div>
                   <strong>Period:</strong> <span th:text="${parameters.dateFrom}"></span> to <span th:text="${parameters.dateTo}"></span>
               </div>
               <table class="data">

@@ -17,8 +17,10 @@ import io.b2mash.b2b.b2bstrawman.timeentry.TimeEntry;
 import io.b2mash.b2b.b2bstrawman.timeentry.TimeEntryRepository;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -477,6 +479,86 @@ class ReportRenderingServiceTest {
                       .findFirst()
                       .orElseThrow();
               assertThat(dataLine).contains(",-10055.21,").doesNotContain("10055,21");
+            });
+  }
+
+  @Test
+  void writeCsvWritesTheHeaderLinesAfterTheParameters_oneLineEach() {
+    // Phase 95 follow-up 3: summary.header (ReportResult.HEADER) names what the report is about —
+    // one "# label: value" line each, in order, after "# Parameters"; a line break in a value is
+    // folded (it would end the metadata line early), a null value is left out, and a result
+    // without a header writes no extra line.
+    ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
+        .where(RequestScopes.ORG_ID, ORG_ID)
+        .where(RequestScopes.MEMBER_ID, memberId)
+        .where(RequestScopes.ORG_ROLE, "owner")
+        .run(
+            () -> {
+              var definition = reportDefinitionRepository.findBySlug("invoice-aging").orElseThrow();
+              var header = new LinkedHashMap<String, Object>();
+              header.put("Client", "Line\r\nBreak Holdings");
+              header.put("Missing", null);
+              header.put("Trust account", "Main Trust · ••••4321");
+              Map<String, Object> summary = new HashMap<>();
+              summary.put(ReportResult.HEADER, header);
+
+              var withHeader = new ByteArrayOutputStream();
+              var withoutHeader = new ByteArrayOutputStream();
+              try {
+                reportRenderingService.writeCsv(
+                    definition, new ReportResult(List.of(), summary), Map.of(), withHeader);
+                reportRenderingService.writeCsv(
+                    definition, new ReportResult(List.of(), Map.of()), Map.of(), withoutHeader);
+              } catch (Exception e) {
+                throw new RuntimeException(e);
+              }
+
+              var lines = withHeader.toString(StandardCharsets.UTF_8).lines().toList();
+              assertThat(lines.get(2)).isEqualTo("# Parameters: ");
+              assertThat(lines.get(3)).isEqualTo("# Client: Line Break Holdings");
+              assertThat(lines.get(4)).isEqualTo("# Trust account: Main Trust · ••••4321");
+              assertThat(lines.get(5)).doesNotStartWith("#");
+              assertThat(lines).hasSize(6);
+              var plain = withoutHeader.toString(StandardCharsets.UTF_8).lines().toList();
+              assertThat(plain).hasSize(4);
+              assertThat(plain.get(3)).isEqualTo(lines.get(5));
+            });
+  }
+
+  @Test
+  void writeCsvHeaderLine_withACommaAndAFormula_isOneQuotedCellThatIsNeverAFormula() {
+    // Security review (FU-95-3): a client name is firm-typed text. "Acme, =HYPERLINK(...)" written
+    // raw splits into a second cell that a spreadsheet runs as a formula. The whole metadata line
+    // goes through the data rows' CSV escaping: one quoted cell that starts "# " (never a formula
+    // prefix), its quotes doubled.
+    ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
+        .where(RequestScopes.ORG_ID, ORG_ID)
+        .where(RequestScopes.MEMBER_ID, memberId)
+        .where(RequestScopes.ORG_ROLE, "owner")
+        .run(
+            () -> {
+              var definition = reportDefinitionRepository.findBySlug("invoice-aging").orElseThrow();
+              var header = new LinkedHashMap<String, Object>();
+              header.put("Client", "Acme, =HYPERLINK(\"http://evil\",\"x\")");
+              header.put("Trust account", "=cmd|' /C calc'!A0");
+              Map<String, Object> summary = new HashMap<>();
+              summary.put(ReportResult.HEADER, header);
+
+              var out = new ByteArrayOutputStream();
+              try {
+                reportRenderingService.writeCsv(
+                    definition, new ReportResult(List.of(), summary), Map.of(), out);
+              } catch (Exception e) {
+                throw new RuntimeException(e);
+              }
+
+              var lines = out.toString(StandardCharsets.UTF_8).lines().toList();
+              // One cell: the comma and the formula stay inside the quotes
+              assertThat(lines.get(3))
+                  .isEqualTo("\"# Client: Acme, =HYPERLINK(\"\"http://evil\"\",\"\"x\"\")\"");
+              // No comma or quote, so unquoted; the cell starts "# ", never "=": not a formula
+              assertThat(lines.get(4)).isEqualTo("# Trust account: =cmd|' /C calc'!A0");
+              assertThat(lines).hasSize(6);
             });
   }
 }

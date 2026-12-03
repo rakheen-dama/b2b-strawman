@@ -262,14 +262,14 @@ class PackReconciliationRunnerTest {
                       .hasSize(9)
                       .contains("section-35-data-pack")
                       .doesNotContain("interest-allocation");
-                  // Phase 95 682A: the trust-reports pack ships at v5.
+                  // Phase 95 follow-up 3: the trust-reports pack ships at v6 (682A: v5).
                   assertThat(trustReportsStatus())
                       .singleElement()
                       .satisfies(
-                          e -> assertThat(((Number) e.get("version")).intValue()).isEqualTo(5));
+                          e -> assertThat(((Number) e.get("version")).intValue()).isEqualTo(6));
                   var row = packInstallRepository.findByPackId("trust-reports").orElseThrow();
                   assertThat(row.getPackType()).isEqualTo(PackType.REPORT);
-                  assertThat(row.getPackVersion()).isEqualTo("5");
+                  assertThat(row.getPackVersion()).isEqualTo("6");
                 }));
   }
 

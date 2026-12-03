@@ -1,0 +1,12 @@
+# FU-95-3 full backend verify, code head 89ba1bfc0, finished 2026-12-03T13:50:08Z
+# cd backend && ./mvnw spotless:check (exit 0) && bash scripts/verify.sh
+surefire reports: 993 files; <testcase> 8761; <failure|error> 0; <skipped> 55
+[WARNING] Tests run: 8761, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  28:57 min
+[INFO] Finished at: 2026-12-03T15:49:37+02:00
+
+# Run 1 (head 2a0c9d299, before the pin commit 89ba1bfc0): 8761 run, 3 failures, 0 errors, 55 skipped - the three trust-reports version pins:
+[ERROR] io.b2mash.b2b.b2bstrawman.provisioning.PackReconciliationRunnerTest.runnerSeedsTrustReportsForAnExistingLegalTenantWithoutThePack -- Time elapsed: 0.665 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.PackInstallBackfillTest.backfillRecreatesMissingRowsAtAppliedVersionAndIsIdempotent -- Time elapsed: 0.031 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.PackInstallBackfillTest.provisioningWritesLedgerRowsForSeederManagedTypes -- Time elapsed: 0.003 s <<< FAILURE!

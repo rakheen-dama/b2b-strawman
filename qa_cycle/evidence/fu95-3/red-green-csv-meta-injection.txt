@@ -1,0 +1,16 @@
+# FU-95-3 security review finding (CSV metadata line injection): red on fe69b666f + the new test, 2026-12-03
+# ./mvnw test -Dtest=ReportRenderingServiceTest
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 12.82 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest
+[ERROR] io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest.writeCsvHeaderLine_withACommaAndAFormula_isOneQuotedCellThatIsNeverAFormula -- Time elapsed: 0.012 s <<< FAILURE!
+expected: ""# Client: Acme, =HYPERLINK(""http://evil"",""x"")""
+ but was: "# Client: Acme, =HYPERLINK("http://evil","x")"
+expected: ""# Client: Acme, =HYPERLINK(""http://evil"",""x"")""
+ but was: "# Client: Acme, =HYPERLINK("http://evil","x")"
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0
+
+# green after the fix (escapeCsv on the whole metadata line), targeted classes
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.72 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.587 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.360 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementReversalReasonIntegrationTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.569 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0

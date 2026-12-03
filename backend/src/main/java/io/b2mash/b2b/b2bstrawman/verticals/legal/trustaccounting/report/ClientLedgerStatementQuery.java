@@ -1,7 +1,11 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report;
 
+import io.b2mash.b2b.b2bstrawman.customer.Customer;
+import io.b2mash.b2b.b2bstrawman.customer.CustomerRepository;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportQuery;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportResult;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerService.InvestedStatement;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.TakeOnStatementLines;
@@ -13,6 +17,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +35,12 @@ import org.springframework.stereotype.Component;
  * broughtForward: true}); the opening and closing balances are unchanged. The totals and the count
  * exclude that line; {@code summary.broughtForward} carries it with {@code
  * summary.broughtForwardNote}, as Receipts &amp; Payments.
+ *
+ * <p>Phase 95 follow-up 3 (D-98, F-679B-15): {@code summary.header} ({@link ReportResult#HEADER})
+ * names whose ledger it is and on which account — "Client" (the client's name) and "Trust account"
+ * ({@link TrustAccountLabels}, never the full number). The statement is per account (FD-7: the
+ * account is a required parameter), so the header names exactly one. The v6 template prints both
+ * above the period; the CSV export writes them as metadata lines. Rows and figures are unchanged.
  */
 @Component
 public class ClientLedgerStatementQuery implements ReportQuery {
@@ -37,14 +48,20 @@ public class ClientLedgerStatementQuery implements ReportQuery {
   private final TrustTransactionRepository transactionRepository;
   private final TrustLedgerQueryRepository ledgerQueries;
   private final ClientLedgerService clientLedgerService;
+  private final CustomerRepository customerRepository;
+  private final TrustAccountRepository trustAccountRepository;
 
   public ClientLedgerStatementQuery(
       TrustTransactionRepository transactionRepository,
       TrustLedgerQueryRepository ledgerQueries,
-      ClientLedgerService clientLedgerService) {
+      ClientLedgerService clientLedgerService,
+      CustomerRepository customerRepository,
+      TrustAccountRepository trustAccountRepository) {
     this.transactionRepository = transactionRepository;
     this.ledgerQueries = ledgerQueries;
     this.clientLedgerService = clientLedgerService;
+    this.customerRepository = customerRepository;
+    this.trustAccountRepository = trustAccountRepository;
   }
 
   @Override
@@ -83,7 +100,8 @@ public class ClientLedgerStatementQuery implements ReportQuery {
       List<Map<String, Object>> rows,
       BigDecimal openingBalance,
       BigDecimal closingBalance,
-      InvestedStatement invested) {}
+      InvestedStatement invested,
+      Map<String, Object> header) {}
 
   private QueryResult buildRowsAndBalances(Map<String, Object> parameters) {
     var trustAccountId = ReportParamUtils.requireUuid(parameters, "trust_account_id");
@@ -160,7 +178,25 @@ public class ClientLedgerStatementQuery implements ReportQuery {
                 customerId, trustAccountId, dateFrom, dateTo);
 
     // Closing balance is the final running balance after all transactions
-    return new QueryResult(rows, openingBalance, runningBalance, invested);
+    return new QueryResult(
+        rows, openingBalance, runningBalance, invested, header(customerId, trustAccountId));
+  }
+
+  /**
+   * The statement's header ({@link ReportResult#HEADER}): the client's name, then the account's
+   * label. A line whose record is not found is left out (the rows are empty then too).
+   */
+  private Map<String, Object> header(UUID customerId, UUID trustAccountId) {
+    var header = new LinkedHashMap<String, Object>();
+    customerRepository
+        .findById(customerId)
+        .map(Customer::getName)
+        .ifPresent(name -> header.put("Client", name));
+    trustAccountRepository
+        .findById(trustAccountId)
+        .map(TrustAccountLabels::label)
+        .ifPresent(label -> header.put("Trust account", label));
+    return header;
   }
 
   private Map<String, Object> computeSummary(QueryResult queryResult) {
@@ -195,6 +231,7 @@ public class ClientLedgerStatementQuery implements ReportQuery {
     summary.put("totalCredits", totalCredits);
     summary.put("transactionCount", transactionCount);
     summary.put("scopeNote", TrustReportWords.TRUST_ASSETS_NOTE);
+    summary.put(ReportResult.HEADER, queryResult.header());
     if (broughtForward != null) {
       summary.put("broughtForward", broughtForward);
       summary.put("broughtForwardNote", TrustReceiptsPaymentsQuery.broughtForwardNote(cutover));

@@ -13,7 +13,8 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 | 4 | D-166 SoA "general" relabel (RG-2 wording: "Of the total held in trust, general trust money:") | MEDIUM | Done #1930 (legal-za pack v18) |
 | 5 | F-679B-22 wizard Back during completion | MEDIUM | Done #1931 |
 | 6 | D-130 refuse client postings (deposit, payment, refund, fee transfer, transfer) on an INVESTMENT account | MEDIUM | Done #1932 |
-| 7 | G95-1 + XC-2 family: mask full account/investment numbers (S35 export, Place Investment option, Settings rows, `TrustAccountResponse`) | LOW | Open |
+| 7 | XC-2 family: mask full account/investment numbers on screens and API (Place Investment option, Settings rows, `TrustAccountResponse`). **G95-1 (S35 auditor export) NOT masked** — legal opinion `qa_cycle/evidence/phase95/legal/G95-1-auditor-export-account-numbers.md` recommends full numbers for the auditor; safe default (no change) applied, founder sign-off pending | LOW | In progress |
+| 7b | Section 35 auditor export: restrict generation to trust-management permission, audit-log each generation, mark the file confidential (legal opinion, POPIA s19) | LOW | Open |
 | 8 | F-682B-2 MCP_ACCESS not enforced on MCP tools (before/inside Phase 94) | MEDIUM | Open |
 | 9 | F-682A-8 invoice timer test flake (`use-invoice-detail.ts:127`) | LOW | Open |
 | 10 | F-682B-1 paging NPE in activity + audit MCP tools | LOW | Open |

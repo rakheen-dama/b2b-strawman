@@ -172,10 +172,17 @@ class Section35FirmLevelTest {
         names.apply(
             ReportGolden.canonical(
                 ReportGolden.withoutAccountLabel(result, label("Trust Account A")))));
+    // FU-95-7b: the pack is confidential — its CSV and HTML carry the notice, the only difference
+    // from main's output; removed (asserted) before the comparison
     ReportGolden.assertGolden(
-        "s35-single.csv", names.apply(ReportGolden.csv(csv(golden.books(), result, params))));
+        "s35-single.csv",
+        names.apply(
+            ReportGolden.csv(
+                ReportGolden.csvWithoutConfidentialNotice(csv(golden.books(), result, params)))));
     String html = tenant.read(() -> renderingService.renderHtml(definition, result, params));
-    ReportGolden.assertGolden("s35-single.html.txt", names.apply(ReportGolden.html(html)));
+    ReportGolden.assertGolden(
+        "s35-single.html.txt",
+        names.apply(ReportGolden.html(ReportGolden.htmlWithoutConfidentialMarking(html))));
     ReportGolden.failIfUpdating();
   }
 

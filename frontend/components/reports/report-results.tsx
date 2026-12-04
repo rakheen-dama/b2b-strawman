@@ -84,6 +84,10 @@ function formatSummaryValue(key: string, value: unknown): string {
   return String(value);
 }
 
+// FU-95-7b: the backend's wording (ReportRenderingService.CONFIDENTIAL_NOTICE) on the PDF and CSV
+const CONFIDENTIAL_NOTICE =
+  "CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.";
+
 function isNumericType(type: string): boolean {
   return type === "decimal" || type === "currency" || type === "integer";
 }
@@ -121,6 +125,17 @@ export function ReportResults({ response, isLoading, onPageChange }: ReportResul
 
   return (
     <div className="space-y-6">
+      {/* FU-95-7b: the report prints full trust bank and investment account numbers */}
+      {response.confidential === true && (
+        <p
+          role="note"
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          data-testid="report-confidential-notice"
+        >
+          {CONFIDENTIAL_NOTICE}
+        </p>
+      )}
+
       {/* Summary Cards */}
       {summaryEntries.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

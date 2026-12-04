@@ -58,7 +58,7 @@ public class ReportingController {
       @PathVariable String slug, @RequestParam Map<String, Object> parameters) {
     return ResponseEntity.ok()
         .contentType(MediaType.TEXT_HTML)
-        .body(reportExportService.renderPreviewHtml(slug, parameters));
+        .body(reportRunService.renderPreviewHtml(slug, parameters));
   }
 
   @GetMapping("/{slug}/export/pdf")

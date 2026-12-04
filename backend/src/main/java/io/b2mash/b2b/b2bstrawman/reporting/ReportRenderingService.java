@@ -1,7 +1,6 @@
 package io.b2mash.b2b.b2bstrawman.reporting;
 
 import io.b2mash.b2b.b2bstrawman.config.KaziTime;
-import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.settings.OrgSettingsRepository;
 import io.b2mash.b2b.b2bstrawman.template.LenientStandardDialect;
 import io.b2mash.b2b.b2bstrawman.template.PdfRenderingService;
@@ -16,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -40,30 +40,59 @@ public class ReportRenderingService {
 
   private static final int PREVIEW_ROW_LIMIT = 50;
 
+  /**
+   * The notice a confidential report's outputs carry (FU-95-7b; wording: orchestrator, to the
+   * founder's list). The frontend's report screen shows the same text.
+   */
+  public static final String CONFIDENTIAL_NOTICE =
+      "CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the"
+          + " firm's trust auditor.";
+
+  private static final Pattern HEAD_END = Pattern.compile("</head\\s*>", Pattern.CASE_INSENSITIVE);
+  private static final Pattern BODY_START =
+      Pattern.compile("<body(\\s[^>]*)?>", Pattern.CASE_INSENSITIVE);
+
+  /** The per-page PDF header (a paged-media margin box) and the banner's look. */
+  private static final String CONFIDENTIAL_STYLE =
+      """
+      <style>
+          @page { @top-center { content: "%s"; font-family: Helvetica, Arial, sans-serif;
+              font-size: 8px; font-weight: bold; color: #9b1c1c; vertical-align: bottom;
+              padding-bottom: 4px; } }
+          .kazi-confidential-notice { border: 1.5px solid #9b1c1c; background: #fdf2f2;
+              color: #9b1c1c; font-family: Helvetica, Arial, sans-serif; font-size: 11px;
+              font-weight: bold; padding: 6px 10px; margin: 0 0 12px 0; }
+      </style>
+      """
+          .formatted(CONFIDENTIAL_NOTICE);
+
+  private static final String CONFIDENTIAL_BANNER =
+      "<div class=\"kazi-confidential-notice\" data-testid=\"report-confidential-notice\">"
+          + CONFIDENTIAL_NOTICE
+          + "</div>";
+
   /** An optionally negative decimal: exempt from the CSV formula guard (G89-F49). */
   private static final Pattern PLAIN_NUMBER = Pattern.compile("^-?\\d+(\\.\\d+)?$");
 
   private final PdfRenderingService pdfRenderingService;
   private final OrgSettingsRepository orgSettingsRepository;
-  private final ReportDefinitionRepository reportDefinitionRepository;
   private final ReportExecutionService reportExecutionService;
   private final TemplateEngine reportTemplateEngine;
 
   public ReportRenderingService(
       PdfRenderingService pdfRenderingService,
       OrgSettingsRepository orgSettingsRepository,
-      ReportDefinitionRepository reportDefinitionRepository,
       ReportExecutionService reportExecutionService) {
     this.pdfRenderingService = pdfRenderingService;
     this.orgSettingsRepository = orgSettingsRepository;
-    this.reportDefinitionRepository = reportDefinitionRepository;
     this.reportExecutionService = reportExecutionService;
     this.reportTemplateEngine = createReportTemplateEngine();
   }
 
   /**
    * Render HTML preview from report definition + execution result. Report templates are
-   * self-contained (full HTML documents with inline styles), so no wrapHtml() needed.
+   * self-contained (full HTML documents with inline styles), so no wrapHtml() needed. A
+   * confidential report's HTML carries the confidential notice ({@link #markConfidential}).
    */
   @Transactional(readOnly = true)
   public String renderHtml(
@@ -71,7 +100,37 @@ public class ReportRenderingService {
     Map<String, Object> context = buildContext(definition, result, parameters);
     var ctx = new Context();
     context.forEach(ctx::setVariable);
-    return reportTemplateEngine.process(definition.getTemplateBody(), ctx);
+    String html = reportTemplateEngine.process(definition.getTemplateBody(), ctx);
+    return reportExecutionService.isConfidential(definition.getSlug())
+        ? markConfidential(html)
+        : html;
+  }
+
+  /**
+   * FU-95-7b (G95-1, POPIA s19): marks a confidential report's rendered HTML, whatever its template
+   * (a tenant-edited template too — the notice is added here, never in the pack templates). A
+   * banner opens the document (the HTML preview and page 1 of the PDF), and a CSS paged-media
+   * header repeats the notice at the top of every PDF page (OpenHTMLToPDF margin box; ignored by a
+   * browser). The style goes at the end of the head so that it follows the template's own; a
+   * template with no head gets it with the banner, and one with no body tag gets both at the start.
+   */
+  static String markConfidential(String html) {
+    var withStyle = insertAt(html, HEAD_END, CONFIDENTIAL_STYLE, true);
+    String document = withStyle.orElse(html);
+    String banner =
+        withStyle.isPresent() ? CONFIDENTIAL_BANNER : CONFIDENTIAL_STYLE + CONFIDENTIAL_BANNER;
+    return insertAt(document, BODY_START, banner, false).orElseGet(() -> banner + document);
+  }
+
+  /** {@code html} with {@code insert} before ({@code before}) or after the first match, if any. */
+  private static Optional<String> insertAt(
+      String html, Pattern tag, String insert, boolean before) {
+    var matcher = tag.matcher(html);
+    if (!matcher.find()) {
+      return Optional.empty();
+    }
+    int at = before ? matcher.start() : matcher.end();
+    return Optional.of(html.substring(0, at) + insert + html.substring(at));
   }
 
   /** Render PDF from report definition + full execution result. */
@@ -83,17 +142,11 @@ public class ReportRenderingService {
   }
 
   /**
-   * Render an HTML preview for a report, limited to {@value #PREVIEW_ROW_LIMIT} rows. Loads the
-   * definition by slug, executes the query, and renders the result.
+   * Render an HTML preview of an executed report, limited to {@value #PREVIEW_ROW_LIMIT} rows.
+   * {@link ReportExportService#renderPreviewHtml} loads the definition and runs the query.
    */
-  @Transactional(readOnly = true)
-  public String renderPreviewHtml(String slug, Map<String, Object> parameters) {
-    var definition =
-        reportDefinitionRepository
-            .findBySlug(slug)
-            .orElseThrow(() -> new ResourceNotFoundException("ReportDefinition", slug));
-
-    var result = reportExecutionService.executeForExport(slug, parameters);
+  public String renderPreviewHtml(
+      ReportDefinition definition, ReportResult result, Map<String, Object> parameters) {
     var limitedRows =
         result.rows().size() > PREVIEW_ROW_LIMIT
             ? result.rows().subList(0, PREVIEW_ROW_LIMIT)
@@ -136,6 +189,13 @@ public class ReportRenderingService {
       OutputStream outputStream)
       throws IOException {
     var writer = new BufferedWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8));
+
+    // FU-95-7b: a confidential report's file opens with the notice, a comment line escaped as the
+    // data cells are
+    if (reportExecutionService.isConfidential(definition.getSlug())) {
+      writer.write(escapeCsv("# " + CONFIDENTIAL_NOTICE));
+      writer.newLine();
+    }
 
     // Metadata header
     writer.write("# " + definition.getName());

@@ -118,6 +118,24 @@ public class Section35DataPackQuery implements ReportQuery {
     return java.util.Optional.of(io.b2mash.b2b.b2bstrawman.orgrole.Capability.VIEW_TRUST.name());
   }
 
+  /**
+   * FU-95-7b (G95-1): the output prints full trust and investment account numbers, which only a
+   * MANAGE_TRUST holder may read (the account-number read's gate, XC-2) — so generating it needs
+   * MANAGE_TRUST as well as VIEW_TRUST.
+   */
+  @Override
+  public java.util.Set<String> requiredCapabilities() {
+    return java.util.Set.of(
+        io.b2mash.b2b.b2bstrawman.orgrole.Capability.VIEW_TRUST.name(),
+        io.b2mash.b2b.b2bstrawman.orgrole.Capability.MANAGE_TRUST.name());
+  }
+
+  /** FU-95-7b: full account numbers — the outputs are marked confidential. */
+  @Override
+  public boolean confidential() {
+    return true;
+  }
+
   @Override
   public ReportResult execute(Map<String, Object> parameters, Pageable pageable) {
     return executeAll(parameters);

@@ -1,5 +1,7 @@
 # Phase 95 — review backlog (deferred findings)
 
+**Founder 2026-12-04:** next batch in order 10b → 7c → 8b (UI: add `MCP_ACCESS`/`MCP_WRITE` to the role and member screens; default Member role unchanged; connect-kazi guidance) → 7b; 2c and G95-1 accepted. Runbook: `tasks/handover-2026-12-04.md`.
+
 Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow-ups (#1925–#1929) that was **not** fixed in its PR, with the reason. High/Medium findings were fixed in-PR (house rule: only HIGH/MEDIUM in the PR; the rest come here). Each PR body's "Review audit trail" has the detail. Status: OPEN unless marked.
 
 ## Queued follow-up PRs (founder order, `tasks/phase95-multiple-trust-accounts.md` header)

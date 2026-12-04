@@ -18,12 +18,13 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 | 7c | Take-on report (`/api/take-on/reports/**`, VIEW_TRUST) prints full trust and investment account numbers in its stored JSON/PDF/CSV (`TakeOnReportService:365,435`, `TakeOnReportRenderer:295,454,580`) — the one API a member without MANAGE_TRUST can still read a full number from; restrict reading to MANAGE_TRUST (stored renders are immutable, so masking at render leaves old ones) | MEDIUM (privacy) | Open |
 | 8 | F-682B-2 MCP_ACCESS front door on every MCP tool call and resource read | MEDIUM | Done #1934 |
 | 8b | **Behaviour change from #1934, founder decision:** the default Member role holds no `MCP_ACCESS`, so members lose all AI tools until granted, and the role dialog / member override (`frontend/lib/capabilities.tsx` `CAPABILITY_META`) cannot grant `MCP_ACCESS`/`MCP_WRITE` (API only). Expose both in the role and member screens; decide whether the default Member role should hold `MCP_ACCESS`; `claude-for-legal-sa` `connect-kazi` step 3 should say "ask your admin for MCP access" on `forbidden` | MEDIUM | Open |
-| 9 | F-682A-8 invoice timer test flake (`use-invoice-detail.ts:127`) | LOW | Open |
+| 9 | F-682A-8 uncleared flash timers (invoice copy link + 14 identical sites; shared `useFlashTimer`, no-op after unmount) | LOW | Done #1935 |
 | 10 | F-682B-1 paging NPE in activity + audit MCP tools | LOW | Open |
 
 ## Deferred review findings, not yet queued
 | Source | Finding | Severity | Notes |
 |---|---|---|---|
+| #1935 review | Two delayed dialog-close timers never cleared (`SendForAcceptanceDialog.tsx:101`, `GenerateDocumentDialog.tsx:231`; call the parent after 800 ms) and the 150 ms delayed open in `GenerateDocumentDropdown.tsx:112/115/119` — different pattern, low risk | LOW | |
 | #1934 review | MCP front door: startup guard should also refuse ASYNC/STATELESS spec lists (config pinned SYNC today); resources checked by count not by name in `McpAuthEnforcementTest`; granted-member assertion can pass on a JSON-RPC error (`:421`); `obs.sh` records but does not assert, accepts a failed restore PUT | LOW | |
 | #1933 review | Reading the full account number is not audited; no explicit cross-tenant 404 test for `/account-number`; investments identical in every visible field are told apart only by "(n of m)"; a bank name containing "(i of n)" text could collide with a numbered label | LOW | |
 | #1931 review | Wizard during Complete: an in-flight unmatch refusal banner can show on the completion card; account switch is ignored silently (disable the switcher instead); no `beforeunload` guard for browser Back/sidebar (pre-existing); F-679B-19..21 (other CodeRabbit wizard findings: record-from-line generation check order, recovery-calculation replaces a completion refusal, `figuresStale` not set on a refused calculation) | LOW | |

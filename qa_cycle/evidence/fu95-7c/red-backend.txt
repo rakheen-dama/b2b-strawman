@@ -1,0 +1,17 @@
+# RED on unfixed code (origin/main a40a483d3 + the new test only)
+# command: cd backend && ./mvnw -o test -Dtest='TakeOnReportIntegrationTest#theReportsNeedManageTrust_aViewTrustOnlyMemberReadsNoAccountNumber'
+# exit: 1
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 27.75 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportIntegrationTest.theReportsNeedManageTrust_aViewTrustOnlyMemberReadsNoAccountNumber -- Time elapsed: 3.028 s <<< FAILURE!
+java.lang.AssertionError: 
+[the report as JSON, read without MANAGE_TRUST] 
+Expecting actual:
+  [... response body of GET /api/take-on/reports/{id} as a VIEW_TRUST-only member, trimmed; the parts that matter:]
+  "account":{"id":"2a6aae26-aa1b-4f71-8a5e-162f5fd694bd","name":"tor Trust 1","bankName":"First National Bank","accountType":"GENERAL","accountNumber":"6200000001","requireDualApproval":false}
+  snapshot.investments[*] "accountNumber":"0001"
+  snapshot.investments[*] "accountNumber":"0002"
+not to contain:
+  "6200000001"
+
+	at io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportIntegrationTest.theReportsNeedManageTrust_aViewTrustOnlyMemberReadsNoAccountNumber(TakeOnReportIntegrationTest.java:702)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0

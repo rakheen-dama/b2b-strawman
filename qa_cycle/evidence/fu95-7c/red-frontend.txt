@@ -1,0 +1,11 @@
+# RED (frontend): the new vitest cases against origin/main's page.tsx, take-on-tab.tsx,
+# take-on-wizard.tsx and results-step.tsx (those four checked out from origin/main; tests from this branch)
+# command (frontend/, node 20): pnpm exec vitest run __tests__/take-on/take-on-tab.test.tsx __tests__/take-on/results-step.test.tsx __tests__/trust/trust-reports-page.test.tsx
+ FAIL  __tests__/take-on/results-step.test.tsx > ResultsStep — trust take-on report summary (657C) > without MANAGE_TRUST says why instead of reading the report, and keeps the results
+TestingLibraryElementError: Unable to find an element by: [data-testid="take-on-report-needs-manage-trust"]
+ FAIL  __tests__/take-on/take-on-tab.test.tsx > Matters › Take-on tab > a completed trust take-on's report > is not read for a take-on reader without MANAGE_TRUST, who is told why
+TestingLibraryElementError: Unable to find an element by: [data-testid="take-on-report-needs-manage-trust"]
+ FAIL  __tests__/trust/trust-reports-page.test.tsx > Trust reports page — capability gates (630A, §14.6.6) > VIEW_TRUST without MANAGE_TRUST makes no take-on reports request and shows no card
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ Test Files  3 failed (3)
+      Tests  3 failed | 24 passed (27)

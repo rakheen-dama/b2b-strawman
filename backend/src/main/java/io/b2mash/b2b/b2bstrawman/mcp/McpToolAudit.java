@@ -8,10 +8,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Shared emit of the {@code mcp.tool.invoked} / {@code mcp.access.denied} audit events AND the
- * per-tenant {@link McpMetrics} for the read-catalogue tools (563) and resources. Co-located with
- * {@link McpToolErrors}/{@link McpPagination} so the tool/resource classes share a single emit path
- * rather than each carrying an identical private helper.
+ * Shared emit of the {@code mcp.tool.invoked} / {@code mcp.access.denied} / {@code mcp.tool.failed}
+ * audit events AND the per-tenant {@link McpMetrics} for the read-catalogue tools (563) and
+ * resources. Co-located with {@link McpToolErrors}/{@link McpPagination} so the tool/resource
+ * classes share a single emit path rather than each carrying an identical private helper.
  *
  * <p><b>Common-path note (Epic 567):</b> Spring AI 2.0.0-M6 exposes no tool-call interceptor and
  * there is no central {@code tools/call} dispatch, so this static helper IS the common path: every
@@ -123,6 +123,43 @@ public final class McpToolAudit {
               .build());
     } catch (RuntimeException e) {
       // Audit emission must never break the call (denial path included).
+    }
+  }
+
+  // ---- mcp.tool.failed --------------------------------------------------------
+
+  /**
+   * FU-95-10b: emit {@code mcp.tool.failed} for an unexpected tool/resource failure that {@link
+   * McpFrontDoor} sanitised, AND record the {@code error} {@link McpMetrics} sample. Details carry
+   * only {@code tool}, the {@code reference} given to the client and the server log, and {@code
+   * errorClass} (an exception's simple class name, or {@code unrecognised_error_result}) — never
+   * the exception message, which may hold personal data. Never throws. {@code metrics} / {@code
+   * latency} may be null.
+   */
+  public static void emitFailed(
+      String tool,
+      String reference,
+      String errorClass,
+      AuditService auditService,
+      McpMetrics metrics,
+      Duration latency) {
+    Map<String, Object> details = new LinkedHashMap<>();
+    details.put("tool", tool);
+    details.put("reference", reference);
+    details.put("errorClass", errorClass);
+    try {
+      auditService.log(
+          AuditEventBuilder.builder()
+              .eventType("mcp.tool.failed")
+              .entityType("mcp_tool")
+              .entityId(RequestScopes.requireMemberId())
+              .details(details)
+              .build());
+    } catch (RuntimeException e) {
+      // Audit emission must never break the call (the sanitised reply must still go out).
+    }
+    if (metrics != null) {
+      metrics.recordError(tool, latency);
     }
   }
 }

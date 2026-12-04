@@ -9,12 +9,18 @@ import io.modelcontextprotocol.server.McpServerFeatures.SyncResourceSpecificatio
 import io.modelcontextprotocol.server.McpServerFeatures.SyncResourceTemplateSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncServerExchange;
+import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
 import io.modelcontextprotocol.spec.McpSchema.ReadResourceRequest;
 import io.modelcontextprotocol.spec.McpSchema.ReadResourceResult;
+import io.modelcontextprotocol.spec.McpSchema.TextContent;
 import io.modelcontextprotocol.spec.McpSchema.TextResourceContents;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.stereotype.Component;
@@ -43,6 +49,21 @@ import tools.jackson.databind.ObjectMapper;
  * {@code deniedGate=MCP_ACCESS} and the {@code denied} metric. A denied call never reaches the
  * body, so it never reveals whether the connector is enabled for the firm.
  *
+ * <p><b>Unexpected failures (FU-95-10b).</b> For an admitted call the decorator is also the
+ * catch-all error sanitiser. Spring AI turns an exception in a tool body into {@code isError:true}
+ * with {@code "Error invoking method: <method>\n<message>"} (and an unconvertible argument into
+ * {@code "Conversion from JSON to <type> failed\n…"}), and a resource-body exception into a
+ * JSON-RPC error carrying the cause message — text that can name schema objects or echo personal
+ * data. So a tool handler that throws, or returns {@code isError:true} whose payload is not a house
+ * {@link McpError} ({@link McpToolErrors#isHouseError}), and a resource handler that throws, are
+ * answered with {@link McpError#internalError(String)} (as an {@code isError} tool result, or as
+ * the resource contents) carrying a short reference; the original text/exception is logged
+ * server-side under that reference (the only place it goes), and {@code mcp.tool.failed} is audited
+ * (tool, reference, error class — never the message) with the {@code error} metric. The audit runs
+ * after the handler returns, outside any transaction the tool opened, so it persists even when that
+ * transaction rolled back. Successful results and house errors pass through untouched; the denial
+ * path above is unchanged and never reaches the sanitiser.
+ *
  * <p><b>Not gated.</b> The {@code initialize} handshake ({@link McpSessionAuditListener}), {@code
  * tools/list}, {@code resources/list} and {@code resources/templates/list} stay open without {@code
  * MCP_ACCESS}, as §11.3 specifies (the client can connect and learn the catalogue, which carries no
@@ -55,6 +76,11 @@ public class McpFrontDoor implements BeanPostProcessor {
 
   /** The front-door capability; also the {@code deniedGate} written on a refusal. */
   public static final String CAPABILITY = "MCP_ACCESS";
+
+  /** The {@code errorClass} audited when a tool returned a non-house {@code isError} result. */
+  static final String UNRECOGNISED_ERROR_RESULT = "unrecognised_error_result";
+
+  private static final Logger log = LoggerFactory.getLogger(McpFrontDoor.class);
 
   private final ObjectProvider<AuditService> auditService;
   private final ObjectProvider<McpMetrics> metrics;
@@ -104,7 +130,41 @@ public class McpFrontDoor implements BeanPostProcessor {
             admit(
                 tool,
                 () -> McpToolErrors.asResult(McpError.forbidden(), objectMapper.getObject()),
-                () -> handler.apply(exchange, request)));
+                () -> sanitised(tool, () -> handler.apply(exchange, request))));
+  }
+
+  /**
+   * Runs an admitted tool call and passes its result through unless it is an unexpected failure: a
+   * thrown {@link RuntimeException}, or an {@code isError:true} result that is not a house {@link
+   * McpError} ({@link McpToolErrors#isHouseError}) — e.g. Spring AI's {@code "Error invoking
+   * method: …"} text. Such a failure is logged here (the only place its original text goes),
+   * audited as {@code mcp.tool.failed} and replaced with {@link McpError#internalError(String)}.
+   */
+  private CallToolResult sanitised(String tool, Supplier<CallToolResult> body) {
+    long startNanos = System.nanoTime();
+    CallToolResult result;
+    try {
+      result = body.get();
+    } catch (RuntimeException e) {
+      String reference = newReference();
+      log.error("MCP tool {} threw; replied internal_error (reference {})", tool, reference, e);
+      failed(tool, reference, e.getClass().getSimpleName(), startNanos);
+      return McpToolErrors.asResult(McpError.internalError(reference), objectMapper.getObject());
+    }
+    if (result == null
+        || !Boolean.TRUE.equals(result.isError())
+        || McpToolErrors.isHouseError(result, objectMapper.getObject())) {
+      return result;
+    }
+    String reference = newReference();
+    log.warn(
+        "MCP tool {} returned an unrecognised error result; replied internal_error (reference {}):"
+            + " {}",
+        tool,
+        reference,
+        text(result));
+    failed(tool, reference, UNRECOGNISED_ERROR_RESULT, startNanos);
+    return McpToolErrors.asResult(McpError.internalError(reference), objectMapper.getObject());
   }
 
   SyncResourceSpecification guard(SyncResourceSpecification spec) {
@@ -127,14 +187,57 @@ public class McpFrontDoor implements BeanPostProcessor {
     return (exchange, request) ->
         admit(
             resourceName,
-            () ->
-                new ReadResourceResult(
-                    List.of(
-                        new TextResourceContents(
-                            request.uri(),
-                            mimeType,
-                            objectMapper.getObject().writeValueAsString(McpError.forbidden())))),
-            () -> handler.apply(exchange, request));
+            () -> contents(request, mimeType, McpError.forbidden()),
+            () -> {
+              long startNanos = System.nanoTime();
+              try {
+                return handler.apply(exchange, request);
+              } catch (RuntimeException e) {
+                // Spring AI rethrows a resource-body exception as an SDK McpError whose message
+                // ("Error invoking resource method: … /nCause: <cause>") the SDK would send to the
+                // client as a JSON-RPC error. Answer the generic internal_error as contents
+                // instead.
+                String reference = newReference();
+                log.error(
+                    "MCP resource {} threw; replied internal_error (reference {})",
+                    resourceName,
+                    reference,
+                    e);
+                failed(resourceName, reference, e.getClass().getSimpleName(), startNanos);
+                return contents(request, mimeType, McpError.internalError(reference));
+              }
+            });
+  }
+
+  private ReadResourceResult contents(
+      ReadResourceRequest request, String mimeType, McpError error) {
+    return new ReadResourceResult(
+        List.of(
+            new TextResourceContents(
+                request.uri(), mimeType, objectMapper.getObject().writeValueAsString(error))));
+  }
+
+  private void failed(String name, String reference, String errorClass, long startNanos) {
+    McpToolAudit.emitFailed(
+        name,
+        reference,
+        errorClass,
+        auditService.getObject(),
+        metrics.getIfAvailable(),
+        McpToolAudit.elapsed(startNanos));
+  }
+
+  /** A short random id tying the client's {@code internal_error} to the log line and audit row. */
+  private static String newReference() {
+    return UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+  }
+
+  private static String text(CallToolResult result) {
+    return result.content() == null
+        ? ""
+        : result.content().stream()
+            .map(c -> c instanceof TextContent t ? t.text() : String.valueOf(c))
+            .collect(Collectors.joining("\n"));
   }
 
   /**

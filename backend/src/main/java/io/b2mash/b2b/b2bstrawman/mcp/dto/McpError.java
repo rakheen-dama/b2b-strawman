@@ -1,5 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.mcp.dto;
 
+import java.util.Set;
+
 /**
  * Non-leaking tool-level error, surfaced to the MCP client as {@code isError:true}. Carries a short
  * stable {@code error} code and a human-oriented {@code message}; never echoes internal detail
@@ -9,6 +11,23 @@ package io.b2mash.b2b.b2bstrawman.mcp.dto;
  * @param message safe, actionable guidance for the caller
  */
 public record McpError(String error, String message) {
+
+  /**
+   * Every {@code error} code a factory below can produce. {@code McpFrontDoor} passes an {@code
+   * isError:true} tool result through untouched only when its payload is a house {@code McpError}
+   * with one of these codes; anything else is treated as an unexpected failure and replaced with
+   * {@link #internalError(String)}. A new factory MUST add its code here ({@code McpErrorTest}
+   * fails otherwise), or its results would be sanitised away.
+   */
+  public static final Set<String> HOUSE_CODES =
+      Set.of(
+          "response_too_large",
+          "not_found",
+          "invalid_request",
+          "forbidden",
+          "module_disabled",
+          "not_enabled",
+          "internal_error");
 
   public static McpError responseTooLarge() {
     return new McpError(
@@ -72,5 +91,21 @@ public record McpError(String error, String message) {
    */
   public static McpError notEnabled() {
     return new McpError("not_enabled", "the MCP connector is not enabled for this firm");
+  }
+
+  /**
+   * FU-95-10b: an unexpected failure — a tool or resource threw, or returned an error that is not a
+   * house {@code McpError}. Substituted centrally by {@code McpFrontDoor}; carries no exception
+   * text, class name or argument echo, only a {@code reference} that matches the server log line
+   * and the {@code mcp.tool.failed} audit row.
+   *
+   * @param reference short random id correlating this reply with the server-side log and audit row
+   */
+  public static McpError internalError(String reference) {
+    return new McpError(
+        "internal_error",
+        "Kazi could not complete this request. The error has been logged (reference "
+            + reference
+            + "). Try again, or contact your firm's administrator if it keeps happening.");
   }
 }

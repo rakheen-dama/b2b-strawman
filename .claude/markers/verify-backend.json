@@ -1,7 +1,7 @@
 {
-  "commit": "d4974834d533a59c7d6f2ca68c8f1a90e4fbad08",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-10 builder, worktree agent-ae5fea03887a6a9f8, /tmp/kazi-heavy.lock held)",
+  "commit": "9499a644e1d308e3d5e18126485c7a4a65087283",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-10b builder, branch fix/mcp-sanitise-unexpected-tool-errors, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-04T01:16:00Z",
-  "summary": "FU-95-10 MCP optional page/size null-safe (F-682B-1): full verify on d4974834d — 8798 testcases / 0 failures / 0 errors / 55 skipped, 27:41 min (main baseline 8792; +6 McpOptionalPagingParamsTest)"
+  "ts": "2026-12-04T11:28:40Z",
+  "summary": "FU-95-10b MCP unexpected-error sanitiser: full verify on 9499a644e — 8815 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 29:35 min (main baseline 8798; +17: McpUnexpectedToolErrorTest 5, McpResourceReadFailureTest 2, McpFrontDoorTest +7, McpErrorTest 3)"
 }

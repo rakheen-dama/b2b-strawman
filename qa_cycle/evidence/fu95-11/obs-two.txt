@@ -1,0 +1,12 @@
+# FU-95-11 OBS (two) — 2026-12-04T21:41:29.776Z — http://localhost:3001 — period 2026-11-01..2026-11-30
+matter: Mlambo — property transfer (/org/e2e-test-org/matters/4cbfddac-045e-43aa-ac3f-794e6ce91166)
+document text: "Total held in trust, all accounts: R145 000,00Trust Act"
+document text: "Of the total held in trust, general trust money:"
+document text: no "Trust balance held"
+PASS [row] a new statement row appears on the tab :: new rows ["statement-row-4bd9e095-d9c0-4e49-a661-967429be6aa8"]
+PASS [header] column header stays "Trust balance held" :: "Trust balance held"
+PASS [doc] document prints the all-accounts total and the general part :: total R 145 000,00; general R 125 000,00 (fixture: 145 000,00 / 125 000,00)
+PASS [note] row names the general part of the document's total :: note "General part of R 145 000,00 total held in trust"
+PASS [cell] row cell shows the general figure, then the note :: cell "R 125 000,00 General part of R 145 000,00 total held in trust"
+note computed colour: lab(48.2851 -1.03197 -9.20631)
+ALL PASS

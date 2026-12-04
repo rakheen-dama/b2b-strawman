@@ -1,6 +1,6 @@
 # FU-95-11 green (targeted) - 2026-12-04T21:33Z, with the fix
 
-## Backend: ./mvnw test -Dtest='io.b2mash.b2b.b2bstrawman.verticals.legal.statement.**' (the changed classes' package; StatementSummary/StatementService have no importers outside it)
+## Backend: ./mvnw test -Dtest='io.b2mash.b2b.b2bstrawman.verticals.legal.statement.**' (the changed classes' package. Note: StatementService is also used by verticals/legal/closure/MatterClosureService, which reads only resp.id(); that package is covered by the full verify, not by this targeted run)
 [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.48 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementServicePortalDocumentTest
 [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.156 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.658 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementControllerIntegrationTest

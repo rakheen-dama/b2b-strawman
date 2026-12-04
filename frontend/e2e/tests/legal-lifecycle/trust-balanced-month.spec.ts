@@ -93,6 +93,14 @@ const G = "Mathebula & Partners Trust Account"; // compose/seed/lib/trust.sh —
 const G_LABEL = "Mathebula & Partners Trust Account · ••••6789";
 const IA = { name: "Section 86(4) investment — Ndlovu", number: "62000000001" };
 const IB = { name: "Section 86(4) investment — Khumalo", number: "62000000002" };
+/**
+ * The accounts as the Section 35 pack names them (`TrustAccountLabels.fullLabel`): the number in
+ * full, never masked — FU-95-7d (founder ruling 2026-12-04, LPC Schedule 8). Only that pack;
+ * every screen keeps `G_LABEL` / `labelOf`.
+ */
+const G_FULL = `${G} · 0123456789`;
+const IA_FULL = `${IA.name} · ${IA.number}`;
+const IB_FULL = `${IB.name} · ${IB.number}`;
 const NDLOVU = {
   client: "Ndlovu Family Trust",
   matter: "Ndlovu — estate transfer",
@@ -1842,38 +1850,43 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
       randExact(FIG.list.trustInvestment)
     );
     expect(amount(g, S86_4, "Total")).toMatch(randExact(FIG.list.trustInvestment));
-    expect(amount(g, SCHEDULE, `${G} — Fund ledger brought forward`)).toMatch(randExact("0,00"));
-    expect(amount(g, SCHEDULE, `${G} — gross interest earned (in the cashbook)`)).toMatch(
+    // The schedule rows name the account in full, "{name} · {number} — …" (FU-95-7d)
+    expect(amount(g, SCHEDULE, `${G_FULL} — Fund ledger brought forward`)).toMatch(
+      randExact("0,00")
+    );
+    expect(amount(g, SCHEDULE, `${G_FULL} — gross interest earned (in the cashbook)`)).toMatch(
       randExact(s.g.grossInterest)
     );
-    expect(amount(g, SCHEDULE, `${G} — gross charges levied (in the cashbook)`)).toMatch(
+    expect(amount(g, SCHEDULE, `${G_FULL} — gross charges levied (in the cashbook)`)).toMatch(
       randExact(s.totalGrossCharges)
     );
-    expect(amount(g, SCHEDULE, `${G} — of which recoverable from the business account`)).toMatch(
-      randExact(s.g.recoverable)
+    expect(
+      amount(g, SCHEDULE, `${G_FULL} — of which recoverable from the business account`)
+    ).toMatch(randExact(s.g.recoverable));
+    expect(amount(g, SCHEDULE, `${G_FULL} — of which VAT`)).toMatch(randExact(s.g.vat));
+    expect(amount(g, SCHEDULE, `${G_FULL} — charges refunded`)).toMatch(randExact(s.g.refunded));
+    expect(amount(g, SCHEDULE, `${G_FULL} — paid to the Fund`)).toMatch(randExact(s.g.paidToFund));
+    expect(amount(g, SCHEDULE, `${G_FULL} — Fund ledger carried forward`)).toMatch(
+      randExact("0,00")
     );
-    expect(amount(g, SCHEDULE, `${G} — of which VAT`)).toMatch(randExact(s.g.vat));
-    expect(amount(g, SCHEDULE, `${G} — charges refunded`)).toMatch(randExact(s.g.refunded));
-    expect(amount(g, SCHEDULE, `${G} — paid to the Fund`)).toMatch(randExact(s.g.paidToFund));
-    expect(amount(g, SCHEDULE, `${G} — Fund ledger carried forward`)).toMatch(randExact("0,00"));
     expect(sweep(g, CSV_NAMES.g, need("sweepLineG"))).toMatch(randExact(FIG.sweeps.g));
     await evidenceShot(alice, "step-18-section-35-g");
 
     // I-A
     const iA = await pack(IA.name);
-    expect(amount(iA, SCHEDULE, `${IA.name} — gross interest earned (in the cashbook)`)).toMatch(
+    expect(amount(iA, SCHEDULE, `${IA_FULL} — gross interest earned (in the cashbook)`)).toMatch(
       randExact(s.iA.grossInterest)
     );
-    expect(amount(iA, SCHEDULE, `${IA.name} — client's share (section 86(4))`)).toMatch(
+    expect(amount(iA, SCHEDULE, `${IA_FULL} — client's share (section 86(4))`)).toMatch(
       randExact(s.iA.client)
     );
-    expect(amount(iA, SCHEDULE, `${IA.name} — Fund's 5% credited to the account`)).toMatch(
+    expect(amount(iA, SCHEDULE, `${IA_FULL} — Fund's 5% credited to the account`)).toMatch(
       randExact(s.iA.fundCredited)
     );
-    expect(amount(iA, SCHEDULE, `${IA.name} — paid to the Fund`)).toMatch(
+    expect(amount(iA, SCHEDULE, `${IA_FULL} — paid to the Fund`)).toMatch(
       randExact(s.iA.paidToFund)
     );
-    expect(amount(iA, SCHEDULE, `${IA.name} — Fund ledger carried forward`)).toMatch(
+    expect(amount(iA, SCHEDULE, `${IA_FULL} — Fund ledger carried forward`)).toMatch(
       randExact("0,00")
     );
     expect(sweep(iA, CSV_NAMES.iA, need("sweepLineIA"))).toMatch(randExact(FIG.sweeps.iA));
@@ -1884,13 +1897,13 @@ test.describe.serial("Phase 92 exit — one balanced month (§16.9.6)", () => {
     expect(amount(iB, S86_4, `${KHUMALO.client} · ${BANK} ${IB.number}`)).toMatch(
       randExact(FIG.list.trustInvestment)
     );
-    expect(amount(iB, SCHEDULE, `${IB.name} — gross interest earned (in the cashbook)`)).toMatch(
+    expect(amount(iB, SCHEDULE, `${IB_FULL} — gross interest earned (in the cashbook)`)).toMatch(
       randExact(s.iB.grossInterest)
     );
-    expect(amount(iB, SCHEDULE, `${IB.name} — client's share (section 86(4))`)).toMatch(
+    expect(amount(iB, SCHEDULE, `${IB_FULL} — client's share (section 86(4))`)).toMatch(
       randExact(s.iB.client)
     );
-    expect(amount(iB, SCHEDULE, `${IB.name} — Fund's 5% paid at source`)).toMatch(
+    expect(amount(iB, SCHEDULE, `${IB_FULL} — Fund's 5% paid at source`)).toMatch(
       randExact(s.iB.fundPaidAtSource)
     );
   });

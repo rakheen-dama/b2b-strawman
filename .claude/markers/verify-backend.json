@@ -1,7 +1,7 @@
 {
-  "commit": "de3100e92bb43159e553421cf02501f91f0658ba",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-7c builder, branch fix/take-on-report-manage-trust, /tmp/kazi-heavy.lock held)",
+  "commit": "134ed669430785bdbbc9b7209aae76b6537b429c",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-7b builder, branch fix/trust-auditor-export-manage-trust, rebased on origin/main 04d405d6a, /tmp/kazi-heavy.lock held; spotless left the tree clean)",
   "exit": 0,
-  "ts": "2026-12-04T12:50:25Z",
-  "summary": "FU-95-7c take-on report needs MANAGE_TRUST: full verify on de3100e92 — 8816 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 30:25 min (main a40a483d3 = 8815 after #1937; +1: TakeOnReportIntegrationTest#theReportsNeedManageTrust_aViewTrustOnlyMemberReadsNoAccountNumber)"
+  "ts": "2026-12-04T15:25:32Z",
+  "summary": "FU-95-7b Section 35 pack + investment register need MANAGE_TRUST, audited with containsFullAccountNumbers, marked confidential: full verify on 134ed6694 — 8828 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 39:33 min (main 8816 after #1938; +12: ConfidentialTrustReportsIntegrationTest 9, ReportConfidentialMarkTest 3)"
 }

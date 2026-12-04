@@ -1,6 +1,5 @@
 package io.b2mash.b2b.b2bstrawman.reporting;
 
-import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -32,8 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
  * FU-12, 650C F-650C-1 — a row joined to it was never flushed). {@link #execute} and {@link
  * #exportAsPdf} return their row ({@link AuditedReport}); {@link ReportRunService}, which the
  * execute and PDF endpoints call, writes it after this transaction has committed. CSV writes its
- * row in {@link #writeCsvAndAudit}, after {@link #exportAsCsv} has returned. A preview ({@link
- * #renderPreviewHtml}) is not audited.
+ * row in {@link #writeCsvAndAudit}, after {@link #exportAsCsv} has returned. An HTML preview
+ * ({@link #renderPreviewHtml}) is not audited, except a confidential report's (FU-95-7b), whose row
+ * {@link ReportRunService} writes the same way.
  */
 @Service
 public class ReportExportService {
@@ -117,10 +117,27 @@ public class ReportExportService {
     return reportExecutionService.execute(slug, parameters, pageable);
   }
 
-  /** Render an HTML preview for a report. */
+  /**
+   * Render an HTML preview for a report. Not audited — except a confidential report's (FU-95-7b: it
+   * prints full account numbers, so every generation leaves a row): its {@code REPORT_GENERATED}
+   * row (format {@code html-preview}) is returned, not logged; null for every other report.
+   */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-  public String renderPreviewHtml(String slug, Map<String, Object> parameters) {
-    return reportRenderingService.renderPreviewHtml(slug, parameters);
+  public AuditedReport<String> renderPreviewHtml(String slug, Map<String, Object> parameters) {
+    var definition =
+        reportDefinitionRepository
+            .findBySlug(slug)
+            .orElseThrow(() -> new ResourceNotFoundException("ReportDefinition", slug));
+
+    var result = reportExecutionService.executeForExport(slug, parameters);
+    String html = reportRenderingService.renderPreviewHtml(definition, result, parameters);
+
+    var audit =
+        reportExecutionService.isConfidential(slug)
+            ? reportExecutionService.reportAudit(
+                "REPORT_GENERATED", definition, parameters, "html-preview", result.totalElements())
+            : null;
+    return new AuditedReport<>(html, audit);
   }
 
   /**
@@ -138,21 +155,8 @@ public class ReportExportService {
     byte[] pdfBytes = reportRenderingService.renderPdf(definition, result, parameters);
 
     var audit =
-        AuditEventBuilder.builder()
-            .eventType("REPORT_EXPORTED")
-            .entityType("REPORT")
-            .entityId(definition.getId())
-            .details(
-                Map.of(
-                    "slug",
-                    slug,
-                    "parameters",
-                    parameters,
-                    "format",
-                    "pdf",
-                    "rowCount",
-                    result.totalElements()))
-            .build();
+        reportExecutionService.reportAudit(
+            "REPORT_EXPORTED", definition, parameters, "pdf", result.totalElements());
 
     String filename = reportRenderingService.generateFilename(slug, parameters, "pdf");
     return new AuditedReport<>(new PdfExportResult(pdfBytes, filename), audit);
@@ -188,21 +192,12 @@ public class ReportExportService {
     } finally {
       // No transaction is open here (exportAsCsv has returned): written now, in its own.
       reportAuditRecorder.record(
-          AuditEventBuilder.builder()
-              .eventType("REPORT_EXPORTED")
-              .entityType("REPORT")
-              .entityId(csvResult.definition().getId())
-              .details(
-                  Map.of(
-                      "slug",
-                      csvResult.definition().getSlug(),
-                      "parameters",
-                      csvResult.parameters(),
-                      "format",
-                      "csv",
-                      "rowCount",
-                      csvResult.result().totalElements()))
-              .build());
+          reportExecutionService.reportAudit(
+              "REPORT_EXPORTED",
+              csvResult.definition(),
+              csvResult.parameters(),
+              "csv",
+              csvResult.result().totalElements()));
     }
   }
 

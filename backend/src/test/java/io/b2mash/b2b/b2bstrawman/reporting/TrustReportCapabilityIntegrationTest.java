@@ -192,13 +192,18 @@ class TrustReportCapabilityIntegrationTest {
         .andExpect(jsonPath("$.detail").value(containsString("VIEW_TRUST")));
   }
 
-  /** With VIEW_TRUST the firm's Section 35 pack runs (the gate, not the account, decides). */
+  /**
+   * With the gate held the firm's Section 35 pack runs (the gate, not the account, decides). Since
+   * FU-95-7b the pack's gate is VIEW_TRUST and MANAGE_TRUST (it prints full account numbers), so
+   * the owner runs it here; VIEW_TRUST without MANAGE_TRUST is refused — see {@code
+   * ConfidentialTrustReportsIntegrationTest}.
+   */
   @Test
-  void firmWideSection35_withViewTrust_is200() throws Exception {
+  void firmWideSection35_withTheGate_is200() throws Exception {
     mockMvc
         .perform(
             post("/api/report-definitions/section-35-data-pack/execute")
-                .with(TestJwtFactory.customRoleJwt(ORG_ID, FIN_AND_TRUST))
+                .with(TestJwtFactory.ownerJwt(ORG_ID, "user_trc_owner"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     "{\"parameters\":{\"trust_account_id\":\"\","

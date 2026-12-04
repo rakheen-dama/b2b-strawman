@@ -1,0 +1,10 @@
+[ERROR] Tests run: 9, Failures: 8, Errors: 0, Skipped: 0, Time elapsed: 20.68 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.reporting.ConfidentialTrustReportsIntegrationTest
+[ERROR]   ConfidentialTrustReportsIntegrationTest.custom_role_withManageTrust_runsBothReports:235 No value at JSON path "$.confidential"
+[ERROR]   ConfidentialTrustReportsIntegrationTest.owner_csv_opensWithTheNotice_carriesTheFullNumber_andLeavesOneFlaggedRow:300 [section-35-data-pack] 
+[ERROR]   ConfidentialTrustReportsIntegrationTest.owner_execute_isConfidential_showsTheFullNumber_andLeavesOneFlaggedRow:251 No value at JSON path "$.confidential"
+[ERROR]   ConfidentialTrustReportsIntegrationTest.owner_htmlPreview_carriesTheNotice_andLeavesOneFlaggedRow:320 [section-35-data-pack] 
+[ERROR]   ConfidentialTrustReportsIntegrationTest.owner_pdf_carriesTheNoticeOnEveryPage_andTheFullNumber_andLeavesOneFlaggedRow:277 [section-35-data-pack page 1] 
+[ERROR]   ConfidentialTrustReportsIntegrationTest.viewTrustWithoutManageTrust_isRefused_executePdfCsvPreviewAndDefinition:182->assertRefused:371 Status expected:<403> but was:<200>
+[ERROR]   ConfidentialTrustReportsIntegrationTest.viewTrustWithoutManageTrust_listOmitsBothReports_butKeepsOtherTrustReports:200 JSON path "$.categories[*].reports[*].slug"
+[ERROR]   ConfidentialTrustReportsIntegrationTest.viewTrustWithoutManageTrust_stillRunsOtherTrustReports:220 No value at JSON path "$.confidential"
+[ERROR] Tests run: 9, Failures: 8, Errors: 0, Skipped: 0

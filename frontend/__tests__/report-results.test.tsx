@@ -95,6 +95,31 @@ describe("ReportResults", () => {
     expect(screen.queryByText("Brought Forward Note")).not.toBeInTheDocument();
   });
 
+  // FU-95-7b: the Section 35 pack and the investment register print full account numbers
+  it("shows the confidential notice above the table when the report is confidential", () => {
+    render(
+      <ReportResults
+        response={makeResponse({ confidential: true })}
+        isLoading={false}
+        onPageChange={vi.fn()}
+      />
+    );
+    expect(screen.getByTestId("report-confidential-notice")).toHaveTextContent(
+      "CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor."
+    );
+  });
+
+  it("shows no confidential notice for any other report", () => {
+    render(
+      <ReportResults
+        response={makeResponse({ confidential: false })}
+        isLoading={false}
+        onPageChange={vi.fn()}
+      />
+    );
+    expect(screen.queryByTestId("report-confidential-notice")).not.toBeInTheDocument();
+  });
+
   it("renders nothing when response is null", () => {
     const { container } = render(
       <ReportResults response={null} isLoading={false} onPageChange={vi.fn()} />

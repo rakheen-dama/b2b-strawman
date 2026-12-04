@@ -1,11 +1,13 @@
 package io.b2mash.b2b.b2bstrawman.reporting;
 
 import io.b2mash.b2b.b2bstrawman.audit.AuditEventBuilder;
+import io.b2mash.b2b.b2bstrawman.audit.AuditEventRecord;
 import io.b2mash.b2b.b2bstrawman.exception.ForbiddenException;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -16,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ReportExecutionService {
+
+  /** The audit-detail key that marks a generation of a confidential report (FU-95-7b). */
+  public static final String FULL_ACCOUNT_NUMBERS_FLAG = "containsFullAccountNumbers";
 
   private final Map<String, ReportQuery> queryMap;
   private final ReportDefinitionRepository reportDefinitionRepository;
@@ -40,24 +45,74 @@ public class ReportExecutionService {
     this.reportDefinitionRepository = reportDefinitionRepository;
   }
 
-  /** True if the current caller holds any extra capability the report's query requires. */
+  /** True if the current caller holds every extra capability the report's query requires. */
   public boolean canAccess(String slug) {
-    var query = queryMap.get(slug);
-    return query == null
-        || query.requiredCapability().map(RequestScopes::hasCapability).orElse(true);
+    return missingCapabilities(slug).isEmpty();
   }
 
   /**
-   * Throws 403 when the caller lacks the extra capability the report requires (e.g. VIEW_TRUST).
+   * Throws 403 when the caller lacks an extra capability the report requires (e.g. VIEW_TRUST; for
+   * the reports that print full account numbers also MANAGE_TRUST — FU-95-7b).
    */
   public void assertCanAccess(String slug) {
-    if (!canAccess(slug)) {
+    var missing = missingCapabilities(slug);
+    if (!missing.isEmpty()) {
       throw new ForbiddenException(
           "Insufficient permissions",
           "This report requires the "
-              + queryMap.get(slug).requiredCapability().orElseThrow()
-              + " capability");
+              + String.join(" and ", missing)
+              + (missing.size() == 1 ? " capability" : " capabilities"));
     }
+  }
+
+  /** The report's required capabilities the caller does not hold, sorted (empty: allowed). */
+  private List<String> missingCapabilities(String slug) {
+    var query = queryMap.get(slug);
+    if (query == null) {
+      return List.of();
+    }
+    return query.requiredCapabilities().stream()
+        .filter(capability -> !RequestScopes.hasCapability(capability))
+        .sorted()
+        .toList();
+  }
+
+  /**
+   * True when the report prints full trust bank or investment account numbers ({@link
+   * ReportQuery#confidential()}, FU-95-7b): its outputs carry the confidential notice and its audit
+   * rows the {@value #FULL_ACCOUNT_NUMBERS_FLAG} flag.
+   */
+  public boolean isConfidential(String slug) {
+    var query = queryMap.get(slug);
+    return query != null && query.confidential();
+  }
+
+  /**
+   * A report audit row ({@code REPORT_GENERATED} / {@code REPORT_EXPORTED}) for one generation: the
+   * slug, parameters, format and row count — and, for a confidential report, {@value
+   * #FULL_ACCOUNT_NUMBERS_FLAG}{@code : true}, so the trail can be filtered for the generations
+   * that carried full account numbers (FU-95-7b). The numbers themselves are never logged.
+   */
+  AuditEventRecord reportAudit(
+      String eventType,
+      ReportDefinition definition,
+      Map<String, Object> parameters,
+      String format,
+      long rowCount) {
+    var details = new LinkedHashMap<String, Object>();
+    details.put("slug", definition.getSlug());
+    details.put("parameters", parameters);
+    details.put("format", format);
+    details.put("rowCount", rowCount);
+    if (isConfidential(definition.getSlug())) {
+      details.put(FULL_ACCOUNT_NUMBERS_FLAG, true);
+    }
+    return AuditEventBuilder.builder()
+        .eventType(eventType)
+        .entityType("REPORT")
+        .entityId(definition.getId())
+        .details(details)
+        .build();
   }
 
   /**
@@ -84,21 +139,7 @@ public class ReportExecutionService {
     var result = query.execute(parameters, pageable);
 
     var audit =
-        AuditEventBuilder.builder()
-            .eventType("REPORT_GENERATED")
-            .entityType("REPORT")
-            .entityId(definition.getId())
-            .details(
-                Map.of(
-                    "slug",
-                    slug,
-                    "parameters",
-                    parameters,
-                    "format",
-                    "preview",
-                    "rowCount",
-                    result.totalElements()))
-            .build();
+        reportAudit("REPORT_GENERATED", definition, parameters, "preview", result.totalElements());
 
     return new AuditedReport<>(toResponse(definition, parameters, result, pageable), audit);
   }
@@ -154,6 +195,7 @@ public class ReportExecutionService {
         columns,
         result.rows(),
         result.summary(),
+        isConfidential(definition.getSlug()),
         new ReportExecutionResponse.PaginationInfo(
             pageable.getPageNumber(),
             pageable.getPageSize(),

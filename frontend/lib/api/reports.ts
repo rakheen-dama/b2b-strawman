@@ -77,6 +77,8 @@ export interface ReportExecutionResponse {
   columns: ColumnDefinition[];
   rows: ReportRow[];
   summary: Record<string, unknown>;
+  /** FU-95-7b: the report prints full account numbers — the screen shows the confidential notice. */
+  confidential?: boolean;
   pagination: PaginationInfo;
 }
 

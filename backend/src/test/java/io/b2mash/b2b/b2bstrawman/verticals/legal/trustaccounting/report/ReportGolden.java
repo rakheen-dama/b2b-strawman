@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
+import io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingService;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportResult;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -189,6 +190,34 @@ final class ReportGolden {
   /** The CSV's {@code # Generated:} instant. */
   static String csv(String csv) {
     return replaced(csv, "(# Generated: )\\S+", "$1{generatedAt}", 1);
+  }
+
+  /**
+   * FU-95-7b: a confidential report's CSV opens with the confidential notice — the one line it adds
+   * to main's file. Removed (asserting it is the first line) before the comparison, so the golden
+   * file keeps main's output exactly.
+   */
+  static String csvWithoutConfidentialNotice(String csv) {
+    String first = "# " + ReportRenderingService.CONFIDENTIAL_NOTICE + "\n";
+    assertThat(csv).as("FU-95-7b: the confidential notice opens the CSV").startsWith(first);
+    return csv.substring(first.length());
+  }
+
+  /**
+   * FU-95-7b: a confidential report's HTML carries the confidential marking — its style (the
+   * per-page PDF header) at the end of the head and its banner at the start of the body; the only
+   * difference from main's output. Removed (asserting each appears once) before the comparison.
+   */
+  static String htmlWithoutConfidentialMarking(String html) {
+    String withoutStyle =
+        replaced(html, "\\s*<style>\\s*@page \\{ @top-center \\{[\\s\\S]*?</style>\\s*", "\n", 1);
+    return replaced(
+        withoutStyle,
+        "<div class=\"kazi-confidential-notice\"[^>]*>"
+            + Pattern.quote(ReportRenderingService.CONFIDENTIAL_NOTICE)
+            + "</div>",
+        "",
+        1);
   }
 
   static String replaced(String text, String regex, String replacement, int expected) {

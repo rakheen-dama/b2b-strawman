@@ -46,8 +46,18 @@ public class ReportRunService {
     return recorded(reportExportService.exportAsPdf(slug, parameters));
   }
 
+  /**
+   * Renders a report's HTML preview, then writes its {@code REPORT_GENERATED} row when it has one
+   * (a confidential report's only — FU-95-7b).
+   */
+  public String renderPreviewHtml(String slug, Map<String, Object> parameters) {
+    return recorded(reportExportService.renderPreviewHtml(slug, parameters));
+  }
+
   private <T> T recorded(AuditedReport<T> report) {
-    reportAuditRecorder.record(report.audit());
+    if (report.audit() != null) {
+      reportAuditRecorder.record(report.audit());
+    }
     return report.result();
   }
 }

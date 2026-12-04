@@ -19,11 +19,13 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 | 8 | F-682B-2 MCP_ACCESS front door on every MCP tool call and resource read | MEDIUM | Done #1934 |
 | 8b | **Behaviour change from #1934, founder decision:** the default Member role holds no `MCP_ACCESS`, so members lose all AI tools until granted, and the role dialog / member override (`frontend/lib/capabilities.tsx` `CAPABILITY_META`) cannot grant `MCP_ACCESS`/`MCP_WRITE` (API only). Expose both in the role and member screens; decide whether the default Member role should hold `MCP_ACCESS`; `claude-for-legal-sa` `connect-kazi` step 3 should say "ask your admin for MCP access" on `forbidden` | MEDIUM | Open |
 | 9 | F-682A-8 uncleared flash timers (invoice copy link + 14 identical sites; shared `useFlashTimer`, no-op after unmount) | LOW | Done #1935 |
-| 10 | F-682B-1 paging NPE in activity + audit MCP tools | LOW | Open |
+| 10 | F-682B-1 null-safe optional page/size in `get_matter_activity` and `get_audit_events` (no other tool affected) | LOW | Done #1936 |
+| 10b | Unexpected MCP tool exceptions reach the AI client verbatim (Spring AI `isError` text: NPE detail, Postgres schema/relation names, constraint `Key (col)=(value)`) and write no audit row; sanitise + audit centrally in `McpFrontDoor.guard` (recognise house `McpError` payloads, replace the rest with a safe `internal_error`, log server-side), ~1–2 h; POPIA egress, relevant to Phase 94 | MEDIUM | Open |
 
 ## Deferred review findings, not yet queued
 | Source | Finding | Severity | Notes |
 |---|---|---|---|
+| #1936 review | page × size beyond `Integer.MAX_VALUE` fails on DB-paged MCP tools but returns an empty page on list-paged ones; a shared `McpPagination.clampPage` would align them | LOW | |
 | #1935 review | Two delayed dialog-close timers never cleared (`SendForAcceptanceDialog.tsx:101`, `GenerateDocumentDialog.tsx:231`; call the parent after 800 ms) and the 150 ms delayed open in `GenerateDocumentDropdown.tsx:112/115/119` — different pattern, low risk | LOW | |
 | #1934 review | MCP front door: startup guard should also refuse ASYNC/STATELESS spec lists (config pinned SYNC today); resources checked by count not by name in `McpAuthEnforcementTest`; granted-member assertion can pass on a JSON-RPC error (`:421`); `obs.sh` records but does not assert, accepts a failed restore PUT | LOW | |
 | #1933 review | Reading the full account number is not audited; no explicit cross-tenant 404 test for `/account-number`; investments identical in every visible field are told apart only by "(n of m)"; a bank name containing "(i of n)" text could collide with a numbered label | LOW | |

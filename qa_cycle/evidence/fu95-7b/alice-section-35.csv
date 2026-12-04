@@ -1,0 +1,56 @@
+# CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+# Section 35 Data Pack
+# Generated: 2026-12-04T15:38:47.121152632Z
+# Parameters: trust_account_id=01b9676c-ddd6-44ac-95fa-a3c7a06f15ef, financial_year_end=2026-12-04
+Section,Item,Amount
+Trust Receipts & Payments,2026-12-04 · DEP/MOROKA/mx95auvh00a1 · Moroka Family Trust mx95auvh00a1 (Deposit),250000.00
+Trust Receipts & Payments,2026-12-04 · DEP/QC/mx95auvh00a1 · QuickCollect Services mx95auvh00a1 (Deposit),45000.00
+Trust Receipts & Payments,2026-12-04 · FEE/MOROKA/mx95auvh00a1 · Moroka Family Trust mx95auvh00a1 (Fee transfer),-8500.00
+Trust Receipts & Payments,2026-12-04 · INV-2EEAD07C · - (Placed in section 86(3) investment) — Section 86(3) investment,-200000.00
+Trust Receipts & Payments,2026-12-04 · INV-37284919 · QuickCollect Services mx95auvh00a1 (Placed in section 86(4) investment) — Section 86(4) investment,-30000.00
+Trust Receipts & Payments,Total,56500.00
+Trust creditors (Rule 54.15),Moroka Family Trust mx95auvh00a1,241500.00
+Trust creditors (Rule 54.15),QuickCollect Services mx95auvh00a1,15000.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Placed in section 86(3) investment accounts,-200000.00
+Trust creditors (Rule 54.15),Total,56500.00
+Section 86(3) Investments (Firm Discretion),Firm (section 86(3)) · Standard Bank FD-0987654321,200000.00
+Section 86(3) Investments (Firm Discretion),Total,200000.00
+Section 86(4) Investments (Client Instruction),QuickCollect Services mx95auvh00a1 · Nedbank CALL-1122334455,30095.00
+Section 86(4) Investments (Client Instruction),Total,30095.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Mathebula & Partners Trust Account — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Mathebula & Partners Trust Account — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Mathebula & Partners Trust Account — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Standard Bank Section 86(3) Investments — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Standard Bank Section 86(3) Investments — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Standard Bank Section 86(3) Investments — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — gross interest earned (in the cashbook),100.00
+Interest and charges schedule (Rule 54.28),"Nedbank Section 86(4) Investments — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — client's share (section 86(4)),95.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — Fund's 5% credited to the account,0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — Fund's 5% paid at source,5.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Nedbank Section 86(4) Investments — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Nedbank Section 86(4) Investments — Fund ledger carried forward,0.00

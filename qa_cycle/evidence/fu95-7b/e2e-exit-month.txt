@@ -1,0 +1,3 @@
+  ✓  16 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1992:7 › Phase 92 exit — one balanced month (§16.9.6) › 21 · psql (read-only): per account Σ cashbook_effect = Σ ledger_effect to the 31st; the three locked lists hold the totals (501ms)
+
+  16 passed (1.3m)

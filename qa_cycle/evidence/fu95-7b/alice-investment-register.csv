@@ -1,0 +1,7 @@
+# CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+# Investment Register
+# Generated: 2026-12-04T15:38:48.842870174Z
+# Parameters: trust_account_id=01b9676c-ddd6-44ac-95fa-a3c7a06f15ef
+Client,Institution,Account #,Investment Account,Basis,Principal,Balance,Gross Interest,Fund 5%,Net Interest,Status
+QuickCollect Services mx95auvh00a1,Nedbank,CALL-1122334455,Nedbank Section 86(4) Investments,Section 86(4),30000.00,30095.00,100.00,5.00,95.00,Active
+Firm (section 86(3)),Standard Bank,FD-0987654321,Standard Bank Section 86(3) Investments,Section 86(3),200000.00,200000.00,0.00,0.00,0.00,Active

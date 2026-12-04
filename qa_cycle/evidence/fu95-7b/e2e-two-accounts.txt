@@ -1,0 +1,3 @@
+  ✓  13 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1223:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 13 · Carol sees it read-only: Awaiting approval without actions, no Record on B, no Settings, no chooser, no trust reports; Bob then rejects the item (4.4s)
+
+  13 passed (53.9s)

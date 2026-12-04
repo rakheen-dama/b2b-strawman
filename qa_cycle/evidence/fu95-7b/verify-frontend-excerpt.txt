@@ -1,0 +1,11 @@
+node v20.11.1
+✖ 74 problems (0 errors, 74 warnings)
+All matched files use Prettier code style!
+ Test Files  596 passed (596)
+      Tests  6472 passed | 2 skipped (6474)
+✓ Compiled successfully in 10.7s
+  Generating static pages using 9 workers (0/14) ...
+  Generating static pages using 9 workers (3/14) 
+  Generating static pages using 9 workers (6/14) 
+  Generating static pages using 9 workers (10/14) 
+✓ Generating static pages using 9 workers (14/14) in 293ms

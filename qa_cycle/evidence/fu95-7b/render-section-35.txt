@@ -1,0 +1,4 @@
+PASS page 1 carries the notice
+PASS page 2 carries the notice
+PASS page 3 carries the notice
+pages: 3

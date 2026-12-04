@@ -1,0 +1,10 @@
+PASS Alice: Section 35 on screen shows the notice
+PASS Alice: Section 35 CSV first line is the notice — # CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+PASS Alice: Section 35 PDF downloaded
+PASS Alice: investment register on screen shows the notice
+PASS Alice: investment register CSV first line is the notice — # CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+PASS Alice: trust position shows no notice
+PASS Carol: capabilities read — {"capabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"role":"Member","isAdmin":false,"isOwner":false,"memberId":"2dc2959b-dce8-46c1-bcee-e995b6042293"}
+PASS Carol: no Section 35 card on the Trust Reports page
+PASS Carol: section-35-data-pack CSV refused — 403 {"detail":"Insufficient permissions for this operation","instance":"/api/report-definitions/section-35-data-pack/export/csv","status":403,"title":"Access denied"}
+PASS Carol: investment-register CSV refused — 403 {"detail":"Insufficient permissions for this operation","instance":"/api/report-definitions/investment-register/export/csv","status":403,"title":"Access denied"}

@@ -1,10 +1,10 @@
-start 2026-12-04T13:39:13.113Z
-  api GET /api/integrations/mcp/status -> 200 {"effectivelyEnabled":false,"integrationEnabled":false,"serverUrl":"http://localhost:8080/mcp","consent":{"granted":false,"action":"REVOKED","version":"popia-egress-v1","consentedBy":"da96d938-522d-4d3a-9610-6a71519799ad","consentedAt":"2026-12-04T13:39:02.709987Z"}}
+start 2026-12-04T14:01:53.473Z
+  api GET /api/integrations/mcp/status -> 200 {"effectivelyEnabled":false,"integrationEnabled":false,"serverUrl":"http://localhost:8080/mcp","consent":{"granted":false,"action":null,"version":null,"consentedBy":null,"consentedAt":null}}
   api POST /api/integrations/mcp/enable -> 204 null
 PASS S1 MCP connector enabled for the firm (set-up)
-  api GET /api/members -> 200 [{"id":"da96d938-522d-4d3a-9610-6a71519799ad","name":"Alice Owner","email":"alice@e2e-test.local","avatarUrl":"https://api.dicebear.com/7.x/initials/svg?seed=AO","orgRole":"owner"},{"id":"8d3b1fbd-edf3-4f70-8732-7b507ddf2e88","name":"Bob Admin","email":"bob@e2e-test.local","avatarUrl":"https://api.dicebear.com/7.x/initials/svg?seed=BA","orgRole":"admin"},{"id":"729bce1c-30d3-42b8-8c03-9d8f369bb521
-  api GET /api/org-roles -> 200 [{"id":"599cea5d-18e5-444b-b109-39f428008357","name":"Owner","slug":"owner","description":"Full access to all capabilities","capabilities":["INVOICING","FINANCIAL_VISIBILITY","APPROVE_TRUST_PAYMENT","PROJECT_MANAGEMENT","AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","APPROVE_DISBURSEMENTS","AI_REVIEW","MANAGE_DISBURSEMENTS","TEAM_OVERSIGHT","MANAGE_COMPLIANCE","OVERRIDE_MATTER_CLOSURE","AUTOMATIONS"
-  api GET /api/members/729bce1c-30d3-42b8-8c03-9d8f369bb521/capabilities -> 200 {"memberId":"729bce1c-30d3-42b8-8c03-9d8f369bb521","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":[],"effectiveCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
+  api GET /api/members -> 200 [{"id":"37f0eeab-ed1c-45d4-b303-10e7c12bfb9d","name":"Alice Owner","email":"alice@e2e-test.local","avatarUrl":"https://api.dicebear.com/7.x/initials/svg?seed=AO","orgRole":"owner"},{"id":"c2a81273-d6bc-44e8-9d64-e6f48bba1a07","name":"Bob Admin","email":"bob@e2e-test.local","avatarUrl":"https://api.dicebear.com/7.x/initials/svg?seed=BA","orgRole":"admin"},{"id":"7af6dec8-f758-4abf-9759-7b9884d6a240
+  api GET /api/org-roles -> 200 [{"id":"d5f97433-7b68-47e0-bed6-172f94305ed9","name":"Owner","slug":"owner","description":"Full access to all capabilities","capabilities":["FINANCIAL_VISIBILITY","INVOICING","APPROVE_TRUST_PAYMENT","AI_EXECUTE","PROJECT_MANAGEMENT","GENERATE_STATEMENT_OF_ACCOUNT","APPROVE_DISBURSEMENTS","AI_REVIEW","TEAM_OVERSIGHT","MANAGE_DISBURSEMENTS","OVERRIDE_MATTER_CLOSURE","MANAGE_COMPLIANCE","AUTOMATIONS"
+  api GET /api/members/7af6dec8-f758-4abf-9759-7b9884d6a240/capabilities -> 200 {"memberId":"7af6dec8-f758-4abf-9759-7b9884d6a240","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":[],"effectiveCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
 PASS B1 Carol (Member) does not hold MCP_ACCESS before
   mcp carol-before kazi_ping -> http 200 isError=true {"error":"forbidden","message":"You do not have permission to access this data."}
 PASS B2 kazi_ping as Carol is forbidden before the grant
@@ -12,17 +12,17 @@ PASS U1 the panel offers an unchecked "MCP access" row
 PASS U2 the panel offers a "MCP write" row
 PASS U3 ticked
 PASS R1 after reload the "MCP access" row is checked (marked +)
-  api GET /api/members/729bce1c-30d3-42b8-8c03-9d8f369bb521/capabilities -> 200 {"memberId":"729bce1c-30d3-42b8-8c03-9d8f369bb521","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":["+MCP_ACCESS"],"effectiveCapabilities":["MCP_ACCESS","AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
+  api GET /api/members/7af6dec8-f758-4abf-9759-7b9884d6a240/capabilities -> 200 {"memberId":"7af6dec8-f758-4abf-9759-7b9884d6a240","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":["+MCP_ACCESS"],"effectiveCapabilities":["MCP_ACCESS","AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
 PASS R2 GET /api/members/{id}/capabilities: +MCP_ACCESS override, MCP_ACCESS effective, no MCP_WRITE
   mcp carol-granted kazi_ping -> http 200 isError=false ok
 PASS R3 kazi_ping as Carol works after the grant
 PASS V1 unticked
 PASS V2 after reload the row is unchecked again
-  api GET /api/members/729bce1c-30d3-42b8-8c03-9d8f369bb521/capabilities -> 200 {"memberId":"729bce1c-30d3-42b8-8c03-9d8f369bb521","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":[],"effectiveCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
+  api GET /api/members/7af6dec8-f758-4abf-9759-7b9884d6a240/capabilities -> 200 {"memberId":"7af6dec8-f758-4abf-9759-7b9884d6a240","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":[],"effectiveCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
 PASS V3 GET: the +MCP_ACCESS override is gone
   mcp carol-revoked kazi_ping -> http 200 isError=true {"error":"forbidden","message":"You do not have permission to access this data."}
 PASS V4 kazi_ping as Carol is forbidden again
-  api GET /api/members/729bce1c-30d3-42b8-8c03-9d8f369bb521/capabilities -> 200 {"memberId":"729bce1c-30d3-42b8-8c03-9d8f369bb521","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":[],"effectiveCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
+  api GET /api/members/7af6dec8-f758-4abf-9759-7b9884d6a240/capabilities -> 200 {"memberId":"7af6dec8-f758-4abf-9759-7b9884d6a240","roleName":"Member","roleCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"],"overrides":[],"effectiveCapabilities":["AI_EXECUTE","GENERATE_STATEMENT_OF_ACCOUNT","VIEW_LEGAL","MANAGE_DISBURSEMENTS","VIEW_TRUST"]}
   api POST /api/integrations/mcp/revoke -> 204 null
   connector revoked again (was off at start)
-end 2026-12-04T13:39:19.242Z — ALL PASS
+end 2026-12-04T14:02:00.736Z — ALL PASS

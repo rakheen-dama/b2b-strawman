@@ -1,7 +1,7 @@
 {
-  "commit": "7e1cae388662adc17b5e558d655a0906e4fb5d42",
-  "command": "cd frontend && rm -rf .next && pnpm install && pnpm lint && pnpm typecheck && pnpm exec prettier --check . && pnpm test && pnpm build (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm, branch fix/grant-mcp-access-in-role-ui, rebased on origin/main af3f0b0aa; one && chain, exit 0)",
+  "commit": "fc4997a3d216e1f4a6b08a52ffd83ddd83f7fd64",
+  "command": "cd frontend && rm -rf .next && pnpm install && pnpm lint && pnpm typecheck && pnpm exec prettier --check . && pnpm test && pnpm build (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm, branch fix/grant-mcp-access-in-role-ui, rebased on origin/main 7020deddd; one && chain, exit 0, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-04T13:36:00Z",
-  "summary": "FU-95-8b (MCP access / MCP write grantable in the role and member UI): lint 0 errors / 74 warnings (main baseline), typecheck and prettier clean, vitest 596 files / 6465 passed + 2 skipped (main baseline 6454 + 2; +11 new), build OK. E2E (each suite on its own fresh stack from this worktree at 7e1cae388): legal-lifecycle 105, legal-depth-ii 40 + 4 skipped, navigation 17, take-on 17, two-accounts 13, portal 34, exit-month 16, all passing on the first run. OBS 13 PASS / 0 FAIL. No backend change. Evidence qa_cycle/evidence/fu95-8b/."
+  "ts": "2026-12-04T14:00:21Z",
+  "summary": "FU-95-8b (MCP access / MCP write grantable in the role and member UI): lint 0 errors / 74 warnings (main baseline), typecheck and prettier clean, vitest 596 files / 6470 passed + 2 skipped (main baseline 6459 + 2; +11 new), build OK. E2E (each suite on its own fresh stack built from this worktree at the code head): legal-lifecycle 105, legal-depth-ii 40 + 4 skipped, navigation 17, take-on 17, two-accounts 13, portal 34, exit-month 16, all passing on the first run. OBS 13 PASS / 0 FAIL. No backend change. Evidence qa_cycle/evidence/fu95-8b/."
 }

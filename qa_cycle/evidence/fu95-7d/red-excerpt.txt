@@ -1,0 +1,17 @@
+# FU-95-7d red run: Section35FullAccountNumbersIntegrationTest on main's production code
+# base: origin/main 672e7ee5b; only the new test and the TestTrustFirm account-number overload added
+# command: cd backend && ./mvnw test -Dtest=Section35FullAccountNumbersIntegrationTest   (2026-12-04)
+# result: 4 tests, 2 failures. The pack's run/CSV/preview/PDF show no full banking number, only
+# "{name} · ••••last4" (e.g. "Auditor Trust A · ••••5678"). The 2 scope-guard tests
+# (trustAccountList_staysMasked, standaloneReceiptsAndPayments_staysMasked) pass on main.
+
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 15.89 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FullAccountNumbersIntegrationTest
+[ERROR]   Section35FullAccountNumbersIntegrationTest.firmWide_pdfCsvPreviewAndRun_showEveryAccountNumberInFull_noMask:134 [run shows 62012345678]
+[ERROR]   Section35FullAccountNumbersIntegrationTest.perAccount_pdfCsvPreviewAndRun_showTheAccountNumberInFull_noMask:158 [run of 62012345678]
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+# The firm-wide run's JSON as the assertion printed it (whitespace removed by the test, first rows):
+"rows":[{"date":"2026-03-01","reference":"DEP-TB-3","type":"Deposit","clientName":"TrustBookss35fullone1",...,
+ "accountLabel":"AuditorTrustA·••••5678","_section":"TrustReceipts&Payments—AuditorTrustA·••••5678",...},
+ ...{"accountLabel":"AuditorTrustB·••••5432","_section":"TrustReceipts&Payments—AuditorTrustB·••••5432",...}

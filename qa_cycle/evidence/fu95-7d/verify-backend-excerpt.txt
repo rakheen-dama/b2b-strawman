@@ -1,0 +1,17 @@
+# FU-95-7d full backend verify on the code head 39884858a3e0a92b3381935ccd9217efbd68e52f
+# command: cd backend && bash scripts/verify.sh   (nohup, exit code file; /tmp/kazi-heavy.lock held)
+# log: /tmp/fu95-7d-verify-20261204.log (local), exit code 0
+
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.296 s -- in io.b2mash.b2b.b2bstrawman.reporting.ConfidentialTrustReportsIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabelsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.305 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FullAccountNumbersIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.163 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35DataPackContentIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.054 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FirmLevelTest
+...
+[WARNING] Tests run: 8834, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  29:15 min
+[INFO] Finished at: 2026-12-04T20:57:26+02:00
+
+# surefire XML: 8834 <testcase> / 0 failures / 0 errors / 55 skipped (no failsafe reports)
+# main after #1940: 8828; +6 = Section35FullAccountNumbersIntegrationTest 4 + TrustAccountLabelsTest 2

@@ -1,0 +1,15 @@
+start 2026-12-04T21:49:00Z head cbadf0cce
+[INFO] Running io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.083 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
+[ERROR] Surefire is going to kill self fork JVM. The exit has elapsed 60 seconds after System.exit(0).
+[WARNING] Tests run: 8842, Failures: 0, Errors: 0, Skipped: 55
+[INFO] The original artifact has been renamed to /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a8fa14d6124a69c6e/backend/target/b2b-strawman-backend-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  31:17 min
+[INFO] Finished at: 2026-12-05T00:20:18+02:00
+[INFO] ------------------------------------------------------------------------
+end 2026-12-04T22:20:18Z exit=0
+surefire XML: 8842 <testcase> / 55 <skipped> / 0 <failure|error> (target/surefire-reports/TEST-*.xml; no failsafe reports). Main 8834 after #1941; +8 = MultiAccountStatementListIntegrationTest.
+The single '[ERROR] Surefire is going to kill self fork JVM ... after System.exit(0)' line is Surefire's fork-shutdown notice after the tests finished; the build exited 0 with BUILD SUCCESS.

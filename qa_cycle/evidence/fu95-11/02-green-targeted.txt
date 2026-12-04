@@ -1,0 +1,28 @@
+# FU-95-11 green (targeted) - 2026-12-04T21:33Z, with the fix
+
+## Backend: ./mvnw test -Dtest='io.b2mash.b2b.b2bstrawman.verticals.legal.statement.**' (the changed classes' package. Note: StatementService is also used by verticals/legal/closure/MatterClosureService, which reads only resp.id(); that package is covered by the full verify, not by this targeted run)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.48 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementServicePortalDocumentTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.156 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.658 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementControllerIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.997 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementRenderingIntegrationTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.921 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.862 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementOfAccountContextBuilderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.459 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.439 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementBuilderClosedPrimaryAccountIntegrationTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.448 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.510 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementTrustVisibilityIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.960 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementOfAccountClosingBalanceIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.806 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementListIntegrationTest
+[INFO] Tests run: 145, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+## Frontend: pnpm exec vitest run __tests__/legal/statements-tab.test.tsx (node 20.11.1)
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a8fa14d6124a69c6e/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:30:31
+   Duration  1.01s (transform 164ms, setup 89ms, import 560ms, tests 110ms, environment 153ms)
+

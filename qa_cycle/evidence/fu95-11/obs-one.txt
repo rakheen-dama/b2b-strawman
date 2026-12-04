@@ -1,0 +1,12 @@
+# FU-95-11 OBS (one) — 2026-12-04T21:45:40.102Z — http://localhost:3001 — period 2026-09-05..2026-12-04
+matter: Estate Late Peter Moroka mx9ievtc6ca3 (/org/e2e-test-org/matters/25799431-ed27-4649-97d3-d438b8c57952)
+document text: no "Total held in trust, all accounts"
+document text: no "Of the total held in trust"
+document text: "Trust balance held: R241 500,00Unbilled "
+PASS [row] a new statement row appears on the tab :: new rows ["statement-row-632b0329-b220-45ee-afe8-9bc2e7b7330f"]
+PASS [header] column header stays "Trust balance held" :: "Trust balance held"
+PASS [doc] one-account document prints Trust balance held, no all-accounts total :: Trust balance held R 241 500,00
+PASS [cell] row cell is the single figure, as before :: cell "R 241 500,00"
+PASS [note] no second line for one account :: note elements 0
+PASS [markup] cell holds text only (unchanged markup) :: child elements 0
+ALL PASS

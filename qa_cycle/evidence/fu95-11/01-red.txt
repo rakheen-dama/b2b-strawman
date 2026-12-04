@@ -1,0 +1,54 @@
+# FU-95-11 red - 2026-12-04T21:29Z, base 2dcf1db41 + new tests only (no production change)
+
+## Backend: ./mvnw test -Dtest=MultiAccountStatementListIntegrationTest (8 run, 3 failed: the multi-account cases; the 5 null/withheld cases pass on main and guard the fix)
+[ERROR] Tests run: 8, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 31.90 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccounts_listOverHttp_carriesTheTotal -- Time elapsed: 0.152 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccountsWithInvestedMoney_generateListAndGet_carryTheAllAccountsTotal -- Time elapsed: 0.109 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccountsGeneralMoneyOnly_listAndGet_carryTheAllAccountsTotal -- Time elapsed: 0.073 s <<< FAILURE!
+[ERROR]   MultiAccountStatementListIntegrationTest.twoAccountsGeneralMoneyOnly_listAndGet_carryTheAllAccountsTotal:174->amount:342 [trustTotalHeldAllAccounts] 
+[ERROR]   MultiAccountStatementListIntegrationTest.twoAccountsWithInvestedMoney_generateListAndGet_carryTheAllAccountsTotal:158->amount:342 [trustTotalHeldAllAccounts] 
+[ERROR]   MultiAccountStatementListIntegrationTest.twoAccounts_listOverHttp_carriesTheTotal:195 
+[ERROR] Tests run: 8, Failures: 3, Errors: 0, Skipped: 0
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccounts_listOverHttp_carriesTheTotal(MultiAccountStatementListIntegrationTest.java:195)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccountsWithInvestedMoney_generateListAndGet_carryTheAllAccountsTotal -- Time elapsed: 0.109 s <<< FAILURE!
+java.lang.AssertionError: 
+[trustTotalHeldAllAccounts] 
+Expecting actual not to be null
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.amount(MultiAccountStatementListIntegrationTest.java:342)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccountsWithInvestedMoney_generateListAndGet_carryTheAllAccountsTotal(MultiAccountStatementListIntegrationTest.java:158)
+
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccountsGeneralMoneyOnly_listAndGet_carryTheAllAccountsTotal -- Time elapsed: 0.073 s <<< FAILURE!
+java.lang.AssertionError: 
+[trustTotalHeldAllAccounts] 
+Expecting actual not to be null
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.amount(MultiAccountStatementListIntegrationTest.java:342)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest.twoAccountsGeneralMoneyOnly_listAndGet_carryTheAllAccountsTotal(MultiAccountStatementListIntegrationTest.java:174)
+
+## Frontend: pnpm exec vitest run __tests__/legal/statements-tab.test.tsx (node 20.11.1)
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-a8fa14d6124a69c6e/frontend
+
+ ❯ __tests__/legal/statements-tab.test.tsx (6 tests | 1 failed) 117ms
+     × names the general part of the all-accounts total for several accounts only 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/legal/statements-tab.test.tsx > ProjectStatementsTab > names the general part of the all-accounts total for several accounts only
+AssertionError: expected null not to be null
+ ❯ __tests__/legal/statements-tab.test.tsx:298:22
+    296|     expect(multiCell).toHaveTextContent(/R\s?49\s?500,00/);
+    297|     const note = multiCell.querySelector('[data-testid="statement-trus…
+    298|     expect(note).not.toBeNull();
+       |                      ^
+    299|     expect(note).toHaveTextContent(/^General part of R\s?149\s?500,00 …
+    300|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  23:27:46
+   Duration  1.13s (transform 182ms, setup 98ms, import 617ms, tests 117ms, environment 183ms)
+

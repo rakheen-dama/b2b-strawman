@@ -29,6 +29,12 @@ export interface StatementSummary {
    * "Withheld", never a zero. Absent on older responses (treated as not withheld).
    */
   trustWithheld?: boolean;
+  /**
+   * FU-95-11: for a statement printing several trust accounts, the total held in trust over all of
+   * them (general and section 86(4) money); `trustBalanceHeld` is then the general part of it.
+   * Null for one account, for statements stored before this field, and when trust is withheld.
+   */
+  trustTotalHeldAllAccounts?: number | null;
 }
 
 export interface MatterRef {

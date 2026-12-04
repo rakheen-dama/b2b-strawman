@@ -1,7 +1,7 @@
 {
-  "commit": "39884858a3e0a92b3381935ccd9217efbd68e52f",
-  "command": "cd backend && bash scripts/verify.sh (fu95-7d builder, branch fix/s35-full-banking-number off origin/main 672e7ee5b, /tmp/kazi-heavy.lock held; spotless:apply run before the code commit, tree clean)",
+  "commit": "cbadf0cce06f9145f9e09354110c20ed6c2d7b54",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-11 builder, branch fix/fu95-11-statements-list-total off main 2dcf1db41, /tmp/kazi-heavy.lock held; spotless clean before the code commit, tree clean)",
   "exit": 0,
-  "ts": "2026-12-04T18:57:26Z",
-  "summary": "FU-95-7d Section 35 pack shows each trust account number in full: full verify on 39884858a — 8834 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 29:15 min (main 8828 after #1940; +6: Section35FullAccountNumbersIntegrationTest 4, TrustAccountLabelsTest 2)"
+  "ts": "2026-12-04T22:20:18Z",
+  "summary": "FU-95-11 firm Statements list names the general part of the total for several accounts: full verify on cbadf0cce — 8842 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 31:17 min (main 8834 after #1941; +8: MultiAccountStatementListIntegrationTest). Evidence qa_cycle/evidence/fu95-11/verify-backend.txt."
 }

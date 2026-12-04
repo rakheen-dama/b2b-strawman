@@ -1,7 +1,7 @@
 {
   "commit": "cbadf0cce06f9145f9e09354110c20ed6c2d7b54",
-  "command": "cd frontend && pnpm install --frozen-lockfile (root) && pnpm lint && pnpm typecheck && pnpm format:check && pnpm build && pnpm test (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm, branch fix/fu95-11-statements-list-total off main 2dcf1db41; each step exit 0, build and full vitest under /tmp/kazi-heavy.lock)",
+  "command": "cd frontend && rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm; orchestrator re-run in a clean detached worktree at the code head after review B; one && chain, exit 0, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-04T21:36:00Z",
-  "summary": "FU-95-11: lint 0 errors / 74 warnings (main baseline; none in touched files), typecheck and prettier clean, build OK, vitest 596 files / 6473 passed + 2 skipped (main 6472 + 1 new statements-tab test). E2E, each on its own fresh stack built from this worktree at the code head: two-accounts 13 passed, legal-lifecycle 105 passed, legal-depth-ii 40 passed + 4 known skips. OBS two-account 5/5 and one-account 6/6 PASS. Evidence qa_cycle/evidence/fu95-11/."
+  "ts": "2026-12-04T22:30:34Z",
+  "summary": "FU-95-11: lint 0 errors / 74 warnings (main baseline), typecheck and prettier clean, vitest 596 files / 6473 passed + 2 skipped (main 6472 + 1), build OK - log qa_cycle/evidence/fu95-11/verify-frontend-excerpt.txt (22:26:35Z-22:30:34Z). E2E, each on a fresh stack from the builder worktree at the code head: two-accounts 13 passed, legal-lifecycle 105 passed, legal-depth-ii 40 passed + 4 known skips (qa_cycle/evidence/fu95-11/raw/). OBS two-account 5/5, one-account 6/6."
 }

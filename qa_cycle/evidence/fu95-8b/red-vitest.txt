@@ -1,0 +1,34 @@
+# RED: the new/extended tests on main's code (origin/main af3f0b0aa plus the tests only;
+# lib/capabilities.tsx unchanged). Node 20.11.1.
+# cmd (frontend/): pnpm exec vitest run __tests__/mcp-capability-grants.test.tsx __tests__/capabilities.test.tsx __tests__/roles-page.test.tsx
+
+     × 8b: MCP access and MCP write are grantable rows with their labels 5ms
+     × 8b: the Owner and Admin cards list MCP access and MCP write; the default Member card does not 20ms
+     × 8b: the capability reference describes MCP access and MCP write 134ms
+     × offers both as rows with the agreed labels and descriptions 136ms
+     × creating a role with both sends MCP_ACCESS and MCP_WRITE 189ms
+     × edit mode shows a held MCP grant as checked and can remove it 85ms
+     × grants MCP access to a Member as a +MCP_ACCESS override 1015ms
+     × revokes a held MCP write override back to the role default 1018ms
+     × labels MCP_ACCESS and MCP_WRITE on a custom role's capability summary 60ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  __tests__/capabilities.test.tsx > CAPABILITIES / CAPABILITY_META vs backend Capability enum > 8b: MCP access and MCP write are grantable rows with their labels
+ FAIL  __tests__/mcp-capability-grants.test.tsx > RoleDialog — MCP access and MCP write (8b) > offers both as rows with the agreed labels and descriptions
+ FAIL  __tests__/mcp-capability-grants.test.tsx > RoleDialog — MCP access and MCP write (8b) > creating a role with both sends MCP_ACCESS and MCP_WRITE
+ FAIL  __tests__/mcp-capability-grants.test.tsx > RoleDialog — MCP access and MCP write (8b) > edit mode shows a held MCP grant as checked and can remove it
+ FAIL  __tests__/mcp-capability-grants.test.tsx > MemberDetailPanel — MCP access override (8b) > grants MCP access to a Member as a +MCP_ACCESS override
+ FAIL  __tests__/mcp-capability-grants.test.tsx > MemberDetailPanel — MCP access override (8b) > revokes a held MCP write override back to the role default
+ FAIL  __tests__/mcp-capability-grants.test.tsx > InviteMemberForm — MCP capability pills (8b) > labels MCP_ACCESS and MCP_WRITE on a custom role's capability summary
+ FAIL  __tests__/roles-page.test.tsx > Firm › Roles tab loader > 8b: the Owner and Admin cards list MCP access and MCP write; the default Member card does not
+ FAIL  __tests__/roles-page.test.tsx > Firm › Roles tab loader > 8b: the capability reference describes MCP access and MCP write
+ Test Files  3 failed (3)
+      Tests  9 failed | 28 passed (37)
+
+# failure reasons (count)
+  1 AssertionError: expected [ 'FINANCIAL_VISIBILITY', …(10) ] to deeply equal ArrayContaining{…}
+  3 TestingLibraryElementError: Unable to find an accessible element with the role "checkbox" and name "MCP access"
+  1 TestingLibraryElementError: Unable to find role="checkbox" and name "MCP access"
+  1 TestingLibraryElementError: Unable to find role="checkbox" and name "MCP write"
+  1 TestingLibraryElementError: Unable to find an element with the text: /^MCP (access|write)$/. This could be because the text is broken up by multiple elements. In this cas
+  1 TestingLibraryElementError: Unable to find an element with the text: MCP access. This could be because the text is broken up by multiple elements. In this case, you can p
+  1 TestingLibraryElementError: Unable to find an accessible element with the role "cell" and name "MCP access"

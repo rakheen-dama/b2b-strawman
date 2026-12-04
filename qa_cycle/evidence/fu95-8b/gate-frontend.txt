@@ -1,0 +1,7 @@
+# Frontend gate, code head 7e1cae388 (on origin/main af3f0b0aa), node 20.11.1, lock held
+# rm -rf .next && pnpm install && pnpm lint && pnpm typecheck && pnpm exec prettier --check . && pnpm test && pnpm build -> exit 0
+✖ 74 problems (0 errors, 74 warnings)
+All matched files use Prettier code style!
+Test Files  596 passed (596)
+Tests  6465 passed | 2 skipped (6467)
+✓ Compiled successfully in 10.1s

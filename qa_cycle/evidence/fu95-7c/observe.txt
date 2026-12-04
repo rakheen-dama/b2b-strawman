@@ -1,0 +1,11 @@
+# node qa_cycle/evidence/fu95-7c/observe.mjs on the legal-lifecycle stack (after the suites), started 2026-12-04T13:05:09Z
+PASS GET /api/take-on/reports as carol: 403 {"detail":"Insufficient permissions for this operation","instance":"/api/take-on/reports","status":403,"title":"Access denied"}
+PASS GET /api/take-on/reports as alice: 200 []
+PASS GET /api/take-on/reports as bob: 200 []
+PASS Carol: Trust Reports page rendered
+PASS Carol: no take-on reports card
+PASS Carol: no 403 in the browser (none)
+
+# backend log since the start of the observation: access-denied events (docker compose -f compose/docker-compose.e2e.yml logs --since … backend | grep 'Access denied: path=')
+# one only: Carol's direct API call above. Carol's page render asked for no take-on report (it would log a second).
+   1 Access denied: path=/api/take-on/reports, method=GET

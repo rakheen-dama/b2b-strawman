@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, FileSpreadsheet } from "lucide-react";
 import { PageHeader } from "@b2mash/ui/page-header";
 import { api, ApiError } from "@/lib/api";
+import { fetchMyCapabilities } from "@/lib/api/capabilities";
+import { hasCapability } from "@/lib/dashboard-home";
 import { EmptyState } from "@/components/empty-state";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { BatchHistoryTable } from "@/components/take-on/batch-history-table";
@@ -32,6 +34,21 @@ function Notice({ children, testId }: { children: React.ReactNode; testId: strin
       {children}
     </p>
   );
+}
+
+/**
+ * FU-95-7c: the trust take-on report prints the full trust and investment account numbers, so it
+ * needs MANAGE_TRUST as well as VIEW_TRUST. A take-on reader without MANAGE_TRUST (MANAGE_TAKE_ON +
+ * VIEW_TRUST) is told so on the Results step instead of being refused by a request. Unknown
+ * capabilities leave the decision to the backend.
+ */
+async function canReadTakeOnReport(): Promise<boolean> {
+  try {
+    const caps = await fetchMyCapabilities();
+    return hasCapability(caps, "VIEW_TRUST") && hasCapability(caps, "MANAGE_TRUST");
+  } catch {
+    return true;
+  }
 }
 
 async function loadBatch(batchId: string): Promise<TakeOnBatch | null> {
@@ -81,6 +98,8 @@ export async function renderTakeOnTab({ slug, searchParams }: SettingsTabProps) 
     const batch = UUID.test(batchId) ? await loadBatch(batchId) : null;
     const dataset = batch ? datasets.find((d) => d.dataset === batch.dataset) : undefined;
     if (batch && dataset) {
+      // Only a trust take-on has a report; the commit can complete one while the page is open
+      const canReadReport = batch.dataset === "TRUST_POSITION" ? await canReadTakeOnReport() : true;
       return (
         <div className="space-y-6">
           <Link
@@ -91,7 +110,12 @@ export async function renderTakeOnTab({ slug, searchParams }: SettingsTabProps) 
             <ArrowLeft className="size-4" />
             Back to take-on
           </Link>
-          <TakeOnWizard key={batch.id} batch={batch} dataset={dataset} />
+          <TakeOnWizard
+            key={batch.id}
+            batch={batch}
+            dataset={dataset}
+            canReadReport={canReadReport}
+          />
         </div>
       );
     }

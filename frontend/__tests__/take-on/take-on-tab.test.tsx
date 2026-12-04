@@ -23,6 +23,12 @@ const { mockGet, MockApiError } = vi.hoisted(() => {
 });
 vi.mock("@/lib/api", () => ({ api: { get: mockGet }, ApiError: MockApiError }));
 
+const mockFetchMyCapabilities = vi.hoisted(() => vi.fn());
+const mockGetTakeOnReport = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/capabilities", () => ({
+  fetchMyCapabilities: (...args: unknown[]) => mockFetchMyCapabilities(...args),
+}));
+
 vi.mock("@/app/(app)/org/[slug]/settings/matters/take-on-actions", () => ({
   uploadTakeOnFile: vi.fn(),
   addTakeOnSource: vi.fn(),
@@ -41,6 +47,7 @@ vi.mock("@/app/(app)/org/[slug]/settings/matters/take-on-actions", () => ({
   fetchTakeOnCustomFields: vi.fn().mockResolvedValue({ success: true, data: [] }),
   fetchTakeOnBankingAccounts: vi.fn().mockResolvedValue({ success: true, data: [] }),
   downloadTakeOnTemplate: vi.fn(),
+  getTakeOnReport: mockGetTakeOnReport,
   attest: vi.fn(),
   revokeSignOff: vi.fn(),
   commitBatch: vi.fn(),
@@ -52,7 +59,14 @@ vi.mock("@/app/(app)/org/[slug]/settings/matters/take-on-actions", () => ({
 
 import { renderTakeOnTab } from "@/app/(app)/org/[slug]/settings/matters/_tabs/take-on-tab";
 import type { TakeOnBatch, TakeOnBatchSummary, TakeOnDatasetCatalogue } from "@/lib/types";
-import { GO_LIVE_TEXT, goLiveItems } from "./fixtures";
+import { TAKE_ON_REPORT_NEEDS_MANAGE_TRUST } from "@/components/take-on/results-step";
+import {
+  GO_LIVE_TEXT,
+  TAKE_ON_REPORT_17313,
+  TRUST_SIGN_OFF,
+  goLiveItems,
+  trustBatch,
+} from "./fixtures";
 
 const BATCH_ID = "0b6a2f4e-1c3d-4e5f-8a9b-0c1d2e3f4a5b";
 
@@ -227,6 +241,62 @@ describe("Matters › Take-on tab", () => {
       "/org/acme/settings/matters?tab=take-on"
     );
     expect(screen.queryByTestId("take-on-dataset-picker")).not.toBeInTheDocument();
+    // only a trust take-on has a report, so only it asks for the caller's capabilities
+    expect(mockFetchMyCapabilities).not.toHaveBeenCalled();
+  });
+
+  // FU-95-7c: the trust take-on report needs VIEW_TRUST + MANAGE_TRUST
+  describe("a completed trust take-on's report", () => {
+    const COMPLETED_TRUST = trustBatch({
+      status: "COMPLETED",
+      signOffs: [TRUST_SIGN_OFF],
+      allowedActions: ["DOWNLOAD_RESULT"],
+      completedAt: "2026-11-24T10:00:00Z",
+      reportId: "report-1",
+    });
+    const member = (capabilities: string[]) => ({
+      capabilities,
+      role: "Trust take-on",
+      isAdmin: false,
+      isOwner: false,
+      memberId: "m-1",
+    });
+
+    beforeEach(() => routeGets(async () => COMPLETED_TRUST));
+
+    it("is not read for a take-on reader without MANAGE_TRUST, who is told why", async () => {
+      mockFetchMyCapabilities.mockResolvedValue(member(["MANAGE_TAKE_ON", "VIEW_TRUST"]));
+      await renderTab({ tab: "take-on", batch: BATCH_ID });
+
+      expect(screen.getByTestId("take-on-report-needs-manage-trust")).toHaveTextContent(
+        TAKE_ON_REPORT_NEEDS_MANAGE_TRUST
+      );
+      expect(mockGetTakeOnReport).not.toHaveBeenCalled();
+      expect(screen.queryByTestId("take-on-report-summary")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("take-on-report-downloads")).not.toBeInTheDocument();
+    });
+
+    it("is read for a member holding MANAGE_TRUST and VIEW_TRUST, and for the owner", async () => {
+      mockGetTakeOnReport.mockResolvedValue({ success: true, data: TAKE_ON_REPORT_17313 });
+      for (const caps of [
+        member(["MANAGE_TAKE_ON", "VIEW_TRUST", "MANAGE_TRUST"]),
+        { ...member([]), isOwner: true },
+      ]) {
+        mockFetchMyCapabilities.mockResolvedValue(caps);
+        await renderTab({ tab: "take-on", batch: BATCH_ID });
+        expect(await screen.findByTestId("take-on-report-summary")).toBeInTheDocument();
+        expect(screen.queryByTestId("take-on-report-needs-manage-trust")).not.toBeInTheDocument();
+        cleanup();
+      }
+      expect(mockGetTakeOnReport).toHaveBeenCalledWith("report-1");
+    });
+
+    it("leaves the decision to the backend when the capabilities cannot be read", async () => {
+      mockFetchMyCapabilities.mockRejectedValue(new Error("down"));
+      mockGetTakeOnReport.mockResolvedValue({ success: true, data: TAKE_ON_REPORT_17313 });
+      await renderTab({ tab: "take-on", batch: BATCH_ID });
+      expect(await screen.findByTestId("take-on-report-summary")).toBeInTheDocument();
+    });
   });
 
   it("falls back to the picker with a notice when the batch is not available", async () => {

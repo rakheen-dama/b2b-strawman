@@ -39,6 +39,9 @@ export default async function TrustReportsPage({ params }: { params: Promise<{ s
     notFound();
   }
   const canReadReports = hasCapability(capData, "FINANCIAL_VISIBILITY");
+  // FU-95-7c: the take-on reports print the full trust and investment account numbers, so they
+  // need MANAGE_TRUST as well as VIEW_TRUST (the gate of the account-number read, XC-2)
+  const canReadTakeOnReports = hasCapability(capData, "MANAGE_TRUST");
 
   // Fetch report definitions and filter to TRUST category. Without FINANCIAL_VISIBILITY no request
   // is made, so an expected condition never logs a 403 access-denied event.
@@ -54,13 +57,16 @@ export default async function TrustReportsPage({ params }: { params: Promise<{ s
     }
   }
 
-  // 657D: the trust take-on reports (VIEW_TRUST, independent of FINANCIAL_VISIBILITY). A failed
-  // read hides the card — it never blocks the page.
+  // 657D: the trust take-on reports (VIEW_TRUST + MANAGE_TRUST since FU-95-7c, independent of
+  // FINANCIAL_VISIBILITY). Without MANAGE_TRUST no request is made; a failed read hides the card —
+  // it never blocks the page.
   let takeOnReports: TakeOnReportSummary[] = [];
   const accountNames = new Map<string, string>();
-  const listed = await listTakeOnReports();
-  if (listed.success && listed.data) {
-    takeOnReports = listed.data;
+  if (canReadTakeOnReports) {
+    const listed = await listTakeOnReports();
+    if (listed.success && listed.data) {
+      takeOnReports = listed.data;
+    }
   }
   if (takeOnReports.length > 0) {
     try {

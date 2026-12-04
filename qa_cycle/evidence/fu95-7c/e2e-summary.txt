@@ -1,0 +1,14 @@
+# e2e (mock-auth stack built from this worktree at code head de3100e92; /tmp/kazi-heavy.lock held)
+# each single-shot suite on its own fresh stack: e2e-down.sh && e2e-up.sh before take-on, before two-accounts, before legal-lifecycle (+ navigation on the same stack)
+# from frontend/, PLAYWRIGHT_BASE_URL=http://localhost:3001, node 20
+
+## take-on: pnpm exec playwright test --config e2e/playwright.legal-lifecycle.config.ts --project take-on  (exit 0)
+  17 passed (2.7m)
+## two-accounts: … --project two-accounts  (exit 0)
+  13 passed (54.5s)
+## legal-lifecycle: … --project chromium  (exit 0)
+  105 passed (3.0m)
+## navigation: pnpm exec playwright test --config e2e/playwright.config.ts e2e/tests/navigation/  (exit 0)
+  17 passed (5.8s)
+
+# baselines: take-on 17, two-accounts 13, legal-lifecycle 105, navigation 17

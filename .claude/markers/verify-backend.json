@@ -1,7 +1,7 @@
 {
-  "commit": "9499a644e1d308e3d5e18126485c7a4a65087283",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-10b builder, branch fix/mcp-sanitise-unexpected-tool-errors, /tmp/kazi-heavy.lock held)",
+  "commit": "de3100e92bb43159e553421cf02501f91f0658ba",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-7c builder, branch fix/take-on-report-manage-trust, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-04T11:28:40Z",
-  "summary": "FU-95-10b MCP unexpected-error sanitiser: full verify on 9499a644e — 8815 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 29:35 min (main baseline 8798; +17: McpUnexpectedToolErrorTest 5, McpResourceReadFailureTest 2, McpFrontDoorTest +7, McpErrorTest 3)"
+  "ts": "2026-12-04T12:50:25Z",
+  "summary": "FU-95-7c take-on report needs MANAGE_TRUST: full verify on de3100e92 — 8816 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 30:25 min (main a40a483d3 = 8815 after #1937; +1: TakeOnReportIntegrationTest#theReportsNeedManageTrust_aViewTrustOnlyMemberReadsNoAccountNumber)"
 }

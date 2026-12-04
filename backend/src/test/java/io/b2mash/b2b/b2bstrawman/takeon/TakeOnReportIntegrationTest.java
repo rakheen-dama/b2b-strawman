@@ -47,6 +47,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.thymeleaf.TemplateEngine;
@@ -56,9 +57,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Phase 93 657C (task 657.22, 657.24, §17.3.12, ADR-391, FD-15): the take-on report written by the
  * trust commit — its creditor list is {@code liveList(G, C)} line for line, both sides of the
  * reconciled position agree to the cent, the sign-off section names the preparer and the signer,
- * the row is immutable and its SHA-256 recomputes from the stored jsonb, the JSON endpoints are
- * {@code VIEW_TRUST}-gated, and a client's later anonymisation redacts the take-on rows but never
- * the report (R-4).
+ * the row is immutable and its SHA-256 recomputes from the stored jsonb, the endpoints need {@code
+ * VIEW_TRUST} and (FU-95-7c) {@code MANAGE_TRUST}, and a client's later anonymisation redacts the
+ * take-on rows but never the report (R-4).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -71,6 +72,9 @@ class TakeOnReportIntegrationTest {
   private static final String OWNER = "user_tor_owner";
   private static final String TAKE_ON_ONLY = "user_tor_takeon_only";
   private static final String TRUST_READER = "user_tor_trust_reader";
+  private static final String PLAIN_MEMBER = "user_tor_plain_member";
+  private static final String TRUST_MANAGER = "user_tor_trust_manager";
+  private static final String MANAGE_ONLY = "user_tor_manage_only";
   private static final LocalDate CUTOVER = LocalDate.parse(C);
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -123,6 +127,19 @@ class TakeOnReportIntegrationTest {
             TestMemberHelper.syncMember(
                 mockMvc, ORG_ID, TRUST_READER, "tor_reader@test.com", "Trust Reader", "member"));
     assignRole(trustReader, createRole("Trust reader", "VIEW_TRUST"));
+    // FU-95-7c: the system Member role holds VIEW_TRUST but not MANAGE_TRUST
+    TestMemberHelper.syncMember(
+        mockMvc, ORG_ID, PLAIN_MEMBER, "tor_plain@test.com", "Plain Member", "member");
+    UUID trustManager =
+        UUID.fromString(
+            TestMemberHelper.syncMember(
+                mockMvc, ORG_ID, TRUST_MANAGER, "tor_manager@test.com", "Trust Manager", "member"));
+    assignRole(trustManager, createRole("Trust manager", "VIEW_TRUST", "MANAGE_TRUST"));
+    UUID manageOnly =
+        UUID.fromString(
+            TestMemberHelper.syncMember(
+                mockMvc, ORG_ID, MANAGE_ONLY, "tor_manage_only@test.com", "Manage Only", "member"));
+    assignRole(manageOnly, createRole("Trust manager without view", "MANAGE_TRUST"));
     world.takeOnClientsAndMatters(List.of("A", "B", "C", "Z"));
   }
 
@@ -275,7 +292,7 @@ class TakeOnReportIntegrationTest {
 
   // 3
   @Test
-  void theReportsNeedViewTrust_andAnUnknownReportIsNotFound() throws Exception {
+  void theReportsNeedTrustAccess_andAnUnknownReportIsNotFound() throws Exception {
     Accounts acc = world.freshAccounts();
     Validated batch = world.committed(acc);
     UUID id = reportId(batch);
@@ -287,11 +304,12 @@ class TakeOnReportIntegrationTest {
         .andExpect(jsonPath("$.title").value("Access denied"));
     TakeOnTestApi.report(mockMvc, world.owner(), UUID.randomUUID())
         .andExpect(status().isNotFound());
-    // VIEW_TRUST alone reads both (no MANAGE_TAKE_ON, no FINANCIAL_VISIBILITY)
-    TakeOnTestApi.reports(mockMvc, trustReader(), acc.g())
+    // VIEW_TRUST + MANAGE_TRUST read both (no MANAGE_TAKE_ON, no FINANCIAL_VISIBILITY); VIEW_TRUST
+    // alone is refused since FU-95-7c (test 10)
+    TakeOnTestApi.reports(mockMvc, trustManager(), acc.g())
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].id").value(id.toString()));
-    TakeOnTestApi.report(mockMvc, trustReader(), id)
+    TakeOnTestApi.report(mockMvc, trustManager(), id)
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(id.toString()));
   }
@@ -623,7 +641,7 @@ class TakeOnReportIntegrationTest {
 
   // 9
   @Test
-  void theFileEndpointsNeedViewTrust_andAnUnknownReportIsNotFound() throws Exception {
+  void theFileEndpointsNeedTrustAccess_andAnUnknownReportIsNotFound() throws Exception {
     Accounts acc = world.freshAccounts();
     Validated batch = world.committed(acc);
     UUID id = reportId(batch);
@@ -633,14 +651,14 @@ class TakeOnReportIntegrationTest {
           .andExpect(jsonPath("$.status").value(403))
           .andExpect(jsonPath("$.title").value("Access denied"))
           .andExpect(jsonPath("$.detail").value("Insufficient permissions for this operation"));
-      TakeOnTestApi.reportFile(mockMvc, trustReader(), id, format).andExpect(status().isOk());
+      TakeOnTestApi.reportFile(mockMvc, trustManager(), id, format).andExpect(status().isOk());
     }
     TakeOnTestApi.renderReport(mockMvc, takeOnOnly(), id)
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.status").value(403))
         .andExpect(jsonPath("$.title").value("Access denied"))
         .andExpect(jsonPath("$.detail").value("Insufficient permissions for this operation"));
-    TakeOnTestApi.renderReport(mockMvc, trustReader(), id).andExpect(status().isOk());
+    TakeOnTestApi.renderReport(mockMvc, trustManager(), id).andExpect(status().isOk());
     UUID unknown = UUID.randomUUID();
     TakeOnTestApi.reportFile(mockMvc, world.owner(), unknown, "pdf")
         .andExpect(status().isNotFound())
@@ -652,6 +670,83 @@ class TakeOnReportIntegrationTest {
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.title").value("Take-on report not found"))
         .andExpect(jsonPath("$.detail").value("No take-on report found with id " + unknown));
+  }
+
+  // 10
+  /**
+   * FU-95-7c: the report prints the full trust and investment account numbers (the snapshot, the
+   * PDF, the CSV), which every other screen masks (XC-2), so all five report endpoints need {@code
+   * MANAGE_TRUST}, the gate of {@code GET /api/trust-accounts/{id}/account-number}, as well as
+   * {@code VIEW_TRUST} (the balances). A {@code VIEW_TRUST}-only member (a custom role, or the
+   * system Member role) is refused on all five and reads no number; a {@code MANAGE_TRUST} holder
+   * without {@code VIEW_TRUST} is refused too; the owner and a custom role holding both read the
+   * report unchanged, full numbers included.
+   */
+  @Test
+  void theReportsNeedManageTrust_aViewTrustOnlyMemberReadsNoAccountNumber() throws Exception {
+    Accounts acc = world.freshAccounts();
+    Validated batch = world.committed(acc);
+    UUID id = reportId(batch);
+    String gNumber =
+        jdbc.queryForObject(
+            "SELECT account_number FROM \"%s\".trust_accounts WHERE id = ?".formatted(schema),
+            String.class,
+            acc.g());
+
+    for (RequestPostProcessor refusedCaller :
+        List.of(trustReader(), TestJwtFactory.memberJwt(ORG_ID, PLAIN_MEMBER), manageOnly())) {
+      String read =
+          TakeOnTestApi.report(mockMvc, refusedCaller, id)
+              .andReturn()
+              .getResponse()
+              .getContentAsString(StandardCharsets.UTF_8);
+      assertThat(read).as("the report as JSON, read without MANAGE_TRUST").doesNotContain(gNumber);
+      String listed =
+          TakeOnTestApi.reports(mockMvc, refusedCaller, null)
+              .andReturn()
+              .getResponse()
+              .getContentAsString(StandardCharsets.UTF_8);
+      assertThat(listed).as("the list, read without MANAGE_TRUST").doesNotContain(id.toString());
+      refused(TakeOnTestApi.reports(mockMvc, refusedCaller, null));
+      refused(TakeOnTestApi.reports(mockMvc, refusedCaller, acc.g()));
+      refused(TakeOnTestApi.report(mockMvc, refusedCaller, id));
+      refused(TakeOnTestApi.reportFile(mockMvc, refusedCaller, id, "pdf"));
+      refused(TakeOnTestApi.reportFile(mockMvc, refusedCaller, id, "csv"));
+      refused(TakeOnTestApi.renderReport(mockMvc, refusedCaller, id));
+    }
+
+    // the owner, and a custom role holding VIEW_TRUST + MANAGE_TRUST, read it unchanged
+    for (RequestPostProcessor allowed : List.of(world.owner(), trustManager())) {
+      TakeOnTestApi.reports(mockMvc, allowed, acc.g())
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$[0].id").value(id.toString()));
+      String report = json(TakeOnTestApi.report(mockMvc, allowed, id).andExpect(status().isOk()));
+      assertThat((String) JsonPath.read(report, "$.snapshot.account.accountNumber"))
+          .isEqualTo(gNumber);
+      assertThat((List<String>) JsonPath.read(report, "$.snapshot.investments[*].accountNumber"))
+          .containsExactlyInAnyOrder("0001", "0002");
+      assertThat((String) JsonPath.read(report, "$.snapshotSha256")).isEqualTo(storedSha(id));
+      for (String format : List.of("pdf", "csv")) {
+        TakeOnTestApi.reportFile(mockMvc, allowed, id, format).andExpect(status().isOk());
+      }
+      TakeOnTestApi.renderReport(mockMvc, allowed, id).andExpect(status().isOk());
+    }
+    String csv =
+        TakeOnTestApi.reportFile(mockMvc, world.owner(), id, "csv")
+            .andReturn()
+            .getResponse()
+            .getContentAsString(StandardCharsets.UTF_8);
+    // the stored CSV still prints each investment's full account number
+    assertThat(csv).contains("0001", "0002");
+  }
+
+  /** The capability check's 403, with the whole ProblemDetail. */
+  private static void refused(ResultActions result) throws Exception {
+    result
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.status").value(403))
+        .andExpect(jsonPath("$.title").value("Access denied"))
+        .andExpect(jsonPath("$.detail").value("Insufficient permissions for this operation"));
   }
 
   // --- 657D helpers ---
@@ -809,6 +904,14 @@ class TakeOnReportIntegrationTest {
 
   private RequestPostProcessor trustReader() {
     return TestJwtFactory.customRoleJwt(ORG_ID, TRUST_READER);
+  }
+
+  private RequestPostProcessor trustManager() {
+    return TestJwtFactory.customRoleJwt(ORG_ID, TRUST_MANAGER);
+  }
+
+  private RequestPostProcessor manageOnly() {
+    return TestJwtFactory.customRoleJwt(ORG_ID, MANAGE_ONLY);
   }
 
   private RequestPostProcessor takeOnOnly() {

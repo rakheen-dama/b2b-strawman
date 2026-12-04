@@ -145,9 +145,9 @@ describe("Trust reports page — capability gates (630A, §14.6.6)", () => {
     expect(screen.queryByText(/No trust reports available/)).not.toBeInTheDocument();
   });
 
-  // 657D: the take-on reports, VIEW_TRUST only (never FINANCIAL_VISIBILITY)
+  // 657D: the take-on reports, never FINANCIAL_VISIBILITY; FU-95-7c: VIEW_TRUST + MANAGE_TRUST
   it("lists the trust take-on reports with their downloads, even without FINANCIAL_VISIBILITY", async () => {
-    mockFetchMyCapabilities.mockResolvedValue(caps(["VIEW_TRUST"]));
+    mockFetchMyCapabilities.mockResolvedValue(caps(["VIEW_TRUST", "MANAGE_TRUST"]));
     const ready = { status: "READY", sha256: "b".repeat(64), fileSize: 10, renderedAt: "" };
     takeOnActions.listTakeOnReports.mockResolvedValue({
       success: true,
@@ -178,8 +178,11 @@ describe("Trust reports page — capability gates (630A, §14.6.6)", () => {
   });
 
   it("hides the take-on reports card when there are none or the read fails", async () => {
-    mockFetchMyCapabilities.mockResolvedValue(caps(["VIEW_TRUST", "FINANCIAL_VISIBILITY"]));
+    mockFetchMyCapabilities.mockResolvedValue(
+      caps(["VIEW_TRUST", "MANAGE_TRUST", "FINANCIAL_VISIBILITY"])
+    );
     await renderPage();
+    expect(takeOnActions.listTakeOnReports).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("trust-take-on-reports")).not.toBeInTheDocument();
     expect(mockFetchTrustAccounts).not.toHaveBeenCalled();
     cleanup();
@@ -187,6 +190,33 @@ describe("Trust reports page — capability gates (630A, §14.6.6)", () => {
     takeOnActions.listTakeOnReports.mockResolvedValue({ success: false, error: "Access denied" });
     await renderPage();
     expect(screen.queryByTestId("trust-take-on-reports")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId(/^report-card-/)).toHaveLength(9);
+  });
+
+  // FU-95-7c: the take-on reports print the full account numbers — MANAGE_TRUST only
+  it("VIEW_TRUST without MANAGE_TRUST makes no take-on reports request and shows no card", async () => {
+    mockFetchMyCapabilities.mockResolvedValue(caps(["VIEW_TRUST", "FINANCIAL_VISIBILITY"]));
+    takeOnActions.listTakeOnReports.mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: "report-1",
+          batchId: "batch-1",
+          trustAccountId: "acc-g",
+          cutoverDate: "2026-10-31",
+          generatedAt: "2026-11-24T10:00:00Z",
+          generatedByName: "Alice Owner",
+          files: null,
+        },
+      ],
+    });
+
+    await renderPage();
+
+    expect(takeOnActions.listTakeOnReports).not.toHaveBeenCalled();
+    expect(mockFetchTrustAccounts).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("trust-take-on-reports")).not.toBeInTheDocument();
+    // the rest of the page is unchanged
     expect(screen.getAllByTestId(/^report-card-/)).toHaveLength(9);
   });
 

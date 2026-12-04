@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 // Must mock server-only before importing components that use it
 vi.mock("server-only", () => ({}));
@@ -221,6 +222,35 @@ describe("Firm › Roles tab loader", () => {
     }
     expect(within(memberCard).queryByText("GENERATE STATEMENT OF ACCOUNT")).not.toBeInTheDocument();
     expect(within(memberCard).queryByText("VIEW LEGAL")).not.toBeInTheDocument();
+  });
+
+  it("8b: the Owner and Admin cards list MCP access and MCP write; the default Member card does not", async () => {
+    await renderPage();
+
+    const card = (name: string) =>
+      screen
+        .getByRole("heading", { level: 3, name })
+        .closest('[data-slot="role-card"]') as HTMLElement;
+    for (const name of ["Owner", "Admin"]) {
+      expect(within(card(name)).getByText("MCP access")).toBeInTheDocument();
+      expect(within(card(name)).getByText("MCP write")).toBeInTheDocument();
+    }
+    expect(within(card("Member")).queryByText("MCP access")).not.toBeInTheDocument();
+    expect(within(card("Member")).getByText("No default capabilities")).toBeInTheDocument();
+  });
+
+  it("8b: the capability reference describes MCP access and MCP write", async () => {
+    const user = userEvent.setup();
+    await renderPage();
+
+    await user.click(screen.getByRole("button", { name: "Capability Reference" }));
+    expect(screen.getByRole("cell", { name: "MCP access" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "MCP write" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("cell", {
+        name: "From Claude (MCP connector): file correspondence, attach documents and propose tasks. Needs MCP access.",
+      })
+    ).toBeInTheDocument();
   });
 
   it("665A K-104: custom role badges carry their label as the title too", async () => {

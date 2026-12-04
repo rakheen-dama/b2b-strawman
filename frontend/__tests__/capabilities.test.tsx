@@ -218,6 +218,44 @@ describe("OWNER_ONLY_CAPABILITIES mirror", () => {
   });
 });
 
+function backendEnumConstants(): string[] {
+  const source = fs
+    .readFileSync(CAPABILITY_JAVA, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+  const body = source.match(/public enum Capability \{([\s\S]*?);/);
+  if (!body) {
+    throw new Error(`enum Capability { ... } not found in ${CAPABILITY_JAVA}`);
+  }
+  return [...body[1].matchAll(/\b([A-Z][A-Z0-9_]*)\b/g)].map((m) => m[1]);
+}
+
+describe("CAPABILITIES / CAPABILITY_META vs backend Capability enum", () => {
+  it("every grantable row is a backend Capability constant (reads Capability.java)", () => {
+    const backend = new Set(backendEnumConstants());
+    expect(backend.has("MCP_ACCESS")).toBe(true); // parser self-check
+    for (const cap of [...Object.values(CAPABILITIES), ...CAPABILITY_META.map((c) => c.value)]) {
+      expect(backend.has(cap)).toBe(true);
+    }
+  });
+
+  it("CAPABILITIES (the system Admin card) holds no owner-only capability — admin does not hold them", () => {
+    for (const cap of Object.values(CAPABILITIES)) {
+      expect(OWNER_ONLY_NAMES as readonly string[]).not.toContain(cap);
+    }
+  });
+
+  it("8b: MCP access and MCP write are grantable rows with their labels", () => {
+    expect(Object.values(CAPABILITIES)).toEqual(
+      expect.arrayContaining(["MCP_ACCESS", "MCP_WRITE"])
+    );
+    const values = CAPABILITY_META.map((c) => c.value as string);
+    expect(values).toEqual(expect.arrayContaining(["MCP_ACCESS", "MCP_WRITE"]));
+    expect(capabilityLabel("MCP_ACCESS")).toBe("MCP access");
+    expect(capabilityLabel("MCP_WRITE")).toBe("MCP write");
+  });
+});
+
 describe("RequiresCapability", () => {
   it("renders children when user has the required capability", () => {
     render(

@@ -16,6 +16,8 @@ export const CAPABILITIES = {
   AI_MANAGE: "AI_MANAGE",
   AI_EXECUTE: "AI_EXECUTE",
   AI_REVIEW: "AI_REVIEW",
+  MCP_ACCESS: "MCP_ACCESS",
+  MCP_WRITE: "MCP_WRITE",
   MANAGE_TAKE_ON: "MANAGE_TAKE_ON",
 } as const;
 
@@ -70,6 +72,21 @@ export const CAPABILITY_META = [
     value: CAPABILITIES.AI_REVIEW,
     label: "AI Review",
     description: "Review and approve or reject AI-proposed actions",
+  },
+  // Every MCP tool call and resource read needs MCP_ACCESS; MCP writes also need MCP_WRITE. Owner
+  // and admin hold both; the default Member role holds neither (ADR-304, Phase 95 follow-up 8b).
+  // The backend checks them independently — no coupling here; the description says it.
+  {
+    value: CAPABILITIES.MCP_ACCESS,
+    label: "MCP access",
+    description:
+      "Connect the firm's Claude (MCP connector) and read Kazi data, limited by this member's other permissions",
+  },
+  {
+    value: CAPABILITIES.MCP_WRITE,
+    label: "MCP write",
+    description:
+      "From Claude (MCP connector): file correspondence, attach documents and propose tasks. Needs MCP access.",
   },
   {
     value: CAPABILITIES.MANAGE_TAKE_ON,

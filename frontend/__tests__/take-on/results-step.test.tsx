@@ -38,7 +38,11 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock("@/app/(app)/org/[slug]/settings/matters/take-on-actions", () => actions);
 
-import { ResultsStep, COMMIT_POLL_MS } from "@/components/take-on/results-step";
+import {
+  ResultsStep,
+  COMMIT_POLL_MS,
+  TAKE_ON_REPORT_NEEDS_MANAGE_TRUST,
+} from "@/components/take-on/results-step";
 import { TakeOnWizard } from "@/components/take-on/take-on-wizard";
 import type { TakeOnBatch } from "@/lib/types";
 import { blobText, stubDownload } from "../helpers/csv-download";
@@ -266,5 +270,24 @@ describe("ResultsStep — trust take-on report summary (657C)", () => {
     );
     expect(screen.getByTestId("take-on-report-download-csv")).toHaveTextContent("Download CSV");
     expect(screen.queryByTestId("take-on-report-files-preparing")).not.toBeInTheDocument();
+  });
+
+  // FU-95-7c: the report needs MANAGE_TRUST; a reader without it gets a plain note, no request
+  it("without MANAGE_TRUST says why instead of reading the report, and keeps the results", () => {
+    render(
+      withSWR(<ResultsStep batch={COMMITTED_TRUST} onBatchChange={vi.fn()} canReadReport={false} />)
+    );
+
+    expect(screen.getByTestId("take-on-report-needs-manage-trust")).toHaveTextContent(
+      TAKE_ON_REPORT_NEEDS_MANAGE_TRUST
+    );
+    expect(actions.getTakeOnReport).not.toHaveBeenCalled();
+    expect(actions.downloadTakeOnReport).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("take-on-report-summary")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("take-on-report-downloads")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("take-on-report-error")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Something went wrong/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("take-on-result-created")).toHaveTextContent("8");
+    expect(screen.getByTestId("take-on-result-download")).toBeInTheDocument();
   });
 });

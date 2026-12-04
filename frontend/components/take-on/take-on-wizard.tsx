@@ -105,6 +105,11 @@ export function takeOnStepFor(batch: TakeOnBatch): TakeOnStep {
 interface TakeOnWizardProps {
   batch: TakeOnBatch;
   dataset: TakeOnDatasetCatalogue;
+  /**
+   * The caller may read the trust take-on report (VIEW_TRUST + MANAGE_TRUST, FU-95-7c); the page
+   * decides it from the caller's capabilities. Defaults to true: the backend still decides.
+   */
+  canReadReport?: boolean;
 }
 
 /**
@@ -115,7 +120,11 @@ interface TakeOnWizardProps {
  * the batch is COMMITTING the wizard re-reads it until the status changes. Every control follows
  * the batch's allowedActions.
  */
-export function TakeOnWizard({ batch: initialBatch, dataset }: TakeOnWizardProps) {
+export function TakeOnWizard({
+  batch: initialBatch,
+  dataset,
+  canReadReport = true,
+}: TakeOnWizardProps) {
   const [batch, setBatch] = useState(initialBatch);
   const [step, setStep] = useState<TakeOnStep>(() => takeOnStepFor(initialBatch));
   const [activeSourceId, setActiveSourceId] = useState<string | null>(
@@ -375,7 +384,9 @@ export function TakeOnWizard({ batch: initialBatch, dataset }: TakeOnWizardProps
           {step === "signOff" && (
             <TrustSignOffStep batch={batch} onBatchChange={changeBatch} onCommitted={committed} />
           )}
-          {step === "results" && <ResultsStep batch={batch} onBatchChange={changeBatch} />}
+          {step === "results" && (
+            <ResultsStep batch={batch} onBatchChange={changeBatch} canReadReport={canReadReport} />
+          )}
         </>
       )}
     </div>

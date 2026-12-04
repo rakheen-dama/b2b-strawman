@@ -267,12 +267,18 @@ export async function withdrawMySignOff(
   return run(() => api.delete<TakeOnSignOffReview>(`${batchPath(batchId)}/trust-sign-off`));
 }
 
-/** GET /api/take-on/reports/{reportId} — the take-on report snapshot as JSON (VIEW_TRUST). */
+/**
+ * GET /api/take-on/reports/{reportId} — the take-on report snapshot as JSON (VIEW_TRUST +
+ * MANAGE_TRUST: it carries the full account numbers, FU-95-7c).
+ */
 export async function getTakeOnReport(reportId: string): Promise<TakeOnActionResult<TakeOnReport>> {
   return run(() => api.get<TakeOnReport>(`/api/take-on/reports/${encodeURIComponent(reportId)}`));
 }
 
-/** GET /api/take-on/reports?trustAccountId= — the take-on reports, newest first (VIEW_TRUST). */
+/**
+ * GET /api/take-on/reports?trustAccountId= — the take-on reports, newest first (VIEW_TRUST +
+ * MANAGE_TRUST, FU-95-7c).
+ */
 export async function listTakeOnReports(
   trustAccountId?: string
 ): Promise<TakeOnActionResult<TakeOnReportSummary[]>> {

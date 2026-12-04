@@ -5,6 +5,7 @@ import io.b2mash.b2b.b2bstrawman.infrastructure.jobqueue.JobEnqueuer;
 import io.b2mash.b2b.b2bstrawman.integration.storage.StorageService;
 import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
+import io.b2mash.b2b.b2bstrawman.orgrole.CapabilityAuthorizationService;
 import io.b2mash.b2b.b2bstrawman.provisioning.OrganizationRepository;
 import io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportSnapshot.AccountHeader;
 import io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportSnapshot.FirmHeader;
@@ -44,9 +45,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * The take-on report (Phase 93 657C, §17.3.12, ADR-391, FD-15): written once by the trust commit
  * ({@link #snapshot}, inside its transaction, after the self-check, so it describes exactly the
- * position posted), and read as JSON by {@code TakeOnReportController} ({@code VIEW_TRUST}, the
- * gate of the monthly lists — never {@code ReportingController}, P-12). Audits {@code
- * takeon.report.generated}.
+ * position posted), and read as JSON by {@code TakeOnReportController} — never {@code
+ * ReportingController}, P-12. Audits {@code takeon.report.generated}.
+ *
+ * <p>FU-95-7c: every read (and "Try again") needs {@code MANAGE_TRUST} (the controller) and {@code
+ * VIEW_TRUST} (here, first): the report prints the full trust and investment account numbers, which
+ * only a {@code MANAGE_TRUST} holder may read (XC-2), and the balances, which need {@code
+ * VIEW_TRUST}. The stored snapshot and files are never masked.
  *
  * <p>657D (§17.3.12, §17.4.2): the report's PDF and CSV ({@link TakeOnReportRenderer}, rendered by
  * the drain) are downloaded through {@link #download} — streamed from S3, never presigned, each
@@ -98,6 +103,9 @@ public class TakeOnReportService {
   public static final String FILE_RENDERING = "RENDERING";
   public static final String FILE_FAILED = "FAILED";
 
+  /** FU-95-7c: the balances' capability, beside the controller's {@code MANAGE_TRUST}. */
+  static final String VIEW_TRUST = "VIEW_TRUST";
+
   private static final Logger log = LoggerFactory.getLogger(TakeOnReportService.class);
 
   private final TakeOnReportRepository reports;
@@ -113,6 +121,7 @@ public class TakeOnReportService {
   private final JobEnqueuer jobEnqueuer;
   private final TransactionTemplate tx;
   private final Clock clock;
+  private final CapabilityAuthorizationService capabilities;
 
   public TakeOnReportService(
       TakeOnReportRepository reports,
@@ -127,7 +136,8 @@ public class TakeOnReportService {
       StorageService storage,
       JobEnqueuer jobEnqueuer,
       PlatformTransactionManager transactionManager,
-      Clock clock) {
+      Clock clock,
+      CapabilityAuthorizationService capabilities) {
     this.reports = reports;
     this.sources = sources;
     this.trustAccounts = trustAccounts;
@@ -141,13 +151,15 @@ public class TakeOnReportService {
     this.jobEnqueuer = jobEnqueuer;
     this.tx = new TransactionTemplate(transactionManager);
     this.clock = clock;
+    this.capabilities = capabilities;
   }
 
-  // --- reads (VIEW_TRUST on the controller) ---
+  // --- reads (MANAGE_TRUST on the controller, VIEW_TRUST here — FU-95-7c) ---
 
   /** {@code GET /api/take-on/reports?trustAccountId=}: newest cutover first; all when null. */
   @Transactional(readOnly = true)
   public List<TakeOnReportSummaryResponse> list(UUID trustAccountId) {
+    capabilities.requireCapability(VIEW_TRUST);
     var found =
         trustAccountId == null
             ? reports.findAllByOrderByGeneratedAtDesc()
@@ -172,6 +184,7 @@ public class TakeOnReportService {
   /** {@code GET /api/take-on/reports/{reportId}}: the snapshot as stored. */
   @Transactional(readOnly = true)
   public TakeOnReportResponse get(UUID reportId) {
+    capabilities.requireCapability(VIEW_TRUST);
     return response(load(reportId));
   }
 
@@ -183,6 +196,7 @@ public class TakeOnReportService {
    * transaction and the audit row is written after them (FU-12).
    */
   public TakeOnReportDownload download(UUID reportId, TakeOnReportFile.Format format) {
+    capabilities.requireCapability(VIEW_TRUST);
     var report = load(reportId);
     var file = reportFiles.findByReportIdAndFormat(reportId, format);
     if (file.isEmpty()) {
@@ -202,6 +216,7 @@ public class TakeOnReportService {
    * Returns the report, its missing files now {@code RENDERING}.
    */
   public TakeOnReportResponse retryRender(UUID reportId) {
+    capabilities.requireCapability(VIEW_TRUST);
     Boolean missing =
         tx.execute(
             status -> {

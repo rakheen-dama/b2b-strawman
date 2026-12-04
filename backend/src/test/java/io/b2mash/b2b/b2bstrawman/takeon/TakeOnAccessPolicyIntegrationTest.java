@@ -285,33 +285,35 @@ class TakeOnAccessPolicyIntegrationTest {
 
   // --- helpers ---
 
-  // 657C (§17.9, X1): the take-on reports are VIEW_TRUST — never MANAGE_TAKE_ON alone, and never
-  // FINANCIAL_VISIBILITY (ReportingController)
+  // 657C (§17.9, X1): the take-on reports are never MANAGE_TAKE_ON alone, and never
+  // FINANCIAL_VISIBILITY (ReportingController). FU-95-7c: they print the full trust and investment
+  // account numbers, so they need MANAGE_TRUST as well as VIEW_TRUST
   @Test
-  void theTakeOnReportsNeedViewTrust() throws Exception {
-    TakeOnTestApi.reports(mockMvc, trustViewer(), null).andExpect(status().isOk());
-    TakeOnTestApi.reports(mockMvc, trustViewer(), UUID.fromString(trustAccountId))
-        .andExpect(status().isOk());
-    TakeOnTestApi.report(mockMvc, trustViewer(), UUID.randomUUID())
-        .andExpect(status().isNotFound());
-    // VIEW_TRUST alone, without MANAGE_TAKE_ON: the list is read; an unknown report is not found,
-    // never forbidden (a real report's 200 is TakeOnReportIntegrationTest's)
-    TakeOnTestApi.reports(mockMvc, trustReader(), null).andExpect(status().isOk());
-    TakeOnTestApi.reports(mockMvc, trustReader(), UUID.fromString(trustAccountId))
-        .andExpect(status().isOk());
-    TakeOnTestApi.report(mockMvc, trustReader(), UUID.randomUUID())
-        .andExpect(status().isNotFound());
-    denied(TakeOnTestApi.reports(mockMvc, trustManager(), null));
-    denied(TakeOnTestApi.report(mockMvc, trustManager(), UUID.randomUUID()));
-    // 657D: the PDF, the CSV and "Try again" are VIEW_TRUST too
-    for (String format : List.of("pdf", "csv")) {
-      reportNotFound(TakeOnTestApi.reportFile(mockMvc, trustReader(), UNKNOWN_REPORT, format));
-      deniedProblem(TakeOnTestApi.reportFile(mockMvc, trustManager(), UNKNOWN_REPORT, format));
-      deniedProblem(TakeOnTestApi.reportFile(mockMvc, clientsOnly(), UNKNOWN_REPORT, format));
+  void theTakeOnReportsNeedManageTrustAndViewTrust() throws Exception {
+    // the owner and the admin hold both: the list is read; an unknown report is not found (a real
+    // report's 200 is TakeOnReportIntegrationTest's)
+    for (RequestPostProcessor both : List.of(owner(), admin())) {
+      TakeOnTestApi.reports(mockMvc, both, null).andExpect(status().isOk());
+      TakeOnTestApi.reports(mockMvc, both, UUID.fromString(trustAccountId))
+          .andExpect(status().isOk());
+      reportNotFound(TakeOnTestApi.report(mockMvc, both, UNKNOWN_REPORT));
+      for (String format : List.of("pdf", "csv")) {
+        reportNotFound(TakeOnTestApi.reportFile(mockMvc, both, UNKNOWN_REPORT, format));
+      }
+      reportNotFound(TakeOnTestApi.renderReport(mockMvc, both, UNKNOWN_REPORT));
     }
-    reportNotFound(TakeOnTestApi.renderReport(mockMvc, trustReader(), UNKNOWN_REPORT));
-    deniedProblem(TakeOnTestApi.renderReport(mockMvc, trustManager(), UNKNOWN_REPORT));
-    denied(TakeOnTestApi.reports(mockMvc, clientsOnly(), null));
+    // VIEW_TRUST without MANAGE_TRUST (with or without MANAGE_TAKE_ON, and the system Member
+    // role), MANAGE_TRUST without VIEW_TRUST, and neither: refused on all five, before any lookup
+    for (RequestPostProcessor refused :
+        List.of(trustViewer(), trustReader(), carol(), trustManager(), clientsOnly())) {
+      deniedProblem(TakeOnTestApi.reports(mockMvc, refused, null));
+      deniedProblem(TakeOnTestApi.reports(mockMvc, refused, UUID.fromString(trustAccountId)));
+      deniedProblem(TakeOnTestApi.report(mockMvc, refused, UNKNOWN_REPORT));
+      for (String format : List.of("pdf", "csv")) {
+        deniedProblem(TakeOnTestApi.reportFile(mockMvc, refused, UNKNOWN_REPORT, format));
+      }
+      deniedProblem(TakeOnTestApi.renderReport(mockMvc, refused, UNKNOWN_REPORT));
+    }
     denied(TakeOnTestApi.signOffQueue(mockMvc, trustViewer())); // SIGN_OFF_TRUST_TAKE_ON only
   }
 

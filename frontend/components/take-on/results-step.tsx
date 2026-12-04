@@ -59,14 +59,20 @@ function Figure({ n }: { n: number }) {
 interface ResultsStepProps {
   batch: TakeOnBatch;
   onBatchChange: (batch: TakeOnBatch) => void;
+  /** The caller may read the trust take-on report (VIEW_TRUST + MANAGE_TRUST, FU-95-7c). */
+  canReadReport?: boolean;
 }
+
+/** FU-95-7c: shown instead of the trust take-on report to a reader without MANAGE_TRUST. */
+export const TAKE_ON_REPORT_NEEDS_MANAGE_TRUST =
+  "The take-on report shows the full trust account numbers, so only members who can manage trust accounts can open it.";
 
 /**
  * Commit progress and outcome (Phase 93 655A): "Committing… {n} of {m}" while the background
  * drain runs, then the counts, the result report, the trust take-on report summary (657C) and —
  * for clients — portal access, which creates portal contacts and sends no email. Every control follows the batch's allowedActions.
  */
-export function ResultsStep({ batch, onBatchChange }: ResultsStepProps) {
+export function ResultsStep({ batch, onBatchChange, canReadReport = true }: ResultsStepProps) {
   const allowed = new Set(batch.allowedActions);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
@@ -174,12 +180,22 @@ export function ResultsStep({ batch, onBatchChange }: ResultsStepProps) {
         />
       </div>
 
-      {batch.dataset === "TRUST_POSITION" && batch.reportId && (
-        <>
-          <TakeOnReportSummary reportId={batch.reportId} />
-          <ReportDownloads reportId={batch.reportId} />
-        </>
-      )}
+      {batch.dataset === "TRUST_POSITION" &&
+        batch.reportId &&
+        (canReadReport ? (
+          <>
+            <TakeOnReportSummary reportId={batch.reportId} />
+            <ReportDownloads reportId={batch.reportId} />
+          </>
+        ) : (
+          <p
+            role="status"
+            data-testid="take-on-report-needs-manage-trust"
+            className="rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-400"
+          >
+            {TAKE_ON_REPORT_NEEDS_MANAGE_TRUST}
+          </p>
+        ))}
 
       {counts.failed > 0 && (
         <p

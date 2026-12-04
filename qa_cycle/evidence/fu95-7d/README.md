@@ -47,6 +47,39 @@ never `62012345678` (`red-excerpt.txt`). The 2 scope-guard tests pass on main.
 `firm-wide.csv`, `firm-wide.pdf.txt` (two banking accounts 62012345678 / 10098765432 and s86(3) account 55500003333),
 `account-b.csv`, `account-b.pdf.txt` (account B's own pack). All carry the CONFIDENTIAL notice from FU-95-7b.
 
-## Why no e2e
+## Why no e2e (first round — wrong, see Fix round 1)
 No report template, report definition, pack version or screen changed (only the label strings the query emits), so
-the e2e suites were not required by the brief. Frontend untouched, so no frontend gate.
+the e2e suites were not required by the brief. Frontend untouched, so no frontend gate. The review showed this was
+wrong: an e2e spec asserts the pack's schedule rows by their exact text.
+
+## Fix round 1
+**Finding (review, HIGH):** `frontend/e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts` Step 18 (`exit-month`
+project) looks the per-account pack's Interest and charges schedule (Rule 54.28) rows up by exact Item text
+(`reportRow`, exact trimmed match): `${G} — …`, `${IA.name} — …`, `${IB.name} — …`. With this PR those rows read
+`{name} · {number} — …`, so the lookups found nothing.
+
+**Reproduced first** (`e2e-exit-month.txt`, RED section): PR code, fresh stack, the pre-fix spec from 340d8a9f0 —
+Step 18 fails `exactly one report row {"Section":"Interest and charges schedule (Rule 54.28)","Item":"Mathebula &
+Partners Trust Account — Fund ledger brought forward"}` (received 0); 12 passed / 1 failed / 3 did not run.
+
+**Change** (code commit `ad6f4b1f7`, spec only): constants `G_FULL = "${G} · 0123456789"` (the seeded number,
+`compose/seed/lib/trust.sh` `accountNumber`), `IA_FULL = "${IA.name} · ${IA.number}"`, `IB_FULL = "${IB.name} ·
+${IB.number}"`, commented with FU-95-7d; the 16 schedule-row lookups in Step 18 (8 G, 5 I-A, 3 I-B) use them.
+`G_LABEL` / `labelOf` (the masked on-screen labels) unchanged. The pack is still selected by account name.
+
+**Other e2e assertions on the pack (grep of `frontend/e2e` and `portal/e2e`):** none affected.
+- `day-90-review.spec.ts` "Generate Section 35 Data Pack report": runs a per-account pack and checks the column
+  headers, the five Section cells (per-account section names carry no account label), creditor rows by client name,
+  no "Interest Allocation", no raw code — nothing names a trust account in an Item.
+- Every other `••••` expectation (`day-00-firm-setup`, `day-45-recon-prescription`, `day-60-investments` register
+  rows, `take-on`, `helpers/seed.ts`) is on screens, not the pack; `portal/e2e` has no Section 35 reference.
+- The pack's R&P Item text (`receiptPaymentLine`) never used `accountLabel`; the Section 86(4) Investments rows
+  (`{client} · {bank} {number}`, asserted in Step 18) are unchanged by this PR.
+
+**Gates (observed, `/tmp/kazi-heavy.lock` held):**
+- Frontend (`verify-frontend-excerpt.txt`, marker `.claude/markers/verify-frontend.json` at `ad6f4b1f7`): `rm -rf .next
+  && pnpm install && pnpm lint && pnpm typecheck && pnpm exec prettier --check . && pnpm test && pnpm build`, exit 0 —
+  lint 0 errors / 74 warnings (baseline), vitest 596 files / 6472 passed + 2 skipped (baseline), build OK.
+- `exit-month` (`e2e-exit-month.txt`): fresh stack from this worktree, portal dev on :3002 — **16 passed** (1.3 m).
+- `legal-lifecycle` (`e2e-legal-lifecycle.txt`): its own fresh stack — **105 passed** (3.0 m).
+- Backend unchanged since `39884858a` (verify 8834 / 0 / 55, marker `verify-backend.json`).

@@ -1,0 +1,57 @@
+CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+Section 35 Data Pack
+Trust cash, estates and other trust assets are not recorded in Kazi and are not included in this comparison.
+Generated: 04 Dec 2026 20:27
+  to Financial Year: 2025-07-01 2026-06-30
+Trust Receipts & Payments
+ITEM AMOUNT
+2026-03-04 · DEP-TB-9 · Trust Books s35 full two 7 (Deposit) R 3 000,00
+2026-03-08 · INV-9BBF987A · - (Placed in section 86(3) investment) — Section 86(3) investment -R 600,00
+Total R 2 400,00
+Trust creditors (Rule 54.15)
+Not locked — this account's reconciliation for the month is not complete
+ITEM AMOUNT
+Trust Books s35 full two 7 R 3 000,00
+Legal Practitioners' Fidelity Fund — interest and charges R 0,00
+Placed in section 86(3) investment accounts -R 600,00
+Total R 2 400,00
+Trust Reconciliation
+No reconciliation found on or before financial year end
+Section 86(3) Investments (Firm Discretion)
+ITEM AMOUNT
+Firm (section 86(3)) · Trust Books Bank INVACC-TB-10 R 600,00
+Total R 600,00
+Interest and charges schedule (Rule 54.28)
+Year totals per trust account. Monthly figures: run the Interest and charges schedule (Rule 54.28) report for the year.
+ITEM AMOUNT
+Auditor Trust B · 10098765432 — Fund ledger brought forward R 0,00
+Auditor Trust B · 10098765432 — gross interest earned (in the cashbook) R 0,00
+Auditor Trust B · 10098765432 — gross interest earned (at source, memo) R 0,00
+CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+Auditor Trust B · 10098765432 — gross charges levied (in the cashbook) R 0,00
+Auditor Trust B · 10098765432 — of which recoverable from the business account R 0,00
+Auditor Trust B · 10098765432 — of which VAT R 0,00
+Auditor Trust B · 10098765432 — gross charges levied (at source, memo) R 0,00
+Auditor Trust B · 10098765432 — VAT in charges at source (memo) R 0,00
+Auditor Trust B · 10098765432 — charges refunded R 0,00
+Auditor Trust B · 10098765432 — paid to the Fund R 0,00
+Auditor Trust B · 10098765432 — Fund ledger carried forward R 0,00
+Auditor Invest I3 · 55500003333 — Fund ledger brought forward R 0,00
+Auditor Invest I3 · 55500003333 — gross interest earned (in the cashbook) R 0,00
+Auditor Invest I3 · 55500003333 — gross interest earned (at source, memo) R 0,00
+Auditor Invest I3 · 55500003333 — gross charges levied (in the cashbook) R 0,00
+Auditor Invest I3 · 55500003333 — of which recoverable from the business account R 0,00
+Auditor Invest I3 · 55500003333 — of which VAT R 0,00
+Auditor Invest I3 · 55500003333 — gross charges levied (at source, memo) R 0,00
+Auditor Invest I3 · 55500003333 — VAT in charges at source (memo) R 0,00
+Auditor Invest I3 · 55500003333 — charges refunded R 0,00
+Auditor Invest I3 · 55500003333 — paid to the Fund R 0,00
+Auditor Invest I3 · 55500003333 — Fund ledger carried forward R 0,00
+Fund sweeps and their statement lines (Rule 54.14.16)
+None in the financial year
+Fund sweeps with no statement line
+None in the financial year
+Client Ledger Statements
+Per-client ledger statements must be generated individually using the 'client-ledger-statement' report with customer_id parameter
+Generated 04 Dec 2026 20:27

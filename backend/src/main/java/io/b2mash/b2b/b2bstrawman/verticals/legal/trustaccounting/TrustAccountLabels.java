@@ -3,7 +3,8 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting;
 /**
  * How a trust account is named on every surface (Phase 95 678A, §20.3.1.7): "{name} · ••••{last4}",
  * never the full account number. The frontend's {@code trustAccountLabel} formats {@code
- * accountNumberLast4} the same way.
+ * accountNumberLast4} the same way. The one exception is the confidential Section 35 auditor
+ * export, which names its accounts with {@link #fullLabel} (FU-95-7d).
  */
 public final class TrustAccountLabels {
 
@@ -40,5 +41,18 @@ public final class TrustAccountLabels {
    */
   public static String labelOf(String name, String last4) {
     return last4 == null ? name : name + " · " + MASK + last4;
+  }
+
+  /**
+   * "{name} · {account number}", the trimmed number in full; the name alone when the number is
+   * blank. <b>Only for the confidential Section 35 auditor export</b> ({@code
+   * Section35DataPackQuery}, FU-95-7d, founder ruling 2026-12-04: LPC Schedule 8 identifies each
+   * trust bank account by its full number). That pack is gated by MANAGE_TRUST, audited and marked
+   * confidential (FU-95-7b); every other surface names an account with {@link #label}.
+   */
+  public static String fullLabel(TrustAccount account) {
+    String name = account.getAccountName();
+    String number = account.getAccountNumber() == null ? "" : account.getAccountNumber().trim();
+    return number.isEmpty() ? name : name + " · " + number;
   }
 }

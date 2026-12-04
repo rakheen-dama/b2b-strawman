@@ -1,0 +1,37 @@
+# exit-month (trust-balanced-month.spec.ts) at code head ad6f4b1f7, fresh stack built from this worktree (e2e-down + e2e-up), portal dev on :3002 against :8081
+# PLAYWRIGHT_BASE_URL=http://localhost:3001 PORTAL_BASE_URL=http://localhost:3002 pnpm test:e2e:exit-month (node v20.11.1)
+start 2026-12-04T19:56:12Z
+  ✓   1 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:812:7 › Phase 92 exit — one balanced month (§16.9.6) › 1 · fresh stack; set-up as Alice: I-A, I-B, two clients
+  ✓   2 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:932:7 › Phase 92 exit — one balanced month (§16.9.6) › 2 · postings #1–11 in date order (Alice records; her 
+  ✓   3 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1077:7 › Phase 92 exit — one balanced month (§16.9.6) › 3 · after #11: Ndlovu general R 19 000,00 · invested 
+  ✓   4 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1095:7 › Phase 92 exit — one balanced month (§16.9.6) › 4–6 · reconcile I-A to the 31st: interest gross (#13
+  ✓   5 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1193:7 › Phase 92 exit — one balanced month (§16.9.6) › 7 · reconcile I-B to the 31st: interest net (#15), com
+  ✓   6 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1228:7 › Phase 92 exit — one balanced month (§16.9.6) › 8 · payment #16 PAY-B-001 R 1 500,00 dated the 31st; B
+  ✓   7 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1241:7 › Phase 92 exit — one balanced month (§16.9.6) › 9–11 · reconcile G: 19 lines, 12 matched / 7 unmatch
+  ✓   8 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1389:7 › Phase 92 exit — one balanced month (§16.9.6) › 12–13 · other trust creditors: Fund R 0,00 with five
+  ✓   9 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1488:7 › Phase 92 exit — one balanced month (§16.9.6) › 14 · trust position as at the 30th for G: 102 957,50 =
+  ✓  10 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1534:7 › Phase 92 exit — one balanced month (§16.9.6) › 15 · back in G's reconciliation, recalculate: the expe
+  ✓  11 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1624:7 › Phase 92 exit — one balanced month (§16.9.6) › 16 · Rule 54.15 list for the 31st: the three locked li
+  ✓  12 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1760:7 › Phase 92 exit — one balanced month (§16.9.6) › 17 · Rule 54.28 schedule for the month: G, I-A, I-B; t
+  ✓  13 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1813:7 › Phase 92 exit — one balanced month (§16.9.6) › 18 · Section 35 data pack, year ending the 31st, per a
+  ✓  14 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1912:7 › Phase 92 exit — one balanced month (§16.9.6) › 19 · portal: Ndlovu sees R 380,00 s86(4) interest only
+  ✓  15 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1992:7 › Phase 92 exit — one balanced month (§16.9.6) › 20 · trust dashboard: integrity card "Books balance" f
+  ✓  16 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:2005:7 › Phase 92 exit — one balanced month (§16.9.6) › 21 · psql (read-only): per account Σ cashbook_effect 
+  16 passed (1.3m)
+end 2026-12-04T19:57:27Z
+exit 0
+
+# RED (reproduction before the fix): same code, fresh stack, the PRE-FIX spec from 340d8a9f0
+start 2026-12-04T19:53:05Z
+    Error: exactly one report row {"Section":"Interest and charges schedule (Rule 54.28)","Item":"Mathebula & Partners Trust Account — Fund ledger brought forward"}
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+  1 failed
+  3 did not run
+  12 passed (1.2m)
+end 2026-12-04T19:54:17Z
+exit 1

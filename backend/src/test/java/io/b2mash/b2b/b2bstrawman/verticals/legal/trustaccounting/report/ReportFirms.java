@@ -23,7 +23,10 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 final class ReportFirms {
 
-  /** Every {@link TestTrustFirm} account's number: never printed in full (HB-10). */
+  /**
+   * Every {@link TestTrustFirm} account's number: never printed in full (HB-10), except by the
+   * Section 35 pack (FU-95-7d, {@link #fullLabel}).
+   */
   static final String FULL_NUMBER = "62000004821";
 
   private ReportFirms() {}
@@ -53,6 +56,11 @@ final class ReportFirms {
   /** The label of a {@link TestTrustFirm} account named {@code name}. */
   static String label(String name) {
     return TrustAccountLabels.label(name, FULL_NUMBER);
+  }
+
+  /** The Section 35 pack's label of a {@link TestTrustFirm} account named {@code name}. */
+  static String fullLabel(String name) {
+    return name + " · " + FULL_NUMBER;
   }
 
   /** An INVESTMENT account of {@code basis}, opened over HTTP with its own number. */

@@ -46,6 +46,12 @@ import org.springframework.stereotype.Component;
  *
  * <p>Phase 95 682A (§20.3.10, FD-7): {@code trust_account_id} is optional. With an account the pack
  * is the one above. Without one it is the firm's pack ({@link #executeFirmLevel}).
+ *
+ * <p>FU-95-7d (founder ruling 2026-12-04; LPC Schedule 8 identifies each trust bank account by its
+ * full number): wherever the pack names a trust account — the firm's part names, the schedule rows,
+ * the creditors note, {@code summary.accounts}, the Receipts &amp; Payments rows' {@code
+ * accountLabel} — it uses {@link TrustAccountLabels#fullLabel}, never the masked label. Only this
+ * pack: the reports it is assembled from keep their own (masked) labels when run on their own.
  */
 @Component
 public class Section35DataPackQuery implements ReportQuery {
@@ -70,6 +76,9 @@ public class Section35DataPackQuery implements ReportQuery {
 
   static final String FIRM_HELD_LINE = "Trust banking accounts and investment accounts";
   static final String DIFFERENCE_LINE = "Difference";
+
+  /** The Receipts &amp; Payments row key naming the row's account (C-1). */
+  private static final String ACCOUNT_LABEL = "accountLabel";
 
   /** The register row key part (4) adds: the investment's balance as at the year end (D-14). */
   private static final String YEAR_END_BALANCE = "yearEndBalance";
@@ -163,7 +172,12 @@ public class Section35DataPackQuery implements ReportQuery {
             "trust_account_id", trustAccountId,
             "dateFrom", financialYearStart.toString(),
             "dateTo", financialYearEnd.toString());
-    var rpResult = receiptsPaymentsQuery.executeAll(rpParams);
+    String accountLabel =
+        trustAccountRepository
+            .findById(trustAccountId)
+            .map(TrustAccountLabels::fullLabel)
+            .orElse(null);
+    var rpResult = withAccountLabel(receiptsPaymentsQuery.executeAll(rpParams), accountLabel);
     addSection(
         allRows,
         sectionSummaries,
@@ -202,7 +216,7 @@ public class Section35DataPackQuery implements ReportQuery {
         financialYearEnd,
         allRows,
         sectionSummaries,
-        TrustAccount::getAccountName);
+        TrustAccountLabels::fullLabel);
 
     // (6) Each Fund sweep with its statement line (Rule 54.14.16), and sweeps with no line (D-13)
     assembleSweepSections(
@@ -261,7 +275,8 @@ public class Section35DataPackQuery implements ReportQuery {
           allRows,
           sectionSummaries,
           accountPart(RECEIPTS_PAYMENTS_SECTION, labels.get(account.getId())),
-          receiptsPaymentsQuery.executeAll(rpParams),
+          withAccountLabel(
+              receiptsPaymentsQuery.executeAll(rpParams), TrustAccountLabels.fullLabel(account)),
           Section35DataPackQuery::receiptPaymentLine);
     }
 
@@ -319,7 +334,7 @@ public class Section35DataPackQuery implements ReportQuery {
     for (var account : accounts) {
       var a = new LinkedHashMap<String, Object>();
       a.put("trustAccountId", account.getId());
-      a.put("accountLabel", TrustAccountLabels.label(account));
+      a.put("accountLabel", TrustAccountLabels.fullLabel(account));
       accountList.add(a);
     }
     summary.put("accounts", List.copyOf(accountList));
@@ -347,19 +362,39 @@ public class Section35DataPackQuery implements ReportQuery {
   }
 
   /**
-   * Each account's name in the firm's part names: its label; a later account with the label of an
-   * earlier one (FD-12 allows the same name and last four) gets " (2)", " (3)", … so every part
-   * name is unique (D-199).
+   * Each account's name in the firm's part names: its full label ({@link
+   * TrustAccountLabels#fullLabel}, FU-95-7d); a later account with the label of an earlier one
+   * (FD-12 allows the same name and number) gets " (2)", " (3)", … so every part name is unique
+   * (D-199).
    */
   private static Map<UUID, String> partLabels(List<TrustAccount> accounts) {
     var seen = new HashMap<String, Integer>();
     var labels = new LinkedHashMap<UUID, String>();
     for (var account : accounts) {
-      String label = TrustAccountLabels.label(account);
+      String label = TrustAccountLabels.fullLabel(account);
       int n = seen.merge(label, 1, Integer::sum);
       labels.put(account.getId(), n == 1 ? label : label + " (" + n + ")");
     }
     return labels;
+  }
+
+  /**
+   * The Receipts &amp; Payments rows with {@code accountLabel} (C-1, the masked label the
+   * standalone report prints) replaced by the pack's full label (FU-95-7d); nothing else changes.
+   */
+  private static ReportResult withAccountLabel(ReportResult result, String accountLabel) {
+    var rows =
+        result.rows().stream()
+            .<Map<String, Object>>map(
+                row -> {
+                  var copy = new LinkedHashMap<String, Object>(row);
+                  if (copy.containsKey(ACCOUNT_LABEL)) {
+                    copy.put(ACCOUNT_LABEL, accountLabel);
+                  }
+                  return copy;
+                })
+            .toList();
+    return new ReportResult(rows, result.summary());
   }
 
   /** A per-account part's name: the part, then the account's label (the account heading). */
@@ -490,7 +525,7 @@ public class Section35DataPackQuery implements ReportQuery {
                       labels.containsKey(id)
                           ? labels.get(id)
                           : account != null
-                              ? TrustAccountLabels.label(account)
+                              ? TrustAccountLabels.fullLabel(account)
                               : String.valueOf(a.get("accountName"));
                   return label + ": " + a.get(ClientTrustBalancesQuery.SOURCE_NOTE) + ".";
                 })
@@ -610,8 +645,8 @@ public class Section35DataPackQuery implements ReportQuery {
   }
 
   /**
-   * Part (5). {@code rowName} names an account in the row labels: its name in an account's pack,
-   * its label in the firm's pack (682A).
+   * Part (5). {@code rowName} names an account in the row labels: its full label in an account's
+   * pack (FU-95-7d; its name before), its part label in the firm's pack (682A).
    */
   private void assembleScheduleSection(
       List<TrustAccount> accounts,

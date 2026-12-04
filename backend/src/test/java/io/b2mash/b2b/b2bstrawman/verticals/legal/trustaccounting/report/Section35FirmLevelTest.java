@@ -1,7 +1,7 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report;
 
 import static io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReportFirms.FULL_NUMBER;
-import static io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReportFirms.label;
+import static io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReportFirms.fullLabel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -157,7 +157,11 @@ class Section35FirmLevelTest {
 
   // --- characterisation (P-13, golden from main) ----------------------------------------------
 
-  /** AC-7: with an account the pack's rows and summary, CSV and PDF-path HTML are main's. */
+  /**
+   * AC-7: with an account the pack's rows and summary, CSV and PDF-path HTML are main's — except
+   * FU-95-7d (founder ruling 2026-12-04): the schedule rows (part (5)) name the account by its full
+   * label "{name} · {number}" (its name before), so the snapshots were re-taken for that change.
+   */
   @Test
   void withAnAccount_outputUnchanged() throws Exception {
     var golden = ReportFirms.golden(mockMvc, provisioningService, fixture, "org_s35fl_golden");
@@ -171,7 +175,7 @@ class Section35FirmLevelTest {
         "s35-single.txt",
         names.apply(
             ReportGolden.canonical(
-                ReportGolden.withoutAccountLabel(result, label("Trust Account A")))));
+                ReportGolden.withoutAccountLabel(result, fullLabel("Trust Account A")))));
     // FU-95-7b: the pack is confidential — its CSV and HTML carry the notice, the only difference
     // from main's output; removed (asserted) before the comparison
     ReportGolden.assertGolden(
@@ -202,12 +206,12 @@ class Section35FirmLevelTest {
   @Test
   void firmLevel_sectionsInPartOrder_perAccountPartsUnderTheAccountLabel() {
     var names = sections(run(params(null))).stream().map(s -> s.get("sectionName")).toList();
-    String la = label("Account A");
-    String lb = label("Account B");
+    String la = fullLabel("Account A");
+    String lb = fullLabel("Account B");
     var investments =
         firm.tenant().read(() -> trustAccountRepository.findAllOrdered(true)).stream()
             .filter(acc -> acc.getId().equals(i3) || acc.getId().equals(i4))
-            .map(TrustAccountLabels::label)
+            .map(TrustAccountLabels::fullLabel)
             .toList();
     assertThat(names)
         .containsExactly(
@@ -240,7 +244,7 @@ class Section35FirmLevelTest {
   void firmLevel_perAccountParts_equalTheAccountsOwnPack() {
     var pack = run(params(null));
     for (var account : List.of(a, b)) {
-      String suffix = DASH + label(account.equals(a) ? "Account A" : "Account B");
+      String suffix = DASH + fullLabel(account.equals(a) ? "Account A" : "Account B");
       var own = run(params(account));
       for (var part :
           List.of(
@@ -256,10 +260,13 @@ class Section35FirmLevelTest {
     }
     assertThat(
             lines(
-                pack, Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH + label("Account A")))
+                pack,
+                Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH + fullLabel("Account A")))
         .isNotEmpty();
     assertThat(
-            lines(pack, Section35DataPackQuery.RECONCILIATION_SECTION + DASH + label("Account A")))
+            lines(
+                pack,
+                Section35DataPackQuery.RECONCILIATION_SECTION + DASH + fullLabel("Account A")))
         .isNotEmpty();
   }
 
@@ -281,7 +288,7 @@ class Section35FirmLevelTest {
 
     var params = params(null);
     var pack = run(params);
-    String i4Label = TrustAccountLabels.label("Investment I4", "77000004444");
+    String i4Label = "Investment I4 · 77000004444";
     assertThat(pack.rows())
         .filteredOn(r -> sweep.equals(r.get("transactionId")))
         .singleElement()
@@ -387,8 +394,8 @@ class Section35FirmLevelTest {
         .isEqualByComparingTo((BigDecimal) s.get("totalTrustBalance"));
     // the firm-level note names each account's source with its label
     assertThat((String) section(pack, Section35DataPackQuery.CREDITORS_SECTION).get("note"))
-        .contains(label("Account A") + ": ")
-        .contains(label("Account B") + ": ");
+        .contains(fullLabel("Account A") + ": ")
+        .contains(fullLabel("Account B") + ": ");
   }
 
   /**
@@ -415,8 +422,8 @@ class Section35FirmLevelTest {
 
     var part = section(pack, Section35DataPackQuery.CREDITORS_SECTION);
     assertThat((String) part.get("note"))
-        .contains(label("Account A") + ": " + ClientTrustBalancesQuery.LIVE_NOTE)
-        .doesNotContain(label("Account C"));
+        .contains(fullLabel("Account A") + ": " + ClientTrustBalancesQuery.LIVE_NOTE)
+        .doesNotContain(fullLabel("Account C"));
     assertThat(pack.rows())
         .filteredOn(r -> Section35DataPackQuery.CREDITORS_SECTION.equals(r.get("_section")))
         .noneMatch(r -> c.equals(r.get("trustAccountId")));
@@ -455,10 +462,15 @@ class Section35FirmLevelTest {
             .toList();
     assertThat(rows)
         .isNotEmpty()
-        .allSatisfy(r -> assertThat((String) r.get("label")).startsWith(label("Account A") + DASH));
+        .allSatisfy(
+            r -> assertThat((String) r.get("label")).startsWith(fullLabel("Account A") + DASH));
   }
 
-  /** AC-12 / HB-10: the PDF path and the CSV print the firm's pack, masked, no raw code. */
+  /**
+   * AC-12: the PDF path and the CSV print the firm's pack, no raw code. FU-95-7d (founder ruling
+   * 2026-12-04, superseding HB-10 for this pack): each account is named by its full number, never
+   * the masked label.
+   */
   @Test
   void firmLevel_pdfAndCsvRender() throws Exception {
     var params = params(null);
@@ -466,21 +478,23 @@ class Section35FirmLevelTest {
     var result = run(params);
     String html = firm.tenant().read(() -> renderingService.renderHtml(definition, result, params));
     assertThat(html)
-        .contains("Trust Receipts &amp; Payments" + DASH + label("Account A"))
-        .contains("Trust Receipts &amp; Payments" + DASH + label("Account B"))
+        .contains("Trust Receipts &amp; Payments" + DASH + fullLabel("Account A"))
+        .contains("Trust Receipts &amp; Payments" + DASH + fullLabel("Account B"))
         .contains("Trust creditors, all accounts")
         .contains("Trust banking accounts and investment accounts")
         .contains("Difference")
         .contains(TrustReportWords.TRUST_ASSETS_NOTE)
         .doesNotContain("${")
-        .doesNotContain(FULL_NUMBER);
+        .contains(FULL_NUMBER)
+        .doesNotContain("••••");
     assertThat(firm.tenant().read(() -> renderingService.renderPdf(definition, result, params)))
         .isNotEmpty();
     String csv = csv(firm, result, params);
     assertThat(csv)
         .contains("Trust creditors, all accounts")
-        .contains(Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH + label("Account B"))
-        .doesNotContain(FULL_NUMBER);
+        .contains(Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH + fullLabel("Account B"))
+        .contains(FULL_NUMBER)
+        .doesNotContain("••••");
   }
 
   /** HB-11: the firm's pack is this firm's accounts only. */
@@ -513,7 +527,7 @@ class Section35FirmLevelTest {
     var params = params(null);
     var pack = twins.tenant().read(() -> query.executeAll(params));
 
-    String twin = label("Twin Trust");
+    String twin = fullLabel("Twin Trust");
     String rp = Section35DataPackQuery.RECEIPTS_PAYMENTS_SECTION + DASH;
     assertThat(sections(pack).stream().map(s -> (String) s.get("sectionName")))
         .contains(rp + twin, rp + twin + " (2)")

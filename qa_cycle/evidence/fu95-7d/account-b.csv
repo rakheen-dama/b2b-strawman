@@ -1,0 +1,36 @@
+# CONFIDENTIAL — contains full trust bank and investment account numbers. Share only with the firm's trust auditor.
+# Section 35 Data Pack
+# Generated: 2026-12-04T18:27:31.366554Z
+# Parameters: trust_account_id=7600657b-8c54-4e75-9ffa-165ce871a38f, financial_year_end=2026-06-30
+Section,Item,Amount
+Trust Receipts & Payments,2026-03-04 · DEP-TB-9 · Trust Books s35 full two 7 (Deposit),3000.00
+Trust Receipts & Payments,2026-03-08 · INV-9BBF987A · - (Placed in section 86(3) investment) — Section 86(3) investment,-600.00
+Trust Receipts & Payments,Total,2400.00
+Trust creditors (Rule 54.15),Trust Books s35 full two 7,3000.00
+Trust creditors (Rule 54.15),Legal Practitioners' Fidelity Fund — interest and charges,0.00
+Trust creditors (Rule 54.15),Placed in section 86(3) investment accounts,-600.00
+Trust creditors (Rule 54.15),Total,2400.00
+Section 86(3) Investments (Firm Discretion),Firm (section 86(3)) · Trust Books Bank INVACC-TB-10,600.00
+Section 86(3) Investments (Firm Discretion),Total,600.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Auditor Trust B · 10098765432 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Auditor Trust B · 10098765432 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Auditor Trust B · 10098765432 — Fund ledger carried forward,0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — Fund ledger brought forward,0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — gross interest earned (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),"Auditor Invest I3 · 55500003333 — gross interest earned (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — gross charges levied (in the cashbook),0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — of which recoverable from the business account,0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — of which VAT,0.00
+Interest and charges schedule (Rule 54.28),"Auditor Invest I3 · 55500003333 — gross charges levied (at source, memo)",0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — VAT in charges at source (memo),0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — charges refunded,0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — paid to the Fund,0.00
+Interest and charges schedule (Rule 54.28),Auditor Invest I3 · 55500003333 — Fund ledger carried forward,0.00

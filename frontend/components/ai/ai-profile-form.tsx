@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { useForm, type Resolver, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@b2mash/ui/button";
@@ -107,6 +108,7 @@ interface AiProfileFormProps {
 export function AiProfileForm({ slug, initialData }: AiProfileFormProps) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const flash = useFlashTimer();
   const [isError, setIsError] = useState(false);
   const [practiceAreaInput, setPracticeAreaInput] = useState("");
 
@@ -145,7 +147,7 @@ export function AiProfileForm({ slug, initialData }: AiProfileFormProps) {
       if (result.success) {
         setMessage("Configuration saved successfully.");
         setIsError(false);
-        setTimeout(() => setMessage(null), 3000);
+        flash(() => setMessage(null), 3000);
       } else {
         setMessage(result.error ?? "Failed to save configuration.");
         setIsError(true);

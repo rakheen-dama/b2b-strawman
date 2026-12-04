@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { Button } from "@b2mash/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@b2mash/ui/card";
 import { Input } from "@b2mash/ui/input";
@@ -450,6 +451,7 @@ export function CustomFieldSection({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const flash = useFlashTimer();
 
   // Merge promoted field values (base) with custom field values (override)
   // for visibility condition evaluation. Promoted values serve as a fallback
@@ -510,7 +512,7 @@ export function CustomFieldSection({
 
       if (result.success) {
         setSaveSuccess(true);
-        setTimeout(() => setSaveSuccess(false), 3000);
+        flash(() => setSaveSuccess(false), 3000);
       } else {
         setSaveError(result.error ?? "Failed to save custom fields.");
       }

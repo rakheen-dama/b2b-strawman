@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useTransition, useEffect } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 // TODO(214B): Re-add requiredContextFields management UI in the settings panel.
 // The old TemplateEditorForm had UI for this; intentionally omitted in 214A.
 // The save handler preserves existing values so they are not lost.
@@ -71,6 +72,7 @@ export function TemplateEditorClient({ slug, template, readOnly }: TemplateEdito
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const flash = useFlashTimer();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [legacyExpanded, setLegacyExpanded] = useState(false);
@@ -121,7 +123,7 @@ export function TemplateEditorClient({ slug, template, readOnly }: TemplateEdito
       });
       if (result.success) {
         setSuccessMsg("Template saved successfully.");
-        setTimeout(() => setSuccessMsg(null), 3000);
+        flash(() => setSuccessMsg(null), 3000);
       } else {
         setError(result.error ?? "Failed to save template.");
       }

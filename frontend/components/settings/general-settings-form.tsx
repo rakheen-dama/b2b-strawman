@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { Button } from "@b2mash/ui/button";
 import { Input } from "@b2mash/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,6 +71,7 @@ export function GeneralSettingsForm({
   // Form state
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const flash = useFlashTimer();
   const [isError, setIsError] = useState(false);
 
   const colorValid = !brandColor || HEX_COLOR_REGEX.test(brandColor);
@@ -96,7 +98,7 @@ export function GeneralSettingsForm({
         setLogoUrl(URL.createObjectURL(file));
         setMessage("Logo uploaded successfully.");
         setIsError(false);
-        setTimeout(() => setMessage(null), 3000);
+        flash(() => setMessage(null), 3000);
       } else {
         setMessage(result.error ?? "Failed to upload logo.");
         setIsError(true);
@@ -120,7 +122,7 @@ export function GeneralSettingsForm({
         setLogoUrl(null);
         setMessage("Logo removed.");
         setIsError(false);
-        setTimeout(() => setMessage(null), 3000);
+        flash(() => setMessage(null), 3000);
       } else {
         setMessage(result.error ?? "Failed to remove logo.");
         setIsError(true);
@@ -160,7 +162,7 @@ export function GeneralSettingsForm({
     if (settingsResult.success && taxResult.success) {
       setMessage("Settings saved successfully.");
       setIsError(false);
-      setTimeout(() => setMessage(null), 3000);
+      flash(() => setMessage(null), 3000);
     } else {
       const errors = [
         !settingsResult.success && settingsResult.error,

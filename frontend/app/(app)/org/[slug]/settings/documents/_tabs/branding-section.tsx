@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useFlashTimer } from "@/hooks/use-flash-timer";
 import { Upload, X, Palette } from "lucide-react";
 import { Button } from "@b2mash/ui/button";
 import { Input } from "@b2mash/ui/input";
@@ -34,6 +35,7 @@ export function BrandingSection({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const flash = useFlashTimer();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const colorValid = HEX_COLOR_REGEX.test(brandColor);
@@ -56,7 +58,7 @@ export function BrandingSection({
         // Force a visual update — the URL will be refreshed on next page load
         setLogoUrl(URL.createObjectURL(file));
         setSuccess("Logo uploaded successfully.");
-        setTimeout(() => setSuccess(null), 3000);
+        flash(() => setSuccess(null), 3000);
       } else {
         setError(result.error ?? "Failed to upload logo.");
       }
@@ -77,7 +79,7 @@ export function BrandingSection({
       if (result.success) {
         setLogoUrl(null);
         setSuccess("Logo removed.");
-        setTimeout(() => setSuccess(null), 3000);
+        flash(() => setSuccess(null), 3000);
       } else {
         setError(result.error ?? "Failed to remove logo.");
       }
@@ -101,7 +103,7 @@ export function BrandingSection({
       const result = await onSaveBranding(brandColor, footerText);
       if (result.success) {
         setSuccess("Branding settings saved.");
-        setTimeout(() => setSuccess(null), 3000);
+        flash(() => setSuccess(null), 3000);
       } else {
         setError(result.error ?? "Failed to save branding settings.");
       }

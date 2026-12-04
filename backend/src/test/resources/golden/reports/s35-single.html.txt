@@ -240,103 +240,103 @@
                 
                 
                 <tr>
-                    <td>Trust Account A — Fund ledger brought forward</td>
+                    <td>Trust Account A · 62000004821 — Fund ledger brought forward</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — gross interest earned (in the cashbook)</td>
+                    <td>Trust Account A · 62000004821 — gross interest earned (in the cashbook)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — gross interest earned (at source, memo)</td>
+                    <td>Trust Account A · 62000004821 — gross interest earned (at source, memo)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — gross charges levied (in the cashbook)</td>
+                    <td>Trust Account A · 62000004821 — gross charges levied (in the cashbook)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — of which recoverable from the business account</td>
+                    <td>Trust Account A · 62000004821 — of which recoverable from the business account</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — of which VAT</td>
+                    <td>Trust Account A · 62000004821 — of which VAT</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — gross charges levied (at source, memo)</td>
+                    <td>Trust Account A · 62000004821 — gross charges levied (at source, memo)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — VAT in charges at source (memo)</td>
+                    <td>Trust Account A · 62000004821 — VAT in charges at source (memo)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — charges refunded</td>
+                    <td>Trust Account A · 62000004821 — charges refunded</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — paid to the Fund</td>
+                    <td>Trust Account A · 62000004821 — paid to the Fund</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Trust Account A — Fund ledger carried forward</td>
+                    <td>Trust Account A · 62000004821 — Fund ledger carried forward</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — Fund ledger brought forward</td>
+                    <td>Investment I · 77000001234 — Fund ledger brought forward</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — gross interest earned (in the cashbook)</td>
+                    <td>Investment I · 77000001234 — gross interest earned (in the cashbook)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — gross interest earned (at source, memo)</td>
+                    <td>Investment I · 77000001234 — gross interest earned (at source, memo)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — client&#39;s share (section 86(4))</td>
+                    <td>Investment I · 77000001234 — client&#39;s share (section 86(4))</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — Fund&#39;s 5% credited to the account</td>
+                    <td>Investment I · 77000001234 — Fund&#39;s 5% credited to the account</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — Fund&#39;s 5% paid at source</td>
+                    <td>Investment I · 77000001234 — Fund&#39;s 5% paid at source</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — gross charges levied (in the cashbook)</td>
+                    <td>Investment I · 77000001234 — gross charges levied (in the cashbook)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — of which recoverable from the business account</td>
+                    <td>Investment I · 77000001234 — of which recoverable from the business account</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — of which VAT</td>
+                    <td>Investment I · 77000001234 — of which VAT</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — gross charges levied (at source, memo)</td>
+                    <td>Investment I · 77000001234 — gross charges levied (at source, memo)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — VAT in charges at source (memo)</td>
+                    <td>Investment I · 77000001234 — VAT in charges at source (memo)</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — charges refunded</td>
+                    <td>Investment I · 77000001234 — charges refunded</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — paid to the Fund</td>
+                    <td>Investment I · 77000001234 — paid to the Fund</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
                 <tr>
-                    <td>Investment I — Fund ledger carried forward</td>
+                    <td>Investment I · 77000001234 — Fund ledger carried forward</td>
                 <td class="text-right">R 0,00</td>
                 </tr>
             </tbody>

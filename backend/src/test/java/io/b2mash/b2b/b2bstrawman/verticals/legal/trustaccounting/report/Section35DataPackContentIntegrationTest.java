@@ -20,6 +20,7 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustMatterHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import java.io.ByteArrayOutputStream;
@@ -81,7 +82,9 @@ class Section35DataPackContentIntegrationTest {
 
   private static final String FUND_LINE =
       "Legal Practitioners' Fidelity Fund — interest and charges";
-  private static final String ACCOUNT = "S35 Content Trust Account";
+
+  /** FU-95-7d: the pack names the account by its full label, "{name} · {number}". */
+  private static final String ACCOUNT = "S35 Content Trust Account · 62000003535";
 
   private String tenantSchema;
   private UUID memberId;
@@ -311,7 +314,7 @@ class Section35DataPackContentIntegrationTest {
     books.postNonClientDirect(account, "FUND_INTEREST", "100.00", LocalDate.of(2026, 3, 5));
     books.postNonClientDirect(account, "FUND_SWEEP", "30.00", LocalDate.of(2026, 3, 10));
     books.postNonClientDirect(account, "FUND_SWEEP", "50.00", LocalDate.of(2026, 3, 20));
-    var name = books.read(() -> trustAccountName(account));
+    var name = books.read(() -> trustAccountFullLabel(account));
 
     var result =
         runInTenantReturning(
@@ -346,7 +349,7 @@ class Section35DataPackContentIntegrationTest {
         books.postNonClientDirect(account, "FUND_SWEEP", "7.00", LocalDate.of(2026, 3, 25));
     books.reverse(account, sweep, Expected.cashbookAndFund("100.00"), LocalDate.of(2026, 4, 2));
     books.reverse(account, inYear, Expected.cashbookAndFund("7.00"), LocalDate.of(2026, 3, 26));
-    var name = books.read(() -> trustAccountName(account));
+    var name = books.read(() -> trustAccountFullLabel(account));
 
     var result =
         runInTenantReturning(
@@ -473,8 +476,8 @@ class Section35DataPackContentIntegrationTest {
                 r -> (String) r.get("label"), r -> (BigDecimal) r.get("amount")));
   }
 
-  private String trustAccountName(UUID account) {
-    return trustAccountRepository.findById(account).orElseThrow().getAccountName();
+  private String trustAccountFullLabel(UUID account) {
+    return TrustAccountLabels.fullLabel(trustAccountRepository.findById(account).orElseThrow());
   }
 
   private static List<Map<String, Object>> sectionRows(ReportResult result, String section) {

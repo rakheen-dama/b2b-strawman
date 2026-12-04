@@ -42,6 +42,13 @@ public record TestTrustFirm(
   /** {@code isPrimary} null leaves the field out of the request (the service decides). */
   public ResultActions create(String name, String type, Boolean isPrimary, String openedDate)
       throws Exception {
+    return create(name, type, isPrimary, openedDate, "62000004821");
+  }
+
+  /** As {@link #create(String, String, Boolean, String)}, with the account's own number. */
+  public ResultActions create(
+      String name, String type, Boolean isPrimary, String openedDate, String accountNumber)
+      throws Exception {
     return mockMvc.perform(
         post(ACCOUNTS)
             .with(owner)
@@ -49,10 +56,11 @@ public record TestTrustFirm(
             .content(
                 """
                 {"accountName":"%s","bankName":"First National Bank","branchCode":"250655",
-                 "accountNumber":"62000004821","accountType":"%s","openedDate":"%s"%s%s}
+                 "accountNumber":"%s","accountType":"%s","openedDate":"%s"%s%s}
                 """
                     .formatted(
                         name,
+                        accountNumber,
                         type,
                         openedDate,
                         "INVESTMENT".equals(type) ? ",\"investmentBasis\":\"FIRM_DISCRETION\"" : "",
@@ -69,6 +77,17 @@ public record TestTrustFirm(
     return UUID.fromString(
         TestEntityHelper.extractId(
             create(name, type, isPrimary, openedDate).andExpect(status().isCreated()).andReturn()));
+  }
+
+  /** As {@link #account(String, String, Boolean, String)}, with the account's own number. */
+  public UUID account(
+      String name, String type, Boolean isPrimary, String openedDate, String accountNumber)
+      throws Exception {
+    return UUID.fromString(
+        TestEntityHelper.extractId(
+            create(name, type, isPrimary, openedDate, accountNumber)
+                .andExpect(status().isCreated())
+                .andReturn()));
   }
 
   /** {@code expectedPrimaryId} null is sent as JSON null: "there was no primary". */

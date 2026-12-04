@@ -210,151 +210,151 @@ rows [
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — Fund ledger brought forward"
+    "label": "Trust Account A · 62000004821 — Fund ledger brought forward"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — gross interest earned (in the cashbook)"
+    "label": "Trust Account A · 62000004821 — gross interest earned (in the cashbook)"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — gross interest earned (at source, memo)"
+    "label": "Trust Account A · 62000004821 — gross interest earned (at source, memo)"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — gross charges levied (in the cashbook)"
+    "label": "Trust Account A · 62000004821 — gross charges levied (in the cashbook)"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — of which recoverable from the business account"
+    "label": "Trust Account A · 62000004821 — of which recoverable from the business account"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — of which VAT"
+    "label": "Trust Account A · 62000004821 — of which VAT"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — gross charges levied (at source, memo)"
+    "label": "Trust Account A · 62000004821 — gross charges levied (at source, memo)"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — VAT in charges at source (memo)"
+    "label": "Trust Account A · 62000004821 — VAT in charges at source (memo)"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — charges refunded"
+    "label": "Trust Account A · 62000004821 — charges refunded"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — paid to the Fund"
+    "label": "Trust Account A · 62000004821 — paid to the Fund"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Trust Account A — Fund ledger carried forward"
+    "label": "Trust Account A · 62000004821 — Fund ledger carried forward"
     "trustAccountId": UUID({A})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — Fund ledger brought forward"
+    "label": "Investment I · 77000001234 — Fund ledger brought forward"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — gross interest earned (in the cashbook)"
+    "label": "Investment I · 77000001234 — gross interest earned (in the cashbook)"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — gross interest earned (at source, memo)"
+    "label": "Investment I · 77000001234 — gross interest earned (at source, memo)"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — client's share (section 86(4))"
+    "label": "Investment I · 77000001234 — client's share (section 86(4))"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — Fund's 5% credited to the account"
+    "label": "Investment I · 77000001234 — Fund's 5% credited to the account"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — Fund's 5% paid at source"
+    "label": "Investment I · 77000001234 — Fund's 5% paid at source"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — gross charges levied (in the cashbook)"
+    "label": "Investment I · 77000001234 — gross charges levied (in the cashbook)"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — of which recoverable from the business account"
+    "label": "Investment I · 77000001234 — of which recoverable from the business account"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — of which VAT"
+    "label": "Investment I · 77000001234 — of which VAT"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — gross charges levied (at source, memo)"
+    "label": "Investment I · 77000001234 — gross charges levied (at source, memo)"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — VAT in charges at source (memo)"
+    "label": "Investment I · 77000001234 — VAT in charges at source (memo)"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — charges refunded"
+    "label": "Investment I · 77000001234 — charges refunded"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — paid to the Fund"
+    "label": "Investment I · 77000001234 — paid to the Fund"
     "trustAccountId": UUID({I})
   }
   {
     "_section": "Interest and charges schedule (Rule 54.28)"
     "amount": BigDecimal(0)
-    "label": "Investment I — Fund ledger carried forward"
+    "label": "Investment I · 77000001234 — Fund ledger carried forward"
     "trustAccountId": UUID({I})
   }
 ]

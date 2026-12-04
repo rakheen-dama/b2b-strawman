@@ -46,6 +46,22 @@ class TrustAccountLabelsTest {
     assertThat(TrustAccountLabels.labelOf("Main Trust", null)).isEqualTo("Main Trust");
   }
 
+  /** FU-95-7d: the Section 35 auditor export's label — the trimmed number in full. */
+  @Test
+  void fullLabel_isTheNameAndTheWholeTrimmedNumber() {
+    assertThat(TrustAccountLabels.fullLabel(account("Main Trust", "  62000004821 ")))
+        .isEqualTo("Main Trust · 62000004821");
+    // a number too short to mask is still shown in full
+    assertThat(TrustAccountLabels.fullLabel(account("Main Trust", "4821")))
+        .isEqualTo("Main Trust · 4821");
+  }
+
+  @Test
+  void fullLabel_blankOrNullNumber_isTheName() {
+    assertThat(TrustAccountLabels.fullLabel(account("Main Trust", "   "))).isEqualTo("Main Trust");
+    assertThat(TrustAccountLabels.fullLabel(account("Main Trust", null))).isEqualTo("Main Trust");
+  }
+
   private static TrustAccount account(String name, String number) {
     return new TrustAccount(
         name,

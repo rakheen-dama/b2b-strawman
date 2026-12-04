@@ -1,0 +1,13 @@
+Full backend verify on code head 9499a644e1d308e3d5e18126485c7a4a65087283
+Command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+Finished: 2026-12-04T13:28:40+02:00, total time 29:35 min, exit 0
+
+[WARNING] Tests run: 8815, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+
+<testcase> count from XML:
+surefire-reports: testcases=8815 failures=0 errors=0 skipped=55
+failsafe-reports: none produced
+
+Main baseline 8798 / 0 / 0 / 55. The new tests add 17: McpUnexpectedToolErrorTest 5,
+McpResourceReadFailureTest 2, McpFrontDoorTest +7, McpErrorTest 3.

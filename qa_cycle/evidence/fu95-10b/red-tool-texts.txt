@@ -1,0 +1,9 @@
+
+Expecting actual:
+  "Conversion from JSON to java.util.UUID failed
+Cannot deserialize value of type `java.util.UUID` from String "not-a-uuid": UUID has to be represented by standard 36-char representation
+--
+
+Expecting actual:
+  "Error invoking method: listMatters
+400 BAD_REQUEST, ProblemDetail[type='null', title='Invalid matter status', status=400, detail='Invalid matter status: 'BOGUS'. Valid values: [ACTIVE, COMPLETED, ARCHIVED, CLOSED]', instance='null', properties='null']"

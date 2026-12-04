@@ -1,0 +1,5 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in io.b2mash.b2b.b2bstrawman.mcp.dto.McpErrorTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.98 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpResourceReadFailureTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.933 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpUnexpectedToolErrorTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.112 s -- in io.b2mash.b2b.b2bstrawman.mcp.McpFrontDoorTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0

@@ -73,8 +73,10 @@ public class ActivityTools {
     }
     long startNanos = System.nanoTime();
     var actor = ActorContext.fromRequestScopes();
-    int clampedSize = McpPagination.clampSize(size, McpPagination.DEFAULT_MAX_SIZE);
-    int clampedPage = Math.max(page, 0);
+    // F-682B-1: an omitted page or size arrives as null (never unbox it; same as AU-1)
+    int clampedSize =
+        McpPagination.clampSize(size == null ? 0 : size, McpPagination.DEFAULT_MAX_SIZE);
+    int clampedPage = page == null ? 0 : Math.max(page, 0);
     try {
       var activityPage =
           activityService.getProjectActivity(

@@ -1,7 +1,7 @@
 {
-  "commit": "eeace203a1e233f6601a95941787a92ea1537de8",
+  "commit": "70d37ad44af8006db495460f3dd278fb215db792",
   "command": "cd frontend && rm -rf .next && SHELL=/bin/bash NODE_OPTIONS=\"\" pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, pnpm /opt/homebrew/bin/pnpm, branch fix/frontend-uncleared-flash-timers; each step run in turn, each exit 0)",
   "exit": 0,
-  "ts": "2026-12-03T23:53:00Z",
-  "summary": "FU-95-9 / F-682A-8 uncleared flash timers (useFlashTimer hook, 15 sites in 11 files): lint 0 errors (74 warnings, main baseline), typecheck/format/build exit 0, vitest 595 files / 6452 passed + 2 skipped (main baseline 6444 + 2; +8). No portal/packages change; no e2e (no user-visible change). Evidence qa_cycle/evidence/fu95-9/README.md."
+  "ts": "2026-12-04T00:30:00Z",
+  "summary": "FU-95-9 / F-682A-8 round 2 (CodeRabbit Minor: useFlashTimer no-op after unmount, StrictMode-safe): lint 0 errors (74 warnings, main baseline), typecheck/format/build exit 0, vitest 595 files / 6454 passed + 2 skipped (main baseline 6444 + 2; +10). Round 1 at eeace203a: 6452 + 2. No portal/packages change; no e2e (no user-visible change). Evidence qa_cycle/evidence/fu95-9/README.md."
 }

@@ -257,7 +257,8 @@ class ReportRenderingServiceTest {
               // Metadata lines
               assertThat(lines[0]).startsWith("# Timesheet Report");
               assertThat(lines[1]).startsWith("# Generated:");
-              assertThat(lines[2]).startsWith("# Parameters:");
+              // FU-95-12: one quoted CSV cell (its ", " separators are inside it)
+              assertThat(lines[2]).startsWith("\"# Parameters:").endsWith("\"");
 
               // Column header line (line index 3)
               assertThat(lines[3]).isNotEmpty();

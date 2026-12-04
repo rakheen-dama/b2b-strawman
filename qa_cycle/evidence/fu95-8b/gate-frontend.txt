@@ -1,0 +1,16 @@
+# FINAL: frontend gate, code head fc4997a3d (rebased on origin/main 7020deddd after #1938), node 20.11.1, lock held
+# rm -rf .next && pnpm install && pnpm lint && pnpm typecheck && pnpm exec prettier --check . && pnpm test && pnpm build -> exit 0
+✖ 74 problems (0 errors, 74 warnings)
+All matched files use Prettier code style!
+Test Files  596 passed (596)
+Tests  6470 passed | 2 skipped (6472)
+✓ Compiled successfully in 9.9s
+# (main baseline after #1938: 6459 passed + 2 skipped; +11 new)
+
+# FIRST PASS (superseded): code 7e1cae388 on origin/main af3f0b0aa
+# rm -rf .next && pnpm install && pnpm lint && pnpm typecheck && pnpm exec prettier --check . && pnpm test && pnpm build -> exit 0
+✖ 74 problems (0 errors, 74 warnings)
+All matched files use Prettier code style!
+Test Files  596 passed (596)
+Tests  6465 passed | 2 skipped (6467)
+✓ Compiled successfully in 10.1s

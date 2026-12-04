@@ -1,0 +1,25 @@
+FU-95-12 red run: new tests against the UNFIXED ReportRenderingService.writeCsv (base 8b70b6273)
+cmd: cd backend && ./mvnw test -Dtest='ReportCsvMetadataEscapeIntegrationTest,ReportRenderingServiceTest'
+start=2026-12-04T23:17:10Z end=2026-12-04T23:17:44Z exit=1
+
+Reading: the crafted export links plant cells/rows that start with = or + (formula), the
+report-name line splits at its comma and its line break opens a new row, and the clean
+multi-parameter line is unquoted (so its ", " separators open extra cells). The clean
+single-parameter export (aCleanSingleParameterExport_isByteForByteUnchanged) passes on main.
+
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 12.91 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest
+[ERROR] io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest.writeCsvNameAndParametersLines_areOneQuotedCellEachThatIsNeverAFormula -- Time elapsed: 0.011 s <<< FAILURE!
+expected: ""# Evil, =HYPERLINK(""http://evil"",""x"") =1+1""
+ but was: "# Evil, =HYPERLINK("http://evil","x")"
+[ERROR] Tests run: 5, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 0.812 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest.aCommaThenAFormulaInAParameterValue_staysInsideTheParametersCell -- Time elapsed: 0.048 s <<< FAILURE!
+[cell starts a formula: =HYPERLINK("http://evil"]
+[ERROR] io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest.aValueStartingWithAtOrPlus_andACraftedParameterName_neverOpenAFormulaCell -- Time elapsed: 0.019 s <<< FAILURE!
+[cell starts a formula: +1+1]
+[ERROR] io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest.aLineBreakThenAFormulaInAParameterValue_isFoldedOntoTheParametersLine -- Time elapsed: 0.017 s <<< FAILURE!
+[line starts a formula: =1+1]
+[ERROR] io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest.aCleanExport_keepsItsMetadataLines_theParametersLineQuotedOnlyForItsCommas -- Time elapsed: 0.017 s <<< FAILURE!
+expected: ""# Parameters: dateFrom=2025-06-01, dateTo=2025-06-30, groupBy=member""
+ but was: "# Parameters: dateFrom=2025-06-01, dateTo=2025-06-30, groupBy=member"
+[ERROR] Tests run: 21, Failures: 5, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

@@ -246,4 +246,67 @@ describe("ProjectStatementsTab", () => {
     expect(zero.querySelectorAll("td")[2]).toHaveTextContent(/R\s?0,00/);
     expect(zero.querySelectorAll("td")[2]).not.toHaveTextContent("Withheld");
   });
+
+  // FU-95-11 (PR #1930 review, D-166): for several trust accounts the figure is the general part
+  // of the total held in trust — the list says so on a second line; one account is unchanged.
+  it("names the general part of the all-accounts total for several accounts only", async () => {
+    const base = makeStatement().summary;
+    mockList.mockResolvedValue({
+      success: true,
+      data: {
+        content: [
+          makeStatement({
+            id: "s-multi",
+            summary: {
+              ...base,
+              trustBalanceHeld: 49500,
+              trustWithheld: false,
+              trustTotalHeldAllAccounts: 149500,
+            },
+          }),
+          makeStatement({
+            id: "s-single",
+            summary: {
+              ...base,
+              trustBalanceHeld: 2500,
+              trustWithheld: false,
+              trustTotalHeldAllAccounts: null,
+            },
+          }),
+          makeStatement({
+            id: "s-withheld-multi",
+            summary: {
+              ...base,
+              trustBalanceHeld: null,
+              trustWithheld: true,
+              trustTotalHeldAllAccounts: null,
+            },
+          }),
+        ],
+        page: { totalElements: 3, totalPages: 1, size: 20, number: 0 },
+      },
+    });
+
+    render(withProviders(<ProjectStatementsTab projectId="p1" slug="acme" />));
+
+    const header = await screen.findByRole("columnheader", { name: "Trust balance held" });
+    expect(header).toBeInTheDocument();
+
+    const multiCell = screen.getByTestId("statement-row-s-multi").querySelectorAll("td")[2];
+    expect(multiCell).toHaveTextContent(/R\s?49\s?500,00/);
+    const note = multiCell.querySelector('[data-testid="statement-trust-total-note"]');
+    expect(note).not.toBeNull();
+    expect(note).toHaveTextContent(/^General part of R\s?149\s?500,00 total held in trust$/);
+
+    const singleCell = screen.getByTestId("statement-row-s-single").querySelectorAll("td")[2];
+    expect(singleCell).toHaveTextContent(/^R\s?2\s?500,00$/);
+    expect(singleCell.querySelector('[data-testid="statement-trust-total-note"]')).toBeNull();
+    expect(singleCell.children).toHaveLength(0);
+
+    const withheldCell = screen
+      .getByTestId("statement-row-s-withheld-multi")
+      .querySelectorAll("td")[2];
+    expect(withheldCell).toHaveTextContent(/^Withheld$/);
+    expect(withheldCell).not.toHaveTextContent("General part");
+  });
 });

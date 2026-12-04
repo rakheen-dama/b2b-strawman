@@ -154,6 +154,19 @@ function ProjectStatementsTabInner({ projectId, slug, projectName }: ProjectStat
                   {s.summary.trustWithheld || s.summary.trustBalanceHeld == null ? (
                     // G89-F51: no trust figure for this reader — never a misleading R 0,00
                     <span className="text-slate-500 italic dark:text-slate-400">Withheld</span>
+                  ) : s.summary.trustTotalHeldAllAccounts != null ? (
+                    // FU-95-11 (D-166): several accounts — the figure is the general part of the
+                    // total held in trust, as the document labels it
+                    <>
+                      {formatCurrency(s.summary.trustBalanceHeld, "ZAR")}
+                      <span
+                        data-testid="statement-trust-total-note"
+                        className="block text-xs text-slate-500 dark:text-slate-400"
+                      >
+                        General part of {formatCurrency(s.summary.trustTotalHeldAllAccounts, "ZAR")}{" "}
+                        total held in trust
+                      </span>
+                    </>
                   ) : (
                     // TODO(multi-currency): read from OrgSettings when non-ZA verticals land
                     formatCurrency(s.summary.trustBalanceHeld, "ZAR")

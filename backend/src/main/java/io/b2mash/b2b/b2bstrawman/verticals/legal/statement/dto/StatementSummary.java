@@ -11,6 +11,12 @@ import java.math.BigDecimal;
  * is no figure), or the caller reading it lacks VIEW_TRUST. Then {@code trustBalanceHeld} is {@code
  * null}, never a zero that would read as "no trust money held". A genuine zero (trust visible, no
  * trust activity) is {@code trustWithheld = false} with {@code trustBalanceHeld = 0}.
+ *
+ * <p>{@code trustTotalHeldAllAccounts} (FU-95-11): for a statement that prints several trust
+ * accounts, the document's "Total held in trust, all accounts" (the general and section 86(4) money
+ * of every account), so a list can name {@code trustBalanceHeld} — the general money only — as part
+ * of it. {@code null} for a one-account statement, for one stored before this field, and whenever
+ * the trust figure is withheld.
  */
 public record StatementSummary(
     BigDecimal totalFees,
@@ -19,9 +25,10 @@ public record StatementSummary(
     BigDecimal paymentsReceived,
     BigDecimal closingBalanceOwing,
     BigDecimal trustBalanceHeld,
-    boolean trustWithheld) {
+    boolean trustWithheld,
+    BigDecimal trustTotalHeldAllAccounts) {
 
-  /** A summary whose trust figure is available ({@code trustWithheld = false}). */
+  /** A summary whose trust figure is available ({@code trustWithheld = false}), no total. */
   public StatementSummary(
       BigDecimal totalFees,
       BigDecimal totalDisbursements,
@@ -36,10 +43,14 @@ public record StatementSummary(
         paymentsReceived,
         closingBalanceOwing,
         trustBalanceHeld,
-        false);
+        false,
+        null);
   }
 
-  /** This summary with its trust figure withheld: no balance, {@code trustWithheld = true}. */
+  /**
+   * This summary with its trust figures withheld: no balance, no all-accounts total, {@code
+   * trustWithheld = true}.
+   */
   public StatementSummary withTrustWithheld() {
     return new StatementSummary(
         totalFees,
@@ -48,6 +59,26 @@ public record StatementSummary(
         paymentsReceived,
         closingBalanceOwing,
         null,
-        true);
+        true,
+        null);
+  }
+
+  /**
+   * This summary with the all-accounts total of a several-account statement. A withheld summary is
+   * returned unchanged: it never carries a total.
+   */
+  public StatementSummary withTrustTotalHeldAllAccounts(BigDecimal total) {
+    if (trustWithheld) {
+      return this;
+    }
+    return new StatementSummary(
+        totalFees,
+        totalDisbursements,
+        previousBalanceOwing,
+        paymentsReceived,
+        closingBalanceOwing,
+        trustBalanceHeld,
+        false,
+        total);
   }
 }

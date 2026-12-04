@@ -76,6 +76,9 @@ public class StatementService {
   private static final Duration DOWNLOAD_URL_EXPIRY = Duration.ofHours(1);
   private static final DateTimeFormatter FILENAME_DATE = DateTimeFormatter.ISO_LOCAL_DATE;
 
+  /** Snapshot summary key of a several-account statement's all-accounts total (FU-95-11). */
+  private static final String SNAPSHOT_TOTAL_HELD_ALL_ACCOUNTS = "trust_total_held_all_accounts";
+
   private final VerticalModuleGuard moduleGuard;
   private final ProjectRepository projectRepository;
   private final DocumentTemplateRepository documentTemplateRepository;
@@ -481,14 +484,24 @@ public class StatementService {
       return zeroSummary();
     }
     Map<String, Object> summary = (Map<String, Object>) map;
-    return toStatementSummary(summary);
+    StatementSummary result = toStatementSummary(summary);
+    // FU-95-11: a statement printing several trust accounts also records their total (the
+    // document's "Total held in trust, all accounts"); the builder sets trust.multi_account only
+    // then, and never for a withheld block.
+    if (context.get("trust") instanceof Map<?, ?> trust
+        && "yes".equals(trust.get("multi_account"))
+        && trust.get("total_held") != null) {
+      result = result.withTrustTotalHeldAllAccounts(toBigDecimal(trust.get("total_held")));
+    }
+    return result;
   }
 
   /**
    * A summary map (the builder's context block or a stored snapshot) as a {@link StatementSummary}.
    * A {@code trust_withheld} marker (CodeRabbit #5) yields the withheld state — no trust figure; a
    * map without it (every snapshot saved before the marker) keeps its stored {@code
-   * trust_balance_held} as today.
+   * trust_balance_held} as today. A stored {@code trust_total_held_all_accounts} (FU-95-11, several
+   * accounts) is read back; without it (one account, or saved before it) the total is null.
    */
   private static StatementSummary toStatementSummary(Map<String, Object> summary) {
     var result =
@@ -502,7 +515,11 @@ public class StatementService {
     Object withheld = summary.get("trust_withheld");
     boolean isWithheld =
         Boolean.TRUE.equals(withheld) || (withheld instanceof String s && Boolean.parseBoolean(s));
-    return isWithheld ? result.withTrustWithheld() : result;
+    if (isWithheld) {
+      return result.withTrustWithheld();
+    }
+    Object total = summary.get(SNAPSHOT_TOTAL_HELD_ALL_ACCOUNTS);
+    return total != null ? result.withTrustTotalHeldAllAccounts(toBigDecimal(total)) : result;
   }
 
   /**
@@ -572,6 +589,10 @@ public class StatementService {
       m.put(
           "trust_balance_held",
           s.trustBalanceHeld() != null ? s.trustBalanceHeld().toPlainString() : "0");
+      if (s.trustTotalHeldAllAccounts() != null) {
+        // FU-95-11: several accounts only — one-account snapshots stay exactly as before
+        m.put(SNAPSHOT_TOTAL_HELD_ALL_ACCOUNTS, s.trustTotalHeldAllAccounts().toPlainString());
+      }
     }
     return m;
   }

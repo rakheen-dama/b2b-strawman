@@ -35,6 +35,29 @@ describe("useFlashTimer", () => {
     expect(reset).not.toHaveBeenCalled();
   });
 
+  it("starts no timer when called after unmount (an async action that resolved late)", () => {
+    const { result, unmount } = renderHook(() => useFlashTimer());
+    const flash = result.current;
+    const reset = vi.fn();
+
+    unmount();
+    flash(reset, 2000);
+
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(5000);
+    expect(reset).not.toHaveBeenCalled();
+  });
+
+  it("still works after a StrictMode mount, cleanup and re-mount", () => {
+    const { result } = renderHook(() => useFlashTimer(), { reactStrictMode: true });
+    const reset = vi.fn();
+
+    result.current(reset, 2000);
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(2000);
+    expect(reset).toHaveBeenCalledTimes(1);
+  });
+
   it("replaces a pending callback when called again, so only the latest one runs", () => {
     const { result } = renderHook(() => useFlashTimer());
     const first = vi.fn();

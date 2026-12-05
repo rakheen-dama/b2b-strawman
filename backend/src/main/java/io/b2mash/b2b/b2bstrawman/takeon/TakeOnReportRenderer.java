@@ -535,10 +535,15 @@ public class TakeOnReportRenderer {
     var s = TakeOnReportSnapshot.from(report.getSnapshot());
     var out = new StringBuilder();
     String accountName = s.account() == null ? "" : s.account().name();
-    out.append("# Trust take-on report — ")
-        .append(TakeOnResultService.csv(accountName))
-        .append(" at ")
-        .append(longDate(s.cutoverDate()))
+    // The title line is one CSV cell on one line, escaped as the data cells are (FU-95-13): the
+    // account name is firm-typed, so a comma in it cannot open a second cell, nor a line break a
+    // new row, that a spreadsheet runs as a formula.
+    out.append(
+            TakeOnResultService.csv(
+                "# Trust take-on report — "
+                    + oneLine(accountName)
+                    + " at "
+                    + longDate(s.cutoverDate())))
         .append('\n');
     out.append("# Generated ").append(report.getGeneratedAt().toString()).append('\n');
     out.append("Section,Group,Client,Matter,Reference,Date,Amount\n");
@@ -620,6 +625,11 @@ public class TakeOnReportRenderer {
       out.append(TakeOnResultService.csv(cells[i]));
     }
     out.append('\n');
+  }
+
+  /** A title value on one line: a line break in an account name would end the title line early. */
+  private static String oneLine(String value) {
+    return value.replaceAll("[\\r\\n]+", " ");
   }
 
   // --- words -------------------------------------------------------------------------------

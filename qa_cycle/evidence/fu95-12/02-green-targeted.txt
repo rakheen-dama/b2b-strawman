@@ -1,0 +1,43 @@
+FU-95-12 green, targeted: every test class that touches ReportRenderingService / CSV export / the report goldens
+(packages reporting.** and verticals.legal.trustaccounting.report.**, plus ReportControllerTest,
+ TrustSnapshotReadsIntegrationTest, WireVocabularyContractTest), after the fix
+cmd: cd backend && ./mvnw test -Dtest='io.b2mash.b2b.b2bstrawman.reporting.**.*Test,io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.**.*Test,ReportControllerTest,TrustSnapshotReadsIntegrationTest,WireVocabularyContractTest'
+start=2026-12-04T23:19:03Z end=2026-12-04T23:20:45Z exit=0
+Note: TrustInterestChargesFundGroupTest's 29 skips are by design: a parameterised test over every
+TrustTransactionType with Assumptions.assumeTrue(type is a Fund type) (file not touched here).
+
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.26 s -- in io.b2mash.b2b.b2bstrawman.reporting.InvoiceAgingReportQueryTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.071 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.211 s -- in io.b2mash.b2b.b2bstrawman.reporting.TrustReportCapabilityIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.679 s -- in io.b2mash.b2b.b2bstrawman.reporting.ProjectProfitabilityReportQueryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportConfidentialMarkTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.729 s -- in io.b2mash.b2b.b2bstrawman.reporting.TimesheetReportQueryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.411 s -- in io.b2mash.b2b.b2bstrawman.reporting.StandardReportPackSeederResolverTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.430 s -- in io.b2mash.b2b.b2bstrawman.reporting.ConfidentialTrustReportsIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.219 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportAuditRecorderTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.983 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportingControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.681 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportExecutionServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.644 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportAuditConnectionBudgetIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.761 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.977 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportAuditRowsIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.628 s -- in io.b2mash.b2b.b2bstrawman.reporting.StandardReportPackSeederTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.633 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportingSchemaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.464 s -- in io.b2mash.b2b.b2bstrawman.reporting.StandardReportPackSeederReconcileTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.397 s -- in io.b2mash.b2b.b2bstrawman.project.WireVocabularyContractTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.908 s -- in io.b2mash.b2b.b2bstrawman.report.ReportControllerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.150 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.TrustSnapshotReadsIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.850 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.762 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementReversalReasonIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.852 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesScopeIntegrationTest
+[WARNING] Tests run: 37, Failures: 0, Errors: 0, Skipped: 29, Time elapsed: 0.047 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustInterestChargesFundGroupTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.324 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.InvestmentReportBasisIntegrationTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.709 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportQueryIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.237 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FullAccountNumbersIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.054 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35DataPackContentIntegrationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.471 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReceiptsPaymentsAllAccountsTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.559 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FirmLevelTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.641 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportPackSeederIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.296 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReceiptsPaymentsReversedPairsIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.701 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustScheduleAndAgeAnalysisIntegrationTest
+[WARNING] Tests run: 298, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS

@@ -257,7 +257,8 @@ class ReportRenderingServiceTest {
               // Metadata lines
               assertThat(lines[0]).startsWith("# Timesheet Report");
               assertThat(lines[1]).startsWith("# Generated:");
-              assertThat(lines[2]).startsWith("# Parameters:");
+              // FU-95-12: one quoted CSV cell (its ", " separators are inside it)
+              assertThat(lines[2]).startsWith("\"# Parameters:").endsWith("\"");
 
               // Column header line (line index 3)
               assertThat(lines[3]).isNotEmpty();
@@ -559,6 +560,45 @@ class ReportRenderingServiceTest {
               // No comma or quote, so unquoted; the cell starts "# ", never "=": not a formula
               assertThat(lines.get(4)).isEqualTo("# Trust account: =cmd|' /C calc'!A0");
               assertThat(lines).hasSize(6);
+            });
+  }
+
+  @Test
+  void writeCsvNameAndParametersLines_areOneQuotedCellEachThatIsNeverAFormula() {
+    // FU-95-12: the report-name and "# Parameters:" lines are escaped as the header lines are. A
+    // comma cannot open a second cell, and a line break is folded so it cannot open a new row.
+    ScopedValue.where(RequestScopes.TENANT_ID, tenantSchema)
+        .where(RequestScopes.ORG_ID, ORG_ID)
+        .where(RequestScopes.MEMBER_ID, memberId)
+        .where(RequestScopes.ORG_ROLE, "owner")
+        .run(
+            () -> {
+              var definition =
+                  new ReportDefinition(
+                      "Evil, =HYPERLINK(\"http://evil\",\"x\")\n=1+1",
+                      "fu95-12-not-a-pack-report",
+                      "FINANCIAL",
+                      Map.of(),
+                      Map.of(),
+                      "<html></html>");
+              var params = new LinkedHashMap<String, Object>();
+              params.put("note", "a,=1+1\r\n@SUM(1)");
+
+              var out = new ByteArrayOutputStream();
+              try {
+                reportRenderingService.writeCsv(
+                    definition, new ReportResult(List.of(), Map.of()), params, out);
+              } catch (Exception e) {
+                throw new RuntimeException(e);
+              }
+
+              var lines = out.toString(StandardCharsets.UTF_8).lines().toList();
+              assertThat(lines.get(0))
+                  .isEqualTo("\"# Evil, =HYPERLINK(\"\"http://evil\"\",\"\"x\"\") =1+1\"");
+              assertThat(lines.get(1)).startsWith("# Generated: ");
+              assertThat(lines.get(2)).isEqualTo("\"# Parameters: note=a,=1+1 @SUM(1)\"");
+              // No columns: an empty column-header line closes the file
+              assertThat(lines).hasSize(4);
             });
   }
 }

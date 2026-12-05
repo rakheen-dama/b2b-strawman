@@ -187,9 +187,15 @@ final class ReportGolden {
         html, "(Generated:? )\\d{2} [A-Za-z]{3} \\d{4} \\d{2}:\\d{2}", "$1{generatedAt}", 2);
   }
 
-  /** The CSV's {@code # Generated:} instant. */
+  /**
+   * The CSV's {@code # Generated:} instant; and FU-95-12: the {@code # Parameters:} line is one
+   * quoted CSV cell (its {@code ", "} separators no longer open further cells), the only difference
+   * from main's file. The quotes are removed (asserting the line is quoted, once) before the
+   * comparison, so the golden files keep main's output exactly.
+   */
   static String csv(String csv) {
-    return replaced(csv, "(# Generated: )\\S+", "$1{generatedAt}", 1);
+    String generated = replaced(csv, "(# Generated: )\\S+", "$1{generatedAt}", 1);
+    return replaced(generated, "(?m)^\"(# Parameters: [^\"\\n]*)\"$", "$1", 1);
   }
 
   /**

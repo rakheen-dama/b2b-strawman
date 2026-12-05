@@ -1,0 +1,26 @@
+# FU-95-12 OBS (after) — 2026-12-05T00:00:03.082Z — http://localhost:3001 — report invoice-aging asOfDate=2026-12-05
+#param-asOfDate inputs on the page (visible?): [true,false]
+--- clean: raw first lines of the downloaded invoice-aging-report.csv ---
+  1| "# Fee Note Aging Report"
+  2| "# Generated: 2026-12-05T00:00:04.100005137Z"
+  3| "# Parameters: asOfDate=2026-12-05"
+  4| "Fee Note #,Client,Issue Date,Due Date,Amount,Currency,Days Overdue,Bucket"
+  5| "INV-0001,Acme Corp,2026-12-05,2027-01-04,8625.00,ZAR,-30,Current"
+  6| ""
+PASS [C1] clean: the name line :: # Fee Note Aging Report
+PASS [C2] clean: the single-parameter line is unchanged :: # Parameters: asOfDate=2026-12-05
+server-action args sent: ["invoice-aging",{"asOfDate":"2026-12-05","customerId":"","note":"a,=HYPERLINK(\"http://evil\",\"click\")\n=1+1","memo":"@SUM(1+1),+1+1"}]
+--- crafted: raw first lines of the downloaded invoice-aging-report.csv ---
+  1| "# Fee Note Aging Report"
+  2| "# Generated: 2026-12-05T00:00:04.172308929Z"
+  3| "\"# Parameters: asOfDate=2026-12-05, note=a,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\") =1+1, memo=@SUM(1+1),+1+1\""
+  4| "Fee Note #,Client,Issue Date,Due Date,Amount,Currency,Days Overdue,Bucket"
+  5| "INV-0001,Acme Corp,2026-12-05,2027-01-04,8625.00,ZAR,-30,Current"
+  6| ""
+PASS [X0] the export request carried the crafted parameters :: 1
+PASS [X1] no physical line starts a formula :: []
+PASS [X2] no cell (as a spreadsheet splits it) starts a formula :: []
+PASS [X3] the Parameters metadata is one record of one cell :: [["# Parameters: asOfDate=2026-12-05, note=a,=HYPERLINK(\"http://evil\",\"click\") =1+1, memo=@SUM(1+1),+1+1"]]
+PASS [X4] the crafted file has as many lines as the clean one (no planted row) :: 6 vs 6
+PASS [X5] the name line is unchanged :: # Fee Note Aging Report
+# result: ALL PASS

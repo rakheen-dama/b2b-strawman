@@ -183,7 +183,8 @@ class ClientLedgerStatementHeaderIntegrationTest {
     var lines = csvOut.toString(StandardCharsets.UTF_8).lines().toList();
     assertThat(lines.get(0)).isEqualTo("# Client Ledger Statement");
     assertThat(lines.get(1)).startsWith("# Generated: ");
-    assertThat(lines.get(2)).startsWith("# Parameters: ");
+    // FU-95-12: the parameters line is one quoted CSV cell (its ", " separators are inside it)
+    assertThat(lines.get(2)).startsWith("\"# Parameters: ").endsWith("\"");
     assertThat(lines.get(3)).isEqualTo("# Client: " + clientName);
     assertThat(lines.get(4)).isEqualTo("# Trust account: " + ACCOUNT_B_LABEL);
     assertThat(lines.get(5))

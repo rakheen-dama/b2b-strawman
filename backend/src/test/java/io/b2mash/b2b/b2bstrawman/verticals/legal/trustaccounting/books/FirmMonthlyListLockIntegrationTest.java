@@ -2,6 +2,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books;
 
 import static io.b2mash.b2b.b2bstrawman.testutil.FixedDay.onDay;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -26,8 +27,11 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountSer
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.TrustReconciliationResponse;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import jakarta.persistence.EntityManager;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -47,8 +51,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -56,6 +63,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.ClassUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -510,6 +518,102 @@ class FirmMonthlyListLockIntegrationTest {
     assertComparison(stored, "$.withLateEntries.comparison", "1200.00", "1150.00", "0.00", "50.00");
     assertThat((Boolean) JsonPath.read(stored, "$.withLateEntries.possibleShortfall")).isTrue();
     assertThat(JsonPath.<String>read(stored, "$.withLateEntries.note")).isEqualTo(SHORTFALL);
+  }
+
+  /**
+   * RG-b fix round 1 (CodeRabbit, PR #1950): the late entries are read in one snapshot. A and the
+   * investment account I3 are locked (A: R1 000 for X, R600 placed in I3 on 2 March), then a late
+   * R10 deposit on A dated 15 March; C completes last. While C's hook reads the late entries, a
+   * section 86(3) withdrawal of I3's R600 back to A, dated 20 March, commits from another
+   * transaction ({@link AfterLockReadSeam}: after the hook's first after-lock read returns). The
+   * completion runs at READ COMMITTED and the withdrawal takes no lock the completion holds, so
+   * reading each account's late entries in its own statement saw A without the withdrawal and I3
+   * with it: only I3's −R600 leg was frozen, and the stored list showed a false R600 deficit with
+   * the shortfall warning. Read in one statement, both legs or neither are stored, and the position
+   * with the late entries counted ties.
+   */
+  @Test
+  void aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll() throws Exception {
+    var books = books("org_fml_snapshot");
+    var tenant = books.tenant();
+    var a = books.firm().account("Account A", "GENERAL", true);
+    var c = books.firm().account("Account C", "GENERAL", null);
+    var i3 = books.firm().account("Investment I3", "INVESTMENT", null);
+    var x = tenant.newClient("fml snapshot x");
+    tenant.deposit(a, x, "1000.00");
+    var placed = tenant.requestPlacement(a, i3, null, "600.00", LocalDate.of(2026, 3, 2));
+    tenant.approvePlacement(
+        a,
+        Expected.cashbookAndInterAccount("-600.00"),
+        i3,
+        Expected.cashbookAndInterAccount("600.00"),
+        placed.depositTransactionId(),
+        books.approverId());
+    tenant.deposit(c, tenant.newClient("fml snapshot c"), "200.00");
+    assertCompleted(books, lockEmptyMarch(books, a));
+    assertCompleted(books, lockEmptyMarch(books, i3));
+    var late = tenant.deposit(a, x, "10.00", LocalDate.of(2026, 3, 15));
+
+    AfterLockReadSeam.arm(
+        () ->
+            tenant.withdraw(
+                a,
+                Expected.cashbookAndInterAccount("600.00"),
+                i3,
+                Expected.cashbookAndInterAccount("-600.00"),
+                placed.id(),
+                LocalDate.of(2026, 3, 20)));
+    TrustReconciliationResponse cLocked;
+    try {
+      cLocked = lockEmptyMarch(books, c);
+    } finally {
+      AfterLockReadSeam.disarm();
+    }
+
+    assertThat(AfterLockReadSeam.ran()).as("the withdrawal ran inside C's hook").isTrue();
+    assertThat(AfterLockReadSeam.error()).as("the withdrawal committed").isNull();
+    assertCompleted(books, cLocked);
+    var stored = storedList(books, storedId(books), "");
+    assertComparison(stored, "$.comparison", "1200.00", "600.00", "600.00", "0.00");
+    // soft, so a torn read shows everything it got wrong
+    assertSoftly(
+        soft -> {
+          // both legs of the withdrawal or neither: the inter-account entries net to nil
+          List<Object> interAccount =
+              JsonPath.read(stored, "$.lateEntries[?(@.ledger == 'INTER_ACCOUNT')].cashbookEffect");
+          soft.assertThat(sumOf(interAccount))
+              .as("the withdrawal's legs net to nil")
+              .isEqualByComparingTo("0");
+          // one statement, read before the withdrawal committed: only the late deposit is frozen
+          soft.assertThat(JsonPath.<List<String>>read(stored, "$.lateEntries[*].transactionId"))
+              .as("the frozen late entries")
+              .containsExactly(late.toString());
+          var counted = "$.withLateEntries.comparison";
+          soft.assertThat(money(JsonPath.read(stored, counted + ".creditorTotal")))
+              .as("counted creditors")
+              .isEqualByComparingTo("1210.00");
+          soft.assertThat(money(JsonPath.read(stored, counted + ".bankTotal")))
+              .as("counted banking")
+              .isEqualByComparingTo("610.00");
+          soft.assertThat(money(JsonPath.read(stored, counted + ".investmentAccountTotal")))
+              .as("counted investment")
+              .isEqualByComparingTo("600.00");
+          soft.assertThat(money(JsonPath.read(stored, counted + ".difference")))
+              .as("counted difference")
+              .isEqualByComparingTo("0.00");
+          soft.assertThat((Boolean) JsonPath.read(stored, "$.withLateEntries.possibleShortfall"))
+              .as("possibleShortfall")
+              .isFalse();
+          soft.assertThat(JsonPath.<String>read(stored, "$.withLateEntries.note"))
+              .as("note")
+              .isEqualTo(TIMING);
+        });
+    // the live schedule (the same one-statement read): the deposit and both legs, A's then I3's
+    var body = allAccounts(books);
+    assertThat(JsonPath.<List<String>>read(body, "$.afterLock[*].trustAccountId"))
+        .containsExactly(a.toString(), a.toString(), i3.toString());
+    assertThat(sumOf(JsonPath.read(body, "$.afterLock[*].cashbookEffect")))
+        .isEqualByComparingTo("10.00");
   }
 
   /**
@@ -1194,6 +1298,103 @@ class FirmMonthlyListLockIntegrationTest {
       latch.await(30, TimeUnit.SECONDS);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
+    }
+  }
+
+  // --- the after-lock read seam (test only; RG-b fix round 1) ------------------------------
+
+  /**
+   * Wraps the {@link TrustTransactionRepository} bean in a delegating proxy: after a {@code
+   * findPostedAfterLock…} call made inside the firm-list hook ({@code
+   * FirmMonthlyListService.lockIfComplete}) returns, the armed action runs once on another thread —
+   * its own transaction, committed — and the hook continues when it has finished. Inert unless
+   * armed. A nested test configuration (picked up by {@code @SpringBootTest}): no production seam.
+   */
+  @TestConfiguration
+  static class AfterLockReadSeam {
+
+    private static final AtomicReference<Runnable> ARMED = new AtomicReference<>();
+    private static final AtomicBoolean RAN = new AtomicBoolean();
+    private static final AtomicReference<Throwable> ERROR = new AtomicReference<>();
+
+    static void arm(Runnable action) {
+      RAN.set(false);
+      ERROR.set(null);
+      ARMED.set(action);
+    }
+
+    static void disarm() {
+      ARMED.set(null);
+    }
+
+    static boolean ran() {
+      return RAN.get();
+    }
+
+    static Throwable error() {
+      return ERROR.get();
+    }
+
+    @Bean
+    static BeanPostProcessor afterLockReadSeamPostProcessor() {
+      return new BeanPostProcessor() {
+        @Override
+        public Object postProcessAfterInitialization(Object bean, String beanName) {
+          if (!(bean instanceof TrustTransactionRepository)) {
+            return bean;
+          }
+          return Proxy.newProxyInstance(
+              TrustTransactionRepository.class.getClassLoader(),
+              ClassUtils.getAllInterfaces(bean),
+              (proxy, method, args) -> {
+                Object result;
+                try {
+                  result = method.invoke(bean, args);
+                } catch (InvocationTargetException e) {
+                  throw e.getCause();
+                }
+                if (method.getName().startsWith("findPostedAfterLock") && inTheFirmListHook()) {
+                  var action = ARMED.getAndSet(null);
+                  if (action != null) {
+                    runOnAnotherThread(action);
+                  }
+                }
+                return result;
+              });
+        }
+      };
+    }
+
+    private static boolean inTheFirmListHook() {
+      return StackWalker.getInstance()
+          .walk(
+              frames ->
+                  frames.anyMatch(
+                      f ->
+                          f.getClassName().equals(FirmMonthlyListService.class.getName())
+                              && f.getMethodName().equals("lockIfComplete")));
+    }
+
+    private static void runOnAnotherThread(Runnable action) {
+      var thread =
+          Thread.ofPlatform()
+              .start(
+                  () -> {
+                    try {
+                      action.run();
+                    } catch (Throwable t) {
+                      ERROR.set(t);
+                    }
+                  });
+      try {
+        thread.join(30_000);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+      if (thread.isAlive()) {
+        ERROR.set(new AssertionError("the armed action did not finish within 30 s"));
+      }
+      RAN.set(true);
     }
   }
 }

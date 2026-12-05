@@ -194,3 +194,5 @@ The E2E stack builds from relative paths, so it picks up the worktree's source c
 - `architecture/` — Phase architecture docs (phase*-*.md)
 - `backend/db/BASELINE.md` — Flyway V1 baseline (Phase 86 squash), wipe rules, where the pre-squash history lives
 - `tasks/phase86-subtraction.md` — Phase 86 subtraction record (archive tag, seams, before/after metrics)
+
+IMPORTANT: When applicable, prefer using intellij-index MCP tools for code navigation and refactoring.

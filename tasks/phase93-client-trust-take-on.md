@@ -864,7 +864,7 @@ From `$X/gap-report.md` (final). Stacks B and C produced no finding. CodeRabbit 
 |---|---|
 | The take-on run of record (17 / 17): README with every step and what it observed | `qa_cycle/evidence/phase93-exit/README.md` |
 | Run log, evidence log, state, stack provenance, run window, backend / frontend logs, Mailpit at the end | `qa_cycle/evidence/phase93-exit/run-of-record/` |
-| Screenshots, rendered fixtures and the first statement, report downloads and their SHA-256 | `qa_cycle/evidence/phase93-exit/screenshots/`, `csv/`, `downloads/`, `sha256-downloads.txt` |
+| Screenshots, rendered fixtures and the first statement, report downloads and their SHA-256 | `qa_cycle/evidence/phase93-exit/screenshots/`, `csv/`, `../sources`, `sha256-downloads.txt` |
 | Read-only database check (SELECT only) | `qa_cycle/evidence/phase93-exit/psql-check.sh`, `psql-output.txt` |
 | The four suites on fresh stacks (660.4) | `qa_cycle/evidence/phase93-exit/suites/README.md`, `suites/runs/` |
 | Gap report (660.5) | `qa_cycle/evidence/phase93-exit/gap-report.md` |

@@ -1,7 +1,7 @@
 {
-  "commit": "e83a430efb9b21ad9a262d026437f69dd42734e9",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (rg-a builder, branch fix/rg-a-closed-account-final-reconciliation off main 0a2018859, /tmp/kazi-heavy.lock held; tree clean apart from evidence files)",
+  "commit": "6106d1f1e24f5457fde825fe8af39c432a625758",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (rg-a fix round 1 builder, branch fix/rg-a-closed-account-final-reconciliation, /tmp/kazi-heavy.lock held; tree clean apart from evidence files)",
   "exit": 0,
-  "ts": "2026-12-05T10:26:50Z",
-  "summary": "RG-a a closed trust account can reconcile and lock its closing month: full verify on e83a430ef (2026-12-05T09:55:54Z..10:26:07Z) — 8853 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 30:08 min (main 8851; +2 ClosedAccountFinalReconciliationIntegrationTest). Targeted trustaccounting + importers 3320/0/29 (08:54:57Z..09:05:00Z). E2E on fresh stacks exit-month 16, two-accounts 13, legal-lifecycle 105 (09:46Z..09:53Z); OBS 9/9 twice on fresh stacks (last ended ~09:57Z). Evidence qa_cycle/evidence/rg-a/verify-backend-excerpt.txt, 02-green-targeted.txt, README.md."
+  "ts": "2026-12-05T13:28:15Z",
+  "summary": "RG-a fix round 1 (CodeRabbit Major: a closed account could reconcile/lock a month ending on or before its take-on cutover): full verify on 6106d1f1e (2026-12-05T12:48:02Z..13:20:27Z) — 8858 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 32:24 min (previous 8853 on e83a430ef; +5 ClosedAccountFinalReconciliationIntegrationTest). Red 3 failures (12:36:45Z), targeted trustaccounting + takeon + importers 3325/0/29 (12:37:26Z..12:47:37Z). E2E on fresh stacks take-on 17 (13:22:33Z..13:25:18Z), exit-month 16 (13:26:21Z..13:27:44Z). Frontend unchanged since e83a430ef. Evidence qa_cycle/evidence/rg-a/03-fixround-red.txt, 04-fixround-green.txt, verify-backend-excerpt.txt, raw/e2e-summary.txt."
 }

@@ -27,6 +27,9 @@ Branch `fix/rg-a-closed-account-final-reconciliation`; code head `e83a430ef`.
 | `raw/e2e-summary.txt` | Every test line and the result line of the three e2e suites, with each suite's start / exit / end (also in `raw/e2e-*.time`) |
 | `raw/obs-run2-console.txt` | Console of the OBS run 2 (exit 0) |
 | `raw/*.start`, `raw/*.done`, `raw/targeted-pattern.txt` | Start / end / exit markers of the detached runs (targeted, frontend gate, full verify) and the targeted test pattern |
+| `03-fixround-red.txt` | Fix round 1 (CodeRabbit Major: the window ignored the take-on cutover): the new tests on code head `e83a430ef` — 3 failures (import 201, create 201, lock reached the insert) |
+| `04-fixround-green.txt` | Fix round 1, green, targeted (same pattern as `02-green-targeted.txt`): 3325 / 0 / 29 skipped |
+| `raw/fixround-*.start`, `raw/fixround-*.done` | Start / end / exit markers of the fix round's runs (red, targeted, full verify, e2e) |
 | `raw/*.log` (not committed) | `*.log` is gitignored. The full logs (red/green runs, targeted runs, frontend gate, e2e suites, stack up/down, full verify) stay in the builder worktree; their summary lines are in `01-red.txt`, `02-green-targeted.txt`, the two excerpts and `raw/e2e-summary.txt` |
 
 ## E2E (each on a fresh stack built from this worktree, `PLAYWRIGHT_BASE_URL=http://localhost:3001`)
@@ -38,6 +41,13 @@ Branch `fix/rg-a-closed-account-final-reconciliation`; code head `e83a430ef`.
 | `test:e2e:legal-lifecycle` | 105 passed | 09:50:23 – 09:53:24 (3.0 min) |
 
 No spec asserted the old read-only reconciliation behaviour of a closed account; none was changed.
+
+Fix round 1 (code head `6106d1f1e`), each on a fresh stack from this worktree (`raw/e2e-summary.txt`, `raw/fixround-e2e-*.time`):
+
+| Suite | Result | Wall clock (UTC) |
+|---|---|---|
+| `test:e2e:take-on` | 17 passed | 13:22:33 – 13:25:18 (2.7 min) |
+| `test:e2e:exit-month` (portal on :3002) | 16 passed | 13:26:21 – 13:27:44 (1.4 min) |
 
 ## OBS — what the browser showed, and what it could not
 

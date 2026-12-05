@@ -683,8 +683,13 @@ class StatementLinePostingIntegrationTest {
     assertThat(matchedCount(line)).isZero();
   }
 
+  /**
+   * RG-a2: on a closed account only a bank line on the Fund interest-and-charges ledger is still
+   * recorded (inside its final-reconciliation window — {@code
+   * ClosedAccountBankLinesIntegrationTest}); an unidentified deposit stays refused.
+   */
   @Test
-  void aLineOnAClosedAccount_isRefused() throws Exception {
+  void anUnidentifiedDepositOnAClosedAccount_isRefused() throws Exception {
     var account = books.freshAccount(false);
     var line = books.unmatchedLine(account, pastDate(), "15.00", "LATE");
     books.as(ownerId, () -> trustAccountService.closeTrustAccount(account));
@@ -692,9 +697,11 @@ class StatementLinePostingIntegrationTest {
     assertRecordRefused(
         account,
         line.lineId(),
-        "{\"classification\":\"FUND_INTEREST\"}",
+        "{\"classification\":\"UNIDENTIFIED_DEPOSIT\"}",
         RECORD_TITLE,
-        "Trust account is closed");
+        "This trust account is closed. From its statement, only a bank charge, a bank charge"
+            + " refunded from the business account, or interest received for or paid to the Legal"
+            + " Practitioners' Fidelity Fund can still be recorded.");
   }
 
   /**

@@ -1,0 +1,14 @@
+RG-a2 red — new/changed tests on main code (main d6b04e323, production code unchanged)
+Command: ./mvnw test -Dtest='ClosedAccountBankLinesIntegrationTest,StatementLinePostingIntegrationTest'
+Start: 2026-12-05T14:17:12Z  End/exit: exit=1 2026-12-05T14:18:04Z
+
+[ERROR]   ClosedAccountBankLinesIntegrationTest.aBankChargeAfterTheClose_isRecordedUnmatchedAndRecorded_andTheClosingMonthLocks:116->lambda$aBankChargeAfterTheClose_isRecordedUnmatchedAndRecorded_andTheClosingMonthLocks$1:149 Status expected:<201> but was:<400>
+[ERROR]   ClosedAccountBankLinesIntegrationTest.aBankLineAfterTheClosingMonth_isRefused:282->lambda$aBankLineAfterTheClosingMonth_isRefused$1:287 JSON path "$.title" expected:<Account closed> but was:<Cannot record statement line>
+[ERROR]   ClosedAccountBankLinesIntegrationTest.aBankLineInAMonthBeforeTheTakeOn_isRefused:312->lambda$aBankLineInAMonthBeforeTheTakeOn_isRefused$1:317 JSON path "$.title" expected:<Month before the take-on> but was:<Cannot record statement line>
+[ERROR]   ClosedAccountBankLinesIntegrationTest.fundInterestAfterTheClose_isRecordedAndUnmatched_anUnidentifiedDepositIsNot:248->lambda$fundInterestAfterTheClose_isRecordedAndUnmatched_anUnidentifiedDepositIsNot$1:254 JSON path "$.detail" expected:<This trust account is closed. From its statement, only a bank charge, a bank charge refunded from the business account, or interest received for or paid to the Legal Practitioners' Fidelity Fund can still be recorded.> but was:<Trust account is closed>
+[ERROR]   StatementLinePostingIntegrationTest.anUnidentifiedDepositOnAClosedAccount_isRefused:697->assertRecordRefused:1424->moves:1372->lambda$moves$0:1375->lambda$moves$1:1380->lambda$assertRecordRefused$0:1432 JSON path "$.detail" expected:<This trust account is closed. From its statement, only a bank charge, a bank charge refunded from the business account, or interest received for or paid to the Legal Practitioners' Fidelity Fund can still be recorded.> but was:<Trust account is closed>
+[ERROR] Tests run: 36, Failures: 5, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+Main story: record-from-line of the 31 March bank charge on closed account C -> 400
+{title: Cannot record statement line, detail: Trust account is closed} (the gap).

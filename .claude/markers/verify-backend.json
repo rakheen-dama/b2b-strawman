@@ -1,7 +1,7 @@
 {
-  "commit": "6106d1f1e24f5457fde825fe8af39c432a625758",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (rg-a fix round 1 builder, branch fix/rg-a-closed-account-final-reconciliation, /tmp/kazi-heavy.lock held; tree clean apart from evidence files)",
+  "commit": "da900a8e762ab921f089fc88331d059fb4aa2a1f",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (rg-a2 builder, branch fix/rg-a2-closed-account-bank-lines, /tmp/kazi-heavy.lock held; tree clean apart from evidence files)",
   "exit": 0,
-  "ts": "2026-12-05T13:28:15Z",
-  "summary": "RG-a fix round 1 (CodeRabbit Major: a closed account could reconcile/lock a month ending on or before its take-on cutover): full verify on 6106d1f1e (2026-12-05T12:48:02Z..13:20:27Z) — 8858 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 32:24 min (previous 8853 on e83a430ef; +5 ClosedAccountFinalReconciliationIntegrationTest). Red 3 failures (12:36:45Z), targeted trustaccounting + takeon + importers 3325/0/29 (12:37:26Z..12:47:37Z). E2E on fresh stacks take-on 17 (13:22:33Z..13:25:18Z), exit-month 16 (13:26:21Z..13:27:44Z). Frontend unchanged since e83a430ef. Evidence qa_cycle/evidence/rg-a/03-fixround-red.txt, 04-fixround-green.txt, verify-backend-excerpt.txt, raw/e2e-summary.txt."
+  "ts": "2026-12-05T15:34:05Z",
+  "summary": "RG-a2 (record bank lines on a closed account inside its final-reconciliation window): full verify on da900a8e7 (2026-12-05T14:34:48Z..15:04:03Z) - 8871 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count, 1008 files; no failsafe reports), BUILD SUCCESS 29:11 min (main 8858; +4 ClosedAccountBankLinesIntegrationTest, +9 ClosedAccountPostingTitlesTest). Red 5 failures on main code (14:18Z), targeted trustaccounting + importers 3388/0/29 (14:24:37Z..14:34:02Z). E2E on fresh stacks from the worktree: exit-month 16 (15:06:11Z..15:07:34Z, portal :3002), two-accounts 13 (15:08:13Z..15:09:08Z), legal-lifecycle run 1 stalled at test 94 (93 passed, 12 did not run, global timeout; 15:09:46Z..15:28:36Z), run 2 on a fresh stack 105 passed (15:30:29Z..15:33:31Z). OBS 9/9 (15:29:21Z..15:29:35Z). Frontend unchanged. Evidence qa_cycle/evidence/rg-a2/."
 }

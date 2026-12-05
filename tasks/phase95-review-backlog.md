@@ -71,5 +71,15 @@ Every finding raised in review of the Phase 95 slices (#1914–#1924) and follow
 | #1924 (684A) | F-684A-1 `evidenceShot` unbounded wait; F-684A-2 posting/reconciliation e2e helpers copied in three specs; re-seed unsupported after the two-accounts spec | LOW (tests) | |
 | decisions log | D-37 help text after unticking "Set as primary"; D-118 first approval on a closed account (dual); D-120 approval notifications do not name the account | LOW | founder-ruled backlog |
 
+## Open founder decisions from the attorney briefing packs (added 2026-12-05 — missing from the 12-05 handover)
+Source: `qa_cycle/evidence/phase95/legal/RG-1-briefing.md`, `RG-2-briefing.md` (commit `3d3074da2`). Decide before sending the packs to the attorney.
+| # | Point | Adviser recommendation | Certainty | Status |
+|---|---|---|---|---|
+| RG-a | **Closing month never reconciles**: an account closes with today's date, an unfinished month cannot be reconciled, and a closed account offers no new reconciliation, so its closing month never gets a stored firm list (rule 54.10 monthly balancing) | Confirm in code/browser first; then allow one final reconciliation of a closed account (or block the close until the last month is reconciled, or treat a nil-closed account as locked at nil) | medium (adviser's inference, not observed) | OPEN — engineering confirm, then fix |
+| RG-b | **P-1** (entries posted between two accounts' month locks → no stored firm list, "Not stored") | Reverse ruling (a): store the list with the late entries shown beside it, or at least say the non-zero "Difference" is a timing effect, not a rule 54.14.8 shortfall, and let the firm save the list | medium | OPEN — founder: reverse, or send both options to the attorney |
+| RG-c | **Single-account SoA** "Trust balance held: R0,00" beside s86(4) money (CTS shows general + invested) | Misleading; print general, invested and total lines when invested money exists (breaks HB-8 byte-identical output only for clients with invested money) | medium–high | OPEN — founder |
+| RG-d | **Wording**: the two "Not stored" sentences; "Trust cash is not recorded in Kazi" (widen to estate money / other trust assets, rule 54.15.1); "Opening balance" (general money only); "general trust money" (not a term of the Act); CTS header "Section 86(2) trust account" (singular on a multi-account statement); close dialog "Allocate them or pay them to the Fund first." (nudges an earlier Fund payment than s87(4)(a)); a "Before take-on" sentence for P-11 months; a rule 54.16.1 nil-balance reminder on close | Change as listed in the packs | low–medium | OPEN — founder |
+| RG-e | Sources read only second-hand: GenN 626 of 2020 (rules 54.12, 54.15.3) via a consolidation; IRBA guide in extracts | An LPC trust auditor can confirm | — | note |
+
 ## Attorney sign-off (release gates, not build blockers)
 RG-1 (firm-wide monthly list, FD-1/FD-11, P-1, D-218 sentence) and RG-2 (close guard, multi-account statement layout and wording incl. D-166 relabel, CTS inclusion, D-45/D-46 discard wording) — open.

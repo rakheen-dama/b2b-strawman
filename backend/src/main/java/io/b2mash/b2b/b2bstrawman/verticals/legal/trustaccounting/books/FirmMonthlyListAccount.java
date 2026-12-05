@@ -17,6 +17,11 @@ import java.util.UUID;
  * Hibernate's JSON mapper for the tenant {@code jsonb} columns has no {@code java.time} support, so
  * the frozen account carries the date as text. {@code creditorTotal} is the account's own list's
  * creditor total (its section 86(3) line included, which the firm-wide rows leave out).
+ *
+ * <p>A closed account carried forward past its closing month (RG-a2 fix round 1, founder option A)
+ * is frozen with its closing month's locked list: {@code monthlyListId} names that list, whose
+ * period end is earlier than the firm list's — that is how a carried account is told apart; no
+ * column records it.
  */
 public record FirmMonthlyListAccount(
     UUID trustAccountId,

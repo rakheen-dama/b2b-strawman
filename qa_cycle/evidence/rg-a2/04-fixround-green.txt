@@ -1,0 +1,43 @@
+RG-a2 fix round 1 (founder option A, "carry forward") — GREEN, targeted (heavy lock held)
+
+Code: red commit 43a149db4 + the fix (see the commit after it).
+Pattern (raw/fixA-targeted-pattern.txt): the round's earlier targeted pattern (trustaccounting/**
+and every package importing a class RG-a2 changed) + io/b2mash/b2b/b2bstrawman/reporting/* — covers
+the trustaccounting books/report packages, the reporting package, and every importer of a class
+changed here (TrustAccountRepository, FinalReconciliationWindow, ClientTrustBalancesQuery,
+FirmMonthlyListService, TrustMonthlyListRepository, TrustReportAccounts,
+TrustInterestChargesScheduleQuery, TrustReportQueryRepository, FirmMonthlyListAccount: architecture,
+collections, customer, customerbackend/service, demo/seed, integration/accounting/sync,
+integration/ai/skill/complianceaudit, project, takeon, takeon/dataset, verticals/legal/disbursement,
+verticals/legal/statement, verticals/legal/trustaccounting/**).
+Command: ./mvnw test -Dtest="<pattern>" -Dsurefire.failIfNoSpecifiedTests=false
+Start: 2026-12-05T18:24:11Z   End: exit=0 2026-12-05T18:33:46Z   Log: raw/fixA-targeted.log (gitignored)
+
+Test fix after the red run (not a red-relevant change): the April/May "field of account C" reads used
+a JsonPath filter cast to String (filters return arrays); they now read the single element via a
+helper. The red run had failed earlier, at the scope assertion (line 166), so the red is unchanged.
+
+Result:
+Tests run: 33, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+Tests run: 33, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.ClosedAccountPostingTitlesTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountCarriedForwardIntegrationTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountBankLinesIntegrationTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListIntegrationTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustFirmMonthlyListsMigrationTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListPeriodUnitTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest
+Tests run: 37, Failures: 0, Errors: 0, Skipped: 29-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustInterestChargesFundGroupTest
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportQueryIntegrationTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35DataPackContentIntegrationTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReceiptsPaymentsAllAccountsTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FirmLevelTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0-- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReceiptsPaymentsReversedPairsIntegrationTest
+[WARNING] Tests run: 3523, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS
+
+Goldens: ReceiptsPaymentsAllAccountsTest (9) and Section35FirmLevelTest (12) — the ReportGolden
+snapshot tests — pass with backend/src/test/resources/golden/reports/ unchanged (git status clean
+there): no golden firm has a closed account in debit, so their output is byte-identical.
+SingleAccountStatementGoldenTest (33) also passes unchanged.

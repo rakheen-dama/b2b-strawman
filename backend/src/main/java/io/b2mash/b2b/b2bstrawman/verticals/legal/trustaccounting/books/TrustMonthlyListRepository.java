@@ -19,6 +19,13 @@ public interface TrustMonthlyListRepository extends JpaRepository<TrustMonthlyLi
   /** The account's locked lists, newest first. */
   List<TrustMonthlyList> findByTrustAccountIdOrderByPeriodEndDesc(UUID trustAccountId);
 
+  /**
+   * The latest period end of any locked list of the tenant; empty when none is locked (RG-a2 fix
+   * round 1: how far a closed account's closing-month lock is carried forward).
+   */
+  @Query("SELECT MAX(m.periodEnd) FROM TrustMonthlyList m")
+  Optional<LocalDate> findLatestPeriodEnd();
+
   /** The month ends the account's lists are locked for (RG-a), any order — scalars only. */
   @Query("SELECT m.periodEnd FROM TrustMonthlyList m WHERE m.trustAccountId = :trustAccountId")
   List<LocalDate> findPeriodEndsByTrustAccountId(@Param("trustAccountId") UUID trustAccountId);

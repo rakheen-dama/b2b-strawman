@@ -56,6 +56,20 @@ public class FinalReconciliationWindow {
   }
 
   /**
+   * The month end whose locked list is the account's list in the firm-wide list as at {@code asOf}
+   * (RG-a2 fix round 1, founder ruling 2026-12-05, option A "carry forward"): for a closed account
+   * and a date after its closing month — such an account is in the firm-wide scope then only while
+   * its cashbook is not zero ({@code TrustAccountRepository#findInScopeForMonth}) — its closing
+   * month end; otherwise {@code asOf}. The closing month's list cannot go stale: once it is locked,
+   * nothing can be posted on the account (the window ends with the closing month, and a locked
+   * month refuses every line).
+   */
+  public static LocalDate listMonthEnd(TrustAccount account, LocalDate asOf) {
+    LocalDate closingMonthEnd = closingMonthEnd(account);
+    return closingMonthEnd != null && closingMonthEnd.isBefore(asOf) ? closingMonthEnd : asOf;
+  }
+
+  /**
    * The month ends of the account's months in the firm-wide scope, up to and including the month of
    * {@code through}, whose list is not locked — oldest first.
    */

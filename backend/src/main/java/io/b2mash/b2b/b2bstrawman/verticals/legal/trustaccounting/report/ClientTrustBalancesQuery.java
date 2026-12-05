@@ -4,6 +4,7 @@ import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportQuery;
 import io.b2mash.b2b.b2bstrawman.reporting.ReportResult;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
@@ -36,17 +37,21 @@ import org.springframework.stereotype.Component;
  * (optional, today when absent; a month end to obtain locked lists).
  *
  * <p>Firm-wide scope (Phase 95 683A, §20.3.9.2, FD-11, AU-2): every trust account of the firm, of
- * any type, ACTIVE or CLOSED, except one closed before the month of the date began (the close guard
- * proved it empty) or opened after the date with no posted entry dated on or before it ({@link
- * TrustAccountRepository#findInScopeForMonth}); accounts by name, then id. With an account the list
- * is that account's, whatever its dates. {@link #assembleFirmWide} is the firm-wide list for a
- * service ("Trust creditors, all accounts", 683A; the stored firm list, 683B).
+ * any type, ACTIVE or CLOSED, except one closed before the month of the date began with a nil
+ * cashbook as at the date, or opened after the date with no posted entry dated on or before it
+ * ({@link TrustAccountRepository#findInScopeForMonth}); accounts by name, then id. A closed account
+ * whose cashbook is not zero (a bank line recorded after its close, RG-a2) is carried forward: for
+ * a date after its closing month its list is its locked closing-month list ({@link
+ * FinalReconciliationWindow#listMonthEnd}; RG-a2 fix round 1, founder option A). With an account
+ * the list is that account's, whatever its dates. {@link #assembleFirmWide} is the firm-wide list
+ * for a service ("Trust creditors, all accounts", 683A; the stored firm list, 683B).
  *
- * <p>Source per account: the locked {@code trust_monthly_lists} row for that account and date where
- * one exists ("Locked {date} by {member}"), otherwise the live list as at the date ("Not locked —
- * this account's reconciliation for the month is not complete"). For each locked account the rows
- * entered after the lock and dated on or before the period end are a separate schedule ({@code
- * summary.afterLock}), never folded into the list.
+ * <p>Source per account: the locked {@code trust_monthly_lists} row for that account and date (a
+ * carried-forward closed account: its closing month end) where one exists ("Locked {date} by
+ * {member}"), otherwise the live list as at the date ("Not locked — this account's reconciliation
+ * for the month is not complete"). For each locked account the rows entered after the lock and
+ * dated on or before the period end are a separate schedule ({@code summary.afterLock}), never
+ * folded into the list.
  *
  * <p>Rows: every person for whom money is held (general + invested balance; firm-wide one row per
  * person across accounts), then one Legal Practitioners' Fidelity Fund line per account, one line
@@ -263,7 +268,7 @@ public class ClientTrustBalancesQuery implements ReportQuery {
                   .findById(accountId)
                   .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", accountId)));
     }
-    var lists = accounts.stream().map(a -> accountList(a, asOf)).toList();
+    var lists = accounts.stream().map(a -> accountList(a, asOf, firmWide)).toList();
 
     // People first (merged by client over the lines in scope), by name
     var people = new LinkedHashMap<UUID, Person>();
@@ -329,9 +334,18 @@ public class ClientTrustBalancesQuery implements ReportQuery {
         List.copyOf(list.afterLock()));
   }
 
-  private AccountList accountList(TrustAccount account, LocalDate asOf) {
+  /**
+   * One account's list as at {@code asOf}. Firm-wide, a closed account carried forward past its
+   * closing month takes its closing month's locked list ({@link
+   * FinalReconciliationWindow#listMonthEnd}); until that list is locked, its live list as at {@code
+   * asOf} (not locked, as for any account).
+   */
+  private AccountList accountList(TrustAccount account, LocalDate asOf, boolean firmWide) {
+    var listMonthEnd = firmWide ? FinalReconciliationWindow.listMonthEnd(account, asOf) : asOf;
     var locked =
-        monthlyListRepository.findByTrustAccountIdAndPeriodEnd(account.getId(), asOf).orElse(null);
+        monthlyListRepository
+            .findByTrustAccountIdAndPeriodEnd(account.getId(), listMonthEnd)
+            .orElse(null);
     if (locked != null) {
       var lockedBy = memberNameResolver.resolveNameOrNull(locked.getLockedBy());
       var note =

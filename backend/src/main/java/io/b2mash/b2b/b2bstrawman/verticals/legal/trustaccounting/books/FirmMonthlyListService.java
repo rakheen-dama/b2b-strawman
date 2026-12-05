@@ -5,14 +5,18 @@ import io.b2mash.b2b.b2bstrawman.audit.AuditService;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.member.MemberNameResolver;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse.FirmMonthlyListSummary;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery.AccountPart;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery.FirmWideList;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
@@ -35,6 +39,14 @@ import org.springframework.transaction.annotation.Transactional;
  *       in-scope account (FD-11), the totals tie and no in-scope list has an entry recorded after
  *       its lock, one firm-wide row is written, from the locked lists only. Otherwise nothing is
  *       stored and one line is logged, ids only (P-1 (a)). Never refuses the completion (HB-12).
+ *   <li>A closed account carried forward (RG-a2 fix round 1, founder ruling 2026-12-05, option A):
+ *       in a month after its closing month, a closed account whose cashbook is not zero is in scope
+ *       and its locked closing-month list is its list ({@link
+ *       FinalReconciliationWindow#listMonthEnd}) — for "every in-scope account locked" and for the
+ *       totals. A stored account row then names that list ({@code monthlyListId}, whose period end
+ *       is the closing month's): no extra column. When the closing month's list is the one that
+ *       locks, the later months that were waiting only for it are tried too ({@link
+ *       #onMonthlyListLocked}).
  *   <li>{@link #list} / {@link #get} — the stored lists; one with its rows paged.
  *   <li>{@link #notStoredReason} — the all-accounts page's "Not stored: …" sentence, derived on
  *       read by the same {@link #decide} as the hook; nothing extra is persisted.
@@ -166,6 +178,9 @@ public class FirmMonthlyListService {
   public void onMonthlyListLocked(TrustMonthlyListLockedEvent event) {
     try {
       lockIfComplete(event.periodEnd(), event.lockedBy());
+      for (var later : carriedMonthEnds(event)) {
+        lockIfComplete(later, event.lockedBy());
+      }
     } catch (RuntimeException e) {
       log.error(
           "Firm monthly list for {} not stored after list {} locked: unexpected failure outside a"
@@ -192,7 +207,8 @@ public class FirmMonthlyListService {
             .anyMatch(
                 a ->
                     monthlyListRepository
-                        .findByTrustAccountIdAndPeriodEnd(a.getId(), periodEnd)
+                        .findByTrustAccountIdAndPeriodEnd(
+                            a.getId(), FinalReconciliationWindow.listMonthEnd(a, periodEnd))
                         .isEmpty())) {
       return; // not the last account: no live list is assembled on this path
     }
@@ -244,6 +260,33 @@ public class FirmMonthlyListService {
             .entityId(stored.getId())
             .details(details)
             .build());
+  }
+
+  /**
+   * The later month ends to try after {@code event} (RG-a2 fix round 1, option A): when the list
+   * that locked is a closed account's closing-month list, that list is the account's list for every
+   * later month too, so a later firm-wide month whose other accounts locked first was waiting only
+   * for it. Every month end after the closing month up to the latest locked per-account list (a
+   * later month in which no account has locked a list is left alone: nothing else would store it
+   * either); none otherwise. Each is tried by {@link #lockIfComplete}, so the order of failures and
+   * the lock order are the same as for the event's own month (the advisory lock is re-entered, no
+   * row lock is taken). Reads only; the account row is the one the completion already holds.
+   */
+  private List<LocalDate> carriedMonthEnds(TrustMonthlyListLockedEvent event) {
+    var account = trustAccountRepository.findById(event.trustAccountId()).orElse(null);
+    if (account == null
+        || account.getStatus() != TrustAccountStatus.CLOSED
+        || !event.periodEnd().equals(FinalReconciliationWindow.closingMonthEnd(account))) {
+      return List.of();
+    }
+    var latest = monthlyListRepository.findLatestPeriodEnd().orElse(null);
+    var months = new ArrayList<LocalDate>();
+    for (var month = YearMonth.from(event.periodEnd()).plusMonths(1);
+        latest != null && !month.atEndOfMonth().isAfter(latest);
+        month = month.plusMonths(1)) {
+      months.add(month.atEndOfMonth());
+    }
+    return months;
   }
 
   /** The stored lists, newest month end first. */

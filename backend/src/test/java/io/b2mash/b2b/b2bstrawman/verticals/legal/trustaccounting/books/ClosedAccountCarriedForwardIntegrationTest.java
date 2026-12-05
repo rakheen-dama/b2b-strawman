@@ -172,7 +172,7 @@ class ClosedAccountCarriedForwardIntegrationTest {
     // April before C's March list is locked: C is in scope and not locked, nothing is stored.
     var aprilWaiting = allAccounts(APRIL_END);
     assertThat(accountIds(aprilWaiting)).containsExactlyInAnyOrder(a, c);
-    assertThat(JsonPath.<String>read(aprilWaiting, account(c, "source"))).isEqualTo("LIVE");
+    assertThat(String.valueOf(field(aprilWaiting, c, "source"))).isEqualTo("LIVE");
     assertThat((Boolean) JsonPath.read(aprilWaiting, "$.fullyLocked")).isFalse();
     assertThat((Object) JsonPath.read(aprilWaiting, "$.storedList")).isNull();
     assertThat(storedListId(MARCH_END)).isNull();
@@ -198,12 +198,10 @@ class ClosedAccountCarriedForwardIntegrationTest {
     // The all-accounts view of May: C's source is its locked March list; the list is stored.
     var may = allAccounts(MAY_END);
     assertThat(accountIds(may)).containsExactlyInAnyOrder(a, c);
-    assertThat(JsonPath.<String>read(may, account(c, "source"))).isEqualTo("LOCKED");
-    assertThat(JsonPath.<String>read(may, account(c, "monthlyListId")))
-        .isEqualTo(cMarchList.toString());
-    assertThat(money(JsonPath.read(may, account(c, "moneySide")))).isEqualByComparingTo(FEE_DEBIT);
-    assertThat(money(JsonPath.read(may, account(c, "creditorTotal"))))
-        .isEqualByComparingTo(FEE_DEBIT);
+    assertThat(String.valueOf(field(may, c, "source"))).isEqualTo("LOCKED");
+    assertThat(String.valueOf(field(may, c, "monthlyListId"))).isEqualTo(cMarchList.toString());
+    assertThat(money(field(may, c, "moneySide"))).isEqualByComparingTo(FEE_DEBIT);
+    assertThat(money(field(may, c, "creditorTotal"))).isEqualByComparingTo(FEE_DEBIT);
     assertThat((Boolean) JsonPath.read(may, "$.fullyLocked")).isTrue();
     assertThat(JsonPath.<String>read(may, "$.storedList.id"))
         .isEqualTo(storedListId(MAY_END).toString());
@@ -266,12 +264,9 @@ class ClosedAccountCarriedForwardIntegrationTest {
             .getResponse()
             .getContentAsString();
     assertThat(accountIds(stored)).containsExactlyInAnyOrder(a, c);
-    assertThat(JsonPath.<String>read(stored, account(c, "monthlyListId")))
-        .isEqualTo(cMarchList.toString());
-    assertThat(money(JsonPath.read(stored, account(c, "moneySide"))))
-        .isEqualByComparingTo(FEE_DEBIT);
-    assertThat(money(JsonPath.read(stored, account(c, "creditorTotal"))))
-        .isEqualByComparingTo(FEE_DEBIT);
+    assertThat(String.valueOf(field(stored, c, "monthlyListId"))).isEqualTo(cMarchList.toString());
+    assertThat(money(field(stored, c, "moneySide"))).isEqualByComparingTo(FEE_DEBIT);
+    assertThat(money(field(stored, c, "creditorTotal"))).isEqualByComparingTo(FEE_DEBIT);
     assertThat(money(JsonPath.read(stored, "$.comparison.creditorTotal")))
         .isEqualByComparingTo("987.50");
     assertThat(money(JsonPath.read(stored, "$.comparison.bankTotal")))
@@ -328,9 +323,12 @@ class ClosedAccountCarriedForwardIntegrationTest {
     return ids.stream().map(UUID::fromString).toList();
   }
 
-  /** A JsonPath to one field of account {@code id} in {@code $.accounts} (a single value). */
-  private static String account(UUID id, String field) {
-    return "$.accounts[?(@.trustAccountId == '%s')].%s".formatted(id, field);
+  /** One field of account {@code id} in {@code $.accounts} (exactly one such account). */
+  private static Object field(String json, UUID id, String field) {
+    List<Object> values =
+        JsonPath.read(json, "$.accounts[?(@.trustAccountId == '%s')].%s".formatted(id, field));
+    assertThat(values).hasSize(1);
+    return values.getFirst();
   }
 
   @SuppressWarnings("unchecked")
@@ -339,10 +337,6 @@ class ClosedAccountCarriedForwardIntegrationTest {
   }
 
   private static BigDecimal money(Object value) {
-    if (value instanceof List<?> list) {
-      assertThat(list).hasSize(1);
-      value = list.getFirst();
-    }
     return new BigDecimal(String.valueOf(value));
   }
 }

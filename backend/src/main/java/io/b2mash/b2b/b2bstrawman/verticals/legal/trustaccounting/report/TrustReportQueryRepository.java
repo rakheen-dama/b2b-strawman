@@ -50,6 +50,24 @@ public interface TrustReportQueryRepository extends Repository<TrustTransaction,
   List<UUID> accountsWithPostingsBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
 
   /**
+   * The trust accounts whose cashbook as at {@code asAt} is not zero (Σ posted {@code
+   * cashbook_effect} dated on or before it — the integrity check's measure). RG-a2 fix round 1
+   * (founder ruling 2026-12-05, option A): a closed account in this set is carried forward into the
+   * firm-wide reports of a period after its close.
+   */
+  @Query(
+      nativeQuery = true,
+      value =
+          """
+          SELECT t.trust_account_id
+            FROM trust_transactions t
+           WHERE t.posted_at IS NOT NULL
+             AND t.transaction_date <= CAST(:asAt AS date)
+           GROUP BY t.trust_account_id
+          HAVING SUM(t.cashbook_effect) <> 0""")
+  List<UUID> accountsWithCashbookNotZero(@Param("asAt") LocalDate asAt);
+
+  /**
    * One (month, type, recoverable) group of a Fund ledger's posted rows. A {@code REVERSAL} contra
    * is grouped under its original's type (and, for a bank charge, its original's recoverable flag
    * and VAT, negated) so a pair in one month nets to zero (D-8).

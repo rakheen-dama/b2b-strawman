@@ -40,8 +40,11 @@ import org.springframework.stereotype.Component;
  * of their months, {@code dateTo} not before {@code dateFrom}; at most {@value #MAX_MONTHS} months)
  * and {@code trust_account_id} (optional; omitted = every trust account of the firm in use at some
  * time in the period — not closed before it, and opened by its end or holding a posting on or
- * before it). One block per account, headed by its section (86(2), 86(3) or 86(4)) — each account
- * has its own Fund ledger and no figure is set off across accounts (OL-9) — and one row per month.
+ * before it; an account closed before it whose cashbook at the period's end is not zero — a bank
+ * line recorded after its close, RG-a2 — is carried forward and included: fix round 1, founder
+ * ruling 2026-12-05, option A). One block per account, headed by its section (86(2), 86(3) or
+ * 86(4)) — each account has its own Fund ledger and no figure is set off across accounts (OL-9) —
+ * and one row per month.
  *
  * <p>The Fund ledger brought forward and carried forward are read from the ledger, never computed,
  * so a month whose movements do not explain the change shows {@code identityHolds = false}. For a
@@ -171,13 +174,19 @@ public class TrustInterestChargesScheduleQuery implements ReportQuery {
                   .findById(accountId)
                   .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", accountId)));
     } else {
-      // Every account in use at some time in the period: not closed before it, and opened by its
+      // Every account in use at some time in the period: not closed before it (or closed before it
+      // with a cashbook not zero at its end: carried forward, RG-a2 option A), and opened by its
       // end or holding a posting on or before it (a posting may predate the opened date; an
       // account never yet opened and empty stays out — F-650C-OBS-3)
       var withPostings = Set.copyOf(reportQueries.accountsWithPostingsOnOrBefore(to));
+      var carried = Set.copyOf(reportQueries.accountsWithCashbookNotZero(to));
       accounts =
           trustAccountRepository.findAll().stream()
-              .filter(a -> a.getClosedDate() == null || !a.getClosedDate().isBefore(from))
+              .filter(
+                  a ->
+                      a.getClosedDate() == null
+                          || !a.getClosedDate().isBefore(from)
+                          || carried.contains(a.getId()))
               .filter(
                   a ->
                       a.getOpenedDate() == null

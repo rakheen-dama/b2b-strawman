@@ -155,8 +155,10 @@ class FirmMonthlyListLockIntegrationTest {
                   .isEqualTo(
                       "Firm monthly list for 2026-03-31 stored with entries recorded after a lock"
                           + " (accounts %s)"
-                              .formatted(List.of(a, i3))) // the assembly's order: by name
-                  .doesNotContain("600");
+                              .formatted(List.of(a, i3))); // the assembly's order: by name
+              // ids only, no amount: pinned by the equality above. (Main also asserted
+              // doesNotContain("600"), which fails whenever a random account id contains "600";
+              // seen once in this PR's full verify.)
             });
     var body = allAccounts(books);
     assertThat((Boolean) JsonPath.read(body, "$.fullyLocked")).isTrue();

@@ -712,6 +712,20 @@ public enum TrustTransactionType {
   }
 
   /**
+   * RG-a2 (founder ruling 2026-12-05): a bank line the firm records from the statement on the Fund
+   * interest-and-charges ledger — {@link #FUND_INTEREST}, {@link #FUND_SWEEP}, {@link #BANK_CHARGE}
+   * and {@link #CHARGE_REFUND}. The bank has already moved the money and no client ledger is
+   * touched, so a CLOSED account still records such a line (and reverses it by unmatching the line)
+   * inside its final-reconciliation window; every other type stays refused there. {@link
+   * #UNIDENTIFIED_DEPOSIT} is not one: its item could never be allocated or paid out on a closed
+   * account.
+   */
+  public boolean recordableAfterClose() {
+    return origin == Origin.BANK
+        && creditorAccountType == TrustCreditorAccountType.FUND_INTEREST_AND_CHARGES;
+  }
+
+  /**
    * A row of the type is created only by a trust take-on commit ({@code
    * TrustPostingService.recordOpening}, Phase 93 657A) — the type DTO's {@code takeOnOnly}; every
    * type picker leaves it out.

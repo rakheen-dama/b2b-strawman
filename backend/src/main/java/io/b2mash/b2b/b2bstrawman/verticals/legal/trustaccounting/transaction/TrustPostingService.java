@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction;
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerCardRepository;
@@ -155,6 +156,7 @@ public class TrustPostingService {
   private final ClientLedgerCardRepository ledgerCardRepository;
   private final TrustAccountRepository trustAccountRepository;
   private final ProjectLifecycleGuard lifecycleGuard;
+  private final FinalReconciliationWindow finalReconciliationWindow;
   private final Clock clock;
 
   public TrustPostingService(
@@ -162,11 +164,13 @@ public class TrustPostingService {
       ClientLedgerCardRepository ledgerCardRepository,
       TrustAccountRepository trustAccountRepository,
       ProjectLifecycleGuard lifecycleGuard,
+      FinalReconciliationWindow finalReconciliationWindow,
       Clock clock) {
     this.transactionRepository = transactionRepository;
     this.ledgerCardRepository = ledgerCardRepository;
     this.trustAccountRepository = trustAccountRepository;
     this.lifecycleGuard = lifecycleGuard;
+    this.finalReconciliationWindow = finalReconciliationWindow;
     this.clock = clock;
   }
 
@@ -225,6 +229,21 @@ public class TrustPostingService {
   /** A row whose type posts when recorded (approval = NONE): persisted RECORDED and posted now. */
   @Transactional
   public TrustTransaction record(TrustTransaction draft) {
+    return record(draft, false);
+  }
+
+  /**
+   * RG-a2: {@link #record} for a bank line recorded from the statement ({@code
+   * StatementLinePostingService.recordFromLine}). On a CLOSED account the posting lock admits it
+   * when its type is {@link TrustTransactionType#recordableAfterClose} and it is dated in the
+   * account's final-reconciliation window; any other row is refused as by {@link #record}.
+   */
+  @Transactional
+  public TrustTransaction recordBankLine(TrustTransaction draft) {
+    return record(draft, true);
+  }
+
+  private TrustTransaction record(TrustTransaction draft, boolean bankLine) {
     requireMatterOpen(draft.getProjectId());
     var type = TrustTransactionType.of(draft.getTransactionType());
     if (type.recordedOnlyAtTakeOn()) {
@@ -233,7 +252,7 @@ public class TrustPostingService {
     }
     require(type.approval() == TrustTransactionType.Approval.NONE, type, "record");
     draft.setStatus("RECORDED");
-    draft.applyPosting(type.effectFor(draft.getAmount()), postedNow(draft));
+    draft.applyPosting(type.effectFor(draft.getAmount()), postedNow(draft, bankLine ? type : null));
     return transactionRepository.save(draft);
   }
 
@@ -450,7 +469,26 @@ public class TrustPostingService {
    */
   @Transactional
   public TrustTransaction postReversal(TrustTransaction reversal, TrustTransaction original) {
-    var rule = TrustTransactionType.of(original.getTransactionType()).reversal();
+    return postReversal(reversal, original, false);
+  }
+
+  /**
+   * RG-a2: {@link #postReversal} for the contra of a row recorded from a bank statement line, when
+   * the line is unmatched ({@code TrustTransactionService.reverseForUnmatch}). On a CLOSED account
+   * the posting lock admits it when the original's type is {@link
+   * TrustTransactionType#recordableAfterClose} and the contra is dated in the account's
+   * final-reconciliation window; any other contra is refused as by {@link #postReversal}.
+   */
+  @Transactional
+  public TrustTransaction postUnmatchReversal(
+      TrustTransaction reversal, TrustTransaction original) {
+    return postReversal(reversal, original, true);
+  }
+
+  private TrustTransaction postReversal(
+      TrustTransaction reversal, TrustTransaction original, boolean bankLine) {
+    var originalType = TrustTransactionType.of(original.getTransactionType());
+    var rule = originalType.reversal();
     reversal.setReversalOf(original.getId());
     reversal.copyLedgerTargetFrom(original);
     requireContraOf(reversal, original);
@@ -458,7 +496,8 @@ public class TrustPostingService {
     return switch (rule) {
       case IMMEDIATE, PAIR, VIA_PAIR, OWNER -> {
         reversal.setStatus("RECORDED");
-        reversal.applyPosting(contraOf(original), postedNow(reversal));
+        reversal.applyPosting(
+            contraOf(original), postedNow(reversal, bankLine ? originalType : null));
         var saved = transactionRepository.save(reversal);
         markReversed(original, saved);
         yield saved;
@@ -535,8 +574,17 @@ public class TrustPostingService {
    * operation's own, unlocked status check (678A, FD-14).
    */
   private Instant postedNow(TrustTransaction row) {
+    return postedNow(row, null);
+  }
+
+  /**
+   * {@link #postedNow(TrustTransaction)} for a bank line recorded from the statement, or the contra
+   * of one when its line is unmatched (RG-a2): {@code bankLine} is the line's type, which a closed
+   * account may still admit ({@link #requireOpenAccount}); null for every other posting.
+   */
+  private Instant postedNow(TrustTransaction row, TrustTransactionType bankLine) {
     lockForPosting(row);
-    requireOpenAccount(row);
+    requireOpenAccount(row, bankLine);
     requireAfterTakeOn(row, takeOnCutoverOf(row));
     return clock.instant();
   }
@@ -550,15 +598,30 @@ public class TrustPostingService {
    * 678A (FD-14, HB-4): no money lands on a closed account. Read after the posting lock, which a
    * close waits for and is waited for by: a close that committed before it is seen here, one that
    * comes after sees this posting. 400, in the words of the operation's own closed-account refusal.
+   *
+   * <p>RG-a2 (founder ruling 2026-12-05): the one exception — a bank line recorded from the
+   * statement, or its contra on unmatch ({@code bankLine}, the line's type), of a type {@link
+   * TrustTransactionType#recordableAfterClose}, dated in the closed account's final-reconciliation
+   * window. The closed date and cutover are committed values read under this lock; a date outside
+   * the window is refused (400) in the window's words.
    */
-  private void requireOpenAccount(TrustTransaction row) {
-    if (accountIsClosed(row)) {
-      throw new InvalidStateException(
-          closedAccountTitle(
-              TrustTransactionType.of(row.getTransactionType()),
-              "APPROVED".equals(row.getStatus())),
-          "Trust account is closed");
+  private void requireOpenAccount(TrustTransaction row, TrustTransactionType bankLine) {
+    if (!accountIsClosed(row)) {
+      return;
     }
+    if (bankLine != null && bankLine.recordableAfterClose()) {
+      LocalDate closedDate =
+          trustAccountRepository.findClosedDate(row.getTrustAccountId()).orElse(null);
+      if (closedDate != null) {
+        finalReconciliationWindow.requireBankLineAllowed(
+            row.getTrustAccountId(), closedDate, takeOnCutoverOf(row), row.getTransactionDate());
+        return;
+      }
+    }
+    throw new InvalidStateException(
+        closedAccountTitle(
+            TrustTransactionType.of(row.getTransactionType()), "APPROVED".equals(row.getStatus())),
+        "Trust account is closed");
   }
 
   /** A JPQL scalar read, as {@link #takeOnCutoverOf}: the committed status, never a stale one. */

@@ -1,0 +1,83 @@
+diff --git a/backend/src/test/java/io/b2mash/b2b/b2bstrawman/verticals/legal/trustaccounting/books/ClosedAccountBankLinesIntegrationTest.java b/backend/src/test/java/io/b2mash/b2b/b2bstrawman/verticals/legal/trustaccounting/books/ClosedAccountBankLinesIntegrationTest.java
+index 64b12a056..b941d2551 100644
+--- a/backend/src/test/java/io/b2mash/b2b/b2bstrawman/verticals/legal/trustaccounting/books/ClosedAccountBankLinesIntegrationTest.java
++++ b/backend/src/test/java/io/b2mash/b2b/b2bstrawman/verticals/legal/trustaccounting/books/ClosedAccountBankLinesIntegrationTest.java
+@@ -17,6 +17,8 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
+ import io.b2mash.b2b.b2bstrawman.testutil.TestTrustFirm;
+ import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
+ import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
++import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
++import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
+ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService;
+ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLinePostingService;
+ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService;
+@@ -80,6 +82,7 @@ class ClosedAccountBankLinesIntegrationTest {
+   @Autowired private StatementLinePostingService statementLinePostingService;
+   @Autowired private TrustTransactionService transactionService;
+   @Autowired private JdbcTemplate jdbc;
++  @Autowired private TrustAccountRepository probeAccounts;
+ 
+   private TestTrustFirm firm;
+   private TrustBooksFixture.Tenant books;
+@@ -253,6 +256,42 @@ class ClosedAccountBankLinesIntegrationTest {
+         .andExpect(status().isBadRequest())
+         .andExpect(jsonPath("$.title").value("Cannot record deposit"))
+         .andExpect(jsonPath("$.detail").value("Trust account is closed"));
++
++    // FIX-ROUND-1 PROBE (scratch, not committed)
++    var marchScope =
++        books.read(
++            () ->
++                probeAccounts.findInScopeForMonth(MARCH_END).stream()
++                    .map(TrustAccount::getId)
++                    .toList());
++    var aprilScope =
++        books.read(
++            () ->
++                probeAccounts.findInScopeForMonth(LocalDate.of(2026, 4, 30)).stream()
++                    .map(TrustAccount::getId)
++                    .toList());
++    System.out.println("PROBE C=" + c + " A=" + a);
++    System.out.println("PROBE March scope contains C: " + marchScope.contains(c));
++    System.out.println(
++        "PROBE April scope contains C: "
++            + aprilScope.contains(c)
++            + "; A: "
++            + aprilScope.contains(a));
++    var allApril =
++        body(
++            mockMvc
++                .perform(
++                    get("/api/trust-creditors/all-accounts?periodEnd=2026-04-30")
++                        .with(firm.owner()))
++                .andExpect(status().isOk()));
++    System.out.println(
++        "PROBE all-accounts April contains C id: " + allApril.contains(c.toString()));
++    System.out.println(
++        "PROBE all-accounts April body: "
++            + allApril.substring(0, Math.min(3000, allApril.length())));
++    assertThat(aprilScope)
++        .as("PROBE: closed account C (cashbook -12.50 at 30 April) in the April firm-wide scope")
++        .contains(c);
+   }
+ 
+   /**
+@@ -290,6 +329,18 @@ class ClosedAccountBankLinesIntegrationTest {
+               .andExpect(jsonPath("$.transactions[0].transactionType").value("FUND_INTEREST"));
+           unmatch(interest.lineId().toString()).andExpect(status().is2xxSuccessful());
+           assertThat(lineStatus(interest.lineId().toString())).isEqualTo("UNMATCHED");
++          // FIX-ROUND-1 PROBE: a CHARGE_REFUND line inside the window, recorded and unmatched
++          var probeRefund =
++              books.unmatchedLine(f, LocalDate.of(2026, 5, 29), "12.50", "RGA2-F-REF");
++          var refundBody =
++              body(record(probeRefund.lineId(), "{\"classification\":\"CHARGE_REFUND\"}"));
++          System.out.println("PROBE CHARGE_REFUND record: " + refundBody);
++          System.out.println(
++              "PROBE CHARGE_REFUND line status: " + lineStatus(probeRefund.lineId().toString()));
++          unmatch(probeRefund.lineId().toString()).andExpect(status().is2xxSuccessful());
++          System.out.println(
++              "PROBE CHARGE_REFUND after unmatch line status: "
++                  + lineStatus(probeRefund.lineId().toString()));
+         },
+         statementLinePostingService,
+         transactionService);

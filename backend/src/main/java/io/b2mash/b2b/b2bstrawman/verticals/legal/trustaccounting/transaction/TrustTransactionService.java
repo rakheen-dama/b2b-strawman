@@ -22,6 +22,7 @@ import io.b2mash.b2b.b2bstrawman.project.Project;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.template.VariableFormatter;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
@@ -146,6 +147,7 @@ public class TrustTransactionService {
   private final AuditService auditService;
   private final ApplicationEventPublisher eventPublisher;
   private final BankStatementLineRepository bankStatementLineRepository;
+  private final FinalReconciliationWindow finalReconciliationWindow;
   private final Clock clock;
 
   public TrustTransactionService(
@@ -167,6 +169,7 @@ public class TrustTransactionService {
       AuditService auditService,
       ApplicationEventPublisher eventPublisher,
       BankStatementLineRepository bankStatementLineRepository,
+      FinalReconciliationWindow finalReconciliationWindow,
       Clock clock) {
     this.transactionRepository = transactionRepository;
     this.postingService = postingService;
@@ -186,6 +189,7 @@ public class TrustTransactionService {
     this.auditService = auditService;
     this.eventPublisher = eventPublisher;
     this.bankStatementLineRepository = bankStatementLineRepository;
+    this.finalReconciliationWindow = finalReconciliationWindow;
     this.clock = clock;
   }
 
@@ -1538,7 +1542,7 @@ public class TrustTransactionService {
           "Reverse the paired TRANSFER_OUT instead to undo both legs of the transfer");
     }
 
-    requireReversible(original);
+    requireReversible(original, null);
 
     // 648A (replaces G89-F86): an investment's rows are never reversed — the investment is
     // withdrawn instead. Refused on the type, under the row lock already held on the original.
@@ -1588,7 +1592,7 @@ public class TrustTransactionService {
     if (type == TrustTransactionType.UNIDENT_FUND_PAY) {
       unidentifiedResolutionHooks.onResolutionReversed(original, reversalDate);
     }
-    return toResponse(postContra(original, reason, reversalDate, memberId));
+    return toResponse(postContra(original, reason, reversalDate, memberId, false));
   }
 
   /**
@@ -1608,6 +1612,10 @@ public class TrustTransactionService {
    * <p>All originals are locked (finder order) and checked before the first contra is posted, so a
    * refusal leaves nothing half-reversed; each contra then takes its client's lock anchor (lock
    * order: originals, then client anchor — the same as {@link #reverseTransaction}).
+   *
+   * <p>RG-a2: on a CLOSED account a bank line on the Fund interest-and-charges ledger is reversed
+   * here when the line is dated in the account's final-reconciliation window (the contra takes the
+   * line's date); any other row, or a line outside the window, is refused as before.
    */
   @Transactional
   public List<TrustTransaction> reverseForUnmatch(UUID bankStatementLineId) {
@@ -1652,7 +1660,7 @@ public class TrustTransactionService {
                 + rule
                 + ")");
       }
-      requireReversible(original);
+      requireReversible(original, line.getTransactionDate());
       // Founder ruling 2026-11-29: a closed matter's rows are not reversed (before any contra)
       postingService.requireMatterOpen(original.getProjectId());
       originals.add(
@@ -1666,7 +1674,8 @@ public class TrustTransactionService {
               unmatched.original(),
               "Statement line unmatched",
               unmatched.reversalDate(),
-              memberId));
+              memberId,
+              true));
     }
     return contras;
   }
@@ -1715,8 +1724,14 @@ public class TrustTransactionService {
    * The checks every reversal path shares: the account is open, the original is posted ({@code
    * RECORDED} or {@code APPROVED} — founder ruling #1, H-d) and not already reversed. A {@code
    * REJECTED} contra never posted, so it does not count (H-c); a pending one still blocks.
+   *
+   * <p>{@code unmatchedLineDate}: the date of the statement line being unmatched, or null on the
+   * generic path. RG-a2: unmatching a bank line of a type {@link
+   * TrustTransactionType#recordableAfterClose} on a CLOSED account is allowed when the line is
+   * dated in its final-reconciliation window (400 otherwise); every other reversal on a closed
+   * account is refused.
    */
-  private void requireReversible(TrustTransaction original) {
+  private void requireReversible(TrustTransaction original, LocalDate unmatchedLineDate) {
     var account =
         trustAccountRepository
             .findById(original.getTrustAccountId())
@@ -1724,7 +1739,11 @@ public class TrustTransactionService {
                 () -> new ResourceNotFoundException("TrustAccount", original.getTrustAccountId()));
 
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
-      throw new InvalidStateException("Cannot reverse transaction", "Trust account is closed");
+      if (unmatchedLineDate == null
+          || !TrustTransactionType.of(original.getTransactionType()).recordableAfterClose()) {
+        throw new InvalidStateException("Cannot reverse transaction", "Trust account is closed");
+      }
+      finalReconciliationWindow.requireBankLineAllowed(account, unmatchedLineDate);
     }
 
     if ("REVERSED".equals(original.getStatus())) {
@@ -1802,10 +1821,16 @@ public class TrustTransactionService {
    * One contra entry for {@code original} (IMMEDIATE, OWNER or NEEDS_APPROVAL rule), dated {@code
    * reversalDate}. A contra that posts now runs under the client's lock anchor, cascades a fee
    * transfer's reversal into its fee note, and re-projects the portal; a credit contra is saved
-   * awaiting approval and moves nothing yet. Audited as {@code trust_transaction.reversed}.
+   * awaiting approval and moves nothing yet. Audited as {@code trust_transaction.reversed}. {@code
+   * unmatch}: the contra of a statement line being unmatched ({@link
+   * TrustPostingService#postUnmatchReversal}, RG-a2).
    */
   private TrustTransaction postContra(
-      TrustTransaction original, String reason, LocalDate reversalDate, UUID memberId) {
+      TrustTransaction original,
+      String reason,
+      LocalDate reversalDate,
+      UUID memberId,
+      boolean unmatch) {
     boolean postsNow =
         TrustTransactionType.of(original.getTransactionType()).reversal()
             != TrustTransactionType.Reversal.NEEDS_APPROVAL;
@@ -1821,7 +1846,10 @@ public class TrustTransactionService {
     // negation of the original's effect, and the original is marked REVERSED with its own effects
     // kept (ADR-378). A credit contra is saved AWAITING_APPROVAL and leaves the original untouched
     // until it is approved (performApprovalCompletion).
-    var savedReversal = postingService.postReversal(reversal, original);
+    var savedReversal =
+        unmatch
+            ? postingService.postUnmatchReversal(reversal, original)
+            : postingService.postReversal(reversal, original);
 
     if (postsNow) {
       // GAP-L-70: cascade FEE_TRANSFER reversal back into the invoice domain.

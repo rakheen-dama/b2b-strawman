@@ -45,6 +45,13 @@ public interface TrustAccountRepository extends JpaRepository<TrustAccount, UUID
   @Query("SELECT t.status FROM TrustAccount t WHERE t.id = :id")
   Optional<TrustAccountStatus> findStatus(@Param("id") UUID id);
 
+  /**
+   * The account's closed date; empty while it is open. A JPQL scalar, as {@link #findStatus}, so
+   * {@code TrustPostingService} reads it after taking the posting lock (RG-a2).
+   */
+  @Query("SELECT t.closedDate FROM TrustAccount t WHERE t.id = :id")
+  Optional<LocalDate> findClosedDate(@Param("id") UUID id);
+
   // --- The primary account (Phase 95 678A, ADR-404) ---
 
   /** The ACTIVE trust banking accounts in the default rule's order (ADR-405). */
@@ -114,17 +121,27 @@ public interface TrustAccountRepository extends JpaRepository<TrustAccount, UUID
 
   /**
    * The accounts of the firm-wide month as at {@code asOf} (Phase 95 683A, §20.3.9.2, FD-11, AU-2):
-   * every account except one closed before the month of {@code asOf} began (the close guard proved
-   * it empty; writes are refused afterwards), or opened after {@code asOf} with no posted entry
-   * dated on or before it (money is never dropped). Any type, ACTIVE or CLOSED. Read-only.
+   * every account except one closed before the month of {@code asOf} began with a nil cashbook as
+   * at {@code asOf} (nothing posted after its close), or opened after {@code asOf} with no posted
+   * entry dated on or before it (money is never dropped). Any type, ACTIVE or CLOSED. Read-only.
+   *
+   * <p>RG-a2 fix round 1 (founder ruling 2026-12-05, option A "carry forward"): a closed account
+   * whose cashbook as at {@code asOf} is not zero — a bank line recorded after the close, inside
+   * its final-reconciliation window — stays in scope for every month after its closing month (the
+   * cashbook is the integrity check's {@code CASHBOOK_IN_DEBIT} measure: Σ posted {@code
+   * cashbook_effect} dated on or before the date). For such a month its locked closing-month list
+   * is its list ({@link FinalReconciliationWindow#listMonthEnd}).
    */
   @Query(
       nativeQuery = true,
       value =
           """
           SELECT a.* FROM trust_accounts a
-           WHERE NOT (a.closed_date IS NOT NULL
-                      AND a.closed_date < date_trunc('month', CAST(:asOf AS date)))
+           WHERE (a.closed_date IS NULL
+                  OR a.closed_date >= date_trunc('month', CAST(:asOf AS date))
+                  OR (SELECT COALESCE(SUM(c.cashbook_effect), 0) FROM trust_transactions c
+                       WHERE c.trust_account_id = a.id AND c.posted_at IS NOT NULL
+                         AND c.transaction_date <= CAST(:asOf AS date)) <> 0)
              AND (a.opened_date <= CAST(:asOf AS date)
                   OR EXISTS (SELECT 1 FROM trust_transactions t
                               WHERE t.trust_account_id = a.id AND t.posted_at IS NOT NULL

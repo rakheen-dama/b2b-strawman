@@ -6,6 +6,7 @@ import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.exception.ResourceNotFoundException;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountSection;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
@@ -65,6 +66,12 @@ public class StatementLinePostingService {
   private static final String MODULE_ID = "trust_accounting";
   private static final String RECORD_TITLE = StatementLines.RECORD_TITLE;
 
+  /** RG-a2: what a closed account still records from its statement (the four types' labels). */
+  static final String CLOSED_ACCOUNT_RECORDS_ONLY =
+      "This trust account is closed. From its statement, only a bank charge, a bank charge"
+          + " refunded from the business account, or interest received for or paid to the Legal"
+          + " Practitioners' Fidelity Fund can still be recorded.";
+
   private final BankStatementLineRepository lineRepository;
   private final BankStatementRepository statementRepository;
   private final TrustReconciliationRepository reconciliationRepository;
@@ -77,6 +84,7 @@ public class StatementLinePostingService {
   private final TrustInvestmentService investmentService;
   private final VerticalModuleGuard moduleGuard;
   private final AuditService auditService;
+  private final FinalReconciliationWindow finalReconciliationWindow;
   private final Clock clock;
 
   public StatementLinePostingService(
@@ -92,6 +100,7 @@ public class StatementLinePostingService {
       TrustInvestmentService investmentService,
       VerticalModuleGuard moduleGuard,
       AuditService auditService,
+      FinalReconciliationWindow finalReconciliationWindow,
       Clock clock) {
     this.lineRepository = lineRepository;
     this.statementRepository = statementRepository;
@@ -105,6 +114,7 @@ public class StatementLinePostingService {
     this.investmentService = investmentService;
     this.moduleGuard = moduleGuard;
     this.auditService = auditService;
+    this.finalReconciliationWindow = finalReconciliationWindow;
     this.clock = clock;
   }
 
@@ -154,7 +164,10 @@ public class StatementLinePostingService {
    * (FU-6a; section 86(4) interest by its entry-date rule), and so is a line of a statement no
    * DRAFT reconciliation uses (FU-95-2b, 409: a stale wizard tab). Every check runs before the
    * first write, so a refusal moves nothing. No sufficiency check: a Fund ledger in debit is
-   * allowed (ADR-381).
+   * allowed (ADR-381). On a CLOSED account (RG-a2) only Fund interest, a payment to the Fund, a
+   * bank charge or a charge's refund is recorded, and only for a line dated in the account's
+   * final-reconciliation window ({@link FinalReconciliationWindow#requireBankLineAllowed}; the
+   * posting lock checks it again); unmatching such a line reverses it there too.
    */
   @Transactional
   public RecordFromLineResponse recordFromLine(UUID lineId, RecordFromLineRequest request) {
@@ -198,12 +211,17 @@ public class StatementLinePostingService {
             .findById(statement.getTrustAccountId())
             .orElseThrow(
                 () -> new ResourceNotFoundException("TrustAccount", statement.getTrustAccountId()));
+    var classification = request.classification();
+    // RG-a2 (founder ruling 2026-12-05): a closed account records only a bank line on the Fund
+    // interest-and-charges ledger, dated in its final-reconciliation window (400 otherwise).
     if (TrustAccountStatus.CLOSED == account.getStatus()) {
-      throw new InvalidStateException(RECORD_TITLE, "Trust account is closed");
+      if (!classification.transactionType().recordableAfterClose()) {
+        throw new InvalidStateException(RECORD_TITLE, CLOSED_ACCOUNT_RECORDS_ONLY);
+      }
+      finalReconciliationWindow.requireBankLineAllowed(account, line.getTransactionDate());
     }
 
     // Rule 2 — the classification agrees with the line's sign; then per-classification rules.
-    var classification = request.classification();
     var amount = line.getAmount().abs();
     StatementLines.requireSignAgrees(classification, line.getAmount());
     requireChargeDetail(classification, request, amount);
@@ -266,7 +284,7 @@ public class StatementLinePostingService {
       saved = opened.depositRow();
       unidentifiedDepositId = opened.item().getId();
     } else {
-      saved = postingService.record(row);
+      saved = postingService.recordBankLine(row);
     }
 
     // Rule 4 — the line (status and classification in one save: chk_bank_line_classification).

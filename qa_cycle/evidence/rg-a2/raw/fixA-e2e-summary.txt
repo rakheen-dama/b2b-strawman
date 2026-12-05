@@ -1,0 +1,62 @@
+# RG-a2 fix round 1 e2e, code head e79f96fd1, each run on a fresh e2e stack built from this worktree (PLAYWRIGHT_BASE_URL=http://localhost:3001)
+
+== exit-month runs 1 and 2: NOT a pass, harness error (mine). The portal dev server on :3002 was started without
+   NEXT_PUBLIC_PORTAL_API_URL, so it called the default http://localhost:8080 (nothing listening) instead of the e2e backend
+   :8081; step 19 (portal) waited on the loading skeleton (raw/fixA-exit-month-2-test-results/*/test-failed-4.png) and
+   timed out; 13 passed, 1 failed, 2 did not run, both times. No backend error in the run-2 backend log
+   (raw/fixA-e2e-backend-exit-month-2.log). Run 3 = the same suite with the portal pointed at :8081.
+-- fixA-e2e-exit-month.log
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-3.png
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-4.png
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-2.png
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-1.png
+  1 failed
+  2 did not run
+  13 passed (2.7m)
+ ELIFECYCLE  Command failed with exit code 1.
+-- fixA-e2e-exit-month-2.log
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-2.png
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-3.png
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-1.png
+    test-results/trust-balanced-month-Phase-abe01--00-neither-sees-R-1-234-56-exit-month/test-failed-4.png
+  1 failed
+  2 did not run
+  13 passed (2.7m)
+ ELIFECYCLE  Command failed with exit code 1.
+
+== test:e2e:exit-month run 3 (exit-month run 3 start=2026-12-05T19:17:08Z exit=0 end=2026-12-05T19:18:27Z; portal: NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081 pnpm dev on :3002, PORTAL_BASE_URL=http://localhost:3002)
+  ✓   1 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:812:7 › Phase 92 exit — one balanced month (§16.9.6) › 1 · fresh stack; set-up as Alice: I-A, I-B, two clients with matters and portal contacts, a sent fee note (11.3s)
+  ✓   2 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:932:7 › Phase 92 exit — one balanced month (§16.9.6) › 2 · postings #1–11 in date order (Alice records; her own approval refused; Bob approves) (30.6s)
+  ✓   3 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1077:7 › Phase 92 exit — one balanced month (§16.9.6) › 3 · after #11: Ndlovu general R 19 000,00 · invested R 50 000,00 · total R 69 000,00 (unchanged); then #12 (3.0s)
+  ✓   4 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1095:7 › Phase 92 exit — one balanced month (§16.9.6) › 4–6 · reconcile I-A to the 31st: interest gross (#13), Fund sweep, withdraw on the 30th (#14), match, complete; October list locks (5.1s)
+  ✓   5 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1193:7 › Phase 92 exit — one balanced month (§16.9.6) › 7 · reconcile I-B to the 31st: interest net (#15), complete; October list locks (2.0s)
+  ✓   6 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1228:7 › Phase 92 exit — one balanced month (§16.9.6) › 8 · payment #16 PAY-B-001 R 1 500,00 dated the 31st; Bob approves (not on the statement) (2.9s)
+  ✓   7 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1241:7 › Phase 92 exit — one balanced month (§16.9.6) › 9–11 · reconcile G: 19 lines, 12 matched / 7 unmatched; record six; one 400 (G1 + G4); record #18 → R 101 630,00 (6.3s)
+  ✓   8 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1389:7 › Phase 92 exit — one balanced month (§16.9.6) › 12–13 · other trust creditors: Fund R 0,00 with five rows, two held; allocate R 7 500,00 to Khumalo / M2 on the 27th (#24), Bob approves (3.5s)
+  ✓   9 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1488:7 › Phase 92 exit — one balanced month (§16.9.6) › 14 · trust position as at the 30th for G: 102 957,50 = 102 957,50; Fund −172,50 flagged; R 57,50 charges to refund flagged; balanced (1.3s)
+  ✓  10 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1534:7 › Phase 92 exit — one balanced month (§16.9.6) › 15 · back in G's reconciliation, recalculate: the expected table (G, I-A, I-B, firm); complete; G's October list locks (1.5s)
+  ✓  11 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1624:7 › Phase 92 exit — one balanced month (§16.9.6) › 16 · Rule 54.15 list for the 31st: the three locked lists; firm-wide 121 725,00 = 101 630,00 + 20 095,00 (1.3s)
+  ✓  12 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1760:7 › Phase 92 exit — one balanced month (§16.9.6) › 17 · Rule 54.28 schedule for the month: G, I-A, I-B; total gross interest 1 734,56; total gross charges 172,50 (706ms)
+  ✓  13 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1813:7 › Phase 92 exit — one balanced month (§16.9.6) › 18 · Section 35 data pack, year ending the 31st, per account (D-6): creditors, investments, schedule, the two Fund sweeps with file and line (2.9s)
+  ✓  14 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1912:7 › Phase 92 exit — one balanced month (§16.9.6) › 19 · portal: Ndlovu sees R 380,00 s86(4) interest only; Khumalo R 95,00, R 31 000,00 + R 20 095,00 = R 51 095,00; neither sees R 1 234,56 (2.4s)
+  ✓  15 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1992:7 › Phase 92 exit — one balanced month (§16.9.6) › 20 · trust dashboard: integrity card "Books balance" firm-wide; flags: none (517ms)
+  ✓  16 [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:2005:7 › Phase 92 exit — one balanced month (§16.9.6) › 21 · psql (read-only): per account Σ cashbook_effect = Σ ledger_effect to the 31st; the three locked lists hold the totals (463ms)
+  16 passed (1.3m)
+
+== test:e2e:two-accounts (two-accounts start=2026-12-05T19:11:01Z exit=0 end=2026-12-05T19:11:57Z)
+  ✓   1 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:643:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 1 · fresh stack; Settings as Alice: A opened on the 1st, B (General, not primary) and I (s86(4)) created; client, matter and a sent fee note (11.8s)
+  ✓   2 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:736:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 2 · deposits: R 100 000,00 into A from Transactions?account=A; R 60 000,00 into B from the client's Trust tab (chooser defaults to A, switched to B) (6.0s)
+  ✓   3 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:766:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 3 · payment R 10 000,00 from B (From: B); on Awaiting approval with B's label; Alice may not approve her own; Bob approves from the page (3.7s)
+  ✓   4 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:809:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 4 · fee transfer R 5 000,00 from the client's Trust tab, account chosen B (From: B); Bob approves; the fee note owes R 4 200,00 (3.6s)
+  ✓   5 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:835:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 5 · s86(4) placement R 20 000,00 funded from B (Investments → All banking accounts → B; From: B) into I; Bob approves (3.2s)
+  ✓   6 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:886:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 6 · reconcile B: 5 lines, 4 auto-matched; CASH DEPOSIT BRANCH 0099 recorded as an unidentified deposit (On: B); R 26 500,00 balanced; list locked (2.3s)
+  ✓   7 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:912:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 7 · reconcile A: 1 line auto-matched; R 100 000,00 balanced; list locked (1.0s)
+  ✓   8 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:926:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 8 · reconcile I: the placement auto-matched; investment creditors R 20 000,00; list locked (1.0s)
+  ✓   9 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:942:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 9 · Trust creditors, all accounts for the month: three accounts locked; 146 500,00 = 126 500,00 + 20 000,00; the firm list is stored (340ms)
+  ✓  10 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:975:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00; Carol sees both read-only, no chooser (7.2s)
+  ✓  11 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1099:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 11 · make B primary; close A refused (the client holds R 100 000,00 on A); paid out today (Bob approves); A closed at zero and listed read-only (6.4s)
+  ✓  12 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1200:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 12 · Transactions: no ?account= opens on B; a foreign id and I's id show B with "isn't available here"; the client's Trust tab shows A closed (1.8s)
+  ✓  13 [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1223:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 13 · Carol sees it read-only: Awaiting approval without actions, no Record on B, no Settings, no chooser, no trust reports; Bob then rejects the item (5.1s)
+  13 passed (55.0s)

@@ -1,0 +1,12 @@
+RG-a2 OBS 2026-12-05T15:29:22.316Z — today 2026-12-05; last month November 2026 (ends 2026-11-30), inside the window
+PASS [A1] Settings: add "RG-a2 Bank Line Account", General, opened 2026-11-01 :: a9b4c599-d3c7-412e-9257-7d37055c6d30
+PASS [A2] November 2026: R 100 in on 2026-11-03 and out on 2026-11-20 (Bob approves the payment)
+PASS [B1] Close: no blocker (Kazi's cashbook is nil); the account closes today :: 2 months are not reconciled: November 2026 and December 2026. You can still reconcile them after the account closes, December 2026 from 31 December 2026.
+PASS [C1] Final reconciliation of November 2026: the statement carries the R12,50 fee of 2026-11-30; 2 lines auto-match, the fee is left; not balanced
+PASS [D1] Record the fee from its line as a bank charge on the closed account: recorded (no "Trust account is closed") :: Recorded: Bank charge (line 0aaf4016-0200-44a8-aa0b-39965478332b)
+PASS [D2] Unmatch the recorded fee: reversed on the line's date, the line returns to Unmatched
+PASS [D3] Record it again; November 2026 balances, completes and its list locks :: November 2026 list locked — -R 12,50 agrees with the cashbook and the adjusted bank balance.
+PASS [E1] Trust creditors, all accounts — November 2026: the firm-wide list is stored :: Locked 05 Dec 2026
+PASS [G1] Other writes stay closed: the Transactions page offers no Record on the closed account
+
+9/9 checks passed

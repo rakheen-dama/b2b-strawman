@@ -1,0 +1,14 @@
+up-exit-month exit=0 2026-12-05T19:07:31Z
+portal-up 2026-12-05T19:07:35Z
+exit-month exit=1 2026-12-05T19:10:21Z
+up-two-accounts exit=0 2026-12-05T19:11:01Z
+two-accounts exit=0 2026-12-05T19:11:57Z
+done 2026-12-05T19:11:59Z
+up-exit-month-2 exit=0 2026-12-05T19:12:51Z
+portal-up-2 2026-12-05T19:12:53Z
+exit-month-2 exit=1 2026-12-05T19:15:38Z
+done-2 2026-12-05T19:15:41Z
+up-exit-month-3 exit=0 2026-12-05T19:17:06Z
+portal-up-3 2026-12-05T19:17:08Z
+exit-month-3 exit=0 2026-12-05T19:18:27Z
+done-3 2026-12-05T19:18:29Z

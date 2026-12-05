@@ -94,6 +94,14 @@ class TakeOnReportCsvTitleEscapeIntegrationTest {
     assertTitleIsOneCellOnLineOne(csv, "# Trust take-on report — Main =1+1 at 31 October 2026");
     assertThat(csv.lines().findFirst().orElseThrow())
         .isEqualTo("# Trust take-on report — Main =1+1 at 31 October 2026");
+    // The banking account's creditor lines name it in their Reference cell: one whole quoted cell
+    // (the line break inside it, as typed), which a spreadsheet reads as text, not a formula
+    var references =
+        parse(csv, true).stream()
+            .filter(r -> r.getFirst().equals("CREDITOR") && r.size() == 7)
+            .map(r -> r.get(4))
+            .toList();
+    assertThat(references).contains("Main\n=1+1");
   }
 
   @Test
@@ -141,9 +149,17 @@ class TakeOnReportCsvTitleEscapeIntegrationTest {
         StandardCharsets.UTF_8);
   }
 
-  /** No physical line and no parsed cell starts with a formula prefix (a {@code '} defuses it). */
+  /**
+   * No physical line that starts a row and no parsed cell starts with a formula prefix (a {@code '}
+   * defuses it). A physical line inside a quoted cell (a firm-typed name with a line break, in a
+   * data row's quoted cell) is part of that cell, not a row, to a spreadsheet: the cell check
+   * covers it.
+   */
   private static void assertNoFormulaCellOrLine(String csv) {
-    for (String line : csv.split("\n", -1)) {
+    var rowLines = new ArrayList<String>();
+    scan(csv, false, rowLines);
+    assertThat(rowLines).isNotEmpty();
+    for (String line : rowLines) {
       assertThat(startsWithFormulaPrefix(line)).as("line starts a formula: %s", line).isFalse();
     }
     for (var record : parse(csv, false)) {
@@ -178,8 +194,8 @@ class TakeOnReportCsvTitleEscapeIntegrationTest {
     assertThat(physical.stream().filter(l -> l.contains("Trust take-on report"))).hasSize(1);
     assertThat(physical.get(1)).startsWith("# Generated ");
     assertThat(physical.get(2)).isEqualTo(COLUMNS);
-    // Every record is one physical line: no line break survives inside a cell
-    assertThat(records).hasSize(physical.size());
+    assertThat(records.get(1).getFirst()).startsWith("# Generated ");
+    assertThat(String.join(",", records.get(2))).isEqualTo(COLUMNS);
   }
 
   /**
@@ -190,7 +206,16 @@ class TakeOnReportCsvTitleEscapeIntegrationTest {
    * is malformed); not strict, the text after it joins the cell, as a spreadsheet reads it.
    */
   static List<List<String>> parse(String csv, boolean strict) {
+    return scan(csv, strict, new ArrayList<>());
+  }
+
+  /**
+   * {@link #parse}, also collecting the first physical line of every record in {@code rowLines}.
+   */
+  private static List<List<String>> scan(String csv, boolean strict, List<String> rowLines) {
     var records = new ArrayList<List<String>>();
+    var recordStarts = new ArrayList<Integer>();
+    recordStarts.add(0);
     var record = new ArrayList<String>();
     var field = new StringBuilder();
     int i = 0;
@@ -240,6 +265,7 @@ class TakeOnReportCsvTitleEscapeIntegrationTest {
         records.add(record);
         record = new ArrayList<>();
         fieldStart = true;
+        recordStarts.add(i + 1);
       } else {
         field.append(c);
         fieldStart = false;
@@ -249,6 +275,12 @@ class TakeOnReportCsvTitleEscapeIntegrationTest {
     if (!fieldStart || field.length() > 0 || !record.isEmpty()) {
       record.add(field.toString());
       records.add(record);
+    }
+    for (int start : recordStarts) {
+      if (start < n) {
+        int end = csv.indexOf('\n', start);
+        rowLines.add(csv.substring(start, end < 0 ? n : end));
+      }
     }
     return records;
   }

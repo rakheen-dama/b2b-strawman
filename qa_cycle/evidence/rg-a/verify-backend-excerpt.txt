@@ -1,0 +1,35 @@
+# RG-a full backend verify (observed)
+# code head: e83a430efb9b21ad9a262d026437f69dd42734e9 (tree clean apart from evidence files)
+# command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+# start 2026-12-05T09:55:54Z   end 2026-12-05T10:26:07Z   exit 0
+# full log: raw/verify-backend.log in the builder worktree (3 MB, not committed)
+
+Maven summary:
+[WARNING] Tests run: 8853, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  30:08 min
+
+<testcase> count (python over backend/target/surefire-reports/TEST-*.xml; no failsafe reports):
+testcases=8853 failures=0 errors=0 skipped=55 files=1007
+
+Main baseline 8851 / 0 / 55. +2 = ClosedAccountFinalReconciliationIntegrationTest (2 tests; the #1946
+characterisation test was never on main). TrustAccountCloseGuardIntegrationTest keeps its 11 tests
+(one rewritten); ClosePrimaryIntegrationTest keeps its 4 (one assertion changed).
+
+# ---------------------------------------------------------------------------------------------
+# Fix round 1 — full backend verify (observed)
+# code head: 6106d1f1e24f5457fde825fe8af39c432a625758 (tree clean apart from evidence files; spotless:apply changed nothing)
+# command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+# start 2026-12-05T12:48:02Z   end 2026-12-05T13:20:27Z   exit 0
+# full log: raw/fixround-verify.log in the builder worktree (not committed)
+
+Maven summary:
+[WARNING] Tests run: 8858, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  32:24 min
+
+<testcase> count (python over backend/target/surefire-reports/TEST-*.xml; no failsafe reports):
+testcases=8858 failures=0 errors=0 skipped=55 files=1007
+
+Previous run on e83a430ef: 8853 / 0 / 55. +5 = the five new ClosedAccountFinalReconciliationIntegrationTest
+cases (7 in the class).

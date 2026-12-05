@@ -597,7 +597,7 @@ public class TrustAccountService {
         account.isPrimary(),
         successor,
         blockers,
-        closeGuard.warnings(id));
+        closeGuard.warnings(account));
   }
 
   /**

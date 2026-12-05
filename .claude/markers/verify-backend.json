@@ -1,7 +1,7 @@
 {
-  "commit": "f9427244b90ea27c8dae63008c0c152e3a5ffd51",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-13 builder, branch fix/fu95-13-takeon-csv-title off main 8a7fc8970, /tmp/kazi-heavy.lock held; spotless clean before the run, tree clean)",
+  "commit": "6106d1f1e24f5457fde825fe8af39c432a625758",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (rg-a fix round 1 builder, branch fix/rg-a-closed-account-final-reconciliation, /tmp/kazi-heavy.lock held; tree clean apart from evidence files)",
   "exit": 0,
-  "ts": "2026-12-05T02:54:40Z",
-  "summary": "FU-95-13 take-on report CSV writes its title line as one escaped cell: full verify on f9427244b (2026-12-05T02:13:47Z..02:46:18Z) — 8851 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 32:29 min (main 8848 after #1943; +3: TakeOnReportCsvTitleEscapeIntegrationTest 3). OBS on two fresh e2e stacks (main's renderer, then f9427244b) ended 2026-12-05T02:54:03Z. Evidence qa_cycle/evidence/fu95-13/verify-backend-excerpt.txt, obs-*.txt."
+  "ts": "2026-12-05T13:28:15Z",
+  "summary": "RG-a fix round 1 (CodeRabbit Major: a closed account could reconcile/lock a month ending on or before its take-on cutover): full verify on 6106d1f1e (2026-12-05T12:48:02Z..13:20:27Z) — 8858 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 32:24 min (previous 8853 on e83a430ef; +5 ClosedAccountFinalReconciliationIntegrationTest). Red 3 failures (12:36:45Z), targeted trustaccounting + takeon + importers 3325/0/29 (12:37:26Z..12:47:37Z). E2E on fresh stacks take-on 17 (13:22:33Z..13:25:18Z), exit-month 16 (13:26:21Z..13:27:44Z). Frontend unchanged since e83a430ef. Evidence qa_cycle/evidence/rg-a/03-fixround-red.txt, 04-fixround-green.txt, verify-backend-excerpt.txt, raw/e2e-summary.txt."
 }

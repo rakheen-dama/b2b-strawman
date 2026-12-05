@@ -1,0 +1,15 @@
+# RG-a fix round 1 — green, targeted (trustaccounting + takeon + every package importing TrustReconciliationService / the window; same pattern as 02-green-targeted.txt: raw/targeted-pattern.txt)
+# Code: the fix (FinalReconciliationWindow cutover check; import order in TrustReconciliationService) + the new tests, uncommitted on b8a9ca2e5, committed unchanged as 6106d1f1e (spotless:apply before the commit changed nothing)
+# command: cd backend && ./mvnw test -Dtest="$(cat ../qa_cycle/evidence/rg-a/raw/targeted-pattern.txt)"   (/tmp/kazi-heavy.lock held)
+# start 2026-12-05T12:37:26Z   end/exit: exit 0 2026-12-05T12:47:37Z
+
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.129 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuardIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.071 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.533 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ClosePrimaryIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.812 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.FirstPostCutoverReconciliationIntegrationTest
+
+[WARNING] Tests run: 3325, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS
+[INFO] Total time:  10:09 min
+
+3325 = 3320 (02-green-targeted.txt, on e83a430ef) + 5 new ClosedAccountFinalReconciliationIntegrationTest cases (7 in the class).

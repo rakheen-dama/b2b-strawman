@@ -1,5 +1,6 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting;
 
+import static io.b2mash.b2b.b2bstrawman.testutil.FixedDay.onDay;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -57,6 +58,7 @@ class TrustAccountCloseGuardIntegrationTest {
   @Autowired private TenantProvisioningService provisioningService;
   @Autowired private TrustBooksFixture fixture;
   @Autowired private TrustAccountService trustAccountService;
+  @Autowired private TrustAccountCloseGuard closeGuard;
   @Autowired private TrustReconciliationService reconciliationService;
   @Autowired private OrgSettingsRepository orgSettingsRepository;
   @Autowired private OrgSettingsService orgSettingsService;
@@ -362,31 +364,90 @@ class TrustAccountCloseGuardIntegrationTest {
         .andExpect(jsonPath("$.detail").value("No trustaccount found with id " + unknown));
   }
 
-  /** FD-6: an unreconciled last month warns and never blocks; with no completed one, no warning. */
+  /**
+   * FD-6 as changed by RG-a (founder 2026-12-05): every month up to now that is not reconciled (its
+   * list not locked) warns, an account never reconciled included, and the warning says the months
+   * can still be reconciled after the close — the month in progress from its last day. Never a
+   * blocker. Closing on the month end after reconciling it leaves nothing to warn about.
+   */
   @Test
-  void anUnreconciledLastMonth_warns_andDoesNotBlock() throws Exception {
-    var never = books.freshAccount(false);
-    firm.closeCheck(never).andExpect(jsonPath("$.warnings").isEmpty());
+  void unreconciledMonthsUpToNow_warn_andSayTheFinalMonthCanFollowTheClose() throws Exception {
+    var mid = LocalDate.of(2026, 4, 15);
+    var never = books.freshAccount(false); // opened 1 January 2026
+    onDay(
+        mid,
+        () ->
+            firm.closeCheck(never)
+                .andExpect(jsonPath("$.canClose").value(true))
+                .andExpect(jsonPath("$.warnings.length()").value(1))
+                .andExpect(
+                    jsonPath("$.warnings[0]")
+                        .value(
+                            "4 months are not reconciled: January 2026, February 2026, March 2026"
+                                + " and April 2026. You can still reconcile them after the account"
+                                + " closes, April 2026 from 30 April 2026.")),
+        closeGuard);
+
+    var longAgo = firm.account("Opened long ago", "GENERAL", null, "2025-06-01");
+    onDay(
+        mid,
+        () ->
+            firm.closeCheck(longAgo)
+                .andExpect(
+                    jsonPath("$.warnings[0]")
+                        .value(
+                            "11 months are not reconciled: June 2025, July 2025, August 2025,"
+                                + " September 2025, October 2025 and 6 more. You can still"
+                                + " reconcile them after the account closes, April 2026 from 30"
+                                + " April 2026.")),
+        closeGuard);
 
     var account = books.freshAccount(false);
-    completedReconciliation(account, MARCH_END);
-    firm.closeCheck(account)
-        .andExpect(jsonPath("$.canClose").value(true))
-        .andExpect(jsonPath("$.warnings.length()").value(1))
-        .andExpect(
-            jsonPath("$.warnings[0]")
-                .value(
-                    "The account's last reconciliation is for 31 March 2026. Reconcile the final"
-                        + " month before you close it."));
+    onDay(
+        mid,
+        () -> {
+          completedReconciliation(account, LocalDate.of(2026, 1, 31));
+          completedReconciliation(account, MARCH_END);
+        },
+        reconciliationService);
+    onDay(
+        mid,
+        () ->
+            firm.closeCheck(account)
+                .andExpect(jsonPath("$.warnings.length()").value(1))
+                .andExpect(
+                    jsonPath("$.warnings[0]")
+                        .value(
+                            "2 months are not reconciled: February 2026 and April 2026. You can"
+                                + " still reconcile them after the account closes, April 2026 from"
+                                + " 30 April 2026.")),
+        closeGuard);
 
-    var lastMonthEnd = books.today().withDayOfMonth(1).minusDays(1);
-    completedReconciliation(account, lastMonthEnd);
-    firm.closeCheck(account).andExpect(jsonPath("$.warnings").isEmpty());
+    onDay(
+        mid,
+        () -> completedReconciliation(account, LocalDate.of(2026, 2, 28)),
+        reconciliationService);
+    onDay(
+        mid,
+        () ->
+            firm.closeCheck(account)
+                .andExpect(
+                    jsonPath("$.warnings[0]")
+                        .value(
+                            "April 2026 is not reconciled. You can still reconcile it after the"
+                                + " account closes, from 30 April 2026.")),
+        closeGuard);
 
-    // An entry after the reconciled month (dated today, the 1st included): it warns again
-    var client = books.newClient("Late entry");
-    books.deposit(account, client, "10.00", books.today());
-    firm.closeCheck(account).andExpect(jsonPath("$.warnings.length()").value(1));
+    // On 30 April, with April reconciled to its month end: nothing to warn about
+    var aprilEnd = LocalDate.of(2026, 4, 30);
+    onDay(
+        aprilEnd,
+        () -> {
+          completedReconciliation(account, aprilEnd);
+          firm.closeCheck(account).andExpect(jsonPath("$.warnings").isEmpty());
+        },
+        reconciliationService,
+        closeGuard);
   }
 
   // --- helpers ---

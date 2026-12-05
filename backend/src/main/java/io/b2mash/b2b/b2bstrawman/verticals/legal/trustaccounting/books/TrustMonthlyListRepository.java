@@ -19,6 +19,10 @@ public interface TrustMonthlyListRepository extends JpaRepository<TrustMonthlyLi
   /** The account's locked lists, newest first. */
   List<TrustMonthlyList> findByTrustAccountIdOrderByPeriodEndDesc(UUID trustAccountId);
 
+  /** The month ends the account's lists are locked for (RG-a), any order — scalars only. */
+  @Query("SELECT m.periodEnd FROM TrustMonthlyList m WHERE m.trustAccountId = :trustAccountId")
+  List<LocalDate> findPeriodEndsByTrustAccountId(@Param("trustAccountId") UUID trustAccountId);
+
   /** The list a reconciliation locked, if any — a scalar read for the reconciliation response. */
   @Query("SELECT m.id FROM TrustMonthlyList m WHERE m.reconciliationId = :reconciliationId")
   Optional<UUID> findIdByReconciliationId(@Param("reconciliationId") UUID reconciliationId);

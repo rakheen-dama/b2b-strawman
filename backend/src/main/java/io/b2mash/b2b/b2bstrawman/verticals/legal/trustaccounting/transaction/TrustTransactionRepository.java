@@ -514,6 +514,16 @@ public interface TrustTransactionRepository extends JpaRepository<TrustTransacti
       "SELECT MIN(t.transactionDate) FROM TrustTransaction t WHERE t.trustAccountId = :accountId")
   Optional<LocalDate> findFirstEntryDate(@Param("accountId") UUID accountId);
 
+  /**
+   * The earliest date of the account's posted rows (RG-a): with the opened date, where the
+   * account's months in the firm-wide scope begin ({@code
+   * TrustAccountRepository#findInScopeForMonth}).
+   */
+  @Query(
+      "SELECT MIN(t.transactionDate) FROM TrustTransaction t WHERE t.trustAccountId = :accountId"
+          + " AND t.postedAt IS NOT NULL")
+  Optional<LocalDate> findFirstPostedEntryDate(@Param("accountId") UUID accountId);
+
   /** The latest date of the account's rows, in any status. */
   @Query(
       "SELECT MAX(t.transactionDate) FROM TrustTransaction t WHERE t.trustAccountId = :accountId")

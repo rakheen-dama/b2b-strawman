@@ -27,6 +27,8 @@
 
 - **Founder 2026-12-05 (#1948 fix round, option A "carry forward"):** a CLOSED account whose cashbook at a month end is non-zero stays in scope for that month's firm-wide monthly list and the trust reports (Section 35, firm-wide Receipts & Payments, interest-and-charges schedule); its locked closing-month list counts as its list for every later month (nothing can post to it after that month locks, so it cannot go stale). Accounts closed empty stay excluded exactly as today.
 
+- **Wording for RG-d (from #1948):** a carried closed account on the all-accounts page before its closing month locks reads "Not locked — this account's reconciliation for the month is not complete"; suggested "Not locked — its final reconciliation ({month}) is not complete"; optionally a "carried from {month}, account closed" label once locked. The four new #1948 refusal sentences are listed in its PR body.
+
 ### 2. RG-b — P-1 reversed: store the firm list with late entries (≈ ½–1 day)
 - **Where:** `FirmMonthlyListService` (683B, `trust_firm_monthly_lists`, P-1 (a) logic: store only when tied and no late entry), the "Trust creditors, all accounts" page, the "Not stored" sentences.
 - **Build:** when every in-scope account is locked, always store the firm list; record the entries that landed between the locks (the late entries) with it and show them beside the totals; the "Difference" line is explained as a timing effect between the accounts' locks, not a shortfall (rule 54.14.8). HB-12 stays: a reconciliation completion never fails because of the firm list. Decide with the adviser's RG-1 Q3 text how a non-zero difference is displayed. If the stored row's immutable shape needs new columns, it is a tenant migration (next free number — check, V42+).

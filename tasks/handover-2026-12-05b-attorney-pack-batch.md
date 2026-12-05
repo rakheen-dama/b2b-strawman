@@ -22,6 +22,7 @@
 ### 2. RG-b — P-1 reversed: store the firm list with late entries (≈ ½–1 day)
 - **Where:** `FirmMonthlyListService` (683B, `trust_firm_monthly_lists`, P-1 (a) logic: store only when tied and no late entry), the "Trust creditors, all accounts" page, the "Not stored" sentences.
 - **Build:** when every in-scope account is locked, always store the firm list; record the entries that landed between the locks (the late entries) with it and show them beside the totals; the "Difference" line is explained as a timing effect between the accounts' locks, not a shortfall (rule 54.14.8). HB-12 stays: a reconciliation completion never fails because of the firm list. Decide with the adviser's RG-1 Q3 text how a non-zero difference is displayed. If the stored row's immutable shape needs new columns, it is a tenant migration (next free number — check, V42+).
+- **Display rule (founder 2026-12-05, after RG-e):** the stored list shows the position with the late entries counted (rule 54.14.8 tests the accounting records). Say "timing effect, not a shortfall" only when that position shows no deficit; otherwise show a plain warning that it may be a shortfall to report (rule 54.14.10). See `qa_cycle/evidence/phase95/legal/RG-e-source-recheck.md`.
 - **Tests:** the existing mixed-lock-time test flips from "not stored" to "stored with late entries"; concurrency tests unchanged; OBS of a month with a late placement.
 
 ### 3. RG-c — single-account statement with invested money (≈ ½ day)

@@ -1,5 +1,6 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books;
 
+import static io.b2mash.b2b.b2bstrawman.testutil.FixedDay.onDay;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,6 +22,7 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestTrustInvestmentAccountHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.InvestmentBasis;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.TrustReconciliationResponse;
@@ -60,15 +62,20 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 
 /**
- * The stored firm-wide monthly trust creditors list (Phase 95 683B, §20.3.9.3, ADR-408, P-1 (a)):
- * written once, from locked lists only, by the completion that locks the last in-scope account —
- * and only when the totals tie and no in-scope list has an entry recorded after its lock. A
+ * The stored firm-wide monthly trust creditors list (Phase 95 683B, §20.3.9.3, ADR-408): written
+ * once, from locked lists only, by the completion that locks the last in-scope account. A
  * completion is never refused because of it (HB-12). Each case has a firm of its own ({@code
  * period_end} is unique per tenant).
  *
+ * <p>RG-b (founder 2026-12-05, P-1 reversed; supersedes P-1 (a)): when every in-scope account is
+ * locked the list is stored even when entries landed between the accounts' locks; those late
+ * entries are stored with it, and the stored list shows the position with them counted and the
+ * timing sentence (no deficit) or the shortfall warning (a deficit, rule 54.14.10). Totals that do
+ * not tie with no late entry still store nothing.
+ *
  * <p>The two {@code characterise_*} cases were written first, on main's code (683.6): they pin P-1
  * — the firm-wide totals when the lists lock apart — and, since the hook, that the completion still
- * succeeds, nothing is stored and the page says why.
+ * succeeds; since RG-b, that the list is stored with the late entry beside it.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -82,9 +89,19 @@ class FirmMonthlyListLockIntegrationTest {
   private static final String MARCH_END = "2026-03-31";
   private static final LocalDate MARCH_END_DATE = LocalDate.parse(MARCH_END);
   private static final String FULL_NUMBER = "62000004821";
-  private static final String LATE_ENTRY =
-      "Not stored: an entry dated in or before this month was recorded after one of the accounts"
-          + " was locked.";
+
+  /** RG-b: the stored list's sentence when the position with the late entries has no deficit. */
+  private static final String TIMING =
+      "An entry dated in or before this month was recorded after an account's list was locked."
+          + " The difference shown comes from that timing, not from a shortfall. See 'Entered"
+          + " after a list was locked'.";
+
+  /** RG-b: the stored list's warning when the position with the late entries is a deficit. */
+  private static final String SHORTFALL =
+      "An entry dated in or before this month was recorded after an account's list was locked."
+          + " With those entries counted, the trust money held is less than the trust creditors:"
+          + " this may be a shortfall. Investigate now: a shortfall must be reported to the Legal"
+          + " Practice Council (rule 54.14.10). See 'Entered after a list was locked'.";
 
   @Autowired private MockMvc mockMvc;
   @Autowired private TenantProvisioningService provisioningService;
@@ -93,6 +110,7 @@ class FirmMonthlyListLockIntegrationTest {
   @Autowired private JdbcTemplate jdbc;
   @Autowired private TransactionTemplate transactionTemplate;
   @Autowired private EntityManager entityManager;
+  @Autowired private TrustAccountService trustAccountService;
 
   /** A firm, its books (the owner is the maker), and a second member who may approve. */
   private record Books(TestTrustFirm firm, TrustBooksFixture.Tenant tenant, UUID approverId) {}
@@ -103,8 +121,9 @@ class FirmMonthlyListLockIntegrationTest {
    * P-1 / AC-8, section 86(3): A's March list locks; then a placement dated 20 March moves R600
    * from A to the investment account I3; I3's March list locks with it. A's frozen list still holds
    * the R600 as bank money, I3 holds it too, and its inter-account line is dropped firm-wide: the
-   * firm-wide difference is −R600, not 0. Since 683B: I3's completion succeeds, nothing is stored,
-   * and the page gives the late-entry reason (P-1 (a)).
+   * firm-wide difference is −R600, not 0. Since 683B: I3's completion succeeds. Since RG-b: the
+   * list is stored with A's placement as a late entry; with it counted the position ties (R1 000
+   * against R400 + R600), so the stored list gives the timing sentence.
    */
   @Test
   void characterise_s86_3_placementBetweenTwoLocks_firmDifferenceIsNotZero() throws Exception {
@@ -126,7 +145,7 @@ class FirmMonthlyListLockIntegrationTest {
     var i3Locked = hookLog(log, () -> lockEmptyMarch(books, i3));
 
     assertCompleted(books, i3Locked);
-    // one line, ids only (P-1 (a)); the late-entry branch, not a swallowed failure
+    // one line, ids only (D-228); the stored-with-late-entries branch, not a swallowed failure
     assertThat(log)
         .singleElement()
         .satisfies(
@@ -134,8 +153,8 @@ class FirmMonthlyListLockIntegrationTest {
               assertThat(e.getLevel()).isEqualTo(Level.INFO);
               assertThat(e.getFormattedMessage())
                   .isEqualTo(
-                      "Firm monthly list for 2026-03-31 not stored: an entry was recorded after a"
-                          + " lock (accounts %s)"
+                      "Firm monthly list for 2026-03-31 stored with entries recorded after a lock"
+                          + " (accounts %s)"
                               .formatted(List.of(a, i3))) // the assembly's order: by name
                   .doesNotContain("600");
             });
@@ -154,18 +173,39 @@ class FirmMonthlyListLockIntegrationTest {
     assertThat(money(JsonPath.read(body, "$.afterLock[0].cashbookEffect")))
         .isEqualByComparingTo("-600.00");
     assertThat(JsonPath.<String>read(body, "$.interAccountNote")).isNotNull();
-    // P-1 (a)
-    assertThat(storedCount(books)).isZero();
-    assertThat((Object) JsonPath.read(body, "$.storedList")).isNull();
-    assertThat(JsonPath.<String>read(body, "$.notStoredReason")).isEqualTo(LATE_ENTRY);
+    // RG-b: stored, the late entry beside it
+    assertThat(storedCount(books)).isEqualTo(1);
+    var id = storedId(books);
+    assertThat(JsonPath.<String>read(body, "$.storedList.id")).isEqualTo(id.toString());
+    assertThat((Object) JsonPath.read(body, "$.notStoredReason")).isNull();
+    var stored = storedList(books, id, "");
+    // the locked figures, as frozen (HB-9: the creditor total is the sum of the rows)
+    assertComparison(stored, "$.comparison", "1000.00", "1000.00", "600.00", "-600.00");
+    assertThat(money(JsonPath.read(stored, "$.comparison.creditorTotal")))
+        .isEqualByComparingTo(sumOf(JsonPath.read(stored, "$.rows.content[*].total")));
+    // the late entry, stored with the list
+    assertThat(JsonPath.<List<String>>read(stored, "$.lateEntries[*].trustAccountId"))
+        .containsExactly(a.toString());
+    assertThat(JsonPath.<String>read(stored, "$.lateEntries[0].transactionDate"))
+        .isEqualTo("2026-03-20");
+    assertThat(JsonPath.<String>read(stored, "$.lateEntries[0].periodEnd")).isEqualTo(MARCH_END);
+    assertThat(JsonPath.<String>read(stored, "$.lateEntries[0].ledger")).isEqualTo("INTER_ACCOUNT");
+    assertThat(money(JsonPath.read(stored, "$.lateEntries[0].cashbookEffect")))
+        .isEqualByComparingTo("-600.00");
+    // the position with it counted: no deficit, so the timing sentence
+    assertComparison(stored, "$.withLateEntries.comparison", "1000.00", "400.00", "600.00", "0.00");
+    assertThat((Boolean) JsonPath.read(stored, "$.withLateEntries.possibleShortfall")).isFalse();
+    assertThat(JsonPath.<String>read(stored, "$.withLateEntries.note")).isEqualTo(TIMING);
+    assertThat(auditDetails(books, id)).contains("\"late_entry_count\": 1");
   }
 
   /**
    * P-1 / AC-8, section 86(4): client X's R1 000 is on A when A's March list locks; then a
    * placement for X dated 20 March moves R600 to the investment account I4; I4's March list locks
    * with it. The firm-wide totals tie, but X's R600 is counted twice: R1 000 general (frozen on A)
-   * and R600 invested (I4), R1 600 though X holds R1 000. Since 683B: I4's completion succeeds,
-   * nothing is stored (a late entry), and the page gives the late-entry reason (P-1 (a)).
+   * and R600 invested (I4), R1 600 though X holds R1 000. Since 683B: I4's completion succeeds.
+   * Since RG-b: the list is stored with the placement as a late entry; with it counted X holds R1
+   * 000 (R1 000 against R400 + R600), so the timing sentence.
    */
   @Test
   void characterise_s86_4_placementBetweenTwoLocks_balancedButCountedTwice() throws Exception {
@@ -201,10 +241,19 @@ class FirmMonthlyListLockIntegrationTest {
     assertThat(sumOf(JsonPath.read(body, row + ".investedBalance"))).isEqualByComparingTo("600.00");
     assertThat(sumOf(JsonPath.read(body, row + ".total"))).isEqualByComparingTo("1600.00");
     assertThat(JsonPath.<List<Object>>read(body, "$.afterLock")).isNotEmpty();
-    // P-1 (a): balanced, but a late entry — not stored
-    assertThat(storedCount(books)).isZero();
-    assertThat((Object) JsonPath.read(body, "$.storedList")).isNull();
-    assertThat(JsonPath.<String>read(body, "$.notStoredReason")).isEqualTo(LATE_ENTRY);
+    // RG-b: balanced as locked, a late entry — stored, with the position as the books now say
+    assertThat(storedCount(books)).isEqualTo(1);
+    assertThat((Object) JsonPath.read(body, "$.notStoredReason")).isNull();
+    var stored = storedList(books, storedId(books), "");
+    assertComparison(stored, "$.comparison", "1600.00", "1000.00", "600.00", "0.00");
+    assertThat(JsonPath.<List<String>>read(stored, "$.lateEntries[*].trustAccountId"))
+        .containsExactly(a.toString());
+    assertThat(JsonPath.<String>read(stored, "$.lateEntries[0].ledger")).isEqualTo("CLIENT");
+    assertThat(money(JsonPath.read(stored, "$.lateEntries[0].ledgerEffect")))
+        .isEqualByComparingTo("-600.00");
+    assertComparison(stored, "$.withLateEntries.comparison", "1000.00", "400.00", "600.00", "0.00");
+    assertThat((Boolean) JsonPath.read(stored, "$.withLateEntries.possibleShortfall")).isFalse();
+    assertThat(JsonPath.<String>read(stored, "$.withLateEntries.note")).isEqualTo(TIMING);
   }
 
   // --- 683.10: the lock hook ------------------------------------------------------------------
@@ -317,6 +366,9 @@ class FirmMonthlyListLockIntegrationTest {
     assertThat(money(JsonPath.read(stored, "$.comparison.difference"))).isEqualByComparingTo("0");
     assertThat(JsonPath.<String>read(stored, "$.comparison.trustCashNote"))
         .isEqualTo("Trust cash is not recorded in Kazi");
+    // no late entry: none stored, no position with them, no sentence (RG-b)
+    assertThat(JsonPath.<List<Object>>read(stored, "$.lateEntries")).isEmpty();
+    assertThat((Object) JsonPath.read(stored, "$.withLateEntries")).isNull();
     assertThat(JsonPath.<String>read(stored, "$.lockedBy"))
         .isEqualTo(books.firm().ownerId().toString());
     assertThat(JsonPath.<String>read(stored, "$.lockedByName")).isEqualTo("Firm Owner");
@@ -335,7 +387,8 @@ class FirmMonthlyListLockIntegrationTest {
     assertThat(details)
         .contains("\"period_end\": \"2026-03-31\"")
         .contains("\"account_count\": 2")
-        .contains("\"creditor_total\": \"1400.00\"");
+        .contains("\"creditor_total\": \"1400.00\"")
+        .contains("\"late_entry_count\": 0");
     // the view points at it, with no reason
     assertThat(JsonPath.<String>read(view, "$.storedList.id")).isEqualTo(id.toString());
     assertThat(JsonPath.<Integer>read(view, "$.storedList.accountCount")).isEqualTo(2);
@@ -365,6 +418,9 @@ class FirmMonthlyListLockIntegrationTest {
     assertThat(money(JsonPath.read(after, "$.comparison.creditorTotal")))
         .isEqualByComparingTo("1400.00");
     assertThat(after).doesNotContain(late.id().toString());
+    // RG-b: the late entries are those stored with the list, never a later one
+    assertThat(JsonPath.<List<Object>>read(after, "$.lateEntries")).isEmpty();
+    assertThat(after).doesNotContain(deposit.toString());
     var view = allAccounts(books);
     assertThat(JsonPath.<List<String>>read(view, "$.afterLock[*].transactionId"))
         .containsExactly(deposit.toString());
@@ -375,27 +431,150 @@ class FirmMonthlyListLockIntegrationTest {
 
   /**
    * A late entry dated in an earlier month: posted on A after A's March lock and dated 15 February
-   * (on or before 31 March, so in A's March after-lock schedule). B's completion succeeds; nothing
-   * is stored; the page gives the late-entry reason.
+   * (on or before 31 March, so in A's March after-lock schedule). B's completion succeeds; since
+   * RG-b the list is stored with it (R1 480 on both sides with it counted: the timing sentence).
    */
   @Test
-  void aLateEntryDatedInAnEarlierMonth_notStored() throws Exception {
+  void aLateEntryDatedInAnEarlierMonth_isStoredWithIt() throws Exception {
     var books = books("org_fml_earlier");
     var a = books.firm().account("Account A", "GENERAL", true);
     var b = books.firm().account("Account B", "GENERAL", null);
     lockMarch(books, a, books.tenant().newClient("fml earlier a"), "1000.00");
-    books.tenant().deposit(a, books.tenant().newClient("fml earlier late"), "80.00", FEBRUARY_15);
+    var late =
+        books
+            .tenant()
+            .deposit(a, books.tenant().newClient("fml earlier late"), "80.00", FEBRUARY_15);
     var lockedB = lockMarch(books, b, books.tenant().newClient("fml earlier b"), "400.00");
 
     assertCompleted(books, lockedB);
-    assertThat(storedCount(books)).isZero();
+    assertThat(storedCount(books)).isEqualTo(1);
     var body = allAccounts(books);
     assertThat((Boolean) JsonPath.read(body, "$.fullyLocked")).isTrue();
     assertThat(money(JsonPath.read(body, "$.comparison.difference"))).isEqualByComparingTo("0");
     assertThat(JsonPath.<List<String>>read(body, "$.afterLock[*].transactionDate"))
         .containsExactly("2026-02-15");
-    assertThat((Object) JsonPath.read(body, "$.storedList")).isNull();
-    assertThat(JsonPath.<String>read(body, "$.notStoredReason")).isEqualTo(LATE_ENTRY);
+    assertThat((Object) JsonPath.read(body, "$.notStoredReason")).isNull();
+    var stored = storedList(books, storedId(books), "");
+    assertThat(JsonPath.<List<String>>read(stored, "$.lateEntries[*].transactionId"))
+        .containsExactly(late.toString());
+    assertComparison(stored, "$.comparison", "1400.00", "1400.00", "0.00", "0.00");
+    assertComparison(stored, "$.withLateEntries.comparison", "1480.00", "1480.00", "0.00", "0.00");
+    assertThat(JsonPath.<String>read(stored, "$.withLateEntries.note")).isEqualTo(TIMING);
+  }
+
+  /**
+   * RG-b display rule, the warning branch: a stored list whose position with its late entries
+   * counted is a deficit (money less than the trust creditors) shows the plain shortfall warning,
+   * not the timing sentence (rule 54.14.8 tests the accounting records; rule 54.14.10). Each of the
+   * product's postings balances, so such a row cannot be produced through the APIs ({@code
+   * FirmMonthlyListServiceStoreTest} has the hook storing one); it is written here as the hook
+   * would write it, then read through the endpoint.
+   */
+  @Test
+  void aStoredListWhosePositionWithTheLateEntriesIsADeficit_showsTheShortfallWarning()
+      throws Exception {
+    var books = books("org_fml_deficit");
+    var a = books.firm().account("Account A", "GENERAL", true);
+    var id = UUID.randomUUID();
+    jdbc.update(
+        """
+        INSERT INTO "%s".trust_firm_monthly_lists (id, period_end, accounts, lines,
+            creditor_total, bank_total, investment_account_total, difference, late_entries,
+            locked_by, locked_at)
+        VALUES (?, DATE '2026-05-31', ?::jsonb, '[]'::jsonb, 1000.00, 950.00, 0.00, 50.00,
+                ?::jsonb, ?, now())
+        """
+            .formatted(books.firm().schema()),
+        id,
+        """
+        [{"trustAccountId":"%s","accountName":"Account A","accountNumberLast4":"4821",
+          "accountType":"GENERAL","investmentBasis":null,"monthlyListId":"%s",
+          "lockedOn":"2026-06-01","moneySide":950.00,"creditorTotal":1000.00}]
+        """
+            .formatted(a, UUID.randomUUID()),
+        """
+        [{"trustAccountId":"%s","periodEnd":"2026-05-31","transactionId":"%s",
+          "transactionDate":"2026-05-20","postedAt":"2026-06-02T08:00:00Z","typeLabel":"Deposit",
+          "clientName":"Late client","reference":"FML-DEF","cashbookEffect":200.00,
+          "ledger":"CLIENT","ledgerEffect":200.00}]
+        """
+            .formatted(a, UUID.randomUUID()),
+        books.firm().ownerId());
+
+    var stored = storedList(books, id, "");
+    assertComparison(stored, "$.comparison", "1000.00", "950.00", "0.00", "50.00");
+    assertThat(JsonPath.<String>read(stored, "$.lateEntries[0].clientName"))
+        .isEqualTo("Late client");
+    assertComparison(stored, "$.withLateEntries.comparison", "1200.00", "1150.00", "0.00", "50.00");
+    assertThat((Boolean) JsonPath.read(stored, "$.withLateEntries.possibleShortfall")).isTrue();
+    assertThat(JsonPath.<String>read(stored, "$.withLateEntries.note")).isEqualTo(SHORTFALL);
+  }
+
+  /**
+   * #1948 carry-forward with a late entry: C closes on 15 March with a nil cashbook; the bank's
+   * R12.50 fee of 31 March is recorded in its closing month's draft, so C is carried into April
+   * with its March list as its April list. A's March and April lists lock first; then a deposit on
+   * A dated 10 April is recorded (a late entry in A's April list). C's March completion stores
+   * March (no late entry: the deposit is after 31 March) and the April list that waited for it —
+   * since RG-b with A's late deposit beside it (before RG-b April was never stored).
+   */
+  @Test
+  void aCarriedClosedAccountsClosingLock_storesTheWaitingMonth_withItsLateEntry() throws Exception {
+    var books = books("org_fml_carry_late");
+    var tenant = books.tenant();
+    var a = books.firm().account("Account A", "GENERAL", true, "2026-03-01");
+    var c = books.firm().account("Account C", "GENERAL", null, "2026-03-01");
+    var x = tenant.newClient("fml carry x");
+    tenant.deposit(a, tenant.newClient("fml carry y"), "1000.00", LocalDate.of(2026, 3, 1));
+    tenant.deposit(c, x, "500.00", LocalDate.of(2026, 3, 2));
+    var xPayment = tenant.requestPayment(c, x, "500.00", LocalDate.of(2026, 3, 10));
+    tenant.approve(c, xPayment, books.approverId(), Expected.cashbookAndClient("-500.00"));
+    onDay(
+        LocalDate.of(2026, 3, 15),
+        () -> books.firm().close(c).andExpect(status().isOk()),
+        trustAccountService);
+    var cStatement =
+        tenant.statementDirect(c, LocalDate.of(2026, 3, 1), MARCH_END_DATE, "0.00", "-12.50");
+    var feeLine = tenant.addLine(cStatement, 1, MARCH_END_DATE, "-12.50", "FML-CARRY-FEE");
+    var cDraft = new TrustReconciliationResponse[1];
+    tenant.as(
+        books.firm().ownerId(),
+        () ->
+            cDraft[0] = reconciliationService.createReconciliation(c, MARCH_END_DATE, cStatement));
+    mockMvc
+        .perform(
+            post("/api/bank-statement-lines/" + feeLine + "/record")
+                .with(books.firm().owner())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"classification\":\"BANK_CHARGE\",\"chargeRecoverable\":false,"
+                        + "\"chargeVatAmount\":1.63}"))
+        .andExpect(status().isCreated());
+    lockEmpty(books, a, MARCH_END_DATE);
+    lockEmpty(books, a, APRIL_END);
+    var late =
+        tenant.deposit(a, tenant.newClient("fml carry late"), "250.00", LocalDate.of(2026, 4, 10));
+    assertThat(storedIdFor(books, APRIL_END)).as("April waits for C's March list").isNull();
+
+    var cMarch = new TrustReconciliationResponse[1];
+    tenant.as(
+        books.firm().ownerId(),
+        () -> cMarch[0] = reconciliationService.completeReconciliation(cDraft[0].id(), cStatement));
+    assertCompleted(books, cMarch[0]);
+
+    var march = storedList(books, storedIdFor(books, MARCH_END_DATE), "");
+    assertThat(JsonPath.<List<Object>>read(march, "$.lateEntries")).isEmpty();
+    var aprilId = storedIdFor(books, APRIL_END);
+    assertThat(aprilId).as("April stored with its late entry").isNotNull();
+    var april = storedList(books, aprilId, "");
+    assertThat(storedAccount(april, c, "monthlyListId"))
+        .isEqualTo(cMarch[0].monthlyListId().toString());
+    assertComparison(april, "$.comparison", "987.50", "987.50", "0.00", "0.00");
+    assertThat(JsonPath.<List<String>>read(april, "$.lateEntries[*].transactionId"))
+        .containsExactly(late.toString());
+    assertThat(JsonPath.<String>read(april, "$.lateEntries[0].periodEnd")).isEqualTo("2026-04-30");
+    assertComparison(april, "$.withLateEntries.comparison", "1237.50", "1237.50", "0.00", "0.00");
+    assertThat(JsonPath.<String>read(april, "$.withLateEntries.note")).isEqualTo(TIMING);
   }
 
   /**
@@ -649,6 +828,69 @@ class FirmMonthlyListLockIntegrationTest {
             .formatted(books.firm().schema()),
         UUID.class,
         MARCH_END_DATE);
+  }
+
+  /** The stored list's id for {@code monthEnd} in the firm's own schema, or null. */
+  private UUID storedIdFor(Books books, LocalDate monthEnd) {
+    var ids =
+        jdbc.queryForList(
+            "SELECT id FROM \"%s\".trust_firm_monthly_lists WHERE period_end = ?"
+                .formatted(books.firm().schema()),
+            UUID.class,
+            monthEnd);
+    return ids.isEmpty() ? null : ids.getFirst();
+  }
+
+  /** The stored list's audit details (one row). */
+  private String auditDetails(Books books, UUID id) {
+    return jdbc.queryForObject(
+        """
+        SELECT details::text FROM "%s".audit_events
+        WHERE entity_id = ? AND event_type = 'trust_firm_monthly_list.locked'
+        """
+            .formatted(books.firm().schema()),
+        String.class,
+        id);
+  }
+
+  /** The comparison at {@code path}: creditors, banking, investment, difference (as numbers). */
+  private static void assertComparison(
+      String body,
+      String path,
+      String creditorTotal,
+      String bankTotal,
+      String investmentAccountTotal,
+      String difference) {
+    assertThat(money(JsonPath.read(body, path + ".creditorTotal")))
+        .as(path + ".creditorTotal")
+        .isEqualByComparingTo(creditorTotal);
+    assertThat(money(JsonPath.read(body, path + ".bankTotal")))
+        .as(path + ".bankTotal")
+        .isEqualByComparingTo(bankTotal);
+    assertThat(money(JsonPath.read(body, path + ".investmentAccountTotal")))
+        .as(path + ".investmentAccountTotal")
+        .isEqualByComparingTo(investmentAccountTotal);
+    assertThat(money(JsonPath.read(body, path + ".difference")))
+        .as(path + ".difference")
+        .isEqualByComparingTo(difference);
+  }
+
+  /**
+   * Locks {@code account}'s list for {@code monthEnd} with an empty statement (every posted row
+   * outstanding, so the adjusted bank balance is the cashbook).
+   */
+  private void lockEmpty(Books books, UUID account, LocalDate monthEnd) {
+    var tenant = books.tenant();
+    var statement =
+        tenant.statementDirect(account, monthEnd.withDayOfMonth(1), monthEnd, "0.00", "0.00");
+    var completed = new TrustReconciliationResponse[1];
+    tenant.as(
+        books.firm().ownerId(),
+        () -> {
+          var draft = reconciliationService.createReconciliation(account, monthEnd, statement);
+          completed[0] = reconciliationService.completeReconciliation(draft.id(), statement);
+        });
+    assertCompleted(books, completed[0]);
   }
 
   private int storedCount(Books books) {

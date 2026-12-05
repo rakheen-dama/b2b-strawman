@@ -43,22 +43,20 @@ class FirmMonthlyListDecisionTest {
     assertThat(FirmMonthlyListService.notStoredReason(list)).isNull();
   }
 
+  // RG-b (P-1 reversed): a late entry stores, so there is no "not stored" sentence for it
+
   @Test
-  void aLateEntry_isLateEntry_evenWhenTheTotalsTie() {
+  void aLateEntry_isStored_evenWhenTheTotalsTie_andNoReason() {
     var list = list(true, "0.00", part(List.of()), part(List.of(lateEntry())));
 
-    assertThat(FirmMonthlyListService.decide(list)).isEqualTo(Outcome.LATE_ENTRY);
-    assertThat(FirmMonthlyListService.notStoredReason(list))
-        .isEqualTo(
-            "Not stored: an entry dated in or before this month was recorded after one of the"
-                + " accounts was locked.");
+    assertThat(FirmMonthlyListService.notStoredReason(list)).isNull();
   }
 
   @Test
-  void aLateEntry_winsOverTotalsThatDoNotTie() {
+  void aLateEntry_isStored_whenTheLockedTotalsDoNotTie_andNoReason() {
     var list = list(true, "-600.00", part(List.of(lateEntry())));
 
-    assertThat(FirmMonthlyListService.decide(list)).isEqualTo(Outcome.LATE_ENTRY);
+    assertThat(FirmMonthlyListService.notStoredReason(list)).isNull();
   }
 
   @Test

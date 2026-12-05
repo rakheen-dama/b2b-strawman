@@ -3,7 +3,7 @@
 #   ClosedAccountFinalReconciliationIntegrationTest and rewritten to the founder's Option 1;
 #   TrustAccountCloseGuardIntegrationTest's warning test rewritten to rule (c)
 # command: cd backend && ./mvnw test -Dtest='ClosedAccountFinalReconciliationIntegrationTest,TrustAccountCloseGuardIntegrationTest'
-# finished: 2026-12-05T08:37Z   full log: raw/red-run.log
+# finished: 2026-12-05T08:37Z   full log: raw/red-run.log (gitignored, builder worktree only)
 #
 # What is red and why:
 #  - close check on 15 March: still the old "last reconciliation is for 28 February" warning (rule c)
@@ -35,7 +35,7 @@ java.lang.AssertionError: JSON path "$.warnings[0]" expected:<March 2026 is not 
 # --- Screens (vitest): main frontend code (the production diff reverted for this run) + the new
 # tests in __tests__/trust/reconciliation-accounts.test.tsx; today faked to 2026-12-10 (Date only)
 # command: cd frontend && pnpm exec vitest run __tests__/trust/reconciliation-accounts.test.tsx
-# node 20.11.1; finished 2026-12-05T08:47Z; full log raw/vitest-red.log
+# node 20.11.1; finished 2026-12-05T08:47Z; full log raw/vitest-red.log (gitignored)
      × history: the Final reconciliation entry and its notice while months are unlocked 24ms
      × history: a month that has ended only — no 'from' sentence 12ms
      × history: without MANAGE_TRUST the notice says so, but there is no entry 15ms

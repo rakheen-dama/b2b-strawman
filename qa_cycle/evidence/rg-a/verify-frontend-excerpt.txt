@@ -1,0 +1,16 @@
+# RG-a frontend gate (one && chain, observed)
+# node v20.11.1 (~/.nvm), NODE_OPTIONS="", SHELL=/bin/bash, /opt/homebrew/bin/pnpm v10.26.1
+# head: e83a430ef (code); the uncommitted tree held evidence files only
+# command (frontend/): rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck
+#                      && pnpm format:check && pnpm test && pnpm build
+# start 2026-12-05T09:39:54Z   end 2026-12-05T09:42:59Z   exit 0   (full log raw/frontend-gate.log, gitignored, builder worktree only)
+
+lint:          ✖ 74 problems (0 errors, 74 warnings)        (baseline 0 / 74)
+typecheck:     ✓ Types generated successfully; tsc --noEmit clean
+format:check:  All matched files use Prettier code style!
+vitest:        Test Files  596 passed (596)
+               Tests  6488 passed | 2 skipped (6490)        (baseline 6480 + 2 skipped; +8 new RG-a tests)
+build:         ✓ Compiled successfully in 9.4s; ✓ Generating static pages (14/14)
+
+Note: the vitest log carries a happy-dom "Unhandled 'error' event" stack from an iframe load in a test
+environment (stderr only); no test failed and vitest exited 0.

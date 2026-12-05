@@ -1,7 +1,7 @@
 {
-  "commit": "f9427244b90ea27c8dae63008c0c152e3a5ffd51",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-13 builder, branch fix/fu95-13-takeon-csv-title off main 8a7fc8970, /tmp/kazi-heavy.lock held; spotless clean before the run, tree clean)",
+  "commit": "e83a430efb9b21ad9a262d026437f69dd42734e9",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (rg-a builder, branch fix/rg-a-closed-account-final-reconciliation off main 0a2018859, /tmp/kazi-heavy.lock held; tree clean apart from evidence files)",
   "exit": 0,
-  "ts": "2026-12-05T02:54:40Z",
-  "summary": "FU-95-13 take-on report CSV writes its title line as one escaped cell: full verify on f9427244b (2026-12-05T02:13:47Z..02:46:18Z) — 8851 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 32:29 min (main 8848 after #1943; +3: TakeOnReportCsvTitleEscapeIntegrationTest 3). OBS on two fresh e2e stacks (main's renderer, then f9427244b) ended 2026-12-05T02:54:03Z. Evidence qa_cycle/evidence/fu95-13/verify-backend-excerpt.txt, obs-*.txt."
+  "ts": "2026-12-05T10:26:50Z",
+  "summary": "RG-a a closed trust account can reconcile and lock its closing month: full verify on e83a430ef (2026-12-05T09:55:54Z..10:26:07Z) — 8853 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 30:08 min (main 8851; +2 ClosedAccountFinalReconciliationIntegrationTest). Targeted trustaccounting + importers 3320/0/29 (08:54:57Z..09:05:00Z). E2E on fresh stacks exit-month 16, two-accounts 13, legal-lifecycle 105 (09:46Z..09:53Z); OBS 9/9 twice on fresh stacks (last ended ~09:57Z). Evidence qa_cycle/evidence/rg-a/verify-backend-excerpt.txt, 02-green-targeted.txt, README.md."
 }

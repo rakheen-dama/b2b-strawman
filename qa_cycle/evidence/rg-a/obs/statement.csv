@@ -1,0 +1,5 @@
+Standard Bank Trust Account - RG-a
+Date,Description,Reference,Amount,Balance
+2026-11-01,Opening Balance,,0.00,0.00
+2026-11-03,DEPOSIT ACME CORP,RGA-DEP-001,100.00,100.00
+2026-11-20,EFT PAYMENT ACME CORP,RGA-PAY-001,-100.00,0.00

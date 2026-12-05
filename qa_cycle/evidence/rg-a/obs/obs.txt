@@ -1,0 +1,12 @@
+RG-a OBS 2026-12-05T09:55:26.326Z — today 2026-12-05; last month November 2026 (ends 2026-11-30); closing month December 2026 (ends 2026-12-31)
+PASS [A1] Settings: add "RG-a Final Account", General, opened 2026-11-01 :: f06228e1-98a6-4853-8877-889822447a26
+PASS [A2] November 2026: R 100 in on 2026-11-03 and out on 2026-11-20 (Bob approves the payment)
+PASS [B1] Close dialog: no blocker; the warning names both months and says they can follow the close :: 2 months are not reconciled: November 2026 and December 2026. You can still reconcile them after the account closes, December 2026 from 31 December 2026.
+PASS [C1] Reconciliation (closed account): "Final reconciliation" entry and notice; no New Reconciliation :: RG-a Final Account · ••••9999 is closed. Its history is read-only, apart from its final reconciliation: November 2026 and December 2026 are not locked yet. December 2026 can be reconciled from 31 Dec 2026.
+PASS [D1] Wizard: "Final Reconciliation", only November 2026 and December 2026; December 2026 not choosable yet :: [["","Choose a month",false],["2026-11-30","November 2026",false],["2026-12-31","December 2026 — from 31 Dec 2026",true]]
+PASS [D2] November 2026: statement imported, auto-matched, balanced, completed — the list locks :: November 2026 list locked — R 0,00 agrees with the cashbook and the adjusted bank balance.
+PASS [E1] Trust creditors, all accounts — November 2026: the firm-wide list is stored :: Locked 05 Dec 2026
+PASS [F1] Afterwards: the entry stays for December 2026 only; the wizard offers only December 2026 :: [["",false],["2026-12-31",true]]
+PASS [G1] Other writes stay closed: the Transactions page offers no Record on the closed account
+
+9/9 checks passed

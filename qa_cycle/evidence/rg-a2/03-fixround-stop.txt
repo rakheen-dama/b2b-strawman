@@ -1,0 +1,81 @@
+RG-a2 fix round 1 — review A MEDIUM (a closed account with a non-zero balance drops out of the
+firm-wide scope from the month after its closing month). STOPPED before any code change: the
+orchestrator's rule makes later firm-wide lists impossible to store (founder decision needed).
+
+1. The finding, reproduced (scratch probe, NOT committed; the diff is raw/fixround-probe.diff)
+Code head da900a8e7, production code unchanged. The probe appended to the main story of
+ClosedAccountBankLinesIntegrationTest (after the closing month of C is locked and the firm-wide
+30 April integrity check has shown C at -12.50) and recorded a CHARGE_REFUND line on F (closed
+20 May) dated 29 May, then unmatched it.
+Command: ./mvnw test -Dtest='ClosedAccountBankLinesIntegrationTest' (heavy lock held)
+Start: 2026-12-05T15:46:02Z  End/exit: exit=1 2026-12-05T15:46:35Z
+
+PROBE C=98ae0eba-8b39-4d7f-8889-23ab2f9d7f6b A=1142d340-ea1c-41d6-b93c-6e287a50b0c2
+PROBE March scope contains C: true
+PROBE April scope contains C: false; A: true
+PROBE all-accounts April contains C id: false
+PROBE all-accounts April body: {"periodEnd":"2026-04-30","fullyLocked":false,"accounts":[{"trustAccountId":"1142d340-ea1c-41d6-b93c-6e287a50b0c2","accountName":"Account A","accountNumberLast4":"4821","accountType":"GENERAL","investmentBasis":null,"status":"ACTIVE","source":"LIVE","note":"Not locked — this account's reconciliation for the month is not complete","monthlyListId":null,"lockedOn":null,"moneySide":1000.00,"bankKnown":false,"creditorTotal":1000.00}],"comparison":{"creditorTotal":1000.00,"bankTotal":1000.00,"investmentAccountTotal":0,"difference":0.00,"trustCashNote":"Trust cash is not recorded in Kazi"},"rows":{"content":[{"kind":"CLIENT","name":"Trust Books rga2 client y 2","clien
+PROBE CHARGE_REFUND record: {"line":{"id":"8d9cea70-dd69-452d-bbcf-e2a6bee762fd","lineNumber":1,"transactionDate":"2026-05-29","description":"Trust books statement line 1","reference":"RGA2-F-REF","amount":12.50,"runningBalance":null,"matchStatus":"RECORDED","trustTransactionId":"13d00eac-a38f-4f16-a8bc-fb76ad168b39","matchConfidence":null,"classification":"CHARGE_REFUND","classificationLabel":"Bank charge refunded from the business account","suggestedClassification":null,"createdTransactionIds":["13d00eac-a38f-4f16-a8bc-fb76ad168b39"]},"transactions":[{"id":"13d00eac-a38f-4f16-a8bc-fb76ad168b39","trustAccountId":"bb56b8bc-c558-432f-abba-f1d716f98425","transactionType":"CHARGE_REFUND","typeL
+PROBE CHARGE_REFUND line status: RECORDED
+PROBE CHARGE_REFUND after unmatch line status: UNMATCHED
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 12.55 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountBankLinesIntegrationTest
+[PROBE: closed account C (cashbook -12.50 at 30 April) in the April firm-wide scope] 
+[ERROR]   ClosedAccountBankLinesIntegrationTest.aBankChargeAfterTheClose_isRecordedUnmatchedAndRecorded_andTheClosingMonthLocks:294 [PROBE: closed account C (cashbook -12.50 at 30 April) in the April firm-wide scope] 
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+
+Reading:
+- findInScopeForMonth(31 March) contains C; findInScopeForMonth(30 April) does not, although the
+  firm-wide integrity check at 30 April (same test, just before) shows C's cashbook at -12.50 and
+  the firm cashbook at 987.50. The April all-accounts creditor list shows only Account A
+  (creditorTotal 1000.00, bankTotal 1000.00, difference 0.00): C's -12.50 Fund line and its
+  -12.50 money side vanish together, so nothing flags it. Finding confirmed.
+- CHARGE_REFUND (review B gap): on a closed account, a refund line dated inside the window is
+  recorded (201, transactionType CHARGE_REFUND, line RECORDED) and unmatched (line back to
+  UNMATCHED) on the current head. Not yet committed as a test (see 3).
+
+2. Why the rule cannot be built without a founder decision
+- FirmMonthlyListService.lockIfComplete (books/FirmMonthlyListService.java:184-198) stores the
+  firm-wide list for a month only when EVERY account in findInScopeForMonth has a locked
+  trust_monthly_lists row for that month end; ClientTrustBalancesQuery's totals.fullyLocked is the
+  same condition for the all-accounts page.
+- A closed account can never lock a month after its closing month: FinalReconciliationWindow
+  .require (FinalReconciliationWindow.java:145-158, "Account closed") is called by
+  TrustReconciliationService (:1586) and by TrustMonthlyListService.lock itself (:278). Observed by
+  the existing, passing ClosedAccountFinalReconciliationIntegrationTest
+  .afterTheClosingMonth_aDraftCannotBeCalculatedOrCompleted_andNoListLocks (in the 8871 verify).
+- So with C in April's scope, April's firm-wide list is NOT_ALL_LOCKED for good — and so is every
+  later month while C's balance is non-zero, which is forever once the window has passed (nothing
+  can clear it). One stray R12.50 charge would stop the firm's stored monthly lists permanently.
+
+3. Not done in this round (all waits for the decision; nothing committed but this evidence)
+- No production or test change; no verify / e2e re-run (code head stays da900a8e7, marker
+  unchanged).
+- The CHARGE_REFUND test (review B) and the scope test go in with the chosen option.
+
+4. Where else the same assumption sits (read, not changed)
+- TrustAccountRepository.findInScopeForMonth (:121-141) — firm-wide monthly list (stored + live
+  all-accounts page) and ClientTrustBalancesQuery firm-wide (:254; class Javadoc :38-41).
+- report/TrustReportAccounts.bankingAccountsInUse (:37-41) — "All banking accounts" Receipts &
+  Payments and the firm-level Section 35 data pack: a closed account with no posting in the period
+  and closed before it is left out.
+- report/TrustInterestChargesScheduleQuery (:177-181) — firm-wide interest-and-charges schedule.
+- NOT affected: the firm integrity check / trust position (TrustIntegrityService.checkFirm ->
+  TrustBooksService.firmPosition) covers every account, open or closed; it shows C at -12.50 with
+  FUND_LEDGER_IN_DEBIT / CASHBOOK_IN_DEBIT / CHARGES_TO_REFUND at 30 April (observed above).
+
+5. Options for the founder
+A. Carry the closing month's locked list forward. A closed account stays in scope while its
+   cashbook at the month end is not zero (the integrity check's CASHBOOK_IN_DEBIT measure); for a
+   month after its closing month its locked closing-month list counts as its locked list
+   ("Locked … — carried from {closing month}, account closed"). Sound because nothing can be
+   posted on a closed account after its closing month is locked (the window refuses "Account
+   closed" / "Month already locked"), so that list is its position at every later month end: no
+   late entry is possible and it ties (-12.50 creditor, -12.50 money side). The reports in 4 would
+   include it the same way. Until the closing month is locked, later firm lists wait, as the
+   closing month does today. Medium change (firm-list scope + assembly + hook, report filters).
+B. Reports only. Keep the firm-wide monthly list as now (the account leaves after its closing
+   month) but keep a closed account with a non-zero balance in the reports in 4. Small change; the
+   stored creditor list and the reports then disagree on scope.
+C. Leave it; correct the comments. The debit stays visible in the firm integrity check / trust
+   position and in the account's own reports and locked closing-month list; firm-wide lists and
+   reports omit it from the month after the closing month. Comment-only change.

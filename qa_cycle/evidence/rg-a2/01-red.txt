@@ -12,3 +12,9 @@ Start: 2026-12-05T14:17:12Z  End/exit: exit=1 2026-12-05T14:18:04Z
 
 Main story: record-from-line of the 31 March bank charge on closed account C -> 400
 {title: Cannot record statement line, detail: Trust account is closed} (the gap).
+
+Note (fix round 1, review B LOW): the tests were extended after this red run (the main story's
+after-state assertions: integrity at 30 April, the close check, the empty window), and the unit-test
+additions in ClosedAccountPostingTitlesTest call methods this PR adds (recordBankLine,
+postUnmatchReversal, the window overload), so they do not compile on main; this red run covers the
+two integration classes only.

@@ -1,0 +1,35 @@
+RG-a2 fix round 1 (founder option A, "carry forward") — RED on production code da900a8e7 + the new tests
+(heavy lock held; production code unchanged at this point)
+
+Command: ./mvnw test -Dtest='ClosedAccountCarriedForwardIntegrationTest,ClosedAccountBankLinesIntegrationTest'
+Start: 2026-12-05T18:19:48Z   End: exit=1 2026-12-05T18:20:24Z   Full log: raw/fixA-red.log
+
+Tests added:
+- ClosedAccountCarriedForwardIntegrationTest (new, FixedDay for the closes): A (primary), C closed
+  15 March with a -12.50 bank charge recorded post-close in its March draft, D closed empty 20 Feb.
+  * aClosedAccountInDebit_isCarriedForward_inTheStoredFirmWideLists — April/May scope {A, C} (not D);
+    April waits for C's March lock; C's March lock stores March AND April; A's May lock stores May;
+    the April and May stored lists hold C at -12.50 on both sides from C's March list, tie at 987.50.
+  * aClosedAccountInDebit_isInTheFirmWideReports_aClosedEmptyAccountIsNot — R&P all banking accounts
+    (Apr–May) has a C block with no movement; the interest-and-charges schedule has C's block with
+    -12.50 b/f and c/f, identity holding; the Section 35 firm pack (FY end 2027-03-31) has C's parts,
+    none for D.
+- ClosedAccountBankLinesIntegrationTest:
+  * main story: the fixround probe, committed — April scope contains C; the April all-accounts view
+    shows C LOCKED from its March list at -12.50 (money side and creditor total).
+  * aChargeRefundAfterTheClose_isRecordedAndUnmatched (review B gap) — passes on this head (coverage,
+    not red: the CHARGE_REFUND path already works inside the window).
+
+Result:
+[ERROR]   ClosedAccountBankLinesIntegrationTest.aBankChargeAfterTheClose_isRecordedUnmatchedAndRecorded_andTheClosingMonthLocks:247 [closed account C (cashbook -12.50) in April's scope] 
+[ERROR]   ClosedAccountCarriedForwardIntegrationTest.aClosedAccountInDebit_isCarriedForward_inTheStoredFirmWideLists:166 [C carried into April; D closed empty] 
+[ERROR]   ClosedAccountCarriedForwardIntegrationTest.aClosedAccountInDebit_isInTheFirmWideReports_aClosedEmptyAccountIsNot:224 
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 14.01 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountCarriedForwardIntegrationTest
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.528 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountBankLinesIntegrationTest
+
+Reading: each red is the finding — findInScopeForMonth(30 April) returns only A (C, closed 15 March
+with a -12.50 cashbook, is dropped: "Expecting [A] to contain exactly [A, C]"), and the R&P
+all-banking-accounts blocks are [A] without C (line 224). The tests after those first failing
+assertions (stored April/May lists, schedule, Section 35) run only once the scope is fixed.

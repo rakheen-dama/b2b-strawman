@@ -17,6 +17,8 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustFirm;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLinePostingService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService;
@@ -65,6 +67,7 @@ class ClosedAccountBankLinesIntegrationTest {
 
   private static final String ORG_ID = "org_rga2_bank_lines";
   private static final LocalDate MARCH_END = LocalDate.of(2026, 3, 31);
+  private static final LocalDate APRIL_END = LocalDate.of(2026, 4, 30);
   private static final LocalDate CLOSE_DAY = LocalDate.of(2026, 3, 15);
   private static final LocalDate AFTER_MARCH = LocalDate.of(2026, 4, 5);
   private static final String RECORD_TITLE = "Cannot record statement line";
@@ -80,6 +83,7 @@ class ClosedAccountBankLinesIntegrationTest {
   @Autowired private StatementLinePostingService statementLinePostingService;
   @Autowired private TrustTransactionService transactionService;
   @Autowired private JdbcTemplate jdbc;
+  @Autowired private TrustAccountRepository trustAccounts;
 
   private TestTrustFirm firm;
   private TrustBooksFixture.Tenant books;
@@ -234,6 +238,28 @@ class ClosedAccountBankLinesIntegrationTest {
     firm.closeCheck(c)
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.detail").value("Account is already closed"));
+
+    // Fix round 1 (founder option A, carry forward): with its cashbook at -12.50, C stays in the
+    // firm-wide scope after its closing month, its locked March list counting as its April list.
+    var marchScope = books.read(() -> ids(trustAccounts.findInScopeForMonth(MARCH_END)));
+    var aprilScope = books.read(() -> ids(trustAccounts.findInScopeForMonth(APRIL_END)));
+    assertThat(marchScope).contains(a, c);
+    assertThat(aprilScope).as("closed account C (cashbook -12.50) in April's scope").contains(a, c);
+    var cMarchList =
+        jdbc.queryForObject(
+            "SELECT id FROM \"%s\".trust_monthly_lists WHERE trust_account_id = ? AND period_end = ?"
+                .formatted(firm.schema()),
+            UUID.class,
+            c,
+            MARCH_END);
+    var cInApril = "$.accounts[?(@.trustAccountId == '%s')]".formatted(c);
+    mockMvc
+        .perform(get("/api/trust-creditors/all-accounts?periodEnd=" + APRIL_END).with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath(cInApril + ".source").value(hasItems("LOCKED")))
+        .andExpect(jsonPath(cInApril + ".monthlyListId").value(hasItems(cMarchList.toString())))
+        .andExpect(jsonPath(cInApril + ".moneySide").value(hasItems(-12.50)))
+        .andExpect(jsonPath(cInApril + ".creditorTotal").value(hasItems(-12.50)));
     mockMvc
         .perform(get("/api/trust-accounts/" + c + "/final-reconciliation").with(firm.owner()))
         .andExpect(jsonPath("$.months").isEmpty());
@@ -351,7 +377,41 @@ class ClosedAccountBankLinesIntegrationTest {
     assertThat(lineStatus(july.lineId().toString())).isEqualTo("UNMATCHED");
   }
 
+  /**
+   * Review B gap: a bank charge refunded from the business account ({@code CHARGE_REFUND}), dated
+   * in the closing month after the close, is recorded from its line inside the window and
+   * unmatched.
+   */
+  @Test
+  void aChargeRefundAfterTheClose_isRecordedAndUnmatched() throws Exception {
+    var h = firm.account("Account H", "GENERAL", null, "2026-06-01");
+    onDay(
+        LocalDate.of(2026, 6, 20),
+        () -> firm.close(h).andExpect(status().isOk()),
+        trustAccountService);
+    var refund = books.unmatchedLine(h, LocalDate.of(2026, 6, 29), "12.50", "RGA2-H-REF");
+
+    onDay(
+        LocalDate.of(2026, 7, 2),
+        () -> {
+          record(refund.lineId(), "{\"classification\":\"CHARGE_REFUND\"}")
+              .andExpect(status().isCreated())
+              .andExpect(jsonPath("$.line.matchStatus").value("RECORDED"))
+              .andExpect(jsonPath("$.transactions.length()").value(1))
+              .andExpect(jsonPath("$.transactions[0].transactionType").value("CHARGE_REFUND"))
+              .andExpect(jsonPath("$.transactions[0].transactionDate").value("2026-06-29"));
+          unmatch(refund.lineId().toString()).andExpect(status().is2xxSuccessful());
+          assertThat(lineStatus(refund.lineId().toString())).isEqualTo("UNMATCHED");
+        },
+        statementLinePostingService,
+        transactionService);
+  }
+
   // --- helpers ------------------------------------------------------------------------------
+
+  private static List<UUID> ids(List<TrustAccount> accounts) {
+    return accounts.stream().map(TrustAccount::getId).toList();
+  }
 
   /** {@code POST /api/trust-accounts/{id}/bank-statements}: an FNB CSV with {@code lines}. */
   private ResultActions importStatement(UUID account, String lines) throws Exception {

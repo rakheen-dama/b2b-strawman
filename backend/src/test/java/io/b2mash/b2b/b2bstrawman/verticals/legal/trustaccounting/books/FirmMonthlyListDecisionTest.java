@@ -2,6 +2,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListService.Outcome;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListService.AdjustmentEntry;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery.AccountPart;
@@ -17,11 +18,13 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /**
- * P-1 (a) (Phase 95 683B): what a firm-wide month allows — the one predicate the lock hook and the
- * all-accounts page share. Totals that do not tie with no late entry cannot be reached through the
- * product's APIs (each locked list balances), so the four outcomes and both sentences are pinned
- * here over hand-built assemblies; {@link FirmMonthlyListLockIntegrationTest} covers the others end
- * to end.
+ * Phase 95 683B, RG-b (P-1 reversed): what a firm-wide month allows — the one predicate the lock
+ * hook and the all-accounts page share — and the stored list's position with its late entries
+ * counted (the RG-b display rule: the timing sentence, or the shortfall warning on a deficit).
+ * Totals that do not tie with no late entry, and a deficit with the late entries counted, cannot be
+ * reached through the product's APIs (each locked list balances; each posting moves money and
+ * creditors alike), so those outcomes and sentences are pinned here over hand-built data; {@link
+ * FirmMonthlyListLockIntegrationTest} covers the others end to end.
  */
 class FirmMonthlyListDecisionTest {
 
@@ -49,6 +52,7 @@ class FirmMonthlyListDecisionTest {
   void aLateEntry_isStored_evenWhenTheTotalsTie_andNoReason() {
     var list = list(true, "0.00", part(List.of()), part(List.of(lateEntry())));
 
+    assertThat(FirmMonthlyListService.decide(list)).isEqualTo(Outcome.STORE_WITH_LATE_ENTRIES);
     assertThat(FirmMonthlyListService.notStoredReason(list)).isNull();
   }
 
@@ -56,7 +60,157 @@ class FirmMonthlyListDecisionTest {
   void aLateEntry_isStored_whenTheLockedTotalsDoNotTie_andNoReason() {
     var list = list(true, "-600.00", part(List.of(lateEntry())));
 
+    assertThat(FirmMonthlyListService.decide(list)).isEqualTo(Outcome.STORE_WITH_LATE_ENTRIES);
     assertThat(FirmMonthlyListService.notStoredReason(list)).isNull();
+  }
+
+  @Test
+  void aLateEntry_whileAnAccountIsNotLocked_isNotAllLocked() {
+    var list = list(false, "-600.00", part(List.of(lateEntry())));
+
+    assertThat(FirmMonthlyListService.decide(list)).isEqualTo(Outcome.NOT_ALL_LOCKED);
+  }
+
+  // --- RG-b display rule: the position with the stored late entries counted ---
+
+  private static final UUID BANK = UUID.randomUUID();
+  private static final UUID INVESTMENT = UUID.randomUUID();
+
+  @Test
+  void noLateEntry_noPosition() {
+    assertThat(FirmMonthlyListService.withLateEntries(stored("0.00", List.of()))).isNull();
+  }
+
+  @Test
+  void aSection86_3PlacementBetweenTheLocks_countsOnTheMoneyOnly_andTies_timing() {
+    // A locked before the placement, I after: creditors 1000, bank 1000 + investment 600
+    var stored =
+        stored(
+            "1000.00",
+            "1000.00",
+            "600.00",
+            "-600.00",
+            List.of(late(BANK, TrustLedger.INTER_ACCOUNT, "-600.00", "-600.00")));
+
+    var position = FirmMonthlyListService.withLateEntries(stored);
+
+    assertThat(position.comparison().creditorTotal()).isEqualByComparingTo("1000.00");
+    assertThat(position.comparison().bankTotal()).isEqualByComparingTo("400.00");
+    assertThat(position.comparison().investmentAccountTotal()).isEqualByComparingTo("600.00");
+    assertThat(position.comparison().difference()).isEqualByComparingTo("0");
+    assertThat(position.possibleShortfall()).isFalse();
+    assertThat(position.note()).isEqualTo(FirmMonthlyListService.LATE_ENTRIES_TIMING);
+  }
+
+  @Test
+  void aLateEntryOnAnInvestmentAccount_movesTheInvestmentTotal() {
+    var stored =
+        stored(
+            "1000.00",
+            "1000.00",
+            "0.00",
+            "0.00",
+            List.of(late(INVESTMENT, TrustLedger.CLIENT_INVESTMENT, "75.00", "75.00")));
+
+    var position = FirmMonthlyListService.withLateEntries(stored);
+
+    assertThat(position.comparison().creditorTotal()).isEqualByComparingTo("1075.00");
+    assertThat(position.comparison().bankTotal()).isEqualByComparingTo("1000.00");
+    assertThat(position.comparison().investmentAccountTotal()).isEqualByComparingTo("75.00");
+    assertThat(position.possibleShortfall()).isFalse();
+  }
+
+  @Test
+  void aDeficitWithTheLateEntriesCounted_isAPossibleShortfall_theWarning() {
+    // creditors 1000 + 200 = 1200 against money 950 + 200 = 1150: R50 short
+    var stored =
+        stored(
+            "1000.00",
+            "950.00",
+            "0.00",
+            "50.00",
+            List.of(late(BANK, TrustLedger.CLIENT, "200.00", "200.00")));
+
+    var position = FirmMonthlyListService.withLateEntries(stored);
+
+    assertThat(position.comparison().difference()).isEqualByComparingTo("50.00");
+    assertThat(position.possibleShortfall()).isTrue();
+    assertThat(position.note())
+        .isEqualTo(FirmMonthlyListService.LATE_ENTRIES_SHORTFALL)
+        .contains("rule 54.14.10")
+        .doesNotContain("not from a shortfall");
+  }
+
+  @Test
+  void aSurplusWithTheLateEntriesCounted_isNoDeficit_timing() {
+    // rule 54.14.8 is one-way: money above the trust creditors is not a deficit
+    var stored =
+        stored(
+            "1000.00",
+            "1000.00",
+            "0.00",
+            "0.00",
+            List.of(late(BANK, TrustLedger.INTER_ACCOUNT, "30.00", "30.00")));
+
+    var position = FirmMonthlyListService.withLateEntries(stored);
+
+    assertThat(position.comparison().difference()).isEqualByComparingTo("-30.00");
+    assertThat(position.possibleShortfall()).isFalse();
+    assertThat(position.note()).isEqualTo(FirmMonthlyListService.LATE_ENTRIES_TIMING);
+  }
+
+  private static TrustFirmMonthlyList stored(String difference, List<FirmMonthlyListLateEntry> e) {
+    return stored("1000.00", "1000.00", "0.00", difference, e);
+  }
+
+  private static TrustFirmMonthlyList stored(
+      String creditorTotal,
+      String bankTotal,
+      String investmentAccountTotal,
+      String difference,
+      List<FirmMonthlyListLateEntry> lateEntries) {
+    return new TrustFirmMonthlyList(
+        MARCH_END,
+        List.of(
+            account(BANK, TrustAccountType.GENERAL),
+            account(INVESTMENT, TrustAccountType.INVESTMENT)),
+        List.of(),
+        new BigDecimal(creditorTotal),
+        new BigDecimal(bankTotal),
+        new BigDecimal(investmentAccountTotal),
+        new BigDecimal(difference),
+        lateEntries,
+        UUID.randomUUID(),
+        Instant.parse("2026-04-05T08:00:00Z"));
+  }
+
+  private static FirmMonthlyListAccount account(UUID id, TrustAccountType type) {
+    return new FirmMonthlyListAccount(
+        id,
+        "Account",
+        "1234",
+        type,
+        null,
+        UUID.randomUUID(),
+        "2026-04-01",
+        BigDecimal.ZERO,
+        BigDecimal.ZERO);
+  }
+
+  private static FirmMonthlyListLateEntry late(
+      UUID account, TrustLedger ledger, String cashbookEffect, String ledgerEffect) {
+    return new FirmMonthlyListLateEntry(
+        account,
+        "2026-03-31",
+        UUID.randomUUID(),
+        "2026-03-20",
+        "2026-04-02T08:00:00Z",
+        "Entry",
+        null,
+        "REF",
+        new BigDecimal(cashbookEffect),
+        ledger,
+        new BigDecimal(ledgerEffect));
   }
 
   @Test

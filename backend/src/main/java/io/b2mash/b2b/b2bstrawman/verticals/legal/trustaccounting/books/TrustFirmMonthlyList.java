@@ -22,11 +22,14 @@ import org.hibernate.type.SqlTypes;
  * report's firm-wide rows ({@link #getLines()}: one row per person — general and invested over
  * every account — the Fund line per account, each unidentified deposit; section 86(3) lines are
  * left out, they net to nil), the creditor total, the banking and investment accounts' money sides,
- * the difference (always zero), who completed the set and when.
+ * the difference, the late entries ({@link #getLateEntries()}), who completed the set and when.
  *
  * <p>Written once by {@link FirmMonthlyListService}, from locked lists only, in the completion that
- * locks the last in-scope account — and only when the totals tie and no in-scope list has an entry
- * recorded after its lock (P-1 (a)). Never updated or deleted, like {@link TrustMonthlyList}.
+ * locks the last in-scope account. RG-b (founder 2026-12-05, P-1 reversed; supersedes P-1 (a)): it
+ * is stored also when entries were recorded between the accounts' locks — those entries are frozen
+ * with it and the locked lists' difference may then be non-zero; totals that do not tie with no
+ * late entry are still never stored (V42's CHECK is the backstop). Never updated or deleted, like
+ * {@link TrustMonthlyList}.
  */
 @Entity
 @Immutable
@@ -65,9 +68,20 @@ public class TrustFirmMonthlyList {
       updatable = false)
   private BigDecimal investmentAccountTotal;
 
-  /** Always zero: the list is stored only when the totals tie (CHECK in V41, a backstop). */
+  /**
+   * The locked lists' creditor total less their money sides: zero unless late entries were stored
+   * with the list (RG-b; CHECK in V42, a backstop).
+   */
   @Column(name = "difference", nullable = false, precision = 15, scale = 2, updatable = false)
   private BigDecimal difference;
+
+  /**
+   * The entries recorded after an in-scope account's list was locked and dated on or before that
+   * list's period end, as they stood when this list was stored (RG-b); empty for most months.
+   */
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "late_entries", nullable = false, columnDefinition = "jsonb", updatable = false)
+  private List<FirmMonthlyListLateEntry> lateEntries = new ArrayList<>();
 
   /** The member whose reconciliation completed the set. */
   @Column(name = "locked_by", nullable = false, updatable = false)
@@ -86,6 +100,7 @@ public class TrustFirmMonthlyList {
       BigDecimal bankTotal,
       BigDecimal investmentAccountTotal,
       BigDecimal difference,
+      List<FirmMonthlyListLateEntry> lateEntries,
       UUID lockedBy,
       Instant lockedAt) {
     this.periodEnd = periodEnd;
@@ -95,6 +110,7 @@ public class TrustFirmMonthlyList {
     this.bankTotal = bankTotal;
     this.investmentAccountTotal = investmentAccountTotal;
     this.difference = difference;
+    this.lateEntries = new ArrayList<>(lateEntries);
     this.lockedBy = lockedBy;
     this.lockedAt = lockedAt;
   }
@@ -129,6 +145,10 @@ public class TrustFirmMonthlyList {
 
   public BigDecimal getDifference() {
     return difference;
+  }
+
+  public List<FirmMonthlyListLateEntry> getLateEntries() {
+    return lateEntries == null ? List.of() : List.copyOf(lateEntries);
   }
 
   public UUID getLockedBy() {

@@ -26,9 +26,10 @@ import org.springframework.stereotype.Service;
  *
  * <p>683B: the response carries the month's stored firm-wide list ({@link FirmMonthlyListService},
  * read in the same snapshot) when there is one, and otherwise — every account locked but nothing
- * stored — the P-1 (a) reason, derived on read by the hook's own {@code decide}. Rows, paging, the
- * account order and the comparison come from {@link FirmCreditorRows}, shared with the stored list,
- * so live and frozen rows map one way; {@link FirmMonthlyListService} never calls into this class.
+ * stored — the reason (totals that do not tie; RG-b), derived on read by the hook's own {@code
+ * decide}. Rows, paging, the account order and the comparison come from {@link FirmCreditorRows},
+ * shared with the stored list, so live and frozen rows map one way; {@link FirmMonthlyListService}
+ * never calls into this class.
  */
 @Service
 public class FirmCreditorListService {
@@ -112,7 +113,8 @@ public class FirmCreditorListService {
             .toList();
 
     // 683B: the month's stored list when there is one; else, every account locked, why not
-    // (P-1 (a)). The one direction between the two services: this view reads the stored list.
+    // (totals that do not tie, RG-b). The one direction between the two services: this view
+    // reads the stored list.
     var storedList = firmMonthlyListService.storedSummary(list.asOf());
     var notStoredReason = storedList == null ? FirmMonthlyListService.notStoredReason(list) : null;
 

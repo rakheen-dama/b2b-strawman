@@ -12,8 +12,10 @@ import io.b2mash.b2b.b2bstrawman.integration.storage.StorageService;
 import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.template.VariableFormatter;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountSection;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityFlag;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityMessages;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustBooksService;
@@ -103,6 +105,7 @@ public class TrustReconciliationService {
   private final StatementLinePostingService statementLinePostingService;
   private final EntityManager entityManager;
   private final List<BankStatementParser> parsers;
+  private final FinalReconciliationWindow finalReconciliationWindow;
 
   public TrustReconciliationService(
       BankStatementRepository bankStatementRepository,
@@ -118,7 +121,8 @@ public class TrustReconciliationService {
       AuditService auditService,
       Clock clock,
       StatementLinePostingService statementLinePostingService,
-      EntityManager entityManager) {
+      EntityManager entityManager,
+      FinalReconciliationWindow finalReconciliationWindow) {
     this.bankStatementRepository = bankStatementRepository;
     this.bankStatementLineRepository = bankStatementLineRepository;
     this.trustAccountRepository = trustAccountRepository;
@@ -133,6 +137,7 @@ public class TrustReconciliationService {
     this.clock = clock;
     this.statementLinePostingService = statementLinePostingService;
     this.entityManager = entityManager;
+    this.finalReconciliationWindow = finalReconciliationWindow;
     // Parsers are plain classes (not Spring beans). GenericCsvParser must be last (always matches).
     this.parsers =
         List.of(
@@ -298,6 +303,9 @@ public class TrustReconciliationService {
       throw new BankStatementParseException("Failed to parse bank statement file", e);
     }
     requireNoLineAfterToday(parsed);
+    // RG-a: a closed account imports only for its final reconciliation (its unlocked months up to
+    // the month it closed in)
+    finalReconciliationWindow.requireStatementAllowed(account, endDateOf(parsed));
     // 657D (§17.3.11, FD-32): on a taken-on account lines dated on or before C are excluded at
     // construction; a statement whose every line is ≤ C is refused before anything is stored
     LocalDate cutover = account.getTakeOnCutoverDate();
@@ -1573,10 +1581,43 @@ public class TrustReconciliationService {
               + periodEndText
               + ". Reconcile against the statement that covers the period end.");
     }
+    // RG-a: on a closed account, only its unlocked months up to the month it closed in
+    finalReconciliationWindow.requirePeriodEndAllowed(
+        trustAccountRepository
+            .findById(accountId)
+            .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", accountId)),
+        periodEnd);
     if (periodEnd.isAfter(LocalDate.now(clock))) {
       throw new InvalidStateException(
           "Invalid period end", "The period end cannot be in the future");
     }
+  }
+
+  /**
+   * {@code GET /api/trust-accounts/{id}/final-reconciliation} (RG-a): what a closed account may
+   * still reconcile — {@code months} are the month ends of its months up to the one it closed in
+   * whose list is not locked, oldest first (the closing month included before it has ended). An
+   * open account: no close dates and no months.
+   */
+  public record FinalReconciliationResponse(
+      UUID trustAccountId,
+      LocalDate closedDate,
+      LocalDate closingMonthEnd,
+      List<LocalDate> months) {}
+
+  @Transactional(readOnly = true)
+  public FinalReconciliationResponse finalReconciliation(UUID accountId) {
+    moduleGuard.requireModule(MODULE_ID);
+    var account =
+        trustAccountRepository
+            .findById(accountId)
+            .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", accountId));
+    boolean closed = account.getStatus() == TrustAccountStatus.CLOSED;
+    return new FinalReconciliationResponse(
+        accountId,
+        closed ? account.getClosedDate() : null,
+        closed ? FinalReconciliationWindow.closingMonthEnd(account) : null,
+        finalReconciliationWindow.finalReconciliationMonths(account));
   }
 
   @Transactional(readOnly = true)

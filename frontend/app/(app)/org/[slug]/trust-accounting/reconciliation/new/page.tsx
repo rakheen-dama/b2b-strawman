@@ -6,6 +6,7 @@ import { rethrowOnExpiredSession } from "@/lib/auth/expiry-server";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import {
   fetchBankStatement,
+  fetchFinalReconciliation,
   fetchReconciliations,
 } from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/actions";
 import { EmptyState } from "@/components/empty-state";
@@ -47,8 +48,10 @@ async function readDraft(accountId: string): Promise<DraftRead> {
 
 /**
  * New reconciliation on the account in view (679B). The reconciliation layout gates the trust module
- * and VIEW_TRUST. A closed account has nothing to start (D-45): its notice and the way back. An
- * account with a draft reconciliation opens on it: continue it, or discard it (D-97, FU-95-1).
+ * and VIEW_TRUST. A closed account opens its final reconciliation while a month up to the one it
+ * closed in is not locked yet, offering only those months (RG-a, superseding D-45 for this screen);
+ * otherwise it has nothing to start: its notice and the way back. An account with a draft
+ * reconciliation opens on it: continue it, or discard it (D-97, FU-95-1).
  */
 export default async function NewReconciliationPage({
   params,
@@ -71,10 +74,23 @@ export default async function NewReconciliationPage({
   const resolved = resolveTrustAccount(accounts, search, { kind: "any" });
   const { account } = resolved;
 
+  // RG-a: on a closed account, the months it may still reconcile. Unreadable: nothing to start (the
+  // read-only notice), as before.
+  let finalMonths: string[] = [];
+  if (account && resolved.readOnly) {
+    try {
+      finalMonths = (await fetchFinalReconciliation(account.id)).months;
+    } catch (error) {
+      await rethrowOnExpiredSession(error);
+      finalMonths = [];
+    }
+  }
+  const canStart = !!account && (!resolved.readOnly || finalMonths.length > 0);
+
   let draftRead: DraftRead | null = null;
   let draftFetchError = false;
   let canManageTrust = false;
-  if (account && !resolved.readOnly) {
+  if (account && canStart) {
     const [read, caps] = await Promise.allSettled([readDraft(account.id), fetchMyCapabilities()]);
     if (read.status === "fulfilled") {
       draftRead = read.value;
@@ -93,7 +109,7 @@ export default async function NewReconciliationPage({
     }
   }
 
-  if (account && !resolved.readOnly && draftRead) {
+  if (account && canStart && draftRead) {
     return (
       // Keyed: another account in view starts another wizard, nothing of the one before in it. Not
       // keyed by the draft: the wizard's own draft appearing on a refresh must not restart it.
@@ -106,6 +122,7 @@ export default async function NewReconciliationPage({
         draft={draftRead.draft}
         draftStatement={draftRead.statement}
         canManageTrust={canManageTrust}
+        finalMonths={resolved.readOnly ? finalMonths : undefined}
       />
     );
   }

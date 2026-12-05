@@ -165,7 +165,8 @@ class ClosedAccountFinalReconciliationIntegrationTest {
               .andExpect(jsonPath("$.trustAccountId").value(c.toString()))
               .andExpect(jsonPath("$.closedDate").value(CLOSE_DAY.toString()))
               .andExpect(jsonPath("$.closingMonthEnd").value(MARCH_END.toString()))
-              .andExpect(jsonPath("$.months").value(List.of(MARCH_END.toString())));
+              .andExpect(jsonPath("$.months.length()").value(1))
+              .andExpect(jsonPath("$.months[0]").value(MARCH_END.toString()));
           cMarch[0] =
               body(
                   importStatement(c, "10/03/2026,Payment,-500.00,0.00,RGA-C-MAR")
@@ -269,6 +270,12 @@ class ClosedAccountFinalReconciliationIntegrationTest {
   @Test
   void afterTheClosingMonth_aDraftCannotBeCalculatedOrCompleted_andNoListLocks() throws Exception {
     var d = firm.account("Account D", "GENERAL", null, "2026-05-01");
+    // An open account has nothing to offer as a final reconciliation
+    finalReconciliation(d)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.closedDate").doesNotExist())
+        .andExpect(jsonPath("$.closingMonthEnd").doesNotExist())
+        .andExpect(jsonPath("$.months").isEmpty());
     onDay(
         LocalDate.of(2026, 5, 20),
         () -> firm.close(d).andExpect(status().isOk()),

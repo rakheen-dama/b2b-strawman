@@ -9,11 +9,13 @@ import { Button } from "@b2mash/ui/button";
 import { fetchTrustAccounts } from "@/app/(app)/org/[slug]/trust-accounting/actions";
 import {
   fetchBankStatements,
+  fetchFinalReconciliation,
   fetchReconciliations,
   type ReconciliationPage,
 } from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/actions";
 import { EmptyState } from "@/components/empty-state";
 import { AccountNotice } from "@/components/trust/AccountNotice";
+import { FinalReconciliationNotice } from "@/components/trust/FinalReconciliationNotice";
 import { NoBankingAccountEmptyState } from "@/components/trust/NoBankingAccountEmptyState";
 import {
   OpenStatementsDataTable,
@@ -89,6 +91,18 @@ export default async function ReconciliationListPage({
     }
   }
 
+  // RG-a: a closed account's final reconciliation — its months up to the one it closed in whose list
+  // is not locked yet. Unreadable: the read-only notice stays (the server decides every write).
+  let finalMonths: string[] = [];
+  if (account && readOnly) {
+    try {
+      finalMonths = (await fetchFinalReconciliation(account.id)).months;
+    } catch {
+      finalMonths = [];
+    }
+  }
+  const finalReconciliation = finalMonths.length > 0;
+
   // FU-6b: the imported statements not yet reconciled (replaced and discarded statements are
   // retired and not listed). One left behind by a refused wizard can be discarded here. Every open
   // trust account, whichever is in view; a closed account's are its history, not to be discarded.
@@ -144,11 +158,26 @@ export default async function ReconciliationListPage({
                 </Link>
               </Button>
             )}
+            {canManageTrust && account && finalReconciliation && (
+              <Button asChild>
+                <Link
+                  href={trustHref(slug, "reconciliation/new", account.id)}
+                  data-testid="final-reconciliation-btn"
+                >
+                  <Plus className="mr-2 size-4" />
+                  Final reconciliation
+                </Link>
+              </Button>
+            )}
           </div>
         }
       />
 
-      <AccountNotice notice={resolved.notice} account={account} />
+      {account && finalReconciliation ? (
+        <FinalReconciliationNotice account={account} months={finalMonths} />
+      ) : (
+        <AccountNotice notice={resolved.notice} account={account} />
+      )}
 
       {/* Error states */}
       {accountFetchError && (

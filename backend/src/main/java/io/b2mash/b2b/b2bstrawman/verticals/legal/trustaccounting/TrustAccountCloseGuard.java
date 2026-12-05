@@ -26,8 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
  * all of them (409 {@code CLOSE_BLOCKED}); the close check returns the same list without closing —
  * a stale preview can only be followed by a refusal.
  *
- * <p>Unmatched lines of an imported statement and an unreconciled last month do not block; the
- * latter is a warning.
+ * <p>Unmatched lines of an imported statement and unreconciled months do not block; the latter are
+ * a warning (RG-a: they can still be reconciled after the close, up to the closing month).
  */
 @Component
 public class TrustAccountCloseGuard {
@@ -82,6 +82,7 @@ public class TrustAccountCloseGuard {
   private final TrustInvestmentRepository investmentRepository;
   private final TrustTransactionRepository transactionRepository;
   private final TrustReconciliationRepository reconciliationRepository;
+  private final FinalReconciliationWindow finalReconciliationWindow;
   private final Clock clock;
 
   public TrustAccountCloseGuard(
@@ -90,12 +91,14 @@ public class TrustAccountCloseGuard {
       TrustInvestmentRepository investmentRepository,
       TrustTransactionRepository transactionRepository,
       TrustReconciliationRepository reconciliationRepository,
+      FinalReconciliationWindow finalReconciliationWindow,
       Clock clock) {
     this.ledgerQueries = ledgerQueries;
     this.customerRepository = customerRepository;
     this.investmentRepository = investmentRepository;
     this.transactionRepository = transactionRepository;
     this.reconciliationRepository = reconciliationRepository;
+    this.finalReconciliationWindow = finalReconciliationWindow;
     this.clock = clock;
   }
 
@@ -113,32 +116,15 @@ public class TrustAccountCloseGuard {
   }
 
   /**
-   * The unreconciled-last-month warning (never a blocker): the account's last completed
-   * reconciliation is for a date before the later of its last entry and the end of last month. None
-   * when no reconciliation was ever completed.
+   * The unreconciled-months warning (never a blocker; RG-a rule (c), founder 2026-12-05): every
+   * month of the account up to the current one whose list is not locked — an account never
+   * reconciled included — and that they can still be reconciled after the close ({@link
+   * FinalReconciliationWindow}). None when every month up to now is locked.
    */
   @Transactional(readOnly = true)
-  public List<String> warnings(UUID accountId) {
-    return reconciliationRepository
-        .findFirstByTrustAccountIdAndStatusOrderByPeriodEndDescCompletedAtDesc(
-            accountId, ReconciliationStatus.COMPLETED)
-        .filter(last -> last.getPeriodEnd().isBefore(reconciledThroughNeeded(accountId)))
-        .map(
-            last ->
-                List.of(
-                    "The account's last reconciliation is for "
-                        + IntegrityMessages.date(last.getPeriodEnd())
-                        + ". Reconcile the final month before you close it."))
-        .orElse(List.of());
-  }
-
-  /** The later of the account's last entry and the last day of the previous month. */
-  private LocalDate reconciledThroughNeeded(UUID accountId) {
-    LocalDate lastMonthEnd = LocalDate.now(clock).withDayOfMonth(1).minusDays(1);
-    return transactionRepository
-        .findLastEntryDate(accountId)
-        .filter(lastEntry -> lastEntry.isAfter(lastMonthEnd))
-        .orElse(lastMonthEnd);
+  public List<String> warnings(TrustAccount account) {
+    String warning = finalReconciliationWindow.closeWarning(account, LocalDate.now(clock));
+    return warning == null ? List.of() : List.of(warning);
   }
 
   /** Every client with money on the account, or in debit on it — not the sum (they may offset). */

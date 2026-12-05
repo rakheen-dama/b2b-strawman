@@ -73,8 +73,9 @@ const APPROVALS: TrustAccountCloseBlocker = {
   sample: [],
   message: "2 transactions on this account are awaiting approval. Approve or reject them first.",
 };
+// RG-a rule (c): the server's wording since 2026-12-05 (the dialog shows it as given)
 const WARNING =
-  "The account's last reconciliation is for 31 October 2026. Reconcile the final month before you close it.";
+  "2 months are not reconciled: November 2026 and December 2026. You can still reconcile them after the account closes, December 2026 from 31 December 2026.";
 
 function check(overrides: Partial<TrustAccountCloseCheck> = {}): TrustAccountCloseCheck {
   return {

@@ -736,6 +736,19 @@ export interface FirmIntegrityReport {
  * Mirrors backend `TrustReconciliationService.TrustReconciliationResponse` (646C; key order =
  * Java component order). Every figure is as at `periodEnd`.
  */
+/**
+ * RG-a: what a closed account may still reconcile (`GET /api/trust-accounts/{id}/final-reconciliation`).
+ * `months`: the month ends ("YYYY-MM-DD") of its months up to the one it closed in whose list is not
+ * locked yet, oldest first — the closing month included before it has ended. An open account: nulls
+ * and no months.
+ */
+export interface FinalReconciliation {
+  trustAccountId: string;
+  closedDate: string | null;
+  closingMonthEnd: string | null;
+  months: string[];
+}
+
 export interface TrustReconciliationResponse {
   id: string;
   trustAccountId: string;

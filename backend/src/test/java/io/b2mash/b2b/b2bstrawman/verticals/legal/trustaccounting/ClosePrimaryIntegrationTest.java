@@ -56,7 +56,9 @@ class ClosePrimaryIntegrationTest {
         .andExpect(jsonPath("$.successor.promotes.id").value(next.toString()))
         .andExpect(jsonPath("$.successor.promotes.label").value("Next · ••••4821"))
         .andExpect(jsonPath("$.blockers").isEmpty())
-        .andExpect(jsonPath("$.warnings").isEmpty());
+        // RG-a rule (c): a never-reconciled account warns (never a blocker); its wording is
+        // TrustAccountCloseGuardIntegrationTest's
+        .andExpect(jsonPath("$.warnings.length()").value(1));
     assertThat(primaries(firm)).as("the check changes nothing").containsExactly("Old primary");
 
     firm.close(primary)

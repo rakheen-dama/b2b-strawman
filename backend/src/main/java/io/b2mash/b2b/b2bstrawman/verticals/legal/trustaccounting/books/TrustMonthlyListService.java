@@ -11,6 +11,7 @@ import io.b2mash.b2b.b2bstrawman.multitenancy.RequestScopes;
 import io.b2mash.b2b.b2bstrawman.project.Project;
 import io.b2mash.b2b.b2bstrawman.project.ProjectRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.VerticalModuleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccount;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustBooksService.BankPosition;
@@ -187,6 +188,7 @@ public class TrustMonthlyListService {
   private final AuditService auditService;
   private final VerticalModuleGuard moduleGuard;
   private final ApplicationEventPublisher eventPublisher;
+  private final FinalReconciliationWindow finalReconciliationWindow;
   private final Clock clock;
 
   public TrustMonthlyListService(
@@ -203,6 +205,7 @@ public class TrustMonthlyListService {
       AuditService auditService,
       VerticalModuleGuard moduleGuard,
       ApplicationEventPublisher eventPublisher,
+      FinalReconciliationWindow finalReconciliationWindow,
       Clock clock) {
     this.repository = repository;
     this.trustBooksService = trustBooksService;
@@ -217,6 +220,7 @@ public class TrustMonthlyListService {
     this.auditService = auditService;
     this.moduleGuard = moduleGuard;
     this.eventPublisher = eventPublisher;
+    this.finalReconciliationWindow = finalReconciliationWindow;
     this.clock = clock;
   }
 
@@ -254,9 +258,10 @@ public class TrustMonthlyListService {
       throw new IllegalStateException("lock() needs a COMPLETED reconciliation to a month end");
     }
     UUID accountId = completed.getTrustAccountId();
-    trustAccountRepository
-        .findByIdForUpdate(accountId)
-        .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", accountId));
+    var account =
+        trustAccountRepository
+            .findByIdForUpdate(accountId)
+            .orElseThrow(() -> new ResourceNotFoundException("TrustAccount", accountId));
     var existing = repository.findByTrustAccountIdAndPeriodEnd(accountId, periodEnd);
     if (existing.isPresent()) {
       throw new InvalidStateException(
@@ -268,6 +273,9 @@ public class TrustMonthlyListService {
                   LocalDate.ofInstant(existing.get().getLockedAt(), clock.getZone()))
               + ". A second reconciliation to the same month end cannot be completed.");
     }
+    // RG-a: a closed account locks only its months up to the one it closed in (defence in depth:
+    // the completion refuses first; read under the account row lock, so the status is fresh)
+    finalReconciliationWindow.requirePeriodEndAllowed(account, periodEnd);
 
     var position = trustBooksService.position(accountId, periodEnd);
     var lines = buildLines(accountId, periodEnd, position);

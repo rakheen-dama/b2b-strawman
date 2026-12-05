@@ -20,6 +20,7 @@ const actions = vi.hoisted(() => ({
   calculateReconciliation: vi.fn(),
   completeReconciliation: vi.fn(),
   discardReconciliation: vi.fn(),
+  fetchFinalReconciliation: vi.fn(),
 }));
 vi.mock("@/app/(app)/org/[slug]/trust-accounting/reconciliation/actions", () => ({
   ...actions,
@@ -140,6 +141,7 @@ import ReconciliationListPage from "@/app/(app)/org/[slug]/trust-accounting/reco
 import NewReconciliationPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/new/page";
 import MonthlyListPage from "@/app/(app)/org/[slug]/trust-accounting/reconciliation/lists/[listId]/page";
 import { fetchMyCapabilities } from "@/lib/api/capabilities";
+import { formatLocalDate } from "@/lib/format";
 import { unserializableProps } from "../helpers/rsc-props";
 import { A, B, I, X } from "../helpers/trust-accounts";
 
@@ -285,6 +287,13 @@ beforeEach(() => {
     success: true,
     data: { totalLines: 1, autoMatched: 0, alreadyMatched: 0, unmatched: 1 },
   });
+  // RG-a: by default the closed account has nothing left to reconcile (read-only, as before)
+  actions.fetchFinalReconciliation.mockImplementation(async (id: string) => ({
+    trustAccountId: id,
+    closedDate: id === "acc-x" ? "2026-11-01" : null,
+    closingMonthEnd: id === "acc-x" ? "2026-11-30" : null,
+    months: [],
+  }));
   const draft = recon({ status: "DRAFT", isBalanced: false, unresolvedLineCount: 1 });
   actions.createReconciliation.mockResolvedValue({ success: true, data: draft });
   actions.calculateReconciliation.mockResolvedValue({ success: true, data: draft });
@@ -1046,6 +1055,145 @@ describe("New Reconciliation — a draft to continue or discard (D-97, FU-95-1)"
       draftStatement: { id: "stmt-d" },
       canManageTrust: true,
     });
+  });
+});
+
+// RG-a (founder 2026-12-05, Option 1; supersedes D-45 for reconciliation only): a closed account
+// offers its final reconciliation while a month up to the one it closed in is not locked yet.
+describe("Final reconciliation of a closed account (RG-a)", () => {
+  // Today is fixed (only Date is faked): November has ended, December has not
+  const TODAY = new Date("2026-12-10T10:00:00Z");
+  const NOV = "2026-11-30";
+  const DEC = "2026-12-31";
+  const finalMonths = (months: string[]) =>
+    actions.fetchFinalReconciliation.mockResolvedValue({
+      trustAccountId: "acc-x",
+      closedDate: "2026-12-05",
+      closingMonthEnd: DEC,
+      months,
+    });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(TODAY);
+    actions.fetchReconciliations.mockResolvedValue({
+      content: [],
+      totalElements: 0,
+      totalPages: 0,
+      pageSize: 20,
+      pageNumber: 0,
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("history: the Final reconciliation entry and its notice while months are unlocked", async () => {
+    finalMonths([NOV, DEC]);
+    await renderList({ account: "acc-x" });
+
+    expect(actions.fetchFinalReconciliation.mock.calls).toEqual([["acc-x"]]);
+    expect(screen.getByTestId("final-reconciliation-btn")).toHaveAttribute(
+      "href",
+      `${NEW}?account=acc-x`
+    );
+    expect(screen.getByTestId("final-reconciliation-btn")).toHaveTextContent(
+      "Final reconciliation"
+    );
+    expect(screen.queryByTestId("new-reconciliation-btn")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("trust-account-notice")).not.toBeInTheDocument();
+    expect(screen.getByTestId("final-reconciliation-notice")).toHaveTextContent(
+      `Old Trust · ••••5555 is closed. Its history is read-only, apart from its final reconciliation: November 2026 and December 2026 are not locked yet. December 2026 can be reconciled from ${formatLocalDate(DEC)}.`
+    );
+  });
+
+  it("history: a month that has ended only — no 'from' sentence", async () => {
+    finalMonths([NOV]);
+    await renderList({ account: "acc-x" });
+    expect(screen.getByTestId("final-reconciliation-notice").textContent).toBe(
+      "Old Trust · ••••5555 is closed. Its history is read-only, apart from its final reconciliation: November 2026 is not locked yet."
+    );
+  });
+
+  it("history: every month locked, or the months unreadable — the read-only notice, no entry", async () => {
+    finalMonths([]);
+    await renderList({ account: "acc-x" });
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(CLOSED);
+    expect(screen.queryByTestId("final-reconciliation-btn")).not.toBeInTheDocument();
+    cleanup();
+
+    actions.fetchFinalReconciliation.mockRejectedValue(new Error("boom"));
+    await renderList({ account: "acc-x" });
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(CLOSED);
+    expect(screen.queryByTestId("final-reconciliation-btn")).not.toBeInTheDocument();
+  });
+
+  it("history: without MANAGE_TRUST the notice says so, but there is no entry", async () => {
+    vi.mocked(fetchMyCapabilities).mockResolvedValueOnce({
+      capabilities: ["VIEW_TRUST"],
+      isAdmin: false,
+      isOwner: false,
+    } as Awaited<ReturnType<typeof fetchMyCapabilities>>);
+    finalMonths([NOV]);
+    await renderList({ account: "acc-x" });
+    expect(screen.getByTestId("final-reconciliation-notice")).toBeInTheDocument();
+    expect(screen.queryByTestId("final-reconciliation-btn")).not.toBeInTheDocument();
+  });
+
+  it("an open account reads no final months", async () => {
+    await renderList({ account: "acc-b" });
+    await renderNew({ account: "acc-b" });
+    expect(actions.fetchFinalReconciliation).not.toHaveBeenCalled();
+  });
+
+  it("wizard: offers only those months, one not ended disabled, and reconciles the chosen one", async () => {
+    finalMonths([NOV, DEC]);
+    await renderNew({ account: "acc-x" });
+
+    expect(screen.getByRole("heading", { level: 1, name: "Final Reconciliation" })).toBeVisible();
+    expect(screen.getByTestId("final-reconciliation-notice")).toBeInTheDocument();
+    expect(screen.queryByTestId("period-end-input")).not.toBeInTheDocument();
+    const select = screen.getByTestId("final-month-select") as HTMLSelectElement;
+    expect(Array.from(select.options).map((o) => [o.value, o.textContent, o.disabled])).toEqual([
+      ["", "Choose a month", false],
+      [NOV, "November 2026", false],
+      [DEC, `December 2026 — from ${formatLocalDate(DEC)}`, true],
+    ]);
+    expect(screen.getByTestId("step-next-btn")).toBeDisabled();
+
+    fireEvent.change(select, { target: { value: NOV } });
+    fireEvent.click(screen.getByTestId("step-next-btn"));
+    const file = await screen.findByTestId("file-input");
+    fireEvent.change(file, {
+      target: { files: [new File(["csv"], "november.csv", { type: "text/csv" })] },
+    });
+    await waitFor(() => expect(screen.getByTestId("step-next-btn")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("step-next-btn"));
+    fireEvent.click(await screen.findByTestId("auto-match-btn"));
+    expect(await screen.findByText("Auto-matched 0 lines")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("step-next-btn"));
+    await screen.findByTestId("reconciliation-split-pane");
+
+    expect(actions.uploadBankStatement.mock.calls[0][0]).toBe("acc-x");
+    expect(actions.createReconciliation.mock.calls[0][0]).toBe("acc-x");
+    expect(actions.createReconciliation.mock.calls[0][1]).toMatchObject({ periodEnd: NOV });
+  });
+
+  it("wizard: nothing left to reconcile — the read-only notice and the way back, no wizard", async () => {
+    finalMonths([]);
+    await renderNew({ account: "acc-x" });
+    expect(screen.getByTestId("trust-account-notice")).toHaveTextContent(CLOSED);
+    expect(screen.queryByTestId("step-select")).not.toBeInTheDocument();
+    expect(clientProps.wizard).toHaveLength(0);
+  });
+
+  it("wizard: hands it the months as plain data, no full account number", async () => {
+    finalMonths([NOV]);
+    await renderNew({ account: "acc-x" });
+    const props = clientProps.wizard.at(-1)!;
+    expect(props.finalMonths).toEqual([NOV]);
+    expect(unserializableProps(props, new Set())).toEqual([]);
+    expectNoFullNumber(props);
   });
 });
 

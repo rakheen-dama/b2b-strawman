@@ -7,6 +7,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.CreateReconciliationRequest;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.ExpectedStatementRequest;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.FinalReconciliationResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.MatchResult;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.TrustReconciliationResponse;
 import jakarta.validation.Valid;
@@ -139,6 +140,14 @@ public class TrustReconciliationController {
   public ResponseEntity<List<TrustReconciliationResponse>> listReconciliations(
       @PathVariable UUID accountId) {
     return ResponseEntity.ok(trustReconciliationService.listReconciliations(accountId));
+  }
+
+  /** RG-a: the months a closed account may still reconcile (none for an open account). */
+  @GetMapping("/api/trust-accounts/{accountId}/final-reconciliation")
+  @RequiresCapability("VIEW_TRUST")
+  public ResponseEntity<FinalReconciliationResponse> finalReconciliation(
+      @PathVariable UUID accountId) {
+    return ResponseEntity.ok(trustReconciliationService.finalReconciliation(accountId));
   }
 
   @GetMapping("/api/trust-reconciliations/{reconciliationId}")

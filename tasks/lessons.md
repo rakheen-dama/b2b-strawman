@@ -367,3 +367,7 @@ Deck lessons (636C, `$EV/deck/README.md`):
 ## 2026-11-29: verify "like X already does" before telling the founder
 - **What happened:** I recommended "block court-date changes on a closed matter, the same way tasks, time and documents are already blocked". The builder reproduced the behaviour before coding and found tasks, time and documents are not blocked; `requireNotReadOnly` blocks only ARCHIVED. The founder's decision was made on a false premise and had to be re-asked. Earlier the same day I said "closed accounts can't hold balances", but the close check only sums the ledgers.
 - **Rule:** any claim about current behaviour in a founder question ("X already does Y", "this can't happen") needs a file:line or a test run first. If it isn't checked, say "I believe … (unchecked)".
+
+## 2026-12-05: a handover's "nothing open" needs a sweep of recent docs, not just the backlog I worked from
+- **What happened:** my `tasks/handover-2026-12-05.md` said "nothing new needs a ruling". The attorney briefing packs merged the day before (`3d3074da2`) had raised five founder decisions (RG-a..RG-e). Another orchestrator had to add a correction note before the packs were sent.
+- **Rule:** before writing "nothing open / nothing needs a ruling" in a handover, run `git log --since=<last handover> --stat` on main and open every doc commit that is not mine (briefing packs, decision logs, evidence READMEs). Grep them for "decision", "founder", "open", "question". List what they raise, or say plainly what was not checked.

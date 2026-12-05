@@ -1,0 +1,28 @@
+# RG-a red run: main code + the new and changed tests only (no production change)
+# code: main 0a2018859 + the #1946 characterisation test (cherry-picked 9740b28c6), renamed to
+#   ClosedAccountFinalReconciliationIntegrationTest and rewritten to the founder's Option 1;
+#   TrustAccountCloseGuardIntegrationTest's warning test rewritten to rule (c)
+# command: cd backend && ./mvnw test -Dtest='ClosedAccountFinalReconciliationIntegrationTest,TrustAccountCloseGuardIntegrationTest'
+# finished: 2026-12-05T08:37Z   full log: raw/red-run.log
+#
+# What is red and why:
+#  - close check on 15 March: still the old "last reconciliation is for 28 February" warning (rule c)
+#  - close check on a never-reconciled account: no warning at all (rule c)
+#  - calculate of a draft dated after the closing month on a CLOSED account: 200 (rule a; no closed check)
+
+[ERROR] Tests run: 11, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 27.03 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuardIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuardIntegrationTest.unreconciledMonthsUpToNow_warn_andSayTheFinalMonthCanFollowTheClose -- Time elapsed: 0.032 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.warnings.length()" expected:<1> but was:<0>
+             Body = {"expectedBankStatementId":"b18e75ca-3bbc-4836-8f98-ca4ddfaaaf80"}
+             Body = {"expectedBankStatementId":"98f92084-42df-4993-9407-54e9e7630fa6"}
+             Body = {"expectedBankStatementId":"98f92084-42df-4993-9407-54e9e7630fa6"}
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 1.001 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest.afterTheClosingMonth_aDraftCannotBeCalculatedOrCompleted_andNoListLocks -- Time elapsed: 0.086 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<200>
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest.theClosingMonth_isReconciledAndLockedAfterTheClose_andTheFirmListIsStored -- Time elapsed: 0.246 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.warnings[0]" expected:<March 2026 is not reconciled. You can still reconcile it after the account closes, from 31 March 2026.> but was:<The account's last reconciliation is for 28 February 2026. Reconcile the final month before you close it.>
+[ERROR]   TrustAccountCloseGuardIntegrationTest.unreconciledMonthsUpToNow_warn_andSayTheFinalMonthCanFollowTheClose:377->lambda$unreconciledMonthsUpToNow_warn_andSayTheFinalMonthCanFollowTheClose$0:382 JSON path "$.warnings.length()" expected:<1> but was:<0>
+[ERROR]   ClosedAccountFinalReconciliationIntegrationTest.afterTheClosingMonth_aDraftCannotBeCalculatedOrCompleted_andNoListLocks:286->lambda$afterTheClosingMonth_aDraftCannotBeCalculatedOrCompleted_andNoListLocks$1:296 Status expected:<400> but was:<200>
+[ERROR]   ClosedAccountFinalReconciliationIntegrationTest.theClosingMonth_isReconciledAndLockedAfterTheClose_andTheFirmListIsStored:137->lambda$theClosingMonth_isReconciledAndLockedAfterTheClose_andTheFirmListIsStored$1:145 JSON path "$.warnings[0]" expected:<March 2026 is not reconciled. You can still reconcile it after the account closes, from 31 March 2026.> but was:<The account's last reconciliation is for 28 February 2026. Reconcile the final month before you close it.>
+[ERROR] Tests run: 13, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

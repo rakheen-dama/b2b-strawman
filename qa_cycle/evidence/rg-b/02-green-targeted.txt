@@ -1,0 +1,30 @@
+RG-b green, targeted - code head a102462ad
+Pattern: -Dtest=io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.**.*Test,io.b2mash.b2b.b2bstrawman.architecture.**.*Test,AuditEventTypeRegistryTest,WireVocabularyContractTest
+Why: every changed class is in trustaccounting.books (FirmMonthlyListService, TrustFirmMonthlyList,
+FirmMonthlyListResponse, FirmMonthlyListLateEntry, FirmCreditorListResponse/Service doc only); the report package
+is inside trustaccounting; outside it only audit/AuditEventTypeRegistryTest names the firm-list audit event;
+architecture/** and WireVocabularyContractTest are the whole-codebase scanners.
+Test classes run: 145
+[INFO] Total time:  04:57 min
+[INFO] Finished at: 2026-12-05T22:24:35+02:00
+
+Changed-area classes:
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in io.b2mash.b2b.b2bstrawman.audit.AuditEventTypeRegistryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.849 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountCarriedForwardIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.570 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListServiceStoreTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.266 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListIntegrationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.730 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.854 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListsMigrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.92 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.821 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustFirmMonthlyListsMigrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.192 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListPeriodUnitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.603 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustFirmMonthlyListLateEntriesMigrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustWireContractTest
+
+[WARNING] Tests run: 1448, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS
+
+== Frontend: pnpm exec vitest run __tests__/trust/firm-creditor-list-page.test.tsx __tests__/trust-wire-shapes.test.ts
+ Test Files  2 passed (2)
+      Tests  107 passed (107)

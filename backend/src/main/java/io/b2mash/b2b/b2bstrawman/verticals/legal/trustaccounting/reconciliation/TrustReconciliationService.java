@@ -303,13 +303,14 @@ public class TrustReconciliationService {
       throw new BankStatementParseException("Failed to parse bank statement file", e);
     }
     requireNoLineAfterToday(parsed);
-    // RG-a: a closed account imports only for its final reconciliation (its unlocked months up to
-    // the month it closed in)
-    finalReconciliationWindow.requireStatementAllowed(account, endDateOf(parsed));
     // 657D (§17.3.11, FD-32): on a taken-on account lines dated on or before C are excluded at
-    // construction; a statement whose every line is ≤ C is refused before anything is stored
+    // construction; a statement whose every line is ≤ C is refused before anything is stored —
+    // on an open or a closed account alike, so it runs before the closed-account window below
     LocalDate cutover = account.getTakeOnCutoverDate();
     requireNotWhollyBeforeTakeOn(parsed, cutover);
+    // RG-a: a closed account imports only for its final reconciliation (its unlocked months after
+    // any take-on, up to the month it closed in)
+    finalReconciliationWindow.requireStatementAllowed(account, endDateOf(parsed));
 
     // FU-6b: the statement this import replaces — its reconciliations, lines, released rows and
     // the statement itself are locked and checked first (refusals roll everything back).

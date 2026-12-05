@@ -324,7 +324,187 @@ class ClosedAccountFinalReconciliationIntegrationTest {
                     }));
   }
 
+  // --- a take-on cutover (fix round 1, CodeRabbit on #1947) ----------------------------------
+
+  private static final LocalDate TAKE_ON = LocalDate.of(2026, 8, 15);
+  private static final LocalDate JULY_END = LocalDate.of(2026, 7, 31);
+  private static final LocalDate TAKE_ON_CLOSE = LocalDate.of(2026, 9, 10);
+  private static final LocalDate AFTER_TAKE_ON_CLOSE = LocalDate.of(2026, 10, 5);
+  private static final String BEFORE_TAKE_ON_TITLE = "Month before the take-on";
+  private static final String JULY_BEFORE_TAKE_ON =
+      "This trust account is closed and July 2026 ends on or before its take-on date, 15 August"
+          + " 2026, so that month is in the previous system's books. Only a month after the"
+          + " take-on can still be reconciled.";
+
+  /**
+   * An account opened on 1 July, taken on at 15 August (a mid-month cutover) and closed on 10
+   * September. Its final reconciliation offers August and September only — July ends before the
+   * cutover and is in the previous system's books.
+   */
+  private UUID closedTakenOnAccount(String name) throws Exception {
+    var account = firm.account(name, "GENERAL", false, "2026-07-01");
+    books.markTakenOn(account, TAKE_ON, books.takeOnBatch(account, TAKE_ON));
+    onDay(TAKE_ON_CLOSE, () -> firm.close(account).andExpect(status().isOk()), trustAccountService);
+    onDay(
+        AFTER_TAKE_ON_CLOSE,
+        () ->
+            finalReconciliation(account)
+                .andExpect(jsonPath("$.months.length()").value(2))
+                .andExpect(jsonPath("$.months[0]").value("2026-08-31"))
+                .andExpect(jsonPath("$.months[1]").value("2026-09-30")),
+        reconciliationService);
+    return account;
+  }
+
+  /**
+   * A statement for a month ending on or before the take-on cutover is refused on a closed account
+   * — the same months the final reconciliation leaves out. A statement with lines gets the existing
+   * take-on refusal (422, as on an open account); one with only a balance row (no lines, so the
+   * take-on refusal does not see it) gets the closed-account refusal.
+   */
+  @Test
+  void onAClosedAccount_aStatementForAMonthBeforeTheTakeOn_isRefused() throws Exception {
+    var e = closedTakenOnAccount("Account E");
+    onDay(
+        AFTER_TAKE_ON_CLOSE,
+        () -> {
+          importStatement(e, "31/07/2026,Closing balance,0.00,0.00,")
+              .andExpect(status().isBadRequest())
+              .andExpect(jsonPath("$.title").value(BEFORE_TAKE_ON_TITLE))
+              .andExpect(
+                  jsonPath("$.detail")
+                      .value(
+                          "This trust account is closed and July 2026 ends on or before its"
+                              + " take-on date, 15 August 2026, so that month is in the previous"
+                              + " system's books. Only a statement for a month after the take-on"
+                              + " can still be imported."));
+          importStatement(e, "20/07/2026,Deposit received,100.00,100.00,RGA-E-JUL")
+              .andExpect(status().isUnprocessableEntity())
+              .andExpect(jsonPath("$.title").value("Statement before the take-on"));
+        },
+        reconciliationService);
+    assertThat(statementCount(e)).isZero();
+  }
+
+  /**
+   * A reconciliation to a month end on or before the take-on cutover: refused on a closed account.
+   */
+  @Test
+  void onAClosedAccount_aReconciliationToAMonthBeforeTheTakeOn_isRefused() throws Exception {
+    var f = closedTakenOnAccount("Account F");
+    var statement = books.statementDirect(f, LocalDate.of(2026, 7, 1), JULY_END, "0.00", "0.00");
+    onDay(
+        AFTER_TAKE_ON_CLOSE,
+        () ->
+            createReconciliation(f, JULY_END, statement)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value(BEFORE_TAKE_ON_TITLE))
+                .andExpect(jsonPath("$.detail").value(JULY_BEFORE_TAKE_ON)),
+        reconciliationService);
+    assertThat(reconciliationCount(f)).isZero();
+  }
+
+  /** The list lock to a month end on or before the take-on cutover: refused on a closed account. */
+  @Test
+  void onAClosedAccount_noListLocksForAMonthBeforeTheTakeOn() throws Exception {
+    var g = closedTakenOnAccount("Account G");
+    var statement = books.statementDirect(g, LocalDate.of(2026, 7, 1), JULY_END, "0.00", "0.00");
+    var completed = new TrustReconciliation(g, JULY_END, statement);
+    completed.setStatus(ReconciliationStatus.COMPLETED);
+    books.as(
+        firm.ownerId(),
+        () ->
+            assertThatThrownBy(() -> monthlyListService.lock(completed))
+                .isInstanceOfSatisfying(
+                    InvalidStateException.class,
+                    ex -> {
+                      assertThat(ex.getBody().getTitle()).isEqualTo(BEFORE_TAKE_ON_TITLE);
+                      assertThat(ex.getBody().getDetail()).isEqualTo(JULY_BEFORE_TAKE_ON);
+                    }));
+    assertThat(listCount(g)).isZero();
+  }
+
+  /**
+   * Characterisation, not RG-a's rule: an OPEN account taken on at a cutover is not refused a
+   * statement with only a balance row, or a reconciliation, for a month before its take-on (the
+   * only take-on refusal is a statement whose every line is on or before the cutover). Unchanged by
+   * RG-a; raised in the PR.
+   */
+  @Test
+  void anOpenAccount_isUnchanged_forAMonthBeforeTheTakeOn() throws Exception {
+    var h = firm.account("Account H", "GENERAL", false, "2026-07-01");
+    books.markTakenOn(h, TAKE_ON, books.takeOnBatch(h, TAKE_ON));
+    onDay(
+        AFTER_TAKE_ON_CLOSE,
+        () -> {
+          var balanceOnly =
+              body(
+                  importStatement(h, "31/07/2026,Closing balance,0.00,0.00,")
+                      .andExpect(status().isCreated()));
+          importStatement(h, "20/07/2026,Deposit received,100.00,100.00,RGA-H-JUL")
+              .andExpect(status().isUnprocessableEntity())
+              .andExpect(jsonPath("$.title").value("Statement before the take-on"));
+          createReconciliation(h, JULY_END, id(balanceOnly)).andExpect(status().isCreated());
+        },
+        reconciliationService);
+  }
+
+  /**
+   * #1947 review B: an entry dated before the account's opened date widens the start of its months
+   * (the firm-wide scope rule) — the final reconciliation and the close warning both start at the
+   * entry's month.
+   */
+  @Test
+  void anEntryBeforeTheOpenedDate_startsTheMonthsAtItsMonth() throws Exception {
+    var k = firm.account("Account K", "GENERAL", false, "2026-05-01");
+    var z = books.newClient("rga client z");
+    // Dated before the opened date (posting does not check the opened date; only its edit does).
+    books.deposit(k, z, "100.00", LocalDate.of(2026, 4, 10));
+    var payment = books.requestPayment(k, z, "100.00", LocalDate.of(2026, 4, 20));
+    books.approve(k, payment, approverId, Expected.cashbookAndClient("-100.00"));
+    onDay(
+        LocalDate.of(2026, 5, 20),
+        () -> {
+          firm.closeCheck(k)
+              .andExpect(status().isOk())
+              .andExpect(jsonPath("$.warnings.length()").value(1))
+              .andExpect(
+                  jsonPath("$.warnings[0]")
+                      .value(
+                          "2 months are not reconciled: April 2026 and May 2026. You can still"
+                              + " reconcile them after the account closes, May 2026 from 31 May"
+                              + " 2026."));
+          firm.close(k).andExpect(status().isOk());
+        },
+        trustAccountService,
+        closeGuard);
+    finalReconciliation(k)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.months.length()").value(2))
+        .andExpect(jsonPath("$.months[0]").value("2026-04-30"))
+        .andExpect(jsonPath("$.months[1]").value("2026-05-31"));
+  }
+
   // --- helpers ------------------------------------------------------------------------------
+
+  private int statementCount(UUID account) {
+    return countFor("bank_statements", account);
+  }
+
+  private int reconciliationCount(UUID account) {
+    return countFor("trust_reconciliations", account);
+  }
+
+  private int listCount(UUID account) {
+    return countFor("trust_monthly_lists", account);
+  }
+
+  private int countFor(String table, UUID account) {
+    return jdbc.queryForObject(
+        "SELECT count(*) FROM \"%s\".%s WHERE trust_account_id = ?".formatted(firm.schema(), table),
+        Integer.class,
+        account);
+  }
 
   /** {@code POST /api/trust-accounts/{id}/bank-statements}: an FNB CSV with one line. */
   private ResultActions importStatement(UUID account, String line) throws Exception {

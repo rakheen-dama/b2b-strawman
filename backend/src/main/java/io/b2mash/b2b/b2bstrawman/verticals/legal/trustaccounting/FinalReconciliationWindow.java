@@ -16,8 +16,9 @@ import org.springframework.stereotype.Component;
  * 2026-12-05, Option 1; supersedes D-45 for the reconciliation of a closed account only). A CLOSED
  * account may import a statement, create, calculate and complete a reconciliation and lock its
  * monthly list only for a period end up to and including the last day of the month it closed in
- * (its closing month), and only in a month whose list is not locked yet. Anything later is refused
- * (400); every other write on a closed account stays refused where it always was.
+ * (its closing month), only in a month ending after its take-on cutover (when it was taken on), and
+ * only in a month whose list is not locked yet. Anything else is refused (400); every other write
+ * on a closed account stays refused where it always was.
  *
  * <p>The same months answer the screens ("Final reconciliation") and the close check's warning:
  * every month of the account in the firm-wide scope ({@code
@@ -83,8 +84,9 @@ public class FinalReconciliationWindow {
 
   /**
    * A reconciliation (create, calculate, complete) or a list lock to {@code periodEnd} on a CLOSED
-   * account: refused (400) after its closing month or in a month already locked. Nothing for an
-   * open account.
+   * account: refused (400) after its closing month, in a month ending on or before its take-on
+   * cutover (the months {@link #unlockedMonthEnds} leaves out), or in a month already locked —
+   * checked in that order. Nothing for an open account.
    */
   public void requirePeriodEndAllowed(TrustAccount account, LocalDate periodEnd) {
     require(account, periodEnd, "a month", "reconciled");
@@ -117,6 +119,22 @@ public class FinalReconciliationWindow {
               + ".");
     }
     LocalDate monthEnd = YearMonth.from(date).atEndOfMonth();
+    // The months unlockedMonthEnds leaves out: one ending on or before the take-on cutover is in
+    // the previous system's books
+    LocalDate cutover = account.getTakeOnCutoverDate();
+    if (cutover != null && !monthEnd.isAfter(cutover)) {
+      throw new InvalidStateException(
+          "Month before the take-on",
+          "This trust account is closed and "
+              + IntegrityMessages.monthYear(monthEnd)
+              + " ends on or before its take-on date, "
+              + IntegrityMessages.date(cutover)
+              + ", so that month is in the previous system's books. Only "
+              + what
+              + " after the take-on can still be "
+              + done
+              + ".");
+    }
     if (monthlyListRepository
         .findByTrustAccountIdAndPeriodEnd(account.getId(), monthEnd)
         .isPresent()) {

@@ -4,7 +4,7 @@ import { BreadcrumbLabel } from "@/components/breadcrumb-label-provider";
 import { PermissionDenied } from "@/components/permission-denied";
 import { fetchMyCapabilities, type MyCapabilitiesResponse } from "@/lib/api/capabilities";
 import { getReportDefinition } from "@/lib/api/reports";
-import { handleApiError } from "@/lib/api";
+import { ApiError, handleApiError, isSubscriptionError } from "@/lib/api";
 import { ReportRunner } from "@/components/reports/report-runner";
 import type { ReportDefinitionDetail } from "@/lib/api/reports";
 
@@ -27,10 +27,17 @@ export default async function ReportDetailPage({
     return <PermissionDenied featureName="Reports" dashboardHref={`/org/${slug}/dashboard`} />;
   }
 
+  // FU-95-14: some reports need a capability beyond FINANCIAL_VISIBILITY (e.g. VIEW_TRUST; MANAGE_TRUST
+  // too for the Section 35 pack). The backend owns that map and refuses the definition read with a
+  // 403, which is the access-denied page — not the crash panel. A subscription 403 and every other
+  // failure still go through handleApiError.
   let definition: ReportDefinitionDetail;
   try {
     definition = await getReportDefinition(reportSlug);
   } catch (error) {
+    if (error instanceof ApiError && error.status === 403 && !isSubscriptionError(error)) {
+      return <PermissionDenied featureName="Reports" dashboardHref={`/org/${slug}/dashboard`} />;
+    }
     handleApiError(error);
   }
 

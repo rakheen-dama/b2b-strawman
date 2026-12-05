@@ -1,0 +1,33 @@
+node v20.11.1
+head 79060744ee2eb426a207fcb437de7b7a8b7ab79f (tree: 0 changes)
+start 2026-12-05T02:54:31Z
+frontend/, packages/ and pnpm-lock.yaml at this head are identical to code head 707e2bc72 (diff 707e2bc72..79060744e over those paths: 0 lines); head commits after 707e2bc72 are evidence/scripts only
+> frontend@0.1.0 lint /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-adb33af4ec7e9ccd1/frontend
+> eslint
+> 244 |   const selectedCustomerType = form.watch("customerType");
+> 107 |   const selectedCategory = form.watch("category");
+> 66 |   const selectedCategory = form.watch("category");
+> 168 |   const overrideValue = form.watch("override");
+> 134 |   const roleSelectValue = form.watch("roleSelectValue");
+> 92 |   const customerId = form.watch("customerId");
+> 89 |   const customerId = form.watch("customerId");
+> 89 |   const customerId = form.watch("customerId");
+> frontend@0.1.0 typecheck /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-adb33af4ec7e9ccd1/frontend
+> next typegen && tsc --noEmit -p .
+> frontend@0.1.0 format:check /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-adb33af4ec7e9ccd1/frontend
+> prettier --check .
+> frontend@0.1.0 test /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-adb33af4ec7e9ccd1/frontend
+> vitest run
+> frontend@0.1.0 build /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-adb33af4ec7e9ccd1/frontend
+> next build
+  247:25  warning  Unused eslint-disable directive (no problems were reported from 'react/no-danger')
+   98:7  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/set-state-in-effect')
+  100:7  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/set-state-in-effect')
+✖ 74 problems (0 errors, 74 warnings)
+All matched files use Prettier code style!
+ Test Files  596 passed (596)
+      Tests  6480 passed | 2 skipped (6482)
+✓ Compiled successfully in 9.4s
+✓ Generating static pages using 9 workers (14/14) in 262ms
+end 2026-12-05T02:57:54Z
+exit 0

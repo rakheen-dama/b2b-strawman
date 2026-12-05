@@ -1,0 +1,22 @@
+FU-95-13 red: main's TakeOnReportRenderer (code at 8a7fc8970) + the new test only
+Command: cd backend && ./mvnw test -Dtest='TakeOnReportCsvTitleEscapeIntegrationTest'
+Start (UTC): 2026-12-05T02:05:25Z
+End   (UTC): 2026-12-05T02:06:00Z
+
+Note: a first run (02:04Z) also failed the clean case, on a negative amount cell -100000.00.
+That is a plain number, which TakeOnResultService.csv leaves alone on purpose (PLAIN_NUMBER),
+so the test's oracle now exempts plain numbers the same way. This is the run after that test fix.
+
+Result: the two crafted account names fail (a parsed cell / a physical line starting with =);
+the clean name passes on main, so main's clean title line is the byte-for-byte baseline.
+
+[INFO] Running io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 15.79 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest.aCommaThenAFormulaInTheAccountName_staysInsideTheTitleCell -- Time elapsed: 0.443 s <<< FAILURE!
+[cell starts a formula: =HYPERLINK(""http://evil""]
+[ERROR] io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest.aLineBreakThenAFormulaInTheAccountName_isFoldedOntoTheTitleLine -- Time elapsed: 0.395 s <<< FAILURE!
+[line starts a formula: =1+1" at 31 October 2026]
+[ERROR]   TakeOnReportCsvTitleEscapeIntegrationTest.aCommaThenAFormulaInTheAccountName_staysInsideTheTitleCell:80->assertNoFormulaCellOrLine:151 [cell starts a formula: =HYPERLINK(""http://evil""]
+[ERROR]   TakeOnReportCsvTitleEscapeIntegrationTest.aLineBreakThenAFormulaInTheAccountName_isFoldedOntoTheTitleLine:93->assertNoFormulaCellOrLine:147 [line starts a formula: =1+1" at 31 October 2026]
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

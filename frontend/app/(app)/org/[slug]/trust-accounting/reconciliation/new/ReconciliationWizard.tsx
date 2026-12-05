@@ -8,6 +8,7 @@ import { Button } from "@b2mash/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@b2mash/ui/card";
 import { Input } from "@b2mash/ui/input";
 import { AccountNotice } from "@/components/trust/AccountNotice";
+import { FinalReconciliationNotice } from "@/components/trust/FinalReconciliationNotice";
 import { BankStatementUpload } from "@/components/trust/BankStatementUpload";
 import { DiscardDraftReconciliationDialog } from "@/components/trust/DiscardDraftReconciliationDialog";
 import { ReconciliationSplitPane } from "@/components/trust/ReconciliationSplitPane";
@@ -31,6 +32,7 @@ import { useInterestEligibleInvestments } from "@/hooks/use-interest-eligible-in
 import { formatCurrency, formatLocalDate } from "@/lib/format";
 import type { ResolvedTrustAccount, TrustAccountOption } from "@/lib/trust/resolve-trust-account";
 import { trustHref } from "@/lib/trust/trust-href";
+import { hasEnded, monthYear } from "@/lib/trust/final-reconciliation";
 import { todayInSA } from "@b2mash/shared/date";
 import { clearedAtCutoverCodes } from "@/lib/types";
 import type {
@@ -170,16 +172,6 @@ function calculateRejected(err: unknown): { success: false; error?: string } {
   return { success: false, error: err instanceof Error ? err.message : undefined };
 }
 
-/** "2026-03-31" → "March 2026" (the month a list locks for). */
-function monthYear(yyyyMmDd: string): string {
-  const [year, month] = yyyyMmDd.split("-").map(Number);
-  if (!year || !month) return "";
-  return new Date(year, month - 1, 1).toLocaleDateString("en-ZA", {
-    month: "long",
-    year: "numeric",
-  });
-}
-
 const STEP_LABELS = [
   "Select Account",
   "Upload Statement",
@@ -213,6 +205,11 @@ interface ReconciliationWizardProps {
   draftStatement?: BankStatementResponse | null;
   /** MANAGE_TRUST (or admin/owner): the draft can be continued and discarded. */
   canManageTrust?: boolean;
+  /**
+   * RG-a: the account is closed and this is its final reconciliation — only these months (month
+   * ends, oldest first) are offered as the period end. Undefined on an open account.
+   */
+  finalMonths?: string[];
 }
 
 /** "3 matched · 1 recorded from the statement · 0 excluded · 2 unmatched" (D-97 resume card). */
@@ -235,7 +232,9 @@ export function ReconciliationWizard({
   draft = null,
   draftStatement = null,
   canManageTrust = false,
+  finalMonths,
 }: ReconciliationWizardProps) {
+  const isFinal = finalMonths !== undefined;
   // 648B F-11: every trust write below carries an Idempotency-Key, one per submit intent — except
   // calculate, which posts nothing (it only recomputes and stores the figures) and is re-run after
   // every line change: each calculate takes a fresh key, so one transient 5xx (which leaves its key
@@ -838,12 +837,16 @@ export function ReconciliationWizard({
 
       <TrustPageHeader
         resolved={resolved}
-        title="New Reconciliation"
+        title={isFinal ? "Final Reconciliation" : "New Reconciliation"}
         description="Reconcile your trust account with a bank statement"
         confirmSwitch={confirmSwitch}
       />
 
-      <AccountNotice notice={resolved.notice} account={account} />
+      {isFinal && finalMonths.length > 0 ? (
+        <FinalReconciliationNotice account={account} months={finalMonths} />
+      ) : (
+        <AccountNotice notice={resolved.notice} account={account} />
+      )}
 
       {/* Step Indicator */}
       <nav aria-label="Wizard steps">
@@ -1003,9 +1006,9 @@ export function ReconciliationWizard({
           <CardHeader>
             <CardTitle>Select Trust Account & Period</CardTitle>
             <CardDescription>
-              Choose the trust account and the period end. The period end is the firm&apos;s choice
-              and every figure is calculated as at that date; the bank statement must have no line
-              after the period end.
+              {isFinal && !resumed
+                ? "This account is closed. Choose a month that is not locked yet, up to the month it closed in; every figure is calculated as at the month's last day and the bank statement must have no line after it."
+                : "Choose the trust account and the period end. The period end is the firm's choice and every figure is calculated as at that date; the bank statement must have no line after the period end."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -1014,27 +1017,54 @@ export function ReconciliationWizard({
                 htmlFor="period-end"
                 className="text-sm font-medium text-slate-700 dark:text-slate-300"
               >
-                Period End Date
+                {isFinal && !resumed ? "Month" : "Period End Date"}
               </label>
-              <Input
-                id="period-end"
-                type="date"
-                value={periodEnd}
-                onChange={(e) => {
-                  setPeriodEnd(e.target.value);
-                  setPeriodEndError(null);
-                  resetFromStep2();
-                }}
-                max={todayInSA()}
-                // D-97: a continued draft keeps its period end
-                disabled={resumed}
-                aria-invalid={periodEndError ? true : undefined}
-                aria-describedby={
-                  periodEndError ? "period-end-error" : resumed ? "period-end-draft" : undefined
-                }
-                className="w-48"
-                data-testid="period-end-input"
-              />
+              {isFinal && !resumed ? (
+                // RG-a: a closed account offers only its months still to reconcile; one that has
+                // not ended is listed but cannot be chosen before its last day
+                <select
+                  id="period-end"
+                  value={periodEnd}
+                  onChange={(e) => {
+                    setPeriodEnd(e.target.value);
+                    setPeriodEndError(null);
+                    resetFromStep2();
+                  }}
+                  aria-invalid={periodEndError ? true : undefined}
+                  aria-describedby={periodEndError ? "period-end-error" : undefined}
+                  className="dark:bg-input/30 flex h-9 w-64 rounded-md border border-slate-200 bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:ring-1 focus-visible:ring-slate-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700"
+                  data-testid="final-month-select"
+                >
+                  <option value="">Choose a month</option>
+                  {finalMonths.map((monthEnd) => (
+                    <option key={monthEnd} value={monthEnd} disabled={!hasEnded(monthEnd)}>
+                      {hasEnded(monthEnd)
+                        ? monthYear(monthEnd)
+                        : `${monthYear(monthEnd)} — from ${formatLocalDate(monthEnd)}`}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  id="period-end"
+                  type="date"
+                  value={periodEnd}
+                  onChange={(e) => {
+                    setPeriodEnd(e.target.value);
+                    setPeriodEndError(null);
+                    resetFromStep2();
+                  }}
+                  max={todayInSA()}
+                  // D-97: a continued draft keeps its period end
+                  disabled={resumed}
+                  aria-invalid={periodEndError ? true : undefined}
+                  aria-describedby={
+                    periodEndError ? "period-end-error" : resumed ? "period-end-draft" : undefined
+                  }
+                  className="w-48"
+                  data-testid="period-end-input"
+                />
+              )}
               {resumed && (
                 <p
                   id="period-end-draft"

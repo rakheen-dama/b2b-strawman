@@ -9,6 +9,7 @@ import type {
   BankStatementResponse,
   ExpectedStatementRequest,
   FirmCreditorList,
+  FinalReconciliation,
   FirmMonthlyList,
   TrustReconciliationResponse,
   MatchResultResponse,
@@ -66,6 +67,11 @@ export async function fetchReconciliations(
     pageSize,
     pageNumber,
   };
+}
+
+// RG-a: the months a closed account may still reconcile (its final reconciliation); none when open.
+export async function fetchFinalReconciliation(accountId: string): Promise<FinalReconciliation> {
+  return api.get<FinalReconciliation>(`/api/trust-accounts/${accountId}/final-reconciliation`);
 }
 
 export async function fetchReconciliation(

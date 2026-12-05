@@ -1,0 +1,18 @@
+# RG-a fix round 1 — red (CodeRabbit Major on #1947: FinalReconciliationWindow.require ignores the take-on cutover)
+# Code: b8a9ca2e5 (code head e83a430ef) + the new tests in ClosedAccountFinalReconciliationIntegrationTest only
+# Run: cd backend && ./mvnw test -Dtest='ClosedAccountFinalReconciliationIntegrationTest'   start 2026-12-05T12:34:39Z  end 2026-12-05T12:36:45Z  exit 1
+
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 13.78 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest
+[ERROR]   ClosedAccountFinalReconciliationIntegrationTest.onAClosedAccount_aReconciliationToAMonthBeforeTheTakeOn_isRefused:396->lambda$onAClosedAccount_aReconciliationToAMonthBeforeTheTakeOn_isRefused$0:400 Status expected:<400> but was:<201>
+[ERROR]   ClosedAccountFinalReconciliationIntegrationTest.onAClosedAccount_aStatementForAMonthBeforeTheTakeOn_isRefused:368->lambda$onAClosedAccount_aStatementForAMonthBeforeTheTakeOn_isRefused$0:372 Status expected:<400> but was:<201>
+[ERROR]   ClosedAccountFinalReconciliationIntegrationTest.onAClosedAccount_noListLocksForAMonthBeforeTheTakeOn:414->lambda$onAClosedAccount_noListLocksForAMonthBeforeTheTakeOn$0:418 
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+# The lock case (line 418): on the current code the closed account's July (ending before the 15 August take-on) passed the window check and lock() went on to insert a trust_monthly_lists row for 2026-07-31; the insert only failed on the test's unsaved reconciliation id:
+DataIntegrityViolationException: could not execute batch [Batch entry 0 insert into trust_monthly_lists
+Failing row contains (07e68f46-64ea-4eae-9ae3-0b356a4b46cc, a0ae1422-848b-4a3c-a41c-021719b17eca, 2026-07-31
+
+# Passing on the current code, as intended: anOpenAccount_isUnchanged_forAMonthBeforeTheTakeOn (characterisation: an OPEN taken-on account imports a balance-row-only July statement (201) and creates a July reconciliation (201); a July statement with lines is 422 'Statement before the take-on'), anEntryBeforeTheOpenedDate_startsTheMonthsAtItsMonth (#1947 review B), and the two earlier RG-a tests.
+
+# Note: this is run 2 of the red. Run 1 (12:34:39Z–12:35:18Z) also failed the first RG-a test with 409 PRIMARY_EXISTS on 'Account A' — an order effect of the new tests (an OPEN account created with isPrimary null became the firm's primary). The new tests' accounts now pass isPrimary false; nothing else changed between the runs.

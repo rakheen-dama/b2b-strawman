@@ -1,7 +1,7 @@
 {
-  "commit": "707e2bc72d58352d7e306594a4347c54263018d3",
-  "command": "cd frontend && rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm; run at 79060744e, whose frontend/, packages/ and pnpm-lock.yaml are identical to the code head; one && chain, exit 0, /tmp/kazi-heavy.lock held)",
+  "commit": "e83a430efb9b21ad9a262d026437f69dd42734e9",
+  "command": "cd frontend && rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm; one && chain on e83a430ef, exit 0, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-05T03:13:27Z",
-  "summary": "FU-95-14: lint 0 errors / 74 warnings (main baseline), typecheck and prettier clean, vitest 596 files / 6480 passed + 2 skipped (main 6473 + 7 new), build OK - log qa_cycle/evidence/fu95-14/verify-frontend-excerpt.txt (02:54:31Z-02:57:54Z). E2E, each on a fresh stack from the builder worktree: legal-lifecycle 105 passed (02:59:58Z-03:02:57Z), legal-depth-ii 40 passed + 4 known skips (03:09:28Z-03:11:21Z), navigation 17 passed (03:12:28Z-03:12:35Z) (qa_cycle/evidence/fu95-14/raw/). OBS after 9/9, before (main page.tsx) 6/6 reproduces the crash panel. Stack torn down 03:12Z."
+  "ts": "2026-12-05T10:26:50Z",
+  "summary": "RG-a: lint 0 errors / 74 warnings (main baseline), typecheck and prettier clean, vitest 596 files / 6488 passed + 2 skipped (main 6480 + 8 new), build OK - qa_cycle/evidence/rg-a/verify-frontend-excerpt.txt (09:39:54Z-09:42:59Z). E2E, each on a fresh stack from the builder worktree: exit-month 16 passed (09:46:03Z-09:47:27Z, portal :3002), two-accounts 13 passed (09:48:34Z-09:49:30Z), legal-lifecycle 105 passed (09:50:23Z-09:53:24Z) (qa_cycle/evidence/rg-a/raw/e2e-*). OBS 9/9 (final reconciliation entry, wizard months, November locked, firm list stored), twice on fresh stacks. Backend full verify after all of these ended 10:26:07Z."
 }

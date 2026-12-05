@@ -1,0 +1,26 @@
+# RG-a green, targeted (inner loop; the merge bar is the full verify in verify-backend-excerpt.txt)
+# code: e83a430ef (fix commit)
+# scope: the trustaccounting packages + every package importing a changed class
+#   (TrustAccountCloseGuard, TrustAccountService, FinalReconciliationWindow, TrustReconciliationService,
+#    TrustReconciliationController, TrustMonthlyListService, TrustMonthlyListRepository,
+#    TrustTransactionRepository): architecture, audit, customerbackend/service, dashboard, demo/seed,
+#    integration/ai/skill/fica, mcp, project (WireVocabularyContractTest), takeon, template,
+#    verticals/legal/disbursement, verticals/legal/statement
+# pattern: raw/targeted-pattern.txt
+# command: cd backend && ./mvnw test -Dtest="$(cat ../qa_cycle/evidence/rg-a/raw/targeted-pattern.txt)"
+# run 2 (on e83a430ef): start 2026-12-05T08:54:57Z, end 2026-12-05T09:05:00Z, exit 0, log raw/targeted.log
+#
+# Run 1 (before e83a430ef, raw/targeted-run1.log) found one more test asserting the old rule:
+#   ClosePrimaryIntegrationTest.theOnlyOtherOpenBankingAccountIsPromoted_andAudited expected no close
+#   warning for a never-reconciled account; under rule (c) it warns. The assertion now expects one
+#   warning (wording pinned in TrustAccountCloseGuardIntegrationTest). Nothing else failed.
+
+368 test classes run
+[WARNING] Tests run: 3320, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS
+
+Key classes:
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in ...trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in ...trustaccounting.TrustAccountCloseGuardIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in ...trustaccounting.ClosePrimaryIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in ...project.WireVocabularyContractTest

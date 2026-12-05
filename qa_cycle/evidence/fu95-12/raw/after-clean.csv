@@ -1,0 +1,5 @@
+# Fee Note Aging Report
+# Generated: 2026-12-05T00:00:04.100005137Z
+# Parameters: asOfDate=2026-12-05
+Fee Note #,Client,Issue Date,Due Date,Amount,Currency,Days Overdue,Bucket
+INV-0001,Acme Corp,2026-12-05,2027-01-04,8625.00,ZAR,-30,Current

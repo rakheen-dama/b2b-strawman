@@ -1,0 +1,23 @@
+FU-95-12 full backend verify (excerpt)
+code head: 8afdbb9f9 (branch fix/fu95-12-csv-metadata-escape off main 8b70b6273); tree clean, spotless:apply run before the code commit
+cmd: cd backend && caffeinate -dimsu bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+start=2026-12-04T23:21:15Z  end=2026-12-04T23:56:35Z  exit=0
+surefire XML: 8848 <testcase> / 0 <failure|error> / 55 <skipped>  (no failsafe reports)
+main after #1942: 8842  ->  delta +6 = ReportCsvMetadataEscapeIntegrationTest 5 (new) + ReportRenderingServiceTest 1 (new case)
+
+preflight: :13025 free.
+preflight: clean — no stale Maven/Surefire JVMs.
+[INFO] Running io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.729 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportRenderingServiceTest
+[INFO] Running io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.620 s -- in io.b2mash.b2b.b2bstrawman.reporting.ReportCsvMetadataEscapeIntegrationTest
+[INFO] Running io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.090 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientLedgerStatementHeaderIntegrationTest
+[INFO] Running io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReceiptsPaymentsAllAccountsTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.708 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ReceiptsPaymentsAllAccountsTest
+[INFO] Running io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FirmLevelTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.121 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FirmLevelTest
+[WARNING] Tests run: 8848, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  35:19 min
+[INFO] Finished at: 2026-12-05T01:56:35+02:00

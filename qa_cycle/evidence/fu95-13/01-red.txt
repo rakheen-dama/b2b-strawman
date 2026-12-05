@@ -1,0 +1,29 @@
+FU-95-13 red: main's TakeOnReportRenderer (as at 8a7fc8970) + the final new test only
+Command: cd backend && ./mvnw test -Dtest='TakeOnReportCsvTitleEscapeIntegrationTest'
+Start (UTC): 2026-12-05T02:10:14Z
+End   (UTC): 2026-12-05T02:10:53Z
+
+How the test's checks were settled (two earlier runs, both on main's renderer):
+- 02:04Z: the clean case also failed, on a negative amount cell (-100000.00). That is a plain
+  number, which TakeOnResultService.csv leaves alone on purpose (PLAIN_NUMBER), so the test
+  exempts plain numbers the same way.
+- After the fix, the line-break case flagged the second physical line of a data row's quoted
+  Reference cell ("Main\n=1+1", the account name as typed, written by csv() as one whole quoted
+  cell). A spreadsheet reads that as one text cell, so it is not a row. The line check now covers
+  every physical line that starts a record (same parser rules as the cell check), and the test
+  asserts that Reference cell is exactly "Main\n=1+1". The renderer was then swapped back to
+  main's and this run repeated, to confirm the final test is still red on main.
+
+Result: the two crafted account names fail (a parsed cell / a row-starting line starts with =);
+the clean name passes on main, so main's clean title line is the byte-for-byte baseline.
+
+[INFO] Running io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 15.89 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest.aCommaThenAFormulaInTheAccountName_staysInsideTheTitleCell -- Time elapsed: 0.539 s <<< FAILURE!
+[cell starts a formula: =HYPERLINK(""http://evil""]
+[ERROR] io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest.aLineBreakThenAFormulaInTheAccountName_isFoldedOntoTheTitleLine -- Time elapsed: 0.515 s <<< FAILURE!
+[line starts a formula: =1+1" at 31 October 2026]
+[ERROR]   TakeOnReportCsvTitleEscapeIntegrationTest.aCommaThenAFormulaInTheAccountName_staysInsideTheTitleCell:80->assertNoFormulaCellOrLine:167 [cell starts a formula: =HYPERLINK(""http://evil""]
+[ERROR]   TakeOnReportCsvTitleEscapeIntegrationTest.aLineBreakThenAFormulaInTheAccountName_isFoldedOntoTheTitleLine:93->assertNoFormulaCellOrLine:163 [line starts a formula: =1+1" at 31 October 2026]
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

@@ -1,0 +1,48 @@
+FU-95-13 green (targeted): fixed TakeOnReportRenderer + the new test
+Scope: every test in io.b2mash.b2b.b2bstrawman.takeon.** (the package of TakeOnReportRenderer and
+TakeOnResultService; it holds every test that calls renderCsv or downloads the take-on CSV, e.g.
+TakeOnReportIntegrationTest) and io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.**.
+Command: cd backend && ./mvnw test -Dtest='io/b2mash/b2b/b2bstrawman/takeon/**/*Test,io/b2mash/b2b/b2bstrawman/verticals/legal/trustaccounting/takeon/**/*Test'
+Start (UTC): 2026-12-05T02:11:10Z
+End   (UTC): 2026-12-05T02:12:44Z
+(TakeOnEntryPointsArchTest appears twice: Surefire lists its @Nested class runs separately.)
+
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.reader.CsvTakeOnReaderTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.reader.TakeOnValueParserTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.reader.XlsxTakeOnReaderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnEntryPointsArchTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnCommitFacadeTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportsSchemaTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnBatchLifecycleIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.MattersTakeOnIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnTenantIsolationIntegrationTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TrustPositionTakeOnIntegrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.DebtorBalancesTakeOnIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportIntegrationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.dataset.TrustPositionEquationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.dataset.GenericTakeOnDatasetHandlerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnStorageCleanupTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnAuditNoPiiIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnAccessPolicyIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnValidationIntegrationTest
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnBatchTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnSignOffAccessIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnGoLiveIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnCoreSchemaTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.ClientsTakeOnIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnCommitEngineIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnRevalidationAnonymisationRaceIntegrationTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TrustPositionValidationIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnWireContractTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnGoLiveSchemaTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnUploadValidationIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.TakenOnInvestmentLifecycleIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.OpeningBalanceAsDepositCharacterisationIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.TrustOpeningPostingIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.FirstPostCutoverReconciliationIntegrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.TakeOnReportsOverCutoverIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.takeon.OpeningAuthorityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnEntryPointsArchTest
+[INFO] Tests run: 410, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

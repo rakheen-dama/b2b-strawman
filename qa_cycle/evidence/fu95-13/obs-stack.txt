@@ -1,0 +1,33 @@
+FU-95-13 OBS stack lifecycle (mock-auth e2e stack, built from worktree agent-a114d79f5a1372673; /tmp/kazi-heavy.lock held throughout, taken over from the full verify; no Maven running)
+
+The take-on report CSV is rendered once by the drain and stored (S3); downloads stream the stored
+bytes. So "before" and "after" each need their own take-on commit, on their own fresh stack.
+
+1. BEFORE: fresh stack with main's renderer (git checkout 8a7fc8970 -- backend/.../takeon/TakeOnReportRenderer.java, one file swapped, nothing else)
+   cmd: bash compose/scripts/e2e-down.sh && bash compose/scripts/e2e-up.sh
+   start=2026-12-05T02:47:03Z end=2026-12-05T02:48:20Z exit=0
+   backend image rebuilt from src (COPY src src; RUN ./mvnw clean package -DskipTests, not cached), image created 2026-12-05T02:47:45Z; all six e2e containers healthy
+   take-on spec steps 0-7, unmodified (accounts G/I3/I4, clients, matters, trust position, Alice's sign-off):
+     cd frontend && TAKE_ON_EVIDENCE_DIR=<scratch>/takeon-before PLAYWRIGHT_BASE_URL=http://localhost:3001 \
+       pnpm exec playwright test --config e2e/playwright.legal-lifecycle.config.ts --project take-on --grep " [0-7] · "
+     start=2026-12-05T02:48:37Z end=2026-12-05T02:50:15Z exit=0, "8 passed (1.6m)"
+   -> node qa_cycle/evidence/fu95-13/obs.mjs before <scratch>/takeon-before
+      (2026-12-05T02:50:21Z..02:50:30Z, exit 1, 3 FAILED: the bug)  -> obs-before.txt
+   renderer restored: git checkout HEAD -- <file>; git status clean for backend/
+
+2. AFTER: fresh stack from the branch at code head f9427244b
+   cmd: bash compose/scripts/e2e-down.sh && bash compose/scripts/e2e-up.sh
+   start=2026-12-05T02:50:44Z end=2026-12-05T02:51:57Z exit=0
+   backend image rebuilt from src (not cached), image created 2026-12-05T02:51:23Z; all six e2e containers healthy
+   take-on spec steps 0-7, unmodified, TAKE_ON_EVIDENCE_DIR=<scratch>/takeon-after
+     start=2026-12-05T02:52:03Z end=2026-12-05T02:53:40Z exit=0, "8 passed (1.6m)"
+   -> node qa_cycle/evidence/fu95-13/obs.mjs after <scratch>/takeon-after
+      (2026-12-05T02:53:46Z..02:53:54Z, exit 0, ALL PASS)  -> obs-after.txt
+
+3. Teardown: bash compose/scripts/e2e-down.sh  2026-12-05T02:54:03Z exit=0 ("All containers and volumes removed"); lock released.
+
+Both runs: Alice renamed G through the Edit account dialog before the commit, Bob committed on the
+Results step, both downloaded the CSV in the browser (Results step, Trust -> Reports card; same
+SHA-256 each run), and Alice renamed G back in the script's finally (logged in obs-*.txt).
+The Account Name field is a single-line input, so the browser can only carry the comma + formula
+name; the line-break name is covered by TakeOnReportCsvTitleEscapeIntegrationTest.

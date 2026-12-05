@@ -126,11 +126,20 @@ try {
   await cp.screenshot({ path: path.join(SHOTS, `obs-${mode}-2-carol-receipts-payments.png`) });
   check("RP-RUNS", "Carol's allowed report renders the runner", canRun && !h1b.includes("access"), `h1=[${h1b}], Run Report ${canRun ? "shown" : "absent"}`);
   if (canRun) {
+    // The last 90 SA days to today: the legal-lifecycle chain's trust activity falls inside it.
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" }).format(new Date());
+    const from = new Date(Date.parse(today) - 90 * 86400000).toISOString().slice(0, 10);
+    await cp.getByLabel("From Date").fill(from);
+    await cp.getByLabel("To Date").fill(today);
     await runBtn.click();
-    const results = cp.getByText(/Showing|No results|rows?\b|Export/i);
-    const ran = await visible(results, 30000);
+    // A result is the data table (a column header) or the explicit no-data line, never the form alone.
+    const table = cp.getByRole("columnheader");
+    const noData = cp.getByText("No data found for the selected parameters.");
+    const ran = await visible(table.or(noData), 30000);
+    const headers = ran ? (await table.allTextContents()).slice(0, 6).join(" | ") : "";
+    const rows = ran ? (await cp.getByRole("row").count()) - 1 : 0;
     await cp.screenshot({ path: path.join(SHOTS, `obs-${mode}-3-carol-receipts-payments-run.png`) });
-    check("RP-RAN", "Carol runs it and gets a result", ran && !(await visible(crash, 1000)), `result area ${ran ? "shown" : "absent"}`);
+    check("RP-RAN", "Carol runs it (" + from + ".." + today + ") and gets a result", ran && !(await visible(crash, 1000)), ran ? (headers ? `table: ${rows} row(s); columns ${headers}` : "no-data line") : "no result");
   }
   await carol.ctx.close();
 

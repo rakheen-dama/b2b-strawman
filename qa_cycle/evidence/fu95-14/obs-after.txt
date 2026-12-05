@@ -1,0 +1,12 @@
+# FU-95-14 OBS (after) — 2026-12-05T03:03:53.131Z — http://localhost:3001
+setup: Carol's Financial Visibility was off; now on (override)
+carol /reports/section-35-data-pack: HTTP 200; h1=[]
+PASS [S35-DENIED] Carol sees the access-denied page :: heading "You don't have access to Reports" shown
+PASS [S35-NO-CRASH] no crash panel :: "Something went wrong" absent
+PASS [S35-CTA] the page links back to the dashboard :: href=/org/e2e-test-org/dashboard
+PASS [S35-NO-RUNNER] no Run Report button :: absent expected
+PASS [RP-RUNS] Carol's allowed report renders the runner :: h1=[Trust Receipts & Payments], Run Report shown
+PASS [RP-RAN] Carol runs it (2026-09-06..2026-12-05) and gets a result :: table: 5 row(s); columns Trust Account | Date | Reference | Type | Ledger | Client
+PASS [S35-ALICE] Alice (owner) gets the Section 35 runner :: h1=[Section 35 Data Pack], Run Report shown
+PASS [RESTORE] Carol's Financial Visibility override removed :: read back off
+# ALL PASS

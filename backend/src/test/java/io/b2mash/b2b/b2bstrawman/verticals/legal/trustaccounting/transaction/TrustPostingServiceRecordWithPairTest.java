@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import io.b2mash.b2b.b2bstrawman.exception.ResourceConflictException;
 import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerCardRepository;
 import java.math.BigDecimal;
@@ -55,6 +56,7 @@ class TrustPostingServiceRecordWithPairTest {
             mock(ClientLedgerCardRepository.class),
             accountRepository,
             mock(ProjectLifecycleGuard.class),
+            mock(FinalReconciliationWindow.class),
             Clock.fixed(NOW, ZoneOffset.UTC));
   }
 

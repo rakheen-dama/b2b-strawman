@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import io.b2mash.b2b.b2bstrawman.exception.InvalidStateException;
 import io.b2mash.b2b.b2bstrawman.project.ProjectLifecycleGuard;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconciliationWindow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientLedgerCardRepository;
@@ -45,6 +47,8 @@ class ClosedAccountPostingTitlesTest {
   private static final UUID ACCOUNT = UUID.randomUUID();
   private static final UUID MEMBER = UUID.randomUUID();
   private static final String DETAIL = "Trust account is closed";
+  private static final LocalDate CLOSED_ON = LocalDate.of(2026, 11, 15);
+  private static final LocalDate LINE_DATE = LocalDate.of(2026, 11, 30);
 
   private static final Map<TrustTransactionType, String> TITLES =
       new EnumMap<>(
@@ -77,6 +81,7 @@ class ClosedAccountPostingTitlesTest {
 
   private TrustTransactionRepository repository;
   private TrustAccountRepository accounts;
+  private FinalReconciliationWindow window;
   private TrustPostingService service;
 
   @BeforeEach
@@ -86,13 +91,97 @@ class ClosedAccountPostingTitlesTest {
     accounts = mock(TrustAccountRepository.class);
     when(accounts.findTakeOnCutoverDate(ACCOUNT)).thenReturn(Optional.empty());
     when(accounts.findStatus(ACCOUNT)).thenReturn(Optional.of(TrustAccountStatus.CLOSED));
+    when(accounts.findClosedDate(ACCOUNT)).thenReturn(Optional.of(CLOSED_ON));
+    window = mock(FinalReconciliationWindow.class);
     service =
         new TrustPostingService(
             repository,
             mock(ClientLedgerCardRepository.class),
             accounts,
             mock(ProjectLifecycleGuard.class),
+            window,
             Clock.fixed(NOW, ZoneOffset.UTC));
+  }
+
+  // --- RG-a2: a bank line from the statement, inside the final-reconciliation window ---------
+
+  /** The four bank-line types a closed account still records from its statement. */
+  @Test
+  void theTypesRecordableAfterClose_areTheFourBankLinesOnTheFundLedger() {
+    assertThat(
+            EnumSet.allOf(TrustTransactionType.class).stream()
+                .filter(TrustTransactionType::recordableAfterClose))
+        .containsExactlyInAnyOrder(
+            TrustTransactionType.FUND_INTEREST,
+            TrustTransactionType.FUND_SWEEP,
+            TrustTransactionType.BANK_CHARGE,
+            TrustTransactionType.CHARGE_REFUND);
+  }
+
+  /** Such a line posts on a closed account; the window is asked with the committed values. */
+  @ParameterizedTest
+  @MethodSource("recordableAfterClose")
+  void aBankLine_onAClosedAccount_postsWhenTheWindowAllowsIt(TrustTransactionType type) {
+    var row = service.recordBankLine(draft(type, "RECORDED"));
+    assertThat(row.getPostedAt()).isEqualTo(NOW);
+    verify(window).requireBankLineAllowed(ACCOUNT, CLOSED_ON, null, LINE_DATE);
+  }
+
+  /** The window's refusal (a line outside it) comes through and nothing is saved. */
+  @Test
+  void aBankLineOutsideTheWindow_isRefusedInTheWindowsWords() {
+    doThrow(new InvalidStateException("Account closed", "outside"))
+        .when(window)
+        .requireBankLineAllowed(ACCOUNT, CLOSED_ON, null, LINE_DATE);
+    assertThatThrownBy(
+            () -> service.recordBankLine(draft(TrustTransactionType.BANK_CHARGE, "RECORDED")))
+        .isInstanceOfSatisfying(
+            InvalidStateException.class,
+            e -> assertThat(e.getBody().getTitle()).isEqualTo("Account closed"));
+    verify(repository, never()).save(any(TrustTransaction.class));
+  }
+
+  /** Any other type through the bank-line path, and a bank-line type through record: refused. */
+  @Test
+  void everyOtherPosting_onAClosedAccount_isStillRefused() {
+    assertRefused(
+        () -> service.recordBankLine(draft(TrustTransactionType.UNIDENTIFIED_DEPOSIT, "RECORDED")),
+        "Cannot record statement line");
+    assertRefused(
+        () -> service.recordBankLine(draft(TrustTransactionType.DEPOSIT, "RECORDED")),
+        "Cannot record deposit");
+    assertRefused(
+        () -> service.record(draft(TrustTransactionType.BANK_CHARGE, "RECORDED")),
+        "Cannot record statement line");
+    verify(window, never()).requireBankLineAllowed(any(), any(), any(), any());
+  }
+
+  /** The contra of a bank line on unmatch posts on a closed account, inside the window. */
+  @Test
+  void anUnmatchContraOfABankLine_posts() {
+    var charge = posted(TrustTransactionType.BANK_CHARGE);
+    var contra = service.postUnmatchReversal(draft(TrustTransactionType.REVERSAL, null), charge);
+    assertThat(contra.getPostedAt()).isEqualTo(NOW);
+    verify(window).requireBankLineAllowed(ACCOUNT, CLOSED_ON, null, LINE_DATE);
+  }
+
+  /** Any other unmatch contra, and a bank line's contra on the generic path: refused. */
+  @Test
+  void everyOtherContra_onAClosedAccount_isStillRefused() {
+    var payment = posted(TrustTransactionType.PAYMENT);
+    assertRefused(
+        () -> service.postUnmatchReversal(draft(TrustTransactionType.REVERSAL, null), payment),
+        "Cannot reverse transaction");
+    var otherCharge = posted(TrustTransactionType.BANK_CHARGE);
+    assertRefused(
+        () -> service.postReversal(draft(TrustTransactionType.REVERSAL, null), otherCharge),
+        "Cannot reverse transaction");
+    verify(window, never()).requireBankLineAllowed(any(), any(), any(), any());
+  }
+
+  static Stream<TrustTransactionType> recordableAfterClose() {
+    return Stream.of(TrustTransactionType.values())
+        .filter(TrustTransactionType::recordableAfterClose);
   }
 
   @Test
@@ -236,7 +325,7 @@ class ClosedAccountPostingTitlesTest {
         null,
         "CAP-1",
         "Closed account",
-        LocalDate.of(2026, 11, 30),
+        LINE_DATE,
         status,
         MEMBER);
   }

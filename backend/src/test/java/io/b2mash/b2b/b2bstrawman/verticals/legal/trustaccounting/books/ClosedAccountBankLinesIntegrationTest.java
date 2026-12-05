@@ -3,6 +3,7 @@ package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books;
 import static io.b2mash.b2b.b2bstrawman.testutil.FixedDay.onDay;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -212,6 +213,30 @@ class ClosedAccountBankLinesIntegrationTest {
         reconciliationService,
         statementLinePostingService,
         transactionService);
+
+    // After the closing month the closed account keeps its R12.50 debit (the bank's too): the
+    // firm-wide check stays balanced and shows the debit as warnings on C. Nothing on C can
+    // record the business account's refund of the charge once its window has passed, and the
+    // close check is not run again ("already closed").
+    mockMvc
+        .perform(get("/api/trust-integrity?asAt=2026-04-30").with(firm.owner()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.balanced").value(true))
+        .andExpect(jsonPath("$.cashbook").value(987.50))
+        .andExpect(jsonPath("$.clientLedgers").value(1000.00))
+        .andExpect(jsonPath("$.fundLedger").value(-12.50))
+        .andExpect(
+            jsonPath("$.accounts[?(@.trustAccountId == '%s')].position.cashbook".formatted(c))
+                .value(-12.50))
+        .andExpect(
+            jsonPath("$.accounts[?(@.trustAccountId == '%s')].flags[*].code".formatted(c))
+                .value(hasItems("FUND_LEDGER_IN_DEBIT", "CASHBOOK_IN_DEBIT", "CHARGES_TO_REFUND")));
+    firm.closeCheck(c)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("Account is already closed"));
+    mockMvc
+        .perform(get("/api/trust-accounts/" + c + "/final-reconciliation").with(firm.owner()))
+        .andExpect(jsonPath("$.months").isEmpty());
 
     // A client posting on the closed account stays refused.
     mockMvc

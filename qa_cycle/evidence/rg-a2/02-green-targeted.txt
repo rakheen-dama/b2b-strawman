@@ -1,0 +1,15 @@
+RG-a2 green, targeted — trustaccounting/** + every package importing a changed class
+(FinalReconciliationWindow, TrustAccountRepository, TrustPostingService, TrustTransactionService,
+ StatementLinePostingService, TrustTransactionType): pattern in raw/targeted-pattern.txt
+Command: ./mvnw test -Dtest=<pattern> (fix applied, working tree = the fix commit)
+Start: 2026-12-05T14:24:37Z  End/exit: exit=0 2026-12-05T14:34:02Z
+
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.958 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.StatementLinePostingIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.411 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustPostingServiceRecordWithPairTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustPostingServiceRecordOpeningTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.ClosedAccountPostingTitlesTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.001 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountBankLinesIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.986 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountFinalReconciliationIntegrationTest
+
+[WARNING] Tests run: 3388, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS

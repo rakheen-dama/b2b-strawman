@@ -9,6 +9,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,7 +19,9 @@ import org.springframework.stereotype.Component;
  * monthly list only for a period end up to and including the last day of the month it closed in
  * (its closing month), only in a month ending after its take-on cutover (when it was taken on), and
  * only in a month whose list is not locked yet. Anything else is refused (400); every other write
- * on a closed account stays refused where it always was.
+ * on a closed account stays refused where it always was — except (RG-a2, founder 2026-12-05) a bank
+ * line on the Fund interest-and-charges ledger recorded from the statement, or reversed by
+ * unmatching it, when the line is dated in one of those months ({@link #requireBankLineAllowed}).
  *
  * <p>The same months answer the screens ("Final reconciliation") and the close check's warning:
  * every month of the account in the firm-wide scope ({@code
@@ -31,6 +34,9 @@ import org.springframework.stereotype.Component;
 public class FinalReconciliationWindow {
 
   private static final int NAMED = 5;
+
+  /** What a bank line's refusal names (RG-a2). */
+  private static final String BANK_LINE = "a bank line dated in a month";
 
   private final TrustMonthlyListRepository monthlyListRepository;
   private final TrustTransactionRepository transactionRepository;
@@ -100,16 +106,48 @@ public class FinalReconciliationWindow {
     require(account, statementEnd, "a statement for a month", "imported");
   }
 
+  /**
+   * RG-a2 (founder ruling 2026-12-05): a bank line dated {@code lineDate} recorded from the
+   * statement of a CLOSED account — or reversed by unmatching it — is refused (400) as {@link
+   * #requirePeriodEndAllowed}, by the month the line is dated in. Which lines a closed account
+   * records at all is the caller's rule ({@code TrustTransactionType#recordableAfterClose}).
+   * Nothing for an open account.
+   */
+  public void requireBankLineAllowed(TrustAccount account, LocalDate lineDate) {
+    require(account, lineDate, BANK_LINE, "recorded");
+  }
+
+  /**
+   * {@link #requireBankLineAllowed(TrustAccount, LocalDate)} for an account known to be CLOSED on
+   * {@code closedDate}, with its take-on {@code cutover} (or null) — for {@code
+   * TrustPostingService}, which reads both as committed values under the posting lock.
+   */
+  public void requireBankLineAllowed(
+      UUID accountId, LocalDate closedDate, LocalDate cutover, LocalDate lineDate) {
+    require(accountId, closedDate, cutover, lineDate, BANK_LINE, "recorded");
+  }
+
   private void require(TrustAccount account, LocalDate date, String what, String done) {
     if (account.getStatus() != TrustAccountStatus.CLOSED || account.getClosedDate() == null) {
       return;
     }
-    LocalDate closingMonthEnd = closingMonthEnd(account);
+    require(
+        account.getId(), account.getClosedDate(), account.getTakeOnCutoverDate(), date, what, done);
+  }
+
+  private void require(
+      UUID accountId,
+      LocalDate closedDate,
+      LocalDate cutover,
+      LocalDate date,
+      String what,
+      String done) {
+    LocalDate closingMonthEnd = YearMonth.from(closedDate).atEndOfMonth();
     if (date.isAfter(closingMonthEnd)) {
       throw new InvalidStateException(
           "Account closed",
           "This trust account closed on "
-              + IntegrityMessages.date(account.getClosedDate())
+              + IntegrityMessages.date(closedDate)
               + ". Only "
               + what
               + " up to "
@@ -121,7 +159,6 @@ public class FinalReconciliationWindow {
     LocalDate monthEnd = YearMonth.from(date).atEndOfMonth();
     // The months unlockedMonthEnds leaves out: one ending on or before the take-on cutover is in
     // the previous system's books
-    LocalDate cutover = account.getTakeOnCutoverDate();
     if (cutover != null && !monthEnd.isAfter(cutover)) {
       throw new InvalidStateException(
           "Month before the take-on",
@@ -135,9 +172,7 @@ public class FinalReconciliationWindow {
               + done
               + ".");
     }
-    if (monthlyListRepository
-        .findByTrustAccountIdAndPeriodEnd(account.getId(), monthEnd)
-        .isPresent()) {
+    if (monthlyListRepository.findByTrustAccountIdAndPeriodEnd(accountId, monthEnd).isPresent()) {
       throw new InvalidStateException(
           "Month already locked",
           "This trust account is closed and its list for "

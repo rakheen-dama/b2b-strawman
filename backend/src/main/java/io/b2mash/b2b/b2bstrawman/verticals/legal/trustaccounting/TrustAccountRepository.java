@@ -45,6 +45,13 @@ public interface TrustAccountRepository extends JpaRepository<TrustAccount, UUID
   @Query("SELECT t.status FROM TrustAccount t WHERE t.id = :id")
   Optional<TrustAccountStatus> findStatus(@Param("id") UUID id);
 
+  /**
+   * The account's closed date; empty while it is open. A JPQL scalar, as {@link #findStatus}, so
+   * {@code TrustPostingService} reads it after taking the posting lock (RG-a2).
+   */
+  @Query("SELECT t.closedDate FROM TrustAccount t WHERE t.id = :id")
+  Optional<LocalDate> findClosedDate(@Param("id") UUID id);
+
   // --- The primary account (Phase 95 678A, ADR-404) ---
 
   /** The ACTIVE trust banking accounts in the default rule's order (ADR-405). */

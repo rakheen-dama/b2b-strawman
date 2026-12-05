@@ -28,3 +28,21 @@ Expecting actual:
   "Firm monthly list for 2026-03-31 stored with entries recorded after a lock (accounts [f6a9e44a-7673-48b0-b2f8-a40b9a498daf, 4981e216-bd26-4b93-91cd-51d6003095c6])"
 not to contain:
   "600"
+
+# ---------------------------------------------------------------------------------------------
+# Fix round 1 (CodeRabbit Major: the late entries read in one statement) — full backend verify (observed)
+# code head: 02c026b4c652e7a2bfa70c715152a3818675c91a (tree clean apart from evidence files; spotless:check clean)
+# command: cd backend && ./mvnw spotless:check && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+# start 2026-12-05T22:46:50Z   end 2026-12-05T23:20:44Z   exit 0
+# full log: in the builder's scratchpad (not committed)
+
+Maven summary:
+[WARNING] Tests run: 8889, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  33:53 min
+
+<testcase> count (backend/target/surefire-reports/TEST-*.xml, cleared before the run; no failsafe reports):
+testcases=8889 failures+errors=0 skipped=55 files=1011
+
+Previous code head d8e3839b8: 8888 / 0 / 55. +1 = FirmMonthlyListLockIntegrationTest
+.aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll (the deterministic reproduction).

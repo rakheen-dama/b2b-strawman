@@ -1,15 +1,18 @@
 # RG-b — store the firm-wide monthly list with the late entries beside it (evidence)
 
 Founder ruling 2026-12-05 (`tasks/handover-2026-12-05b-attorney-pack-batch.md` §2, P-1 reversed; display rule after RG-e).
-Branch `fix/rg-b-store-firm-list-with-late-entries`; code head `d8e3839b8`. Backend + frontend; tenant migration `V42`.
+Branch `fix/rg-b-store-firm-list-with-late-entries`; code head `02c026b4c` after fix round 1 (was `d8e3839b8`). Backend + frontend; tenant migration `V42`.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `01-red.txt` | Red: the new and flipped tests on main's production code (`8bd2f33fe`, tests only changed) — backend 10 failing (5 failures, 5 errors; V42 missing), frontend 2 failing |
+| `01-red.txt` | Red: the tests of the red commit `cd196f605` on main's production code (`8bd2f33fe`, tests only changed) — backend 10 failing (5 failures, 5 errors; V42 missing), frontend 2 failing. **Not shown red:** the `FirmMonthlyListDecisionTest` cases added in the fix commit `a102462ad`, `FirmMonthlyListServiceStoreTest` and the wire-pin updates (`TrustWireContractTest`, `trust-contract.json`, `trust-wire-shapes.test.ts`): they were written with the fix and call production code it introduced, so they could not run against main (listed at the end of the file) |
 | `02-green-targeted.txt` | Green, targeted on `a102462ad`: trustaccounting/** (books + report) + architecture/** + AuditEventTypeRegistryTest + WireVocabularyContractTest — 1448 tests / 0 failures / 29 skipped (145 classes); page + wire-shape vitest 107/107 |
-| `verify-backend-excerpt.txt` | Full `bash scripts/verify.sh` on the code head: start/end UTC, `<testcase>` count from the surefire XML (8888 / 0 / 55), BUILD SUCCESS; and run 1's one failure (a random-id flake in an assertion kept from main, fixed in `d8e3839b8`) |
+| `03-fixround-red.txt` | Fix round 1 red (CodeRabbit Major, torn read of the late entries): a **deterministic** reproduction on `d8e3839b8` + the new test. A test-only seam (a nested `@TestConfiguration` wrapping `TrustTransactionRepository` in a delegating proxy) commits a two-leg section 86(3) withdrawal after the hook's first per-account after-lock read; only I3's −R600 leg is frozen and the stored list shows a false R600 deficit with the shortfall warning |
+| `04-fixround-green.txt` | Fix round 1 green, targeted on `02c026b4c`: trustaccounting/** + architecture/** + AuditEventTypeRegistryTest + WireVocabularyContractTest + every test class outside trustaccounting that references a changed class + statement/** + takeon/** + reporting/** — 2146 testcases / 0 failures / 29 skipped (209 classes) |
+| `raw/fixround1-e2e-*` | Fix round 1 e2e on fresh stacks from the worktree: two-accounts 13 passed, exit-month 16 passed (progress, times, summary) |
+| `verify-backend-excerpt.txt` | Full `bash scripts/verify.sh` on each code head (fix round 1 on `02c026b4c`: 8889 / 0 / 55; first section on `d8e3839b8`: 8888 / 0 / 55): start/end UTC, `<testcase>` count from the surefire XML, BUILD SUCCESS; and run 1's one failure (a random-id flake in an assertion kept from main, fixed in `d8e3839b8`) |
 | `verify-frontend-excerpt.txt` | The frontend `&&` chain (lint 0 errors / 74 warnings, typecheck, prettier, vitest 6491 + 2 skipped, build), exit 0 |
 | `obs/obs.mjs` | Browser OBS script (Playwright library, resolved from `frontend/`), built on `rg-a/obs/obs.mjs`; exits 1 on any failed check; closes its contexts in `finally` |
 | `obs/obs.txt` | The OBS run's checks: 11/11 PASS (run 2, fresh stack, exit 0 — `raw/obs.time`, console `raw/obs-console.txt`) |

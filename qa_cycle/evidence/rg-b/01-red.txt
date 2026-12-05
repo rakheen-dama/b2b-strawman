@@ -54,3 +54,16 @@ expected: 1
 TestingLibraryElementError: Unable to find an element by: [data-testid="firm-list-late-position"]
 TestingLibraryElementError: Unable to find an accessible element with the role "alert"
       Tests  2 failed | 29 passed (31)
+
+NOT SHOWN RED (review B, LOW; wording corrected in fix round 1): these tests were added or changed
+in the fix commit a102462ad, not in the red commit cd196f605, and they call production code that the
+fix introduced (FirmMonthlyListService.withLateEntries, Outcome.STORE_WITH_LATE_ENTRIES,
+FirmMonthlyListLateEntry, the new FirmMonthlyListResponse components), so they could not compile, let
+alone run, against main's production code and were never run red:
+  - FirmMonthlyListDecisionTest: the cases added in a102462ad (the inter-account exclusion, the
+    investment-account entry, deficit -> warning, surplus -> timing, the decide outcomes). Only the two
+    flipped cases above were shown red.
+  - FirmMonthlyListServiceStoreTest (new file in a102462ad).
+  - The wire pin: TrustWireContractTest, src/test/resources/wire/trust-contract.json and the frontend
+    trust-wire-shapes.test.ts literals (regenerated / updated with the fix).
+They are green on the code head (02-green-targeted.txt, the full verify); that is all they show.

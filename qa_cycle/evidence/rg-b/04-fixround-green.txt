@@ -1,0 +1,39 @@
+RG-b fix round 1 — GREEN, targeted (working tree = the fix-round code commit; see the PR's "Fix round 1")
+
+Change: the after-lock rows of every locked list in the assembly are read in ONE statement
+(TrustTransactionRepository.findPostedAfterLocks: TrustMonthlyList ⋈ TrustTransaction on account,
+transaction_date <= period_end, posted_at > locked_at, for all the lists' ids), via
+TrustMonthlyListService.entriesSinceLock; ClientTrustBalancesQuery.assemble resolves each account's
+locked list first, then reads every list's late entries in that one call. adjustmentsSinceLock (the
+per-account list page) uses the same query for its one list; the per-list findPostedAfterLock is gone.
+Transaction, isolation, lock order, advisory lock and HB-12 unchanged.
+
+Targets (trustaccounting/** books + report + ledger + …, architecture/**, AuditEventTypeRegistryTest,
+WireVocabularyContractTest, and every test class outside trustaccounting that references a changed
+class — TrustMonthlyListService / ClientTrustBalancesQuery / FirmMonthlyListService /
+TrustTransactionRepository — plus statement/**, takeon/**, reporting/**):
+  -Dtest='io/b2mash/b2b/b2bstrawman/verticals/legal/trustaccounting/**/*,io/b2mash/b2b/b2bstrawman/architecture/**/*,AuditEventTypeRegistryTest,WireVocabularyContractTest,LegalDemoDataSeederTest,DashboardActivityCacheTest,TakeOnReportIntegrationTest,TrustLedgerPortalSyncServiceIntegrationTest,TrustLedgerPortalReplayConsistencyIntegrationTest,DisbursementServiceTest,io/b2mash/b2b/b2bstrawman/verticals/legal/statement/**/*,io/b2mash/b2b/b2bstrawman/takeon/**/*,io/b2mash/b2b/b2bstrawman/reporting/**/*'
+
+start 2026-12-05T22:39:31Z
+exit 0 end 2026-12-05T22:45:57Z
+[WARNING] Tests run: 2146, Failures: 0, Errors: 0, Skipped: 29
+[INFO] BUILD SUCCESS
+surefire XML: 209 classes, 2146 <testcase>, 0 failures, 0 errors, 29 skipped
+
+Key classes:
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.16 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.ClientTrustBalancesIntegrationTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.880 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.ClosedAccountCarriedForwardIntegrationTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.550 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListServiceStoreTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.347 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMonthlyListIntegrationTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.378 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListIntegrationTest
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.45 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.167 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesScopeIntegrationTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.016 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35DataPackContentIntegrationTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustWireContractTest
+
+The reproduction (03-fixround-red.txt) now passes: aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll
+— the seam ran inside C's hook and the withdrawal committed (both asserted), the stored late entries are
+only the R10 deposit (the one statement ran before the withdrawal committed), the counted position is
+R1 210 / R610 / R600 / R0 with the timing sentence, and the live all-accounts schedule shows the deposit
+and both legs (A, A, I3), net R10.

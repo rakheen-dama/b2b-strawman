@@ -64,3 +64,14 @@ From `ClosedAccountBankLinesIntegrationTest` and the OBS:
 - Once the closing month is locked, the account cannot record the business account's refund of the charge
   (`CHARGE_REFUND`) any more: a line after the closing month, or in a locked month, is refused. A refund that lands in
   the closing month (before it is locked) can be recorded.
+
+## Fix round 1 (founder option A, carry forward), code head e79f96fd1
+
+| File | What |
+|---|---|
+| `03-fixround-stop.txt` | The reproduction that stopped the first attempt (kept) |
+| `03-fixround-red.txt` | Red on da900a8e7 + the new tests: 3 failures (C missing from the April scope and the R&P blocks) |
+| `04-fixround-green.txt` | Targeted green: 3523 / 0 / 29 skipped, goldens unchanged |
+| `verify-backend-excerpt.txt` (second section) | Full verify on e79f96fd1: 8874 / 0 / 0 / 55 skipped, 1009 files |
+| `raw/fixA-e2e-summary.txt` | exit-month 16 passed (run 3), two-accounts 13 passed; runs 1–2 of exit-month failed only step 19 because the harness started the portal without `NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081` (it called :8080) — screenshots in `raw/fixA-exit-month-2-test-results/` |
+| `raw/fixA-*.start/.done/.time`, `raw/fixA-e2e-progress.txt` | Start / end / exit of every run |

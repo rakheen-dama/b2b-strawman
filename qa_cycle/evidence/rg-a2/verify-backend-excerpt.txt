@@ -17,3 +17,21 @@ files 1007 -> 1008) + ClosedAccountPostingTitlesTest (+9: one registry pin, four
 postings, the window refusal, two "everything else stays refused", the unmatch contra).
 StatementLinePostingIntegrationTest keeps 32 (aLineOnAClosedAccount_isRefused became
 anUnidentifiedDepositOnAClosedAccount_isRefused: Fund interest is now allowed inside the window).
+
+# RG-a2 fix round 1 (founder option A, carry forward) — full backend verify (observed)
+# code head: e79f96fd1c175cb1011773617a555088f6556aa2 (tree clean apart from evidence files; spotless:apply changed nothing)
+# command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+# start 2026-12-05T18:34:44Z   end 2026-12-05T19:05:12Z   exit 0
+# full log: raw/fixA-verify.log in the builder worktree (*.log is gitignored, not committed)
+
+Maven summary:
+[WARNING] Tests run: 8874, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  30:24 min
+
+<testcase> count (python over backend/target/surefire-reports/TEST-*.xml; no failsafe reports):
+testcases=8874 failures=0 errors=0 skipped=55 files=1009
+
+Previous verify on da900a8e7: 8871 / 0 / 55 (1008 files). +3 = ClosedAccountCarriedForwardIntegrationTest (2, new
+class: files 1008 -> 1009) + ClosedAccountBankLinesIntegrationTest.aChargeRefundAfterTheClose_isRecordedAndUnmatched
+(1; the main story gained the carry-forward assertions, no new test). No other count changed.

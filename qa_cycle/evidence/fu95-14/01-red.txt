@@ -1,0 +1,28 @@
+# FU-95-14 red (main page.tsx + new tests only) — head 8a7fc8970; node v20.11.1; 2026-12-05T02:33:37Z
+
+ RUN  v4.1.5 /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-adb33af4ec7e9ccd1/frontend
+
+ ❯ __tests__/reports/report-detail-page.test.tsx (12 tests | 1 failed) 43ms
+     × a 403 from the definition read renders PermissionDenied, without throwing 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/reports/report-detail-page.test.tsx > reports/[reportSlug] — the report's own capability (FU-95-14) > a 403 from the definition read renders PermissionDenied, without throwing
+ApiError: This report requires the MANAGE_TRUST and VIEW_TRUST capabilities
+ ❯ __tests__/reports/report-detail-page.test.tsx:185:7
+    183|     asRole("member", ["FINANCIAL_VISIBILITY"]);
+    184|     mockGetReportDefinition.mockRejectedValue(
+    185|       new MockApiError(403, "This report requires the MANAGE_TRUST and…
+       |       ^
+    186|         title: "Insufficient permissions",
+    187|         detail: "This report requires the MANAGE_TRUST and VIEW_TRUST …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  04:33:40
+   Duration  871ms (transform 103ms, setup 94ms, import 376ms, tests 43ms, environment 201ms)
+
+exit 1

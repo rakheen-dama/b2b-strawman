@@ -1,0 +1,27 @@
+# FU-95-13 OBS (before) — 2026-12-05T02:50:21.593Z — http://localhost:3001 — trust batch cf51017d-310e-4024-9762-735738f30781, C = 31 October 2026
+Alice renamed "Take-on Trust Banking Account" to "x,=HYPERLINK(\"http://evil\",\"click\")" (Edit account dialog, saved, list re-read)
+PASS [S1] the batch is signed off by Alice :: Signed off by Alice Owner (Owner) on 05 Dec 2026, 04:50.Withdraw sign-off
+commit dialog trust sentence: "The opening position of x,=HYPERLINK(\"http://evil\",\"click\") at 31 October 2026 will be posted and the account will not accept entries dated on or before that date."
+--- results-step: raw first lines of the downloaded take-on-report-x-hyperlink-http-evil-click-2026-10-31.csv (2289 bytes) ---
+  1| "# Trust take-on report — \"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\" at 31 October 2026"
+  2| "# Generated 2026-12-05T02:50:25.185365Z"
+  3| "Section,Group,Client,Matter,Reference,Date,Amount"
+  4| "CREDITOR,Client ledgers,Amahle Zulu,Transfer of Erf 101 Brooklyn,\"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\",2026-10-31,300000.00"
+  5| "CREDITOR,Client ledgers,Bongani Nkosi,Estate late S Nkosi,\"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\",2026-10-31,150000.00"
+  6| "CREDITOR,Client ledgers,Chantal Pillay,Supply contract claim,\"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\",2026-10-31,49500.00"
+--- reports-card: raw first lines of the downloaded take-on-report-x-hyperlink-http-evil-click-2026-10-31.csv (2289 bytes) ---
+  1| "# Trust take-on report — \"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\" at 31 October 2026"
+  2| "# Generated 2026-12-05T02:50:25.185365Z"
+  3| "Section,Group,Client,Matter,Reference,Date,Amount"
+  4| "CREDITOR,Client ledgers,Amahle Zulu,Transfer of Erf 101 Brooklyn,\"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\",2026-10-31,300000.00"
+  5| "CREDITOR,Client ledgers,Bongani Nkosi,Estate late S Nkosi,\"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\",2026-10-31,150000.00"
+  6| "CREDITOR,Client ledgers,Chantal Pillay,Supply contract claim,\"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\",2026-10-31,49500.00"
+PASS [D1] Reports card CSV = Results step CSV (same stored file) :: 4d67aca893c023e54ef2614885b56b27a3a32ca73e79efd35b72afd62af390a6 / 4d67aca893c023e54ef2614885b56b27a3a32ca73e79efd35b72afd62af390a6
+PASS [X1] no line that starts a row starts a formula :: []
+FAIL [X2] no cell (as a spreadsheet splits it) starts a formula :: ["=HYPERLINK(\"\"http://evil\"\""]
+FAIL [X3] the file is well-formed CSV :: text after a closing quote at offset 57
+FAIL [X5] line 1 is the title, on one line :: "# Trust take-on report — \"x,=HYPERLINK(\"\"http://evil\"\",\"\"click\"\")\" at 31 October 2026"
+PASS [X6] line 2 is the generated line :: "# Generated 2026-12-05T02:50:25.185365Z"
+PASS [X7] line 3 is the column header :: "Section,Group,Client,Matter,Reference,Date,Amount"
+finally: Alice renamed G back to "Take-on Trust Banking Account"
+# result: 3 FAILED

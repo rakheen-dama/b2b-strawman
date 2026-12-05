@@ -1,7 +1,7 @@
 {
-  "commit": "8afdbb9f94fd9ba2d08bcb3d76d5a8d8aceb66bf",
-  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-12 builder, branch fix/fu95-12-csv-metadata-escape off main 8b70b6273, /tmp/kazi-heavy.lock held; spotless clean before the code commit, tree clean)",
+  "commit": "f9427244b90ea27c8dae63008c0c152e3a5ffd51",
+  "command": "cd backend && ./mvnw spotless:apply && bash scripts/verify.sh (fu95-13 builder, branch fix/fu95-13-takeon-csv-title off main 8a7fc8970, /tmp/kazi-heavy.lock held; spotless clean before the run, tree clean)",
   "exit": 0,
-  "ts": "2026-12-05T00:02:01Z",
-  "summary": "FU-95-12 CSV export escapes the report name and parameters lines: full verify on 8afdbb9f9 (2026-12-04T23:21:15Z..23:56:35Z) — 8848 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 35:19 min (main 8842 after #1942; +6: ReportCsvMetadataEscapeIntegrationTest 5, ReportRenderingServiceTest 1). OBS on a fresh e2e stack from 8afdbb9f9 ended 2026-12-05T00:01:42Z. Evidence qa_cycle/evidence/fu95-12/verify-backend-excerpt.txt, obs-*.txt."
+  "ts": "2026-12-05T02:54:40Z",
+  "summary": "FU-95-13 take-on report CSV writes its title line as one escaped cell: full verify on f9427244b (2026-12-05T02:13:47Z..02:46:18Z) — 8851 testcases / 0 failures / 0 errors / 55 skipped (surefire XML <testcase> count; no failsafe reports), BUILD SUCCESS 32:29 min (main 8848 after #1943; +3: TakeOnReportCsvTitleEscapeIntegrationTest 3). OBS on two fresh e2e stacks (main's renderer, then f9427244b) ended 2026-12-05T02:54:03Z. Evidence qa_cycle/evidence/fu95-13/verify-backend-excerpt.txt, obs-*.txt."
 }

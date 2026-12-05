@@ -1,0 +1,17 @@
+FU-95-13 full backend verify (excerpt)
+code head: f9427244b (branch fix/fu95-13-takeon-csv-title off main 8a7fc8970); tree clean, spotless:apply run before the run (no changes)
+cmd: cd backend && ./mvnw spotless:apply && caffeinate -dimsu bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+start=2026-12-05T02:13:47Z  end=2026-12-05T02:46:18Z  exit=0
+surefire XML: 8851 <testcase> / 0 <failure> / 0 <error> / 55 <skipped>  (no failsafe reports)
+main after #1943: 8848  ->  delta +3 = TakeOnReportCsvTitleEscapeIntegrationTest 3 (new)
+
+preflight: :13025 free.
+preflight: clean — no stale Maven/Surefire JVMs.
+[INFO] Running io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.058 s -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportIntegrationTest
+[INFO] Running io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.070 s -- in io.b2mash.b2b.b2bstrawman.takeon.TakeOnReportCsvTitleEscapeIntegrationTest
+[WARNING] Tests run: 8851, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  32:29 min
+[INFO] Finished at: 2026-12-05T04:46:18+02:00

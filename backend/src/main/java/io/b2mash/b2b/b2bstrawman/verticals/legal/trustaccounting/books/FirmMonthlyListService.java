@@ -85,6 +85,17 @@ import org.springframework.transaction.annotation.Transactional;
  * once: the first holds the advisory lock to its commit and sees the other's list uncommitted (not
  * locked yet), so it stores nothing; the second waits, then sees both lists and stores the row.
  *
+ * <p>One snapshot at READ COMMITTED (RG-b fix round 1, CodeRabbit on PR #1950): the hook reads in
+ * the completion's transaction, at the default READ COMMITTED isolation, and no posting takes the
+ * advisory lock or a lock the completion holds, so a posting can commit between two of the hook's
+ * statements. The figures are safe: every in-scope list is locked before the assembly and a locked
+ * list never changes. The late entries are not: they are read for every list in one statement
+ * ({@link TrustMonthlyListService#entriesSinceLock}), so a two-leg entry across two accounts (a
+ * section 86(3) placement or withdrawal) committed during the hook is frozen whole or not at all —
+ * never one leg, which would show a false difference (a false shortfall warning for a withdrawal).
+ * The isolation is left as it is: a REPEATABLE READ or SERIALIZABLE completion could fail on a
+ * serialization conflict, which would break HB-12.
+ *
  * <p>Rows, paging, the account order and the comparison come from {@link FirmCreditorRows}, shared
  * with the live view; this class does not call {@link FirmCreditorListService} (that one reads
  * {@link #storedSummary} and {@link #notStoredReason}, one direction only).
@@ -449,9 +460,10 @@ public class FirmMonthlyListService {
 
   /**
    * Every in-scope account's entries recorded after its list was locked and dated on or before that
-   * list's period end, as they stand now (RG-b), in the assembly's account order. Each names the
-   * period end of the list it was late for (the month, or a carried closed account's closing month;
-   * only a locked list has after-lock entries).
+   * list's period end, as they stand now (RG-b), in the assembly's account order — all read in one
+   * statement by the assembly (fix round 1), so the counted position is built from one snapshot.
+   * Each names the period end of the list it was late for (the month, or a carried closed account's
+   * closing month; only a locked list has after-lock entries).
    */
   private List<FirmMonthlyListLateEntry> frozenLateEntries(FirmWideList list) {
     var entries = new ArrayList<FirmMonthlyListLateEntry>();

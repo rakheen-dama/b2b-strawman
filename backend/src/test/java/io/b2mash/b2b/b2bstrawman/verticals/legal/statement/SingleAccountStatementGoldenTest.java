@@ -50,6 +50,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -78,6 +79,15 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>Only paths the slice leaves alone are driven: the two HTTP previews, the PDF preview service,
  * {@code build} and {@code buildFor}.
+ *
+ * <p>RG-c (founder ruling 2026-12-05, legal-za pack v19) relaxes HB-8 for one case only: a client
+ * holding section 86(4) money invested at the end of the period. Its Statement of Account summary
+ * prints general, invested and total lines in place of "Trust balance held". Here that is the March
+ * statement of the investor, compared with {@code soa-march-invested.html}; that snapshot is main's
+ * {@code soa-march.html} (left as it was) with exactly that one paragraph replaced, which {@link
+ * #soaMarchInvested_isTheHb8SnapshotWithOnlyTheSummaryTrustLinesReplaced} proves. Every other
+ * snapshot, including April's (the investment returned in the month, nothing invested at its end),
+ * still holds byte for byte.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -154,7 +164,33 @@ class SingleAccountStatementGoldenTest {
   @EnumSource(Shape.class)
   void soaMarch_depositsReversalPaymentsAndInvestment(Shape shape) throws Exception {
     var firm = firms.get(shape);
-    assertGolden(shape, "soa-march.html", soa(soaHtml(firm, firm.investor(), FEB_1, MARCH_31), 1));
+    assertGolden(
+        shape, SOA_MARCH_INVESTED, soa(soaHtml(firm, firm.investor(), FEB_1, MARCH_31), 1));
+  }
+
+  /** RG-c: the March statement with R30 095,00 invested at 31 March (see the class comment). */
+  private static final String SOA_MARCH_INVESTED = "soa-march-invested.html";
+
+  /** The one paragraph of main's March snapshot that RG-c replaces. */
+  private static final String MARCH_TRUST_BALANCE_HELD =
+      "<p><strong>Trust balance held: </strong>R18&nbsp;749,50</p>";
+
+  /** General R18 749,50 + invested R30 095,00 = R48 844,50 held in trust. */
+  private static final String MARCH_INVESTED_SUMMARY =
+      "<p><strong>General trust money: </strong>R18&nbsp;749,50</p>"
+          + "<p><strong>Invested on your instruction (section 86(4)): </strong>R30&nbsp;095,00</p>"
+          + "<p><strong>Total held in trust: </strong>R48&nbsp;844,50</p>";
+
+  /**
+   * RG-c: the invested March snapshot is main's HB-8 snapshot with only the summary's trust line
+   * replaced by the three lines; nothing else on the document moves.
+   */
+  @Test
+  void soaMarchInvested_isTheHb8SnapshotWithOnlyTheSummaryTrustLinesReplaced() throws IOException {
+    String hb8 = Files.readString(SNAPSHOTS.resolve("soa-march.html"), StandardCharsets.UTF_8);
+    assertThat(hb8).containsOnlyOnce(MARCH_TRUST_BALANCE_HELD);
+    assertThat(Files.readString(SNAPSHOTS.resolve(SOA_MARCH_INVESTED), StandardCharsets.UTF_8))
+        .isEqualTo(hb8.replace(MARCH_TRUST_BALANCE_HELD, MARCH_INVESTED_SUMMARY));
   }
 
   @ParameterizedTest

@@ -467,9 +467,6 @@ class MultiAccountStatementIntegrationTest {
   private static final String GENERAL_PART =
       "<strong>Of the total held in trust, general trust money: </strong>";
 
-  /** The same line with one account (and in a firm's own v16/v17 body). */
-  private static final String TRUST_BALANCE_HELD = "<strong>Trust balance held: </strong>";
-
   @Test
   void statementOfAccount_severalAccountsWithInvestedMoney_summaryNamesTheGeneralPartOfTheTotal()
       throws Exception {
@@ -498,17 +495,26 @@ class MultiAccountStatementIntegrationTest {
         .doesNotContain("Trust balance held");
   }
 
+  /**
+   * RG-c (v19): one account with money invested prints general, invested and total lines in place
+   * of "Trust balance held: R0,00"; still no total of all accounts and no D-166 label.
+   */
   @Test
-  void statementOfAccount_oneAccountWithInvestedMoney_keepsTrustBalanceHeld() throws Exception {
+  void statementOfAccount_oneAccountWithInvestedMoney_printsGeneralInvestedAndTotal()
+      throws Exception {
     String html = soaHtml(takenOn, "2026-03-01", "2026-03-31");
 
     assertThat(html)
         .doesNotContain("Total held in trust, all accounts")
         .contains(
-            "<strong>Invested on your instruction (section 86(4)): </strong>"
-                + currency("200000.00"))
-        .containsOnlyOnce(TRUST_BALANCE_HELD)
-        .contains(TRUST_BALANCE_HELD + currency("0"))
+            "<p><strong>General trust money: </strong>"
+                + currency("0")
+                + "</p><p><strong>Invested on your instruction (section 86(4)): </strong>"
+                + currency("200000.00")
+                + "</p><p><strong>Total held in trust: </strong>"
+                + currency("200000.00")
+                + "</p>")
+        .doesNotContain("Trust balance held")
         .doesNotContain("Of the total held in trust");
   }
 

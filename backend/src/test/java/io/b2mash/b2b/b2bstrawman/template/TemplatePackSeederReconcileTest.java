@@ -152,9 +152,16 @@ class TemplatePackSeederReconcileTest {
   /**
    * Bodies re-edited in v18 (Phase 95 follow-up 4, D-166: with several trust accounts the SoA
    * summary names the general part of the total held in trust), one v17 → shipped entry each,
-   * appended last.
+   * appended after the v17 entries.
    */
   static final List<String> V18_EDITED_KEYS = List.of("statement-of-account");
+
+  /**
+   * Bodies re-edited in v19 (Phase 95 RG-c: a one-account SoA for a client with section 86(4) money
+   * invested prints general, invested and total summary lines), one v18 → shipped entry each,
+   * appended last.
+   */
+  static final List<String> V19_EDITED_KEYS = List.of("statement-of-account");
 
   private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -207,7 +214,7 @@ class TemplatePackSeederReconcileTest {
    */
   @Test
   void shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody() {
-    assertThat(shippedPack.version()).isEqualTo(18);
+    assertThat(shippedPack.version()).isEqualTo(19);
     var entries = PackReconcileEntry.parse(PACK_ID, shippedPack.reconcile());
     var expectedKeys = new ArrayList<>(RECONCILED_KEYS);
     expectedKeys.addAll(V9_EDITED_KEYS);
@@ -221,6 +228,7 @@ class TemplatePackSeederReconcileTest {
     expectedKeys.addAll(V16_EDITED_KEYS);
     expectedKeys.addAll(V17_EDITED_KEYS);
     expectedKeys.addAll(V18_EDITED_KEYS);
+    expectedKeys.addAll(V19_EDITED_KEYS);
     assertThat(entries).extracting(PackReconcileEntry::key).containsExactlyElementsOf(expectedKeys);
 
     int v9Start = RECONCILED_KEYS.size();
@@ -232,6 +240,7 @@ class TemplatePackSeederReconcileTest {
     int v16Start = v15Start + V15_EDITED_KEYS.size();
     int v17Start = v16Start + V16_EDITED_KEYS.size();
     int v18Start = v17Start + V17_EDITED_KEYS.size();
+    int v19Start = v18Start + V18_EDITED_KEYS.size();
     for (int i = 0; i < entries.size(); i++) {
       PackReconcileEntry entry = entries.get(i);
       assertThat(entry.entity()).as(entry.key()).isEqualTo("document_template");
@@ -258,21 +267,23 @@ class TemplatePackSeederReconcileTest {
         continue;
       }
       String prior =
-          i >= v18Start
-              ? "v17"
-              : i >= v17Start
-                  ? "v16"
-                  : i >= v16Start
-                      ? "v15"
-                      : i >= v15Start
-                          ? "v14"
-                          : i >= v14Start
-                              ? "v13"
-                              : i >= v13Start
-                                  ? "v12"
-                                  : i >= v11Start
-                                      ? "v10"
-                                      : i >= v10Start ? "v9" : i >= v9Start ? "v8" : "v7";
+          i >= v19Start
+              ? "v18"
+              : i >= v18Start
+                  ? "v17"
+                  : i >= v17Start
+                      ? "v16"
+                      : i >= v16Start
+                          ? "v15"
+                          : i >= v15Start
+                              ? "v14"
+                              : i >= v14Start
+                                  ? "v13"
+                                  : i >= v13Start
+                                      ? "v12"
+                                      : i >= v11Start
+                                          ? "v10"
+                                          : i >= v10Start ? "v9" : i >= v9Start ? "v8" : "v7";
       assertThat(entry.field()).as(entry.key()).isEqualTo("content");
       assertThat(entry.from())
           .as("%s from = sha256 of the %s body", entry.key(), prior)
@@ -354,6 +365,46 @@ class TemplatePackSeederReconcileTest {
   void firmEditedV8Row_isLeftAlone() {
     Map<String, Object> edited =
         withExtraParagraph(v8Body("statement-of-account"), "Our own SoA wording");
+    var soa = platformRow("statement-of-account", edited);
+    stubInstallRows(List.of(soa));
+
+    var logs = captureLogs(() -> seeder.reconcileInstalledPack(shippedPack, packResource, "t"));
+
+    assertThat(soa.getContent()).isEqualTo(edited);
+    assertThat(logs)
+        .anyMatch(
+            m ->
+                m.startsWith("Reconcile skipped (edited)")
+                    && m.contains("pack=legal-za")
+                    && m.contains("'statement-of-account'"));
+    assertThat(logs).noneMatch(m -> m.startsWith("Reconcile applied"));
+  }
+
+  /**
+   * Phase 95 RG-c (v18 → v19): a statement of account still on its v18 body (n−1) reaches the
+   * shipped v19 body through the appended v18 entry.
+   */
+  @Test
+  void v18StatementOfAccount_reachesTheV19Body() {
+    var soa = platformRow("statement-of-account", priorBody("v18", "statement-of-account"));
+    stubInstallRows(List.of(soa));
+
+    var logs = captureLogs(() -> seeder.reconcileInstalledPack(shippedPack, packResource, "t"));
+
+    assertThat(ContentHashUtil.hashOf(soa.getContent()))
+        .isEqualTo(ContentHashUtil.hashOf(shippedBody("statement-of-account")))
+        .isNotEqualTo(ContentHashUtil.hashOf(priorBody("v18", "statement-of-account")));
+    assertThat(logs)
+        .filteredOn(m -> m.startsWith("Reconcile applied") && m.contains("'statement-of-account'"))
+        .hasSize(1);
+    assertThat(logs).noneMatch(m -> m.startsWith("Reconcile entry ignored"));
+  }
+
+  /** Phase 95 RG-c: a firm-edited v18 statement of account keeps its body and is logged. */
+  @Test
+  void firmEditedV18StatementOfAccount_isLeftAlone() {
+    Map<String, Object> edited =
+        withExtraParagraph(priorBody("v18", "statement-of-account"), "Our own SoA wording");
     var soa = platformRow("statement-of-account", edited);
     stubInstallRows(List.of(soa));
 

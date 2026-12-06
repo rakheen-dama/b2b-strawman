@@ -1,0 +1,112 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-0d0ca798-20261206
+
+Period: 1 November 2026 — 30 November 2026
+
+Generated: 6 December 2026
+
+
+
+To
+
+SoloInvest Client
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: SoloInvest Matter
+
+Opened: 6 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust Activity
+Opening balance: R0,00
+
+Deposits
+
+
+ Date                      Type          Reference         Description        Amount
+
+ 3 November 2026           Deposit       SI-A1             obs SI-A1          R20 000,00
+
+
+Payments
+
+
+ Date         Type                Reference      Description                      Amount
+
+ 6                                               Placed in section 86(4)
+              Placed in section   INV-
+ November                                        investment at Nedbank (Obs       R5 000,00
+              86(4) investment    2C445D8E
+ 2026                                            RG-c Invest)
+
+
+Closing balance: R15 000,00
+
+Section 86(4) investment
+
+Opening balance: R0,00
+
+Placed in section 86(4) investment: R5 000,00
+
+Gross interest: R0,00
+
+Fund share of section 86(4) interest (5%): R0,00
+
+Net interest: R0,00
+
+Investment returned to trust: R0,00
+
+Invested on your instruction (section 86(4)): R5 000,00
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+General trust money: R15 000,00
+
+Invested on your instruction (section 86(4)): R5 000,00
+
+Total held in trust: R20 000,00
+
+Unbilled work in progress (not yet billed): R0,00
+

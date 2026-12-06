@@ -1,0 +1,9 @@
+# 03-upgrade.txt 2026-12-06T01:10:52.135Z
+installed legal-za: {"packId":"legal-za","name":"SA Legal Templates","description":"Document templates for South African law firms: engagement letters, court filings, and correspondence","version":"19","type":"DOCUMENT_TEMPLATE","verticalProfile":"legal-za","itemCount":18,"installed":true,"installedAt":"2026-12-06T01:09:49.449056Z"}
+PASS [U] GET /api/packs/installed: legal-za is at version 19 :: 19
+log: e2e-backend  | {"@timestamp":"2026-12-06T01:10:50.599841215Z","log":{"level":"INFO","logger":"io.b2mash.b2b.b2bstrawman.packs.TemplatePackInstaller"},"process":{"pid":1,"thread":{"name":"main"}},"service":{"name":"backend","version":"0.0.1-SNAPSHOT","node":{}},"message":"Reconciled template pack legal-za to v19 for tenant tenant_7d218705360b (0 new templates, 1 refreshed, 0 re-pinned after the rec
+log: e2e-backend  | {"@timestamp":"2026-12-06T01:10:50.603590382Z","log":{"level":"INFO","logger":"io.b2mash.b2b.b2bstrawman.packs.PackInstallService"},"process":{"pid":1,"thread":{"name":"main"}},"service":{"name":"backend","version":"0.0.1-SNAPSHOT","node":{}},"message":"Pack legal-za reconciled to v19 for tenant tenant_7d218705360b (internal path)","ecs":{"version":"8.11"}}
+PASS [U] backend log: legal-za reconciled to v19 :: 2
+PASS [U] backend log: no ERROR lines :: 0
+
+3 PASS, 0 FAIL

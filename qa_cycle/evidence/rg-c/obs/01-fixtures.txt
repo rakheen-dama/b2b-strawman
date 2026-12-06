@@ -1,0 +1,7 @@
+# 01-fixtures.txt 2026-12-06T01:10:10.980Z
+trust accounts before: [["Mathebula & Partners Trust Account","GENERAL"]]; using Mathebula & Partners Trust Account (705ad501-c83f-4bfd-8a53-f20a57f6340c)
+PASS [F] placement awaits approval with its funding row :: {"awaitingApproval":true,"depositTransactionId":"daa0c2fa-3244-4436-94c4-4e71c94c6428"}
+PASS [F] SoloInvest's investment is active with R5 000 (API) :: {"status":"ACTIVE","balance":5000,"awaitingApproval":false}
+state: {"A":"705ad501-c83f-4bfd-8a53-f20a57f6340c","I4":"e0e607e0-591f-4eff-a516-9776a37a8022","si":{"id":"5fd0a035-d978-4536-b815-df94d225e484","name":"SoloInvest Client","m":"0d0ca798-8923-47e5-866d-653a40d1995c"},"pl":{"id":"4efa8cf9-2106-43c0-ad0a-98a8852db3b1","name":"Plain Client","m":"1db6d775-5285-4d53-8716-2d8cce2e0fb5"}}
+
+2 PASS, 0 FAIL

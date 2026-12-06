@@ -685,10 +685,47 @@
           "attrs": { "fieldKey": "trust.multi_account", "operator": "isEmpty" },
           "content": [
             {
-              "type": "paragraph",
+              "type": "conditionalBlock",
+              "attrs": { "fieldKey": "summary.trust_invested_held", "operator": "neq", "value": "true" },
               "content": [
-                { "type": "text", "marks": [{ "type": "bold" }], "text": "Trust balance held: " },
-                { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Trust balance held: " },
+                    { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditionalBlock",
+              "attrs": { "fieldKey": "summary.trust_invested_held", "operator": "eq", "value": "true" },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "General trust money: " },
+                    { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [{ "type": "bold" }],
+                      "text": "Invested on your instruction (section 86(4)): "
+                    },
+                    { "type": "variable", "attrs": { "key": "trust.invested.closing_balance" } }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Total held in trust: " },
+                    { "type": "variable", "attrs": { "key": "trust.invested.total_held" } }
+                  ]
+                }
               ]
             }
           ]

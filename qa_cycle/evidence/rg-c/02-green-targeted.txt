@@ -1,0 +1,30 @@
+RG-c green, targeted — fix applied on top of the red commit d2908f7e3 (legal-za pack v19)
+Command: cd backend && ./mvnw test -Dtest='**/verticals/legal/statement/**/*Test,**/template/**/*Test,**/packs/**/*Test,**/verticals/legal/trustaccounting/ledger/**/*Test,**/seeder/**/*Test,**/verticals/legal/closure/**/*Test,PortalDocumentNotificationHandlerIntegrationTest,TerminologyRemnantScanTest'
+Scope: the statement package (every importer of StatementOfAccountContextBuilder there), template + packs (renderer, pack seeder/reconcile), trust ledger package (ClientTrustStatementContext and its importers), seeders, matter closure (generates SoAs), the portal document handler (SoA key) and the pack-JSON terminology scan.
+Finished 2026-12-06T00:28Z (lock held).
+
+Tests run: 1116, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Total time:  03:25 min
+Counted from surefire XML: 126 reports, 1116 <testcase> / 0 failures / 0 errors / 0 skipped
+
+The classes this PR touches:
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.288 s -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.065 s -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.564 s -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.214 s -- in io.b2mash.b2b.b2bstrawman.architecture.TerminologyRemnantScanTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.195 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
+Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.211 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.855 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.StatementOfAccountContextBuilderTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.017 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.114 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.555 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.041 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.ledger.InvestedBlockStatementsIntegrationTest
+
+Green PDF (stored SoA for the 'solo' client, pdftotext -layout; raw/green-solo-soa.pdf):
+Closing balance: R15 000,00
+Invested on your instruction (section 86(4)): R5 095,00
+Closing balance owing: R0,00
+General trust money: R15 000,00
+Invested on your instruction (section 86(4)): R5 095,00
+Total held in trust: R20 095,00

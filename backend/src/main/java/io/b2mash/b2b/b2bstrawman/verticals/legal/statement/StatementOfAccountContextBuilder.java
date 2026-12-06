@@ -220,6 +220,15 @@ public class StatementOfAccountContextBuilder {
     // G89-F16 / D9: shown, never counted in closing_balance_owing. Context key only — the template
     // row arrives with the legal-za pack bump (Batch C2).
     summary.put("unbilled_wip", agg.unbilledWip());
+    // RG-c (legal-za v19): section 86(4) money invested for the client at the period end; the
+    // one-account summary then prints general, invested and total lines in place of "Trust
+    // balance held". Context key only — no figure changes.
+    summary.put(
+        "trust_invested_held",
+        ClientTrustStatementContext.total(
+                    agg.trust().sections(), section -> section.invested().closingBalance())
+                .signum()
+            > 0);
     context.put("summary", summary);
 
     // org.* — the shared org helper supplies org.bankingDetails (a map, or null when the firm has

@@ -35,6 +35,8 @@
 - **Display rule (founder 2026-12-05, after RG-e):** the stored list shows the position with the late entries counted (rule 54.14.8 tests the accounting records). Say "timing effect, not a shortfall" only when that position shows no deficit; otherwise show a plain warning that it may be a shortfall to report (rule 54.14.10). See `qa_cycle/evidence/phase95/legal/RG-e-source-recheck.md`.
 - **Tests:** the existing mixed-lock-time test flips from "not stored" to "stored with late entries"; concurrency tests unchanged; OBS of a month with a late placement.
 
+- **Done #1950 (2026-12-06).** Took tenant migration **V42** — Phase 94 now starts at V43 (docs PR #1949 is stale). **Wording for RG-d (from #1950):** the timing sentence currently shows whenever there is no deficit; review A suggests three cases — ties once late entries are counted → timing; unexplained surplus → "does not add up; not a shortfall"; deficit → the warning. Drafted texts (shortfall warning, "With the late entries counted", table description, "Stored with the list") are in #1950's body.
+
 ### 3. RG-c — single-account statement with invested money (≈ ½ day)
 - **Where:** legal-za `statement-of-account.json` (pack v18 since #1930) and its context builder; `SingleAccountStatementGoldenTest` + snapshots.
 - **Build:** when the client has s86(4) invested money on a single-account statement, print general, invested and total lines (wording from RG-2 Q4); clients without invested money stay byte-identical (golden unchanged for them; add a new golden case for the invested one). Pack bump v18 → v19 with the reconcile chain (tenant-edited templates keep theirs). Check the Client Trust Statement agrees with the new figures.

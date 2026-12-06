@@ -375,3 +375,7 @@ Deck lessons (636C, `$EV/deck/README.md`):
 ## 2026-12-05: a builder's claim about behaviour is unchecked until a reviewer or test confirms it — label it so when asking the founder
 - **What happened:** I asked the founder about late charge refunds on a closed account and said the debit "would show in Kazi indefinitely with integrity warnings", repeating the #1948 builder's report. Review A then found the firm-wide monthly list and trust reports drop a closed account from the month after its close, so the debit would vanish silently. The founder's ruling ("accept it") rested partly on my unchecked premise. Same failure as 2026-11-29.
 - **Rule:** before a founder question, wait for at least one reviewer (or my own check) to confirm any "today X happens" statement, or write "the builder reports … (unchecked)". When a later finding changes the premise, tell the founder plainly in the next message and say whether the fix keeps the ruling true.
+
+## 2026-12-06: check a PR's state before changing it
+- **What happened:** asked to "refresh #1949", I merged main into its branch, pushed and edited its body, then told the founder it "stays open". It had been merged the day before by another session, so the push went to a dead branch and main kept the stale numbers until I noticed and pushed the refresh to main.
+- **Rule:** before acting on any PR number (even one I mentioned earlier), run `gh pr view <N> --json state,mergedAt` and act on what it says. Another session may have moved it.

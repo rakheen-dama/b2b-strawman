@@ -1,5 +1,8 @@
 # Handover 2026-12-05b — attorney-pack batch (PLAN ONLY, READ FIRST)
 
+> **BATCH COMPLETE 2026-12-07.** Built and merged: RG-a #1947, RG-a2 #1948 (bank lines inside the window; closed account with a non-zero cashbook carried forward, founder option A), RG-b #1950 (tenant **V42**), RG-c #1951 (legal-za **v19**), RG-d #1952 (legal-za **v20**); RG-e source re-check `c7ed523e8`; item 6 packs updated `RG-1-briefing.md` / `RG-2-briefing.md` (2026-12-07). Phase 94 plan refreshed to V43 / legal-za v21 (`d9cc81276`). **Next for the founder:** sign off the drafted wording (listed in the packs' "Open wording items" and #1952's body), then send RG-1 and RG-2 to the attorney. New attorney question raised by item 6: a firm-wide list that agrees only because a closed account's debit (e.g. −R12,50 Fund ledger) is netted against client credit balances — rule 54.14.8 read strictly is a deficit (RG-1 Q2(d), RG-2 Q1(g)); the netting pre-dates the batch. The timing sentence since #1952 shows only when the counted position ties exactly (stricter than the "no deficit" ruling; surplus gets its own sentence).
+
+
 **What this is:** the plan for the next batch of Phase 95 work, decided by the founder on 2026-12-05 after the attorney briefing packs (`qa_cycle/evidence/phase95/legal/RG-1-briefing.md`, `RG-2-briefing.md`, commit `3d3074da2`). **Nothing here is built yet.** The receiving agent runs it, one PR at a time, with the runbook below. Earlier context: `tasks/handover-2026-12-05.md` (state after #1942–#1945, plus its correction note), `tasks/handover-2026-12-04.md` (the runbook), `tasks/phase95-review-backlog.md` (table "Open founder decisions from the attorney briefing packs", rows RG-a..RG-e).
 
 ## Founder rulings (2026-12-05) this plan implements

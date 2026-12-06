@@ -1,0 +1,7 @@
+# 02-docs-S.txt 2026-12-06T01:10:57.863Z
+S SoloInvest Client (ff63a61d-9cd2-43fa-9d8f-5391bd14369c): ["Invested on your instruction (section 86(4)): R5 000,00","General trust money: R15 000,00","Invested on your instruction (section 86(4)): R5 000,00","Total held in trust: R20 000,00"]
+PASS [D] S SoloInvest Client: stored PDF has text
+S Plain Client (68a8f620-f9d3-44fa-91d0-4f1eb616943f): ["Trust balance held: R1 000,00"]
+PASS [D] S Plain Client: stored PDF has text
+
+2 PASS, 0 FAIL

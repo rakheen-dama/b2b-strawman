@@ -1,0 +1,37 @@
+# 04-ui.txt 2026-12-06T01:11:03.535Z
+SoloInvest Client: preview lines ["Invested on your instruction (section 86(4)): R5 000,00","General trust money: R15 000,00","Invested on your instruction (section 86(4)): R5 000,00","Total held in trust: R20 000,00"]
+PASS [UI] SoloInvest Client: the preview shows "General trust money: R15 000,00"
+PASS [UI] SoloInvest Client: the preview shows "Invested on your instruction (section 86(4)): R5 000,00"
+PASS [UI] SoloInvest Client: the preview shows "Total held in trust: R20 000,00"
+PASS [UI] SoloInvest Client: the preview has no "Trust balance held"
+PASS [UI] SoloInvest Client: the preview has no "Total held in trust, all accounts"
+PASS [UI] SoloInvest Client: the preview has no "Of the total held in trust"
+SoloInvest Client: Download PDF gave no download on the e2e stack (recorded, not a check): ment on this matter in the last 5 minutes. Save as internal draft — the client will not see it. Failed to download document. Close Download PDF Regenerate Close
+PASS [UI] SoloInvest Client: PDF of the document generated in the dialog (42a0942e-8d0e-4b61-ba2b-ec46fbdb8c14) downloads :: 200
+SoloInvest Client: stored PDF lines ["Invested on your instruction (section 86(4)): R5 000,00","General trust money: R15 000,00","Invested on your instruction (section 86(4)): R5 000,00","Total held in trust: R20 000,00"]
+PASS [UI] SoloInvest Client: the stored PDF prints "General trust money: R15 000,00"
+PASS [UI] SoloInvest Client: the stored PDF prints "Invested on your instruction (section 86(4)): R5 000,00"
+PASS [UI] SoloInvest Client: the stored PDF prints "Total held in trust: R20 000,00"
+PASS [UI] SoloInvest Client: the stored PDF has no "Trust balance held"
+PASS [UI] SoloInvest Client: the stored PDF has no "Total held in trust, all accounts"
+PASS [UI] SoloInvest Client: the stored PDF has no "Of the total held in trust"
+PASS [UI] SoloInvest Client: "Invested on your instruction" lines (block + summary) :: 2
+Plain Client: preview lines ["Trust balance held: R1 000,00"]
+PASS [UI] Plain Client: the preview shows "Trust balance held: R1 000,00"
+PASS [UI] Plain Client: the preview has no "General trust money"
+PASS [UI] Plain Client: the preview has no "Total held in trust"
+PASS [UI] Plain Client: the preview has no "Invested on your instruction"
+Plain Client: Download PDF gave no download on the e2e stack (recorded, not a check): ment on this matter in the last 5 minutes. Save as internal draft — the client will not see it. Failed to download document. Close Download PDF Regenerate Close
+PASS [UI] Plain Client: PDF of the document generated in the dialog (67ba36cf-285d-4828-af0b-db3681903721) downloads :: 200
+Plain Client: stored PDF lines ["Trust balance held: R1 000,00"]
+PASS [UI] Plain Client: the stored PDF prints "Trust balance held: R1 000,00"
+PASS [UI] Plain Client: the stored PDF has no "General trust money"
+PASS [UI] Plain Client: the stored PDF has no "Total held in trust"
+PASS [UI] Plain Client: the stored PDF has no "Invested on your instruction"
+PASS [UI] Plain Client: "Invested on your instruction" lines (block + summary) :: 0
+CTS SoloInvest "Held in trust": R20 000,00
+PASS [UI] the Client Trust Statement's "Held in trust" equals the SoA total R20 000,00 :: R20 000,00
+page errors: []
+PASS [UI] no page errors
+
+26 PASS, 0 FAIL

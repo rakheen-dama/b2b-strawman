@@ -1,0 +1,11 @@
+# 05-compare.txt 2026-12-06T01:10:58.817Z
+PASS [C] Plain: HTML M == S (reference and generation date masked)
+PASS [C] Plain: PDF text M == S (reference and generation date lines out)
+PASS [C] Plain: prints "Trust balance held: R1 000,00" on both
+PASS [C] SoloInvest: M prints the old line once (the reproduction)
+PASS [C] SoloInvest: HTML S == M with only that paragraph replaced by the three lines
+M PDF line: Trust balance held: R15 000,00
+S PDF lines: ["General trust money: R15 000,00","Invested on your instruction (section 86(4)): R5 000,00","Total held in trust: R20 000,00"]
+PASS [C] SoloInvest: PDF text S == M with only that line replaced by the three lines
+
+6 PASS, 0 FAIL

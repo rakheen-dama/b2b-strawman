@@ -1,0 +1,165 @@
+RG-c red run — main's production code (fd29bcd55, legal-za pack v18) + the red tests of this commit
+Command: cd backend && ./mvnw test -Dtest='SingleAccountInvestedSummaryIntegrationTest,SingleAccountStatementGoldenTest,MultiAccountStatementIntegrationTest,MultiAccountStatementPdfIntegrationTest,TemplatePackSeederReconcileTest,LegalZaTemplateReconcileIntegrationTest,TemplatePackReconcileIntegrationTest'
+Run 2026-12-06T00:15Z (lock held); surefire lines of the Maven log: qa_cycle/evidence/rg-c/raw/red-run.txt
+
+Tests run: 15, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 1.417 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+Tests run: 42, Failures: 26, Errors: 0, Skipped: 0, Time elapsed: 23.95 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 3.755 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+Tests run: 34, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 6.151 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.278 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+Tests run: 7, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 1.127 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest
+Tests run: 22, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.805 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+Tests run: 127, Failures: 39, Errors: 0, Skipped: 0
+
+Why each class fails (or passes) on main:
+- SingleAccountInvestedSummaryIntegrationTest 5/7 fail: the v18 body prints 'Trust balance held: R15 000,00' beside 'Invested on your instruction (section 86(4)): R5 095,00' (red PDF text below); the summary has no trust_invested_held key. The 2 that pass guard the unchanged cases (investment returned in the period; never invested).
+- SingleAccountStatementGoldenTest 3/34 fail: soa-march (investor, R30 095,00 invested at 31 March) against the new soa-march-invested.html. Every other snapshot passes, and so does the delta check (soa-march-invested.html == main's soa-march.html with one paragraph replaced).
+- MultiAccountStatementIntegrationTest 1/22: the flipped one-account-with-invested-money test (was keepsTrustBalanceHeld).
+- MultiAccountStatementPdfIntegrationTest 2/2 pass (multi-account unchanged).
+- Pack tests: 'expected: 19 but was: 18' (version pins, CURRENT_VERSION); v18StatementOfAccount_reachesTheV19Body: the v18 body is still the shipped body.
+
+Red PDF (stored SoA for the 'solo' client, pdftotext -layout; raw/red-solo-soa.pdf):
+Closing balance: R15 000,00
+Invested on your instruction (section 86(4)): R5 095,00
+Closing balance owing: R0,00
+Trust balance held: R15 000,00
+
+Per test (FAIL / pass), with the first 600 chars of each statement/seeder failure:
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedV12ClientTrustStatement_survives_andIsLoggedAtInfo
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV12Tenant_reachesTheV13Bodies_andStaysPristine
+pass LegalZaTemplateReconcileIntegrationTest.equalVersion_isANoOp_forTheV15StatementBodies
+FAIL LegalZaTemplateReconcileIntegrationTest.versionBumpCreatingAMissingTemplate_neverTagsAClone
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV7Templates_reachTheShippedBodies_andStayPristine
+pass LegalZaTemplateReconcileIntegrationTest.cloneTaggedWithTheInstall_isNeverATarget
+FAIL LegalZaTemplateReconcileIntegrationTest.cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV8Rows_reachTheV9Bodies
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine
+pass LegalZaTemplateReconcileIntegrationTest.cssEditedV13StatementOfAccount_getsTheV14BodyFromTheReconcileBlock_cssKept
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine
+FAIL LegalZaTemplateReconcileIntegrationTest.cssEditedV15StatementOfAccount_getsTheV16BodyFromTheReconcileBlock_cssKept_notRepinned
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV13Tenant_reachesTheV14StatementOfAccount_andStaysPristine
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedV14StatementOfAccount_survives_andIsLoggedAtInfo
+pass LegalZaTemplateReconcileIntegrationTest.cssEditedV14StatementOfAccount_getsTheV15BodyFromTheReconcileBlock_cssKept
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedOfferToPurchase_requiredContextFieldsLeftAlone_pristineDeedGetsItsList
+FAIL LegalZaTemplateReconcileIntegrationTest.twoPackSeededRowsForOneKey_warnAndSkip_onBothPaths_neverThrow
+pass LegalZaTemplateReconcileIntegrationTest.firmEditedV10StatementOfAccount_survives_andIsLoggedAtInfo
+pass LegalZaTemplateReconcileIntegrationTest.equalVersionV11_isANoOp_forTheLetterheadBodiesAndDeclarations
+pass LegalZaTemplateReconcileIntegrationTest.equalVersionV15_isANoOp_forTheV14StatementOfAccount
+pass LegalZaTemplateReconcileIntegrationTest.cssEditedRowWithV7Body_getsTheShippedBodyFromTheReconcileBlock_cssKept_notRepinned
+pass LegalZaTemplateReconcileIntegrationTest.cssEditedV8SoaRow_getsTheV9BodyFromTheReconcileBlock_cssKept
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedV13StatementOfAccount_survives_andIsLoggedAtInfo
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedV15ClientTrustStatement_survives_andIsLoggedAtInfo
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV18Tenant_reachesTheV19StatementOfAccount_andStaysPristine
+pass LegalZaTemplateReconcileIntegrationTest.equalVersionV14_isANoOp_forTheV13StatementOfAccount
+FAIL LegalZaTemplateReconcileIntegrationTest.clone_survivesByteIdentical_andReconcileDoesNotThrow
+pass LegalZaTemplateReconcileIntegrationTest.cssEditedV12TrustReceipt_getsTheV13BodyFromTheReconcileBlock_cssKept
+pass LegalZaTemplateReconcileIntegrationTest.equalVersionV13_isANoOp_forTheV12Bodies
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV10Tenant_letterheadBodies_andRequiredContextFieldsApplied
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV14Tenant_reachesTheV15StatementOfAccount_andStaysPristine
+FAIL LegalZaTemplateReconcileIntegrationTest.secondRun_changesNothing
+pass LegalZaTemplateReconcileIntegrationTest.cssEditedV10ClientTrustStatement_getsTheV11BodyFromTheReconcileBlock_cssKept
+pass LegalZaTemplateReconcileIntegrationTest.equalVersion_isANoOp
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedV18StatementOfAccount_survives_withItsOwnText_andIsLoggedAtInfo
+FAIL LegalZaTemplateReconcileIntegrationTest.pristineV9Tenant_partyBoundBodies_letterOfDemandBecomesAMatterTemplate
+FAIL LegalZaTemplateReconcileIntegrationTest.firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo
+FAIL LegalZaTemplateReconcileIntegrationTest.v11Tenant_receivesThePaymentReceiptTemplateOnTheBump_equalVersionNoDuplicate
+pass LegalZaTemplateReconcileIntegrationTest.firmEditedBody_survives_andIsLoggedAtInfo
+pass LegalZaTemplateReconcileIntegrationTest.equalVersion_isANoOp_forTheV16StatementBodies
+pass TemplatePackReconcileIntegrationTest.commonPackV3Names_firmCloneOfProjectSummary_keepsTheOldName
+pass TemplatePackReconcileIntegrationTest.reconcileRefreshesUnmodifiedTemplateContentButPreservesTenantEdits
+FAIL TemplatePackReconcileIntegrationTest.reconcileRefreshesUnmodifiedLegalZaTemplateContent
+FAIL TemplatePackReconcileIntegrationTest.reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump
+pass TemplatePackReconcileIntegrationTest.commonPackV3Names_areReconciledOnVersionBump_firmRenameSurvives
+pass TemplatePackSeederReconcileTest.noInstallRow_resolvesNoTarget
+pass TemplatePackSeederReconcileTest.pristineV8Rows_ofTheV9EditedTemplates_reachTheV9Body
+pass TemplatePackSeederReconcileTest.pristineV7Rows_areUpdatedToTheShippedBody_cssKept
+pass TemplatePackSeederReconcileTest.noPackSeededRowForTheKey_resolvesNoTarget
+pass TemplatePackSeederReconcileTest.firmEditedV8Row_isLeftAlone
+pass TemplatePackSeederReconcileTest.firmEditedV18StatementOfAccount_isLeftAlone
+pass TemplatePackSeederReconcileTest.unsupportedEntityFieldOrValue_warnsAndNeverThrows
+pass TemplatePackSeederReconcileTest.toHashNotMatchingTheShippedBody_warnsAndSkips
+pass TemplatePackSeederReconcileTest.pristineV9Rows_reachTheV10Body_letterOfDemandMovesToTheMatter
+FAIL TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody
+       expected: 19 but was: 18
+pass TemplatePackSeederReconcileTest.firmEditedLetterOfDemand_keepsItsBodyAndEntityType
+FAIL TemplatePackSeederReconcileTest.v18StatementOfAccount_reachesTheV19Body
+       Expecting actual: "c120a4f0bd0b3477a76df0cc298649ecd0b06b3558186be80c47946631342925" not to be equal to: "c120a4f0bd0b3477a76df0cc298649ecd0b06b3558186be80c47946631342925" 
+pass TemplatePackSeederReconcileTest.rowAlreadyAtTheShippedBody_isNotWritten
+pass TemplatePackSeederReconcileTest.twoPackSeededRowsForOneKey_isAmbiguous_warnsAndWritesNeither
+pass TemplatePackSeederReconcileTest.firmEditedRow_isLeftAlone_andLoggedAtInfo
+pass MultiAccountStatementIntegrationTest.statementOfAccount_stored_keepsTheGeneralMoneyOfEveryAccount
+pass MultiAccountStatementIntegrationTest.periodBeforeTheFirstUse_noDates_oneAccount
+pass MultiAccountStatementIntegrationTest.aV16Body_printsTheSumsAndEveryLine_withoutTheTable
+pass MultiAccountStatementIntegrationTest.everyRowEqualsItsAccountsLedger_andTheTotalsAreTheRows
+pass MultiAccountStatementIntegrationTest.nothingHeldAndNoEntryInThePeriod_theAccountUsedLast_neverThePrimary
+pass MultiAccountStatementIntegrationTest.statementOfAccount_severalAccountsWithInvestedMoney_summaryNamesTheGeneralPartOfTheTotal
+pass MultiAccountStatementIntegrationTest.statementOfAccount_severalAccountsGeneralMoneyOnly_summaryNamesTheGeneralPartOfTheTotal
+pass MultiAccountStatementIntegrationTest.generatedDocument_isMarkedAsTrustData
+pass MultiAccountStatementIntegrationTest.clientTrustStatement_html
+pass MultiAccountStatementIntegrationTest.accountEmptiedBeforeThePeriod_isNotOnTheStatementOfAccount_butOnTheTrustStatement
+pass MultiAccountStatementIntegrationTest.statementOfAccount_twoAccounts_rowsSumsAndLabelledMovements
+pass MultiAccountStatementIntegrationTest.aTakenOnInvestmentAlone_includesTheAccountItWasPlacedFrom
+pass MultiAccountStatementIntegrationTest.withheld_noNewKeyAndNoLabel
+pass MultiAccountStatementIntegrationTest.clientTrustStatement_twoAccounts_linesPerAccountAndSums
+pass MultiAccountStatementIntegrationTest.closedAccountWithAHistory_isOnTheTrustStatement_andOnTheOldPeriodsStatementOnly
+pass MultiAccountStatementIntegrationTest.anotherTenant_seesNothing
+pass MultiAccountStatementIntegrationTest.accountEmptiedInThePeriod_isIncludedWithAZeroClosing
+pass MultiAccountStatementIntegrationTest.accountsHoldingThroughAnIdlePeriod_areIncluded
+pass MultiAccountStatementIntegrationTest.statementOfAccount_html
+pass MultiAccountStatementIntegrationTest.aDepositAndItsReversalAlone_areEntries
+pass MultiAccountStatementIntegrationTest.investedFromBothAccounts_oneBlockOfSums_interestByAccount
+FAIL MultiAccountStatementIntegrationTest.statementOfAccount_oneAccountWithInvestedMoney_printsGeneralInvestedAndTotal
+       Expecting actual: "<!DOCTYPE html> <html><head> <meta charset="UTF-8"/> <style>@page { size: A4; margin: 20mm; } body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #333; } /* Letterhead logo (org.logoUrl rendered via the "image" format hint — LZKC-007) */ img.letterhead-logo { max-height: 60px; max-width: 240px; } .header { padding-bottom: 10px; margin-bottom: 20px; } .footer { font-size: 9pt; color: #666; margin-top: 20px; padding-top: 10px; border-top: 1px solid #ccc; } table { width: 100%; border-collapse: collapse; margin-bottom: 20px; } tab
+pass MultiAccountStatementPdfIntegrationTest.clientTrustStatement_everyFigureWholeAndInsideThePage
+pass MultiAccountStatementPdfIntegrationTest.statementOfAccount_everyFigureWholeAndInsideThePage
+FAIL SingleAccountInvestedSummaryIntegrationTest.theContext_flagsInvestedMoneyAtThePeriodEnd_inTheSummaryOnly
+       Expecting map: {"closing_balance_owing"=0, "payments_received"=0, "previous_balance_owing"=0, "total_disbursements"=0, "total_fees"=0, "trust_balance_held"=15000.00, "trust_withheld"=false, "unbilled_wip"=0} to contain entries: ["trust_invested_held"=true] but could not find the following map entries: ["trust_invested_held"=true]
+FAIL SingleAccountInvestedSummaryIntegrationTest.everythingInvested_printsGeneralZero_andTheInvestedMoneyAsTheTotal
+       Expecting actual: "<!DOCTYPE html> <html><head> <meta charset="UTF-8"/> <style>@page { size: A4; margin: 20mm; } body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #333; } /* Letterhead logo (org.logoUrl rendered via the "image" format hint — LZKC-007) */ img.letterhead-logo { max-height: 60px; max-width: 240px; } .header { padding-bottom: 10px; margin-bottom: 20px; } .footer { font-size: 9pt; color: #666; margin-top: 20px; padding-top: 10px; border-top: 1px solid #ccc; } table { width: 100%; border-collapse: collapse; margin-bottom: 20px; } tab
+FAIL SingleAccountInvestedSummaryIntegrationTest.theTotal_isWhatTheClientTrustStatementPrints
+      [<strong>Total held in trust: </strong> in the document] Expecting value to be true but was false
+pass SingleAccountInvestedSummaryIntegrationTest.investmentReturnedInThePeriod_keepsTrustBalanceHeld
+FAIL SingleAccountInvestedSummaryIntegrationTest.generalAndInvested_printGeneralInvestedAndTotal_inPlaceOfTrustBalanceHeld
+       Expecting actual: "<!DOCTYPE html> <html><head> <meta charset="UTF-8"/> <style>@page { size: A4; margin: 20mm; } body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #333; } /* Letterhead logo (org.logoUrl rendered via the "image" format hint — LZKC-007) */ img.letterhead-logo { max-height: 60px; max-width: 240px; } .header { padding-bottom: 10px; margin-bottom: 20px; } .footer { font-size: 9pt; color: #666; margin-top: 20px; padding-top: 10px; border-top: 1px solid #ccc; } table { width: 100%; border-collapse: collapse; margin-bottom: 20px; } tab
+FAIL SingleAccountInvestedSummaryIntegrationTest.theStoredPdf_printsTheThreeLines
+       Expecting actual: "Solo Attorneys Statement of Account Reference: SOA-a74d8822-20261206 Period: 1 February 2026 — 28 February 2026 Generated: 6 December 2026 To Trust Books solo 11 Matter Matter: Trust books matter 11 Opened: 6 December 2026 Professional Fees Date Fee Earner Description Hours Rate Amount Total fees (excl. VAT): R0,00 VAT: R0,00 Total fees (incl. VAT): R0,00 Disbursements Date Category Description Supplier Amount VAT Total disbursements: R0,00 Trust Activity Opening balance: R0,00 Deposits Date Type Reference Description Amount 10 February 2026 Deposit DEP-TB-12 Deposit R20 00
+pass SingleAccountInvestedSummaryIntegrationTest.neverInvested_keepsTrustBalanceHeld
+pass SingleAccountStatementGoldenTest.soaWithheld_moduleOffAndNoViewTrust(Shape)[1]
+pass SingleAccountStatementGoldenTest.soaWithheld_moduleOffAndNoViewTrust(Shape)[2]
+pass SingleAccountStatementGoldenTest.soaWithheld_moduleOffAndNoViewTrust(Shape)[3]
+pass SingleAccountStatementGoldenTest.soaNoActivity_zeroBlock(Shape)[1]
+pass SingleAccountStatementGoldenTest.soaNoActivity_zeroBlock(Shape)[2]
+pass SingleAccountStatementGoldenTest.soaNoActivity_zeroBlock(Shape)[3]
+pass SingleAccountStatementGoldenTest.trustContext_keysAndValues(Shape)[1]
+pass SingleAccountStatementGoldenTest.trustContext_keysAndValues(Shape)[2]
+pass SingleAccountStatementGoldenTest.trustContext_keysAndValues(Shape)[3]
+pass SingleAccountStatementGoldenTest.ctsNoActivity(Shape)[1]
+pass SingleAccountStatementGoldenTest.ctsNoActivity(Shape)[2]
+pass SingleAccountStatementGoldenTest.ctsNoActivity(Shape)[3]
+FAIL SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment(Shape)[1]
+      [soa-march-invested.html, firm ONE (HB-8: one included account prints exactly as before)] expected: "<!DOCTYPE html> <html><head> <meta charset="UTF-8"/> <style>{css}</style> </head><body> <h1>Golden Attorneys</h1><hr/><h2>Statement of Account</h2><p><strong>Reference: </strong>SOA-{matter}-{date}</p><p><strong>Period: </strong>1 February 2026 &mdash; 31 March 2026</p><p><strong>Generated: </strong>{date}</p><hr/><h3>To</h3><p>Golden Investor</p><p></p><hr/><h3>Matter</h3><p><strong>Matter: </strong>Golden matter</p><p><strong>Opened: </strong>{date}</p><hr/><h3>Professional Fees</h3><table><t
+FAIL SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment(Shape)[2]
+      [soa-march-invested.html, firm TWO (HB-8: one included account prints exactly as before)] expected: "<!DOCTYPE html> <html><head> <meta charset="UTF-8"/> <style>{css}</style> </head><body> <h1>Golden Attorneys</h1><hr/><h2>Statement of Account</h2><p><strong>Reference: </strong>SOA-{matter}-{date}</p><p><strong>Period: </strong>1 February 2026 &mdash; 31 March 2026</p><p><strong>Generated: </strong>{date}</p><hr/><h3>To</h3><p>Golden Investor</p><p></p><hr/><h3>Matter</h3><p><strong>Matter: </strong>Golden matter</p><p><strong>Opened: </strong>{date}</p><hr/><h3>Professional Fees</h3><table><t
+FAIL SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment(Shape)[3]
+      [soa-march-invested.html, firm NONPRIMARY (HB-8: one included account prints exactly as before)] expected: "<!DOCTYPE html> <html><head> <meta charset="UTF-8"/> <style>{css}</style> </head><body> <h1>Golden Attorneys</h1><hr/><h2>Statement of Account</h2><p><strong>Reference: </strong>SOA-{matter}-{date}</p><p><strong>Period: </strong>1 February 2026 &mdash; 31 March 2026</p><p><strong>Generated: </strong>{date}</p><hr/><h3>To</h3><p>Golden Investor</p><p></p><hr/><h3>Matter</h3><p><strong>Matter: </strong>Golden matter</p><p><strong>Opened: </strong>{date}</p><hr/><h3>Professional Fees</h3><t
+pass SingleAccountStatementGoldenTest.soaApril_openingBalancesAndInvestmentReturned(Shape)[1]
+pass SingleAccountStatementGoldenTest.soaApril_openingBalancesAndInvestmentReturned(Shape)[2]
+pass SingleAccountStatementGoldenTest.soaApril_openingBalancesAndInvestmentReturned(Shape)[3]
+pass SingleAccountStatementGoldenTest.ctsWithheld_moduleOffAndNoViewTrust(Shape)[1]
+pass SingleAccountStatementGoldenTest.ctsWithheld_moduleOffAndNoViewTrust(Shape)[2]
+pass SingleAccountStatementGoldenTest.ctsWithheld_moduleOffAndNoViewTrust(Shape)[3]
+pass SingleAccountStatementGoldenTest.soaPlain_noInvestment(Shape)[1]
+pass SingleAccountStatementGoldenTest.soaPlain_noInvestment(Shape)[2]
+pass SingleAccountStatementGoldenTest.soaPlain_noInvestment(Shape)[3]
+pass SingleAccountStatementGoldenTest.soaBeforeFirstUse_theOnlyAccountWithNothingOnIt(Shape)[1]
+pass SingleAccountStatementGoldenTest.soaBeforeFirstUse_theOnlyAccountWithNothingOnIt(Shape)[2]
+pass SingleAccountStatementGoldenTest.soaBeforeFirstUse_theOnlyAccountWithNothingOnIt(Shape)[3]
+pass SingleAccountStatementGoldenTest.soaMarchInvested_isTheHb8SnapshotWithOnlyTheSummaryTrustLinesReplaced
+pass SingleAccountStatementGoldenTest.ctsPlain_noInvestment(Shape)[1]
+pass SingleAccountStatementGoldenTest.ctsPlain_noInvestment(Shape)[2]
+pass SingleAccountStatementGoldenTest.ctsPlain_noInvestment(Shape)[3]
+pass SingleAccountStatementGoldenTest.ctsInvestor_allHistory(Shape)[1]
+pass SingleAccountStatementGoldenTest.ctsInvestor_allHistory(Shape)[2]
+pass SingleAccountStatementGoldenTest.ctsInvestor_allHistory(Shape)[3]

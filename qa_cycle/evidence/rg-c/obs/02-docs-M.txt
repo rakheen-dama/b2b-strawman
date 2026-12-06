@@ -1,0 +1,7 @@
+# 02-docs-M.txt 2026-12-06T01:10:17.677Z
+M SoloInvest Client (d6b29602-d80b-4045-adae-34e0102fa1f7): ["Invested on your instruction (section 86(4)): R5 000,00","Trust balance held: R15 000,00"]
+PASS [D] M SoloInvest Client: stored PDF has text
+M Plain Client (6c7f7366-36c0-4a6e-9924-27dcc2c40b59): ["Trust balance held: R1 000,00"]
+PASS [D] M Plain Client: stored PDF has text
+
+2 PASS, 0 FAIL

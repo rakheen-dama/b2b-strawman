@@ -1,0 +1,100 @@
+[ERROR] Tests run: 15, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 1.417 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+[ERROR] io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody -- Time elapsed: 0.009 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest.v18StatementOfAccount_reachesTheV19Body -- Time elapsed: 0.024 s <<< FAILURE!
+[ERROR] Tests run: 42, Failures: 26, Errors: 0, Skipped: 0, Time elapsed: 23.95 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV12ClientTrustStatement_survives_andIsLoggedAtInfo -- Time elapsed: 0.064 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV12Tenant_reachesTheV13Bodies_andStaysPristine -- Time elapsed: 0.161 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.versionBumpCreatingAMissingTemplate_neverTagsAClone -- Time elapsed: 0.145 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV7Templates_reachTheShippedBodies_andStayPristine -- Time elapsed: 0.125 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned -- Time elapsed: 0.110 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV8Rows_reachTheV9Bodies -- Time elapsed: 0.118 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine -- Time elapsed: 0.110 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine -- Time elapsed: 0.094 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.cssEditedV15StatementOfAccount_getsTheV16BodyFromTheReconcileBlock_cssKept_notRepinned -- Time elapsed: 0.097 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine -- Time elapsed: 0.108 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV13Tenant_reachesTheV14StatementOfAccount_andStaysPristine -- Time elapsed: 0.100 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV14StatementOfAccount_survives_andIsLoggedAtInfo -- Time elapsed: 0.089 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedOfferToPurchase_requiredContextFieldsLeftAlone_pristineDeedGetsItsList -- Time elapsed: 0.112 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.twoPackSeededRowsForOneKey_warnAndSkip_onBothPaths_neverThrow -- Time elapsed: 0.103 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV13StatementOfAccount_survives_andIsLoggedAtInfo -- Time elapsed: 0.089 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV15ClientTrustStatement_survives_andIsLoggedAtInfo -- Time elapsed: 0.092 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV18Tenant_reachesTheV19StatementOfAccount_andStaysPristine -- Time elapsed: 0.032 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.clone_survivesByteIdentical_andReconcileDoesNotThrow -- Time elapsed: 0.102 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV10Tenant_letterheadBodies_andRequiredContextFieldsApplied -- Time elapsed: 0.096 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo -- Time elapsed: 0.095 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV14Tenant_reachesTheV15StatementOfAccount_andStaysPristine -- Time elapsed: 0.100 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.secondRun_changesNothing -- Time elapsed: 0.096 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV18StatementOfAccount_survives_withItsOwnText_andIsLoggedAtInfo -- Time elapsed: 0.033 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.pristineV9Tenant_partyBoundBodies_letterOfDemandBecomesAMatterTemplate -- Time elapsed: 0.083 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo -- Time elapsed: 0.081 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest.v11Tenant_receivesThePaymentReceiptTemplateOnTheBump_equalVersionNoDuplicate -- Time elapsed: 0.073 s <<< FAILURE!
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 3.755 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest.reconcileRefreshesUnmodifiedLegalZaTemplateContent -- Time elapsed: 0.007 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest.reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump -- Time elapsed: 0.013 s <<< FAILURE!
+[ERROR] Tests run: 34, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 6.151 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment(Shape)[1] -- Time elapsed: 0.051 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment(Shape)[2] -- Time elapsed: 0.045 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment(Shape)[3] -- Time elapsed: 0.046 s <<< FAILURE!
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.278 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[ERROR] Tests run: 7, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 1.127 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest.theContext_flagsInvestedMoneyAtThePeriodEnd_inTheSummaryOnly -- Time elapsed: 0.029 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest.everythingInvested_printsGeneralZero_andTheInvestedMoneyAsTheTotal -- Time elapsed: 0.037 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest.theTotal_isWhatTheClientTrustStatementPrints -- Time elapsed: 0.034 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest.generalAndInvested_printGeneralInvestedAndTotal_inPlaceOfTrustBalanceHeld -- Time elapsed: 0.038 s <<< FAILURE!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest.theStoredPdf_printsTheThreeLines -- Time elapsed: 0.040 s <<< FAILURE!
+[ERROR] Tests run: 22, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.805 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest.statementOfAccount_oneAccountWithInvestedMoney_printsGeneralInvestedAndTotal -- Time elapsed: 0.030 s <<< FAILURE!
+[ERROR] Failures: 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.clone_survivesByteIdentical_andReconcileDoesNotThrow:380->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$clone_survivesByteIdentical_andReconcileDoesNotThrow$2:388 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedV15StatementOfAccount_getsTheV16BodyFromTheReconcileBlock_cssKept_notRepinned:1247->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$cssEditedV15StatementOfAccount_getsTheV16BodyFromTheReconcileBlock_cssKept_notRepinned$2:1262 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned:1383->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned$2:1398 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedOfferToPurchase_requiredContextFieldsLeftAlone_pristineDeedGetsItsList:692->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$firmEditedOfferToPurchase_requiredContextFieldsLeftAlone_pristineDeedGetsItsList$2:697 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV12ClientTrustStatement_survives_andIsLoggedAtInfo:876->simulateV12Tenant:1722->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$simulateV12Tenant$0:1736 [rewind legal-za 19 -> 12] 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV13StatementOfAccount_survives_andIsLoggedAtInfo:993->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$firmEditedV13StatementOfAccount_survives_andIsLoggedAtInfo$2:997 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV14StatementOfAccount_survives_andIsLoggedAtInfo:1094->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$firmEditedV14StatementOfAccount_survives_andIsLoggedAtInfo$2:1098 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV15ClientTrustStatement_survives_andIsLoggedAtInfo:1211->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$firmEditedV15ClientTrustStatement_survives_andIsLoggedAtInfo$2:1217 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo:1347->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo$2:1353 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo:1487->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo$2:1494 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV18StatementOfAccount_survives_withItsOwnText_andIsLoggedAtInfo:1561->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$firmEditedV18StatementOfAccount_survives_withItsOwnText_andIsLoggedAtInfo$2:1572 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV10Tenant_letterheadBodies_andRequiredContextFieldsApplied:610->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV10Tenant_letterheadBodies_andRequiredContextFieldsApplied$1:627 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV12Tenant_reachesTheV13Bodies_andStaysPristine:846->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV12Tenant_reachesTheV13Bodies_andStaysPristine$1:866 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV13Tenant_reachesTheV14StatementOfAccount_andStaysPristine:968->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV13Tenant_reachesTheV14StatementOfAccount_andStaysPristine$1:979 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV14Tenant_reachesTheV15StatementOfAccount_andStaysPristine:1069->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV14Tenant_reachesTheV15StatementOfAccount_andStaysPristine$1:1079 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine:1171->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine$1:1188 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine:1309->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine$1:1324 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine:1446->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine$1:1464 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV18Tenant_reachesTheV19StatementOfAccount_andStaysPristine:1515->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV18Tenant_reachesTheV19StatementOfAccount_andStaysPristine$1:1530 [the v18 body was replaced] 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV7Templates_reachTheShippedBodies_andStayPristine:217->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV7Templates_reachTheShippedBodies_andStayPristine$1:229 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV8Rows_reachTheV9Bodies:315->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV8Rows_reachTheV9Bodies$1:327 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV9Tenant_partyBoundBodies_letterOfDemandBecomesAMatterTemplate:580->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$pristineV9Tenant_partyBoundBodies_letterOfDemandBecomesAMatterTemplate$1:594 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.secondRun_changesNothing:1630->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$secondRun_changesNothing$1:1632 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.twoPackSeededRowsForOneKey_warnAndSkip_onBothPaths_neverThrow:479->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$twoPackSeededRowsForOneKey_warnAndSkip_onBothPaths_neverThrow$4:490 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.v11Tenant_receivesThePaymentReceiptTemplateOnTheBump_equalVersionNoDuplicate:803->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$v11Tenant_receivesThePaymentReceiptTemplateOnTheBump_equalVersionNoDuplicate$3:821 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.versionBumpCreatingAMissingTemplate_neverTagsAClone:421->inTenantTx:1961->lambda$inTenantTx$0:1961->lambda$inTenantTx$1:1961->lambda$versionBumpCreatingAMissingTemplate_neverTagsAClone$4:433 
+[ERROR]   TemplatePackReconcileIntegrationTest.reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump:93->runInTenant:476->lambda$reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump$4:95->lambda$reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump$5:101 
+[ERROR]   TemplatePackReconcileIntegrationTest.reconcileRefreshesUnmodifiedLegalZaTemplateContent:424->runInTenant:476->lambda$reconcileRefreshesUnmodifiedLegalZaTemplateContent$0:426->lambda$reconcileRefreshesUnmodifiedLegalZaTemplateContent$1:440 
+[ERROR]   TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody:217 
+[ERROR]   TemplatePackSeederReconcileTest.v18StatementOfAccount_reachesTheV19Body:396 
+[ERROR]   MultiAccountStatementIntegrationTest.statementOfAccount_oneAccountWithInvestedMoney_printsGeneralInvestedAndTotal:509 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.everythingInvested_printsGeneralZero_andTheInvestedMoneyAsTheTotal:205 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.generalAndInvested_printGeneralInvestedAndTotal_inPlaceOfTrustBalanceHeld:179 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.theContext_flagsInvestedMoneyAtThePeriodEnd_inTheSummaryOnly:248 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.theStoredPdf_printsTheThreeLines:235 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.theTotal_isWhatTheClientTrustStatementPrints:223->figureAfter:355 [<strong>Total held in trust: </strong> in the document] 
+[ERROR]   SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment:167->assertGolden:379 [soa-march-invested.html, firm ONE (HB-8: one included account prints exactly as before)] 
+[ERROR]   SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment:167->assertGolden:379 [soa-march-invested.html, firm TWO (HB-8: one included account prints exactly as before)] 
+[ERROR]   SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment:167->assertGolden:379 [soa-march-invested.html, firm NONPRIMARY (HB-8: one included account prints exactly as before)] 
+[ERROR] Tests run: 127, Failures: 39, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  01:06 min
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project b2b-strawman-backend: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae60c3264289b8bd2/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

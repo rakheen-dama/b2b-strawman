@@ -1,0 +1,239 @@
+== 2026-12-06T01:04:29Z e2e-down
+Stopping E2E mock-auth stack...
+ Container e2e-seed  Stopping
+ Container e2e-mailpit  Stopping
+ Container e2e-seed  Stopped
+ Container e2e-seed  Removing
+ Container e2e-seed  Removed
+ Container e2e-frontend  Stopping
+ Container e2e-frontend  Stopped
+ Container e2e-frontend  Removing
+ Container e2e-frontend  Removed
+ Container e2e-backend  Stopping
+ Container e2e-mailpit  Stopped
+ Container e2e-mailpit  Removing
+ Container e2e-mailpit  Removed
+ Container e2e-backend  Stopped
+ Container e2e-backend  Removing
+ Container e2e-backend  Removed
+ Container e2e-postgres  Stopping
+ Container e2e-mock-idp  Stopping
+ Container e2e-localstack  Stopping
+ Container e2e-postgres  Stopped
+ Container e2e-postgres  Removing
+ Container e2e-postgres  Removed
+ Container e2e-mock-idp  Stopped
+ Container e2e-mock-idp  Removing
+ Container e2e-mock-idp  Removed
+ Container e2e-localstack  Stopped
+ Container e2e-localstack  Removing
+ Container e2e-localstack  Removed
+ Volume docteams-e2e_e2e_localstack_data  Removing
+ Volume docteams-e2e_e2e_postgres_data  Removing
+ Network docteams-e2e_e2e-network  Removing
+ Volume docteams-e2e_e2e_localstack_data  Removed
+ Volume docteams-e2e_e2e_postgres_data  Removed
+ Network docteams-e2e_e2e-network  Removed
+
+Stack stopped. All containers and volumes removed.
+Run 'bash compose/scripts/e2e-up.sh' to start fresh.
+== 2026-12-06T01:04:31Z e2e-up
+=== E2E Mock-Auth Stack ===
+
+Building from source at: /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae60c3264289b8bd2
+
+[1/3] Building and starting services...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ docteams-e2e-mock-idp  Built
+ docteams-e2e-backend  Built
+ docteams-e2e-frontend  Built
+ docteams-e2e-seed  Built
+ Network docteams-e2e_e2e-network  Creating
+ Network docteams-e2e_e2e-network  Created
+ Volume docteams-e2e_e2e_postgres_data  Creating
+ Volume docteams-e2e_e2e_postgres_data  Created
+ Volume docteams-e2e_e2e_localstack_data  Creating
+ Volume docteams-e2e_e2e_localstack_data  Created
+ Container e2e-localstack  Creating
+ Container e2e-mock-idp  Creating
+ Container e2e-postgres  Creating
+ Container e2e-mailpit  Creating
+ Container e2e-mailpit  Created
+ Container e2e-postgres  Created
+ Container e2e-localstack  Created
+ Container e2e-mock-idp  Created
+ Container e2e-backend  Creating
+ Container e2e-backend  Created
+ Container e2e-frontend  Creating
+ Container e2e-frontend  Created
+ Container e2e-seed  Creating
+ Container e2e-seed  Created
+ Container e2e-mailpit  Starting
+ Container e2e-postgres  Starting
+ Container e2e-mock-idp  Starting
+ Container e2e-localstack  Starting
+ Container e2e-mailpit  Started
+ Container e2e-mock-idp  Started
+ Container e2e-localstack  Started
+ Container e2e-postgres  Started
+ Container e2e-postgres  Waiting
+ Container e2e-localstack  Waiting
+ Container e2e-mock-idp  Waiting
+ Container e2e-mock-idp  Healthy
+ Container e2e-postgres  Healthy
+ Container e2e-localstack  Healthy
+ Container e2e-backend  Starting
+ Container e2e-backend  Started
+ Container e2e-backend  Waiting
+ Container e2e-backend  Healthy
+ Container e2e-frontend  Starting
+ Container e2e-frontend  Started
+ Container e2e-mock-idp  Waiting
+ Container e2e-backend  Waiting
+ Container e2e-frontend  Waiting
+ Container e2e-backend  Healthy
+ Container e2e-mock-idp  Healthy
+ Container e2e-frontend  Healthy
+ Container e2e-seed  Starting
+ Container e2e-seed  Started
+
+[2/3] Waiting for services to become healthy...
+  Backend (localhost:8081)... ready
+  Frontend (localhost:3001)... ready
+  Mock IDP (localhost:8090)... ready
+  Mailpit (localhost:8026)... ready
+
+[3/3] Waiting for seed to complete...
+  Seed completed (container exited)
+
+=== E2E Stack Ready ===
+
+  Frontend (mock auth):  http://localhost:3001
+  Mock login page:       http://localhost:3001/mock-login
+  Backend (e2e profile): http://localhost:8081
+  Mock IDP:              http://localhost:8090
+  Mailpit SMTP:          localhost:1026
+  Mailpit UI:            http://localhost:8026
+  Postgres:              localhost:5433 (user: postgres, pass: changeme, db: app)
+
+  Users: Alice (owner), Bob (admin), Carol (member)
+  Org:   e2e-test-org
+
+  Tail logs:   docker compose -f /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae60c3264289b8bd2/compose/docker-compose.e2e.yml logs -f backend frontend
+  Access DB:   docker exec -it e2e-postgres psql -U postgres -d app
+  Stop stack:  bash compose/scripts/e2e-down.sh
+  Reseed data: bash compose/scripts/e2e-reseed.sh
+
+== 2026-12-06T01:05:08Z e2e-up exit=0
+== 2026-12-06T01:05:08Z run test:e2e:two-accounts
+
+> frontend@0.1.0 test:e2e:two-accounts /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae60c3264289b8bd2/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project two-accounts --reporter=line
+
+
+Running 13 tests using 1 worker
+
+[1/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:643:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 1 · fresh stack; Settings as Alice: A opened on the 1st, B (General, not primary) and I (s86(4)) created; client, matter and a sent fee note
+[two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:643:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 1 · fresh stack; Settings as Alice: A opened on the 1st, B (General, not primary) and I (s86(4)) created; client, matter and a sent fee note
+two-accounts month: November 2026; today 2026-12-06; evidence: /var/folders/1w/txk09s_536d50t3dcn9mj0zr0000gn/T/exit-month-2026-12-06T01-05-09-680Z
+
+[2/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:736:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 2 · deposits: R 100 000,00 into A from Transactions?account=A; R 60 000,00 into B from the client's Trust tab (chooser defaults to A, switched to B)
+[3/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:766:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 3 · payment R 10 000,00 from B (From: B); on Awaiting approval with B's label; Alice may not approve her own; Bob approves from the page
+[4/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:809:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 4 · fee transfer R 5 000,00 from the client's Trust tab, account chosen B (From: B); Bob approves; the fee note owes R 4 200,00
+[5/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:835:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 5 · s86(4) placement R 20 000,00 funded from B (Investments → All banking accounts → B; From: B) into I; Bob approves
+[6/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:886:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 6 · reconcile B: 5 lines, 4 auto-matched; CASH DEPOSIT BRANCH 0099 recorded as an unidentified deposit (On: B); R 26 500,00 balanced; list locked
+[7/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:912:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 7 · reconcile A: 1 line auto-matched; R 100 000,00 balanced; list locked
+[8/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:926:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 8 · reconcile I: the placement auto-matched; investment creditors R 20 000,00; list locked
+[9/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:942:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 9 · Trust creditors, all accounts for the month: three accounts locked; 146 500,00 = 126 500,00 + 20 000,00; the firm list is stored
+[10/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:975:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 10 · the client: Trust tab, hero tile, SoA and CTS show A and B and the total R 145 000,00; Carol sees both read-only, no chooser
+[11/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1099:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 11 · make B primary; close A refused (the client holds R 100 000,00 on A); paid out today (Bob approves); A closed at zero and listed read-only
+[12/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1200:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 12 · Transactions: no ?account= opens on B; a foreign id and I's id show B with "isn't available here"; the client's Trust tab shows A closed
+[13/13] [two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1223:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 13 · Carol sees it read-only: Awaiting approval without actions, no Record on B, no Settings, no chooser, no trust reports; Bob then rejects the item
+[two-accounts] › e2e/tests/legal-lifecycle/trust-two-accounts.spec.ts:1223:7 › Phase 95 exit — a balanced month with two trust accounts (684A) › 13 · Carol sees it read-only: Awaiting approval without actions, no Record on B, no Settings, no chooser, no trust reports; Bob then rejects the item
+two-accounts run state: {"aId":"259886d6-0f73-4af1-ba10-b82b4d2a3ef1","bId":"320379c4-a5fa-43e6-b2e9-145eea8f77ba","iId":"33e49b5d-fc30-43cd-ad6b-1513a1157bc7","clientId":"27b6a2e9-9472-467e-8fef-668b40ce1439","matterId":"26ba25fa-5ad4-4c1b-a9df-8848602b21e2","feeNoteId":"dbf870e9-d8f3-4f5a-bd92-f3f3c295b19a","investmentId":"930bb9bb-31f1-4a77-8f63-a962e1a9d19f","invRef":"INV-930BB9BB"}
+
+  13 passed (54.3s)
+== 2026-12-06T01:06:03Z suite exit=0 elapsed=55s

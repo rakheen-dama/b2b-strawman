@@ -1,0 +1,240 @@
+== 2026-12-06T01:06:18Z e2e-down
+Stopping E2E mock-auth stack...
+ Container e2e-mailpit  Stopping
+ Container e2e-seed  Stopping
+ Container e2e-seed  Stopped
+ Container e2e-seed  Removing
+ Container e2e-seed  Removed
+ Container e2e-frontend  Stopping
+ Container e2e-frontend  Stopped
+ Container e2e-frontend  Removing
+ Container e2e-frontend  Removed
+ Container e2e-backend  Stopping
+ Container e2e-mailpit  Stopped
+ Container e2e-mailpit  Removing
+ Container e2e-mailpit  Removed
+ Container e2e-backend  Stopped
+ Container e2e-backend  Removing
+ Container e2e-backend  Removed
+ Container e2e-localstack  Stopping
+ Container e2e-mock-idp  Stopping
+ Container e2e-postgres  Stopping
+ Container e2e-postgres  Stopped
+ Container e2e-postgres  Removing
+ Container e2e-postgres  Removed
+ Container e2e-mock-idp  Stopped
+ Container e2e-mock-idp  Removing
+ Container e2e-mock-idp  Removed
+ Container e2e-localstack  Stopped
+ Container e2e-localstack  Removing
+ Container e2e-localstack  Removed
+ Network docteams-e2e_e2e-network  Removing
+ Volume docteams-e2e_e2e_postgres_data  Removing
+ Volume docteams-e2e_e2e_localstack_data  Removing
+ Volume docteams-e2e_e2e_postgres_data  Removed
+ Volume docteams-e2e_e2e_localstack_data  Removed
+ Network docteams-e2e_e2e-network  Removed
+
+Stack stopped. All containers and volumes removed.
+Run 'bash compose/scripts/e2e-up.sh' to start fresh.
+== 2026-12-06T01:06:21Z e2e-up
+=== E2E Mock-Auth Stack ===
+
+Building from source at: /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae60c3264289b8bd2
+
+[1/3] Building and starting services...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ docteams-e2e-mock-idp  Built
+ docteams-e2e-backend  Built
+ docteams-e2e-frontend  Built
+ docteams-e2e-seed  Built
+ Network docteams-e2e_e2e-network  Creating
+ Network docteams-e2e_e2e-network  Created
+ Volume docteams-e2e_e2e_postgres_data  Creating
+ Volume docteams-e2e_e2e_postgres_data  Created
+ Volume docteams-e2e_e2e_localstack_data  Creating
+ Volume docteams-e2e_e2e_localstack_data  Created
+ Container e2e-postgres  Creating
+ Container e2e-localstack  Creating
+ Container e2e-mailpit  Creating
+ Container e2e-mock-idp  Creating
+ Container e2e-mailpit  Created
+ Container e2e-mock-idp  Created
+ Container e2e-postgres  Created
+ Container e2e-localstack  Created
+ Container e2e-backend  Creating
+ Container e2e-backend  Created
+ Container e2e-frontend  Creating
+ Container e2e-frontend  Created
+ Container e2e-seed  Creating
+ Container e2e-seed  Created
+ Container e2e-postgres  Starting
+ Container e2e-mailpit  Starting
+ Container e2e-localstack  Starting
+ Container e2e-mock-idp  Starting
+ Container e2e-mock-idp  Started
+ Container e2e-mailpit  Started
+ Container e2e-postgres  Started
+ Container e2e-localstack  Started
+ Container e2e-localstack  Waiting
+ Container e2e-mock-idp  Waiting
+ Container e2e-postgres  Waiting
+ Container e2e-mock-idp  Healthy
+ Container e2e-postgres  Healthy
+ Container e2e-localstack  Healthy
+ Container e2e-backend  Starting
+ Container e2e-backend  Started
+ Container e2e-backend  Waiting
+ Container e2e-backend  Healthy
+ Container e2e-frontend  Starting
+ Container e2e-frontend  Started
+ Container e2e-mock-idp  Waiting
+ Container e2e-backend  Waiting
+ Container e2e-frontend  Waiting
+ Container e2e-backend  Healthy
+ Container e2e-mock-idp  Healthy
+ Container e2e-frontend  Healthy
+ Container e2e-seed  Starting
+ Container e2e-seed  Started
+
+[2/3] Waiting for services to become healthy...
+  Backend (localhost:8081)... ready
+  Frontend (localhost:3001)... ready
+  Mock IDP (localhost:8090)... ready
+  Mailpit (localhost:8026)... ready
+
+[3/3] Waiting for seed to complete...
+  Seed completed (container exited)
+
+=== E2E Stack Ready ===
+
+  Frontend (mock auth):  http://localhost:3001
+  Mock login page:       http://localhost:3001/mock-login
+  Backend (e2e profile): http://localhost:8081
+  Mock IDP:              http://localhost:8090
+  Mailpit SMTP:          localhost:1026
+  Mailpit UI:            http://localhost:8026
+  Postgres:              localhost:5433 (user: postgres, pass: changeme, db: app)
+
+  Users: Alice (owner), Bob (admin), Carol (member)
+  Org:   e2e-test-org
+
+  Tail logs:   docker compose -f /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae60c3264289b8bd2/compose/docker-compose.e2e.yml logs -f backend frontend
+  Access DB:   docker exec -it e2e-postgres psql -U postgres -d app
+  Stop stack:  bash compose/scripts/e2e-down.sh
+  Reseed data: bash compose/scripts/e2e-reseed.sh
+
+== 2026-12-06T01:06:57Z e2e-up exit=0
+== 2026-12-06T01:06:57Z portal :3002 against :8081
+portal http 307
+== 2026-12-06T01:07:01Z run test:e2e:exit-month
+
+> frontend@0.1.0 test:e2e:exit-month /Users/rakheendama/Projects/2026/b2b-strawman/.claude/worktrees/agent-ae60c3264289b8bd2/frontend
+> playwright test --config e2e/playwright.legal-lifecycle.config.ts --project exit-month --reporter=line
+
+
+Running 16 tests using 1 worker
+
+[1/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:812:7 › Phase 92 exit — one balanced month (§16.9.6) › 1 · fresh stack; set-up as Alice: I-A, I-B, two clients with matters and portal contacts, a sent fee note
+[exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:812:7 › Phase 92 exit — one balanced month (§16.9.6) › 1 · fresh stack; set-up as Alice: I-A, I-B, two clients with matters and portal contacts, a sent fee note
+exit month: November 2026; evidence: /var/folders/1w/txk09s_536d50t3dcn9mj0zr0000gn/T/exit-month-2026-12-06T01-07-03-405Z
+
+[2/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:932:7 › Phase 92 exit — one balanced month (§16.9.6) › 2 · postings #1–11 in date order (Alice records; her own approval refused; Bob approves)
+[3/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1077:7 › Phase 92 exit — one balanced month (§16.9.6) › 3 · after #11: Ndlovu general R 19 000,00 · invested R 50 000,00 · total R 69 000,00 (unchanged); then #12
+[4/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1095:7 › Phase 92 exit — one balanced month (§16.9.6) › 4–6 · reconcile I-A to the 31st: interest gross (#13), Fund sweep, withdraw on the 30th (#14), match, complete; October list locks
+[5/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1193:7 › Phase 92 exit — one balanced month (§16.9.6) › 7 · reconcile I-B to the 31st: interest net (#15), complete; October list locks
+[6/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1228:7 › Phase 92 exit — one balanced month (§16.9.6) › 8 · payment #16 PAY-B-001 R 1 500,00 dated the 31st; Bob approves (not on the statement)
+[7/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1241:7 › Phase 92 exit — one balanced month (§16.9.6) › 9–11 · reconcile G: 19 lines, 12 matched / 7 unmatched; record six; one 400 (G1 + G4); record #18 → R 101 630,00
+[8/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1389:7 › Phase 92 exit — one balanced month (§16.9.6) › 12–13 · other trust creditors: Fund R 0,00 with five rows, two held; allocate R 7 500,00 to Khumalo / M2 on the 27th (#24), Bob approves
+[9/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1488:7 › Phase 92 exit — one balanced month (§16.9.6) › 14 · trust position as at the 30th for G: 102 957,50 = 102 957,50; Fund −172,50 flagged; R 57,50 charges to refund flagged; balanced
+[10/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1534:7 › Phase 92 exit — one balanced month (§16.9.6) › 15 · back in G's reconciliation, recalculate: the expected table (G, I-A, I-B, firm); complete; G's October list locks
+[11/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1624:7 › Phase 92 exit — one balanced month (§16.9.6) › 16 · Rule 54.15 list for the 31st: the three locked lists; firm-wide 121 725,00 = 101 630,00 + 20 095,00
+[12/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1760:7 › Phase 92 exit — one balanced month (§16.9.6) › 17 · Rule 54.28 schedule for the month: G, I-A, I-B; total gross interest 1 734,56; total gross charges 172,50
+[13/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1813:7 › Phase 92 exit — one balanced month (§16.9.6) › 18 · Section 35 data pack, year ending the 31st, per account (D-6): creditors, investments, schedule, the two Fund sweeps with file and line
+[14/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1912:7 › Phase 92 exit — one balanced month (§16.9.6) › 19 · portal: Ndlovu sees R 380,00 s86(4) interest only; Khumalo R 95,00, R 31 000,00 + R 20 095,00 = R 51 095,00; neither sees R 1 234,56
+[15/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:1992:7 › Phase 92 exit — one balanced month (§16.9.6) › 20 · trust dashboard: integrity card "Books balance" firm-wide; flags: none
+[16/16] [exit-month] › e2e/tests/legal-lifecycle/trust-balanced-month.spec.ts:2005:7 › Phase 92 exit — one balanced month (§16.9.6) › 21 · psql (read-only): per account Σ cashbook_effect = Σ ledger_effect to the 31st; the three locked lists hold the totals
+  16 passed (1.4m)
+== 2026-12-06T01:08:25Z suite exit=0 elapsed=84s

@@ -375,7 +375,9 @@ class FirmMonthlyListLockIntegrationTest {
         .isEqualByComparingTo("1400.00");
     assertThat(money(JsonPath.read(stored, "$.comparison.difference"))).isEqualByComparingTo("0");
     assertThat(JsonPath.<String>read(stored, "$.comparison.trustCashNote"))
-        .isEqualTo("Trust cash is not recorded in Kazi");
+        .isEqualTo(
+            "Trust cash, estate money and other trust assets held outside the trust accounts are not"
+                + " recorded in Kazi. Add them to this comparison yourself.");
     // no late entry: none stored, no position with them, no sentence (RG-b)
     assertThat(JsonPath.<List<Object>>read(stored, "$.lateEntries")).isEmpty();
     assertThat((Object) JsonPath.read(stored, "$.withLateEntries")).isNull();

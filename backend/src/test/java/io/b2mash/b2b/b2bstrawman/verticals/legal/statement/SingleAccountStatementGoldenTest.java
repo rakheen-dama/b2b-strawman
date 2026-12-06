@@ -177,7 +177,7 @@ class SingleAccountStatementGoldenTest {
 
   /** General R18 749,50 + invested R30 095,00 = R48 844,50 held in trust. */
   private static final String MARCH_INVESTED_SUMMARY =
-      "<p><strong>General trust money: </strong>R18&nbsp;749,50</p>"
+      "<p><strong>Held in the trust banking account (not invested): </strong>R18&nbsp;749,50</p>"
           + "<p><strong>Invested on your instruction (section 86(4)): </strong>R30&nbsp;095,00</p>"
           + "<p><strong>Total held in trust: </strong>R48&nbsp;844,50</p>";
 

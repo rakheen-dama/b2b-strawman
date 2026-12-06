@@ -53,6 +53,24 @@ const ACCOUNT: TrustAccount = {
   accountNumberLast4: "1111",
   isDefault: true,
 };
+// A section 86(4) investment account: rule 54.16.1 speaks of trust banking accounts only (RG-e D-1)
+const INVESTMENT: TrustAccount = {
+  ...ACCOUNT,
+  id: "i",
+  accountName: "Invest I",
+  accountType: "INVESTMENT",
+  investmentBasis: "CLIENT_INSTRUCTION",
+  section: "S86_4",
+  isPrimary: false,
+  isDefault: false,
+  accountNumberLast4: "7777",
+};
+// RG-d: drafted for the founder's ruling (#1948 review) — the closing month's last bank lines
+const FINAL_MONTH_REMINDER =
+  "After the close, record the refund of any bank charge, and any payment to the Fund, before you lock the final month. Once that month is locked they cannot be recorded on this account; explain any balance left on it to your auditor.";
+// RG-d: the attorney pack's text (RG-2 §1), for a trust banking account only
+const BANK_REMINDER =
+  "Tell the Legal Practice Council if this changes the banks where you keep trust accounts (rule 54.16.1), and keep the bank's nil-balance confirmation.";
 const B: TrustAccount = {
   ...ACCOUNT,
   id: "b",
@@ -99,10 +117,14 @@ function serve(checkAnswer: TrustAccountCloseCheck, accounts: TrustAccount[] = [
   );
 }
 
-async function openDialog() {
+async function openDialog(account: TrustAccount = ACCOUNT) {
   const user = userEvent.setup();
-  render(<CloseTrustAccountDialog account={ACCOUNT} />);
-  await user.click(screen.getByRole("button", { name: "Close Trust A · ••••1111" }));
+  render(<CloseTrustAccountDialog account={account} />);
+  await user.click(
+    screen.getByRole("button", {
+      name: `Close ${account.accountName} · ••••${account.accountNumberLast4}`,
+    })
+  );
   const dialog = await screen.findByTestId("close-trust-account-dialog");
   return { user, dialog };
 }
@@ -174,6 +196,34 @@ describe("CloseTrustAccountDialog (678A)", () => {
       expect(screen.queryByTestId("close-trust-account-dialog")).not.toBeInTheDocument()
     );
     expect(mockToast).not.toHaveBeenCalled();
+  });
+
+  it("all clear on a trust banking account: the final-month reminder and the rule 54.16.1 reminder", async () => {
+    serve(check());
+    const { dialog } = await openDialog();
+
+    await within(dialog).findByRole("button", { name: "Close account" });
+    expect(screen.getByTestId("close-reminder-final-month").textContent).toBe(FINAL_MONTH_REMINDER);
+    expect(screen.getByTestId("close-reminder-bank").textContent).toBe(BANK_REMINDER);
+  });
+
+  it("all clear on an investment account: the final-month reminder, no rule 54.16.1 reminder", async () => {
+    serve(check());
+    const { dialog } = await openDialog(INVESTMENT);
+
+    await within(dialog).findByRole("button", { name: "Close account" });
+    expect(screen.getByTestId("close-reminder-final-month").textContent).toBe(FINAL_MONTH_REMINDER);
+    expect(screen.queryByTestId("close-reminder-bank")).not.toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent("54.16.1");
+  });
+
+  it("blocked: no reminders — the account cannot close yet", async () => {
+    serve(check({ canClose: false, blockers: [CLIENTS] }));
+    await openDialog();
+
+    await screen.findByTestId("close-blockers");
+    expect(screen.queryByTestId("close-reminder-final-month")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("close-reminder-bank")).not.toBeInTheDocument();
   });
 
   it("closing the primary: the toast names the account the server promoted, not the preview's", async () => {

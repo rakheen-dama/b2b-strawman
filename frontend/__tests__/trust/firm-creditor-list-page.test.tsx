@@ -178,7 +178,7 @@ function firmList(overrides: Partial<FirmCreditorList> = {}): FirmCreditorList {
       bankTotal: 1300,
       investmentAccountTotal: 500,
       difference: 50,
-      trustCashNote: "Trust cash is not recorded in Kazi",
+      trustCashNote: TRUST_CASH,
     },
     rows: {
       content: [
@@ -213,10 +213,17 @@ function firmList(overrides: Partial<FirmCreditorList> = {}): FirmCreditorList {
   };
 }
 
-const NOT_TIED = "Not stored: the accounts' locked lists do not add up to the trust money held.";
+// RG-d: the server's sentences since the attorney-pack wording (RG-1 §1 and §4; RG-e D-2)
+const TRUST_CASH =
+  "Trust cash, estate money and other trust assets held outside the trust accounts are not recorded in Kazi. Add them to this comparison yourself.";
+const NOT_TIED =
+  "No locked firm-wide list for this month. The accounts' locked lists do not add up to the trust money held. Investigate now: a shortfall must be reported to the Legal Practice Council (rule 54.14.10).";
 // RG-b: the stored list's sentence beside the position with the late entries counted
 const TIMING =
   "An entry dated in or before this month was recorded after an account's list was locked. The difference shown comes from that timing, not from a shortfall. See 'Entered after a list was locked'.";
+// RG-d (from #1950 review A): with the late entries counted, more money than trust creditors
+const SURPLUS =
+  "An entry dated in or before this month was recorded after an account's list was locked. With those entries counted, the trust money held is more than the trust creditors: the figures do not add up, but this is not a shortfall. Find the cause of the difference. See 'Entered after a list was locked'.";
 const SHORTFALL =
   "An entry dated in or before this month was recorded after an account's list was locked. With those entries counted, the trust money held is less than the trust creditors: this may be a shortfall. Investigate now: a shortfall must be reported to the Legal Practice Council (rule 54.14.10). See 'Entered after a list was locked'.";
 
@@ -273,7 +280,7 @@ function storedList(overrides: Partial<FirmMonthlyList> = {}): FirmMonthlyList {
       bankTotal: 1000,
       investmentAccountTotal: 500,
       difference: 0,
-      trustCashNote: "Trust cash is not recorded in Kazi",
+      trustCashNote: TRUST_CASH,
     },
     rows: {
       content: [
@@ -420,7 +427,7 @@ describe("Trust creditors, all accounts page (683A)", () => {
         plain(formatCurrency(amount, "ZAR"))
       );
     }
-    expect(comparison.getByText("Trust cash is not recorded in Kazi")).toBeInTheDocument();
+    expect(comparison.getByText(TRUST_CASH)).toBeInTheDocument();
     expect(screen.queryByTestId("firm-creditor-inter-account-note")).not.toBeInTheDocument();
   });
 
@@ -686,7 +693,7 @@ describe("Trust creditors, all accounts page (683A)", () => {
     bankTotal: 900,
     investmentAccountTotal: 600,
     difference: 0,
-    trustCashNote: "Trust cash is not recorded in Kazi",
+    trustCashNote: TRUST_CASH,
   };
   const STORED_WITH_LATE = storedList({
     comparison: {
@@ -694,7 +701,7 @@ describe("Trust creditors, all accounts page (683A)", () => {
       bankTotal: 1000,
       investmentAccountTotal: 600,
       difference: -100,
-      trustCashNote: "Trust cash is not recorded in Kazi",
+      trustCashNote: TRUST_CASH,
     },
     lateEntries: [lateEntry()],
     withLateEntries: { comparison: WITH_LATE, possibleShortfall: false, note: TIMING },
@@ -775,6 +782,29 @@ describe("Trust creditors, all accounts page (683A)", () => {
     expect(screen.queryByText(TIMING)).not.toBeInTheDocument();
     // the stored late entry is listed even when the live schedule is empty
     expect(screen.getByTestId("firm-after-lock-entry-tx-late")).toBeInTheDocument();
+  });
+
+  it("a stored list whose position with the late entries is a surplus: the server's sentence, not a warning", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({ fullyLocked: true, storedList: STORED_REF, afterLock: [] }),
+    });
+    mockFetchStored.mockResolvedValue({
+      state: "ok",
+      data: {
+        ...STORED_WITH_LATE,
+        withLateEntries: {
+          comparison: { ...WITH_LATE, difference: -30 },
+          possibleShortfall: false,
+          note: SURPLUS,
+        },
+      },
+    });
+    await renderPage();
+
+    expect(screen.getByTestId("firm-list-late-note")).toHaveTextContent(SURPLUS);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(TIMING)).not.toBeInTheDocument();
   });
 
   it("a stored list: paged on the server from its frozen rows; past the end, the last page", async () => {

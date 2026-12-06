@@ -159,9 +159,17 @@ class TemplatePackSeederReconcileTest {
   /**
    * Bodies re-edited in v19 (Phase 95 RG-c: a one-account SoA for a client with section 86(4) money
    * invested prints general, invested and total summary lines), one v18 → shipped entry each,
-   * appended last.
+   * appended after the v18 entries.
    */
   static final List<String> V19_EDITED_KEYS = List.of("statement-of-account");
+
+  /**
+   * Bodies re-edited in v20 (Phase 95 RG-d: the attorney-pack wording — "Opening general balance",
+   * "held in the trust banking account(s) (not invested)", and the client trust statement's header
+   * with two or more accounts), one v19 → shipped entry each, appended last.
+   */
+  static final List<String> V20_EDITED_KEYS =
+      List.of("statement-of-account", "client-trust-statement");
 
   private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -214,7 +222,7 @@ class TemplatePackSeederReconcileTest {
    */
   @Test
   void shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody() {
-    assertThat(shippedPack.version()).isEqualTo(19);
+    assertThat(shippedPack.version()).isEqualTo(20);
     var entries = PackReconcileEntry.parse(PACK_ID, shippedPack.reconcile());
     var expectedKeys = new ArrayList<>(RECONCILED_KEYS);
     expectedKeys.addAll(V9_EDITED_KEYS);
@@ -229,6 +237,7 @@ class TemplatePackSeederReconcileTest {
     expectedKeys.addAll(V17_EDITED_KEYS);
     expectedKeys.addAll(V18_EDITED_KEYS);
     expectedKeys.addAll(V19_EDITED_KEYS);
+    expectedKeys.addAll(V20_EDITED_KEYS);
     assertThat(entries).extracting(PackReconcileEntry::key).containsExactlyElementsOf(expectedKeys);
 
     int v9Start = RECONCILED_KEYS.size();
@@ -241,6 +250,7 @@ class TemplatePackSeederReconcileTest {
     int v17Start = v16Start + V16_EDITED_KEYS.size();
     int v18Start = v17Start + V17_EDITED_KEYS.size();
     int v19Start = v18Start + V18_EDITED_KEYS.size();
+    int v20Start = v19Start + V19_EDITED_KEYS.size();
     for (int i = 0; i < entries.size(); i++) {
       PackReconcileEntry entry = entries.get(i);
       assertThat(entry.entity()).as(entry.key()).isEqualTo("document_template");
@@ -267,23 +277,25 @@ class TemplatePackSeederReconcileTest {
         continue;
       }
       String prior =
-          i >= v19Start
-              ? "v18"
-              : i >= v18Start
-                  ? "v17"
-                  : i >= v17Start
-                      ? "v16"
-                      : i >= v16Start
-                          ? "v15"
-                          : i >= v15Start
-                              ? "v14"
-                              : i >= v14Start
-                                  ? "v13"
-                                  : i >= v13Start
-                                      ? "v12"
-                                      : i >= v11Start
-                                          ? "v10"
-                                          : i >= v10Start ? "v9" : i >= v9Start ? "v8" : "v7";
+          i >= v20Start
+              ? "v19"
+              : i >= v19Start
+                  ? "v18"
+                  : i >= v18Start
+                      ? "v17"
+                      : i >= v17Start
+                          ? "v16"
+                          : i >= v16Start
+                              ? "v15"
+                              : i >= v15Start
+                                  ? "v14"
+                                  : i >= v14Start
+                                      ? "v13"
+                                      : i >= v13Start
+                                          ? "v12"
+                                          : i >= v11Start
+                                              ? "v10"
+                                              : i >= v10Start ? "v9" : i >= v9Start ? "v8" : "v7";
       assertThat(entry.field()).as(entry.key()).isEqualTo("content");
       assertThat(entry.from())
           .as("%s from = sha256 of the %s body", entry.key(), prior)
@@ -417,6 +429,53 @@ class TemplatePackSeederReconcileTest {
                 m.startsWith("Reconcile skipped (edited)")
                     && m.contains("pack=legal-za")
                     && m.contains("'statement-of-account'"));
+    assertThat(logs).noneMatch(m -> m.startsWith("Reconcile applied"));
+  }
+
+  /**
+   * Phase 95 RG-d (v19 → v20): both client statements still on their v19 bodies (n−1) reach the
+   * shipped v20 bodies through the appended v19 entries.
+   */
+  @Test
+  void v19ClientStatements_reachTheV20Bodies() {
+    var rows = new ArrayList<DocumentTemplate>();
+    for (String key : V20_EDITED_KEYS) {
+      rows.add(platformRow(key, priorBody("v19", key)));
+    }
+    stubInstallRows(rows);
+
+    var logs = captureLogs(() -> seeder.reconcileInstalledPack(shippedPack, packResource, "t"));
+
+    for (DocumentTemplate row : rows) {
+      String key = row.getPackTemplateKey();
+      assertThat(ContentHashUtil.hashOf(row.getContent()))
+          .as("%s carries the shipped body", key)
+          .isEqualTo(ContentHashUtil.hashOf(shippedBody(key)))
+          .isNotEqualTo(ContentHashUtil.hashOf(priorBody("v19", key)));
+      assertThat(logs)
+          .filteredOn(m -> m.startsWith("Reconcile applied") && m.contains("'" + key + "'"))
+          .hasSize(1);
+    }
+    assertThat(logs).noneMatch(m -> m.startsWith("Reconcile entry ignored"));
+  }
+
+  /** Phase 95 RG-d: a firm-edited v19 client trust statement keeps its body and is logged. */
+  @Test
+  void firmEditedV19ClientTrustStatement_isLeftAlone() {
+    Map<String, Object> edited =
+        withExtraParagraph(priorBody("v19", "client-trust-statement"), "Our own CTS wording");
+    var cts = platformRow("client-trust-statement", edited);
+    stubInstallRows(List.of(cts));
+
+    var logs = captureLogs(() -> seeder.reconcileInstalledPack(shippedPack, packResource, "t"));
+
+    assertThat(cts.getContent()).isEqualTo(edited);
+    assertThat(logs)
+        .anyMatch(
+            m ->
+                m.startsWith("Reconcile skipped (edited)")
+                    && m.contains("pack=legal-za")
+                    && m.contains("'client-trust-statement'"));
     assertThat(logs).noneMatch(m -> m.startsWith("Reconcile applied"));
   }
 

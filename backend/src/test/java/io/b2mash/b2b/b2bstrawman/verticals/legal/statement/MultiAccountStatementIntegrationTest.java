@@ -434,7 +434,7 @@ class MultiAccountStatementIntegrationTest {
 
   private static final String ACCOUNTS_HEADER =
       "<table class=\"wrap-table\"><thead><tr><th class=\"wrap\">Account</th>"
-          + "<th class=\"num\">Opening balance</th><th class=\"num\">General balance</th>"
+          + "<th class=\"num\">Opening general balance</th><th class=\"num\">General balance</th>"
           + "<th class=\"num\">Invested (section 86(4))</th>"
           + "<th class=\"num\">Total held in trust</th></tr>";
 
@@ -463,9 +463,13 @@ class MultiAccountStatementIntegrationTest {
 
   // --- 4a. D-166 (follow-up 4): the summary names the general part of the total -----------------
 
-  /** The summary line of the general money when the total of several accounts prints (v18). */
+  /**
+   * The summary line of the general money when the total of several accounts prints (v18; worded by
+   * RG-d in v20, RG-2 §3 label 2).
+   */
   private static final String GENERAL_PART =
-      "<strong>Of the total held in trust, general trust money: </strong>";
+      "<strong>Of the total held in trust, held in the trust banking accounts (not invested):"
+          + " </strong>";
 
   @Test
   void statementOfAccount_severalAccountsWithInvestedMoney_summaryNamesTheGeneralPartOfTheTotal()
@@ -507,7 +511,7 @@ class MultiAccountStatementIntegrationTest {
     assertThat(html)
         .doesNotContain("Total held in trust, all accounts")
         .contains(
-            "<p><strong>General trust money: </strong>"
+            "<p><strong>Held in the trust banking account (not invested): </strong>"
                 + currency("0")
                 + "</p><p><strong>Invested on your instruction (section 86(4)): </strong>"
                 + currency("200000.00")
@@ -525,6 +529,10 @@ class MultiAccountStatementIntegrationTest {
     assertPrintsTwoAccounts(html);
     assertThat(html)
         .contains("The following is a statement of all trust account transactions held on behalf")
+        // RG-d (RG-2 §3 label 3): two or more accounts — not "Section 86(2) trust account"
+        .contains("<p><strong>Trust accounts:</strong> 2, listed below</p>")
+        .doesNotContain("<strong>Trust Account:</strong>")
+        .doesNotContain("Section 86(2) trust account")
         .contains("<strong>Total held in trust, all accounts:</strong> " + currency("149500.00"))
         .contains(MOVEMENTS_HEADER + "<th class=\"num\">Balance</th></tr>")
         .contains("<tr><td>" + escaped(ALPHA) + "</td><td>1 March 2026</td><td>Deposit</td>")

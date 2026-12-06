@@ -142,8 +142,9 @@ class FirmMonthlyListDecisionTest {
   }
 
   @Test
-  void aSurplusWithTheLateEntriesCounted_isNoDeficit_timing() {
-    // rule 54.14.8 is one-way: money above the trust creditors is not a deficit
+  void aSurplusWithTheLateEntriesCounted_isNoDeficit_butDoesNotAddUp_theSurplusSentence() {
+    // rule 54.14.8 is one-way: money above the trust creditors is not a deficit — but it does not
+    // tie either, so the timing sentence would be untrue (RG-d, from #1950 review A: three cases)
     var stored =
         stored(
             "1000.00",
@@ -156,7 +157,30 @@ class FirmMonthlyListDecisionTest {
 
     assertThat(position.comparison().difference()).isEqualByComparingTo("-30.00");
     assertThat(position.possibleShortfall()).isFalse();
-    assertThat(position.note()).isEqualTo(FirmMonthlyListService.LATE_ENTRIES_TIMING);
+    assertThat(position.note())
+        .isEqualTo(
+            "An entry dated in or before this month was recorded after an account's list was"
+                + " locked. With those entries counted, the trust money held is more than the"
+                + " trust creditors: the figures do not add up, but this is not a shortfall. Find"
+                + " the cause of the difference. See 'Entered after a list was locked'.")
+        .doesNotContain("comes from that timing");
+  }
+
+  @Test
+  void theTimingSentence_onlyWhenThePositionWithTheLateEntriesCountedTies() {
+    var stored =
+        stored(
+            "1000.00",
+            "1000.00",
+            "600.00",
+            "-600.00",
+            List.of(late(BANK, TrustLedger.INTER_ACCOUNT, "-600.00", "-600.00")));
+
+    assertThat(FirmMonthlyListService.withLateEntries(stored).note())
+        .isEqualTo(
+            "An entry dated in or before this month was recorded after an account's list was"
+                + " locked. The difference shown comes from that timing, not from a shortfall."
+                + " See 'Entered after a list was locked'.");
   }
 
   private static TrustFirmMonthlyList stored(String difference, List<FirmMonthlyListLateEntry> e) {
@@ -219,7 +243,10 @@ class FirmMonthlyListDecisionTest {
 
     assertThat(FirmMonthlyListService.decide(list)).isEqualTo(Outcome.NOT_TIED);
     assertThat(FirmMonthlyListService.notStoredReason(list))
-        .isEqualTo("Not stored: the accounts' locked lists do not add up to the trust money held.");
+        .isEqualTo(
+            "No locked firm-wide list for this month. The accounts' locked lists do not add up to"
+                + " the trust money held. Investigate now: a shortfall must be reported to the Legal"
+                + " Practice Council (rule 54.14.10).");
   }
 
   @Test

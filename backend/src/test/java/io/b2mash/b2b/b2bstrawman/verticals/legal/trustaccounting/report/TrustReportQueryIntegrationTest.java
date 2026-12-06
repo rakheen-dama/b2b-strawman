@@ -429,7 +429,10 @@ class TrustReportQueryIntegrationTest {
     assertThat((BigDecimal) summary.get("creditorTotal")).isEqualByComparingTo("1000.00");
     assertThat((BigDecimal) summary.get("bankTotal")).isEqualByComparingTo("1000.00");
     assertThat((BigDecimal) summary.get("difference")).isEqualByComparingTo("0.00");
-    assertThat(summary.get("trustCashNote")).isEqualTo("Trust cash is not recorded in Kazi");
+    assertThat(summary.get("trustCashNote"))
+        .isEqualTo(
+            "Trust cash, estate money and other trust assets held outside the trust accounts are not"
+                + " recorded in Kazi. Add them to this comparison yourself.");
     var accounts = (List<Map<String, Object>>) summary.get("accounts");
     assertThat(accounts)
         .singleElement()

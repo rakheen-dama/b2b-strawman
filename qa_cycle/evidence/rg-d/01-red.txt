@@ -1,0 +1,81 @@
+RG-d red: tests of commit 2f7500148 on main's code (legal-za pack v19, main's Java and TSX)
+Written 2026-12-06T02:17:30Z
+
+== Backend (targeted: the changed tests and their packages)
+[ERROR] Tests run: 17, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 1.452 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+[ERROR] Tests run: 44, Failures: 28, Errors: 0, Skipped: 0, Time elapsed: 33.67 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 3.903 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+[ERROR] Tests run: 34, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 6.103 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.375 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 1.265 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest
+[ERROR] Tests run: 22, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 2.874 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+[ERROR] Tests run: 11, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.709 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuardIntegrationTest
+[ERROR] Tests run: 15, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 10.85 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListIntegrationTest
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 16.09 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest
+[ERROR] Tests run: 13, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.004 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.125 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportQueryIntegrationTest
+
+-- failures
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.clone_survivesByteIdentical_andReconcileDoesNotThrow:384->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$clone_survivesByteIdentical_andReconcileDoesNotThrow$2:392 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedV15StatementOfAccount_getsTheV16BodyFromTheReconcileBlock_cssKept_notRepinned:1251->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$cssEditedV15StatementOfAccount_getsTheV16BodyFromTheReconcileBlock_cssKept_notRepinned$2:1266 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned:1387->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$cssEditedV16StatementOfAccount_getsTheV17BodyFromTheReconcileBlock_cssKept_notRepinned$2:1402 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedOfferToPurchase_requiredContextFieldsLeftAlone_pristineDeedGetsItsList:696->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedOfferToPurchase_requiredContextFieldsLeftAlone_pristineDeedGetsItsList$2:701 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV12ClientTrustStatement_survives_andIsLoggedAtInfo:880->simulateV12Tenant:1820->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$simulateV12Tenant$0:1834 [rewind legal-za 20 -> 12] 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV13StatementOfAccount_survives_andIsLoggedAtInfo:997->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedV13StatementOfAccount_survives_andIsLoggedAtInfo$2:1001 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV14StatementOfAccount_survives_andIsLoggedAtInfo:1098->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedV14StatementOfAccount_survives_andIsLoggedAtInfo$2:1102 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV15ClientTrustStatement_survives_andIsLoggedAtInfo:1215->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedV15ClientTrustStatement_survives_andIsLoggedAtInfo$2:1221 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo:1351->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedV16ClientTrustStatement_survives_andIsLoggedAtInfo$2:1357 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo:1491->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedV17StatementOfAccount_survives_withTheOldLabel_andIsLoggedAtInfo$2:1498 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV18StatementOfAccount_survives_withItsOwnText_andIsLoggedAtInfo:1565->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedV18StatementOfAccount_survives_withItsOwnText_andIsLoggedAtInfo$2:1576 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.firmEditedV19ClientStatements_survive_withTheirOwnText_andAreLoggedAtInfo:1655->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$firmEditedV19ClientStatements_survive_withTheirOwnText_andAreLoggedAtInfo$2:1668 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV10Tenant_letterheadBodies_andRequiredContextFieldsApplied:614->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV10Tenant_letterheadBodies_andRequiredContextFieldsApplied$1:631 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV12Tenant_reachesTheV13Bodies_andStaysPristine:850->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV12Tenant_reachesTheV13Bodies_andStaysPristine$1:870 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV13Tenant_reachesTheV14StatementOfAccount_andStaysPristine:972->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV13Tenant_reachesTheV14StatementOfAccount_andStaysPristine$1:983 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV14Tenant_reachesTheV15StatementOfAccount_andStaysPristine:1073->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV14Tenant_reachesTheV15StatementOfAccount_andStaysPristine$1:1083 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine:1175->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV15Tenant_reachesTheV16StatementBodies_andStaysPristine$1:1192 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine:1313->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV16Tenant_reachesTheV17StatementBodies_andStaysPristine$1:1328 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine:1450->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV17Tenant_reachesTheV18StatementOfAccount_andStaysPristine$1:1465 [v18: the general part of the total, with several accounts] 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV18Tenant_reachesTheV19StatementOfAccount_andStaysPristine:1519->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV18Tenant_reachesTheV19StatementOfAccount_andStaysPristine$1:1536 [v19: one account, money invested] 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV19Tenant_reachesTheV20ClientStatements_andStaysPristine:1603->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV19Tenant_reachesTheV20ClientStatements_andStaysPristine$1:1610 [statement-of-account carries the shipped body] 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV7Templates_reachTheShippedBodies_andStayPristine:221->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV7Templates_reachTheShippedBodies_andStayPristine$1:233 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV8Rows_reachTheV9Bodies:319->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV8Rows_reachTheV9Bodies$1:331 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.pristineV9Tenant_partyBoundBodies_letterOfDemandBecomesAMatterTemplate:584->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$pristineV9Tenant_partyBoundBodies_letterOfDemandBecomesAMatterTemplate$1:598 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.secondRun_changesNothing:1728->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$secondRun_changesNothing$1:1730 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.twoPackSeededRowsForOneKey_warnAndSkip_onBothPaths_neverThrow:483->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$twoPackSeededRowsForOneKey_warnAndSkip_onBothPaths_neverThrow$4:494 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.v11Tenant_receivesThePaymentReceiptTemplateOnTheBump_equalVersionNoDuplicate:807->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$v11Tenant_receivesThePaymentReceiptTemplateOnTheBump_equalVersionNoDuplicate$3:825 
+[ERROR]   LegalZaTemplateReconcileIntegrationTest.versionBumpCreatingAMissingTemplate_neverTagsAClone:425->inTenantTx:2086->lambda$inTenantTx$0:2086->lambda$inTenantTx$1:2086->lambda$versionBumpCreatingAMissingTemplate_neverTagsAClone$4:437 
+[ERROR]   TemplatePackReconcileIntegrationTest.reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump:93->runInTenant:476->lambda$reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump$4:95->lambda$reconcileDeliversNewPackTemplateToExistingTenantOnlyOnVersionBump$5:101 
+[ERROR]   TemplatePackReconcileIntegrationTest.reconcileRefreshesUnmodifiedLegalZaTemplateContent:424->runInTenant:476->lambda$reconcileRefreshesUnmodifiedLegalZaTemplateContent$0:426->lambda$reconcileRefreshesUnmodifiedLegalZaTemplateContent$1:440 
+[ERROR]   TemplatePackSeederReconcileTest.shippedPack_reconcileBlock_takesEachPriorBodyToTheShippedBody:225 
+[ERROR]   TemplatePackSeederReconcileTest.v19ClientStatements_reachTheV20Bodies:454 [statement-of-account carries the shipped body] 
+[ERROR]   MultiAccountStatementIntegrationTest.clientTrustStatement_html:529->assertPrintsTwoAccounts:553 
+[ERROR]   MultiAccountStatementIntegrationTest.statementOfAccount_html:450->assertPrintsTwoAccounts:553 
+[ERROR]   MultiAccountStatementIntegrationTest.statementOfAccount_oneAccountWithInvestedMoney_printsGeneralInvestedAndTotal:513 
+[ERROR]   MultiAccountStatementIntegrationTest.statementOfAccount_severalAccountsGeneralMoneyOnly_summaryNamesTheGeneralPartOfTheTotal:497 
+[ERROR]   MultiAccountStatementIntegrationTest.statementOfAccount_severalAccountsWithInvestedMoney_summaryNamesTheGeneralPartOfTheTotal:482 
+[ERROR]   MultiAccountStatementPdfIntegrationTest.statementOfAccount_everyFigureWholeAndInsideThePage:208 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.everythingInvested_printsGeneralZero_andTheInvestedMoneyAsTheTotal:207 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.generalAndInvested_printGeneralInvestedAndTotal_inPlaceOfTrustBalanceHeld:181 
+[ERROR]   SingleAccountInvestedSummaryIntegrationTest.theStoredPdf_printsTheThreeLines:237 
+[ERROR]   SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment:167->assertGolden:379 [soa-march-invested.html, firm ONE (HB-8: one included account prints exactly as before)] 
+[ERROR]   SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment:167->assertGolden:379 [soa-march-invested.html, firm TWO (HB-8: one included account prints exactly as before)] 
+[ERROR]   SingleAccountStatementGoldenTest.soaMarch_depositsReversalPaymentsAndInvestment:167->assertGolden:379 [soa-march-invested.html, firm NONPRIMARY (HB-8: one included account prints exactly as before)] 
+[ERROR]   TrustAccountCloseGuardIntegrationTest.openUnidentifiedDeposits_block_withTheirTotal:258 
+[ERROR]   FirmCreditorListIntegrationTest.aClosedAccountBeforeItsFinalReconciliationLocks_namesThatMonth:237 
+[ERROR]   FirmCreditorListIntegrationTest.monthsBeforeTheTakeOn_sayTheRecordsAreInThePreviousSystem:191 
+[ERROR]   FirmCreditorListIntegrationTest.totalsEqualTheirRows:384 
+[ERROR]   FirmMonthlyListDecisionTest.aSurplusWithTheLateEntriesCounted_isNoDeficit_butDoesNotAddUp_theSurplusSentence:161 
+[ERROR]   FirmMonthlyListDecisionTest.totalsThatDoNotTie_withNoLateEntry_isNotTied:246 
+[ERROR]   FirmMonthlyListLockIntegrationTest.bothLocked_noLateEntry_isStored:378 
+[ERROR]   TrustReportQueryIntegrationTest.clientTrustBalances_locked_printsTheLockedList_andTheAfterLockSchedule:433 
+
+[ERROR] Tests run: 200, Failures: 52, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+== Frontend (vitest)
+     × all clear on a trust banking account: the final-month reminder and the rule 54.16.1 reminder 42ms
+     × all clear on an investment account: the final-month reminder, no rule 54.16.1 reminder 24ms
+     × history: the Final reconciliation entry and its notice while months are unlocked 20ms
+     × history: a month that has ended only — no 'from' sentence 14ms
+ Test Files  2 failed | 1 passed (3)
+      Tests  4 failed | 106 passed (110)

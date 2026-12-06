@@ -17,6 +17,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustMont
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -68,8 +69,39 @@ public class ClientTrustBalancesQuery implements ReportQuery {
   static final String LIVE_NOTE =
       "Not locked — this account's reconciliation for the month is not complete";
 
-  /** X3; public for 683B's stored firm-wide list, whose comparison carries it too (D-222). */
-  public static final String TRUST_CASH_NOTE = "Trust cash is not recorded in Kazi";
+  /**
+   * RG-d (RG-1 §2 problem B, P-11): the month ends on or before the account's take-on cutover and
+   * the date is before it — the month is in the previous system and Kazi holds nothing of it. The
+   * attorney pack's text.
+   */
+  static final String BEFORE_TAKE_ON_NOTE =
+      "Before take-on: this account's records for this month are in the firm's previous system."
+          + " The totals below do not include it.";
+
+  /**
+   * RG-d: as {@link #BEFORE_TAKE_ON_NOTE} on the cutover date itself, the last day of the month —
+   * the opening entries are dated then, so the list holds them. Drafted; for the founder's list.
+   */
+  static final String BEFORE_TAKE_ON_CUTOVER_NOTE =
+      "Before take-on: this account's records for this month are in the firm's previous system."
+          + " The totals below include only its take-on balances at %s.";
+
+  /**
+   * RG-d (from #1948): a closed account whose list for the month in question — a month up to its
+   * closing month — is not locked yet: its final reconciliation (RG-a). Drafted; for the founder's
+   * list.
+   */
+  static final String FINAL_RECONCILIATION_NOTE =
+      "Not locked — its final reconciliation (%s) is not complete";
+
+  /**
+   * X3; public for 683B's stored firm-wide list, whose comparison carries it too (D-222). RG-d: the
+   * attorney pack's text (RG-1 §1, rule 54.15.1) with the RG-e caution (D-2): estate money that
+   * passes through a trust account kept in Kazi is in Kazi, so "held outside the trust accounts".
+   */
+  public static final String TRUST_CASH_NOTE =
+      "Trust cash, estate money and other trust assets held outside the trust accounts are not"
+          + " recorded in Kazi. Add them to this comparison yourself.";
 
   // Summary keys another query reads (Section35DataPackQuery, B-M3): one definition, both sides
   static final String ACCOUNTS = "accounts";
@@ -287,7 +319,10 @@ public class ClientTrustBalancesQuery implements ReportQuery {
                   var l = locked.get(a.getId());
                   return l != null
                       ? lockedAccountList(a, l, afterLock.get(l.getId()))
-                      : liveAccountList(a, asOf);
+                      : liveAccountList(
+                          a,
+                          asOf,
+                          firmWide ? FinalReconciliationWindow.listMonthEnd(a, asOf) : asOf);
                 })
             .toList();
 
@@ -372,18 +407,40 @@ public class ClientTrustBalancesQuery implements ReportQuery {
         account, locked.getLines(), locked, note, locked.getAdjustedBankBalance(), true, afterLock);
   }
 
-  /** One account's live list as at {@code asOf} (not locked). */
-  private AccountList liveAccountList(TrustAccount account, LocalDate asOf) {
+  /**
+   * One account's live list as at {@code asOf} (not locked); {@code listDate} is the date whose
+   * locked list was looked for and not found (the closing month end for a carried closed account).
+   */
+  private AccountList liveAccountList(TrustAccount account, LocalDate asOf, LocalDate listDate) {
     var live = monthlyListService.liveList(account.getId(), asOf);
     boolean bankKnown = live.bank() != null;
     return new AccountList(
         account,
         live.lines(),
         null,
-        LIVE_NOTE,
+        liveNote(account, asOf, listDate),
         bankKnown ? live.bank().adjustedBankBalance() : live.position().cashbook(),
         bankKnown,
         List.of());
+  }
+
+  /**
+   * Why an account's list is not locked (RG-d): a month in the previous system (on or before its
+   * take-on cutover); a closed account's final reconciliation not complete (a month up to its
+   * closing month); otherwise its reconciliation for the month not complete.
+   */
+  private static String liveNote(TrustAccount account, LocalDate asOf, LocalDate listDate) {
+    LocalDate cutover = account.getTakeOnCutoverDate();
+    if (cutover != null && !YearMonth.from(listDate).atEndOfMonth().isAfter(cutover)) {
+      return asOf.isBefore(cutover)
+          ? BEFORE_TAKE_ON_NOTE
+          : BEFORE_TAKE_ON_CUTOVER_NOTE.formatted(IntegrityMessages.date(cutover));
+    }
+    LocalDate closingMonthEnd = FinalReconciliationWindow.closingMonthEnd(account);
+    if (closingMonthEnd != null && !listDate.isAfter(closingMonthEnd)) {
+      return FINAL_RECONCILIATION_NOTE.formatted(IntegrityMessages.monthYear(listDate));
+    }
+    return LIVE_NOTE;
   }
 
   private static BigDecimal plus(BigDecimal total, BigDecimal amount) {

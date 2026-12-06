@@ -1,0 +1,31 @@
+RG-d green (targeted): the red set plus every class that pins a changed string or imports a changed class (books, report, statement, packs, template, close guard, unidentified deposits, terminology guard). Found by the first green run and updated to the new text: ClientTrustBalancesScopeIntegrationTest (P-11 note), MultiAccountStatementPdfIntegrationTest (longer label wraps in the PDF).
+Written 2026-12-06T02:24:37Z
+
+== Backend (targeted: the changed tests and their packages)
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.397 s -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.39 s -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.043 s -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.171 s -- in io.b2mash.b2b.b2bstrawman.architecture.TerminologyRemnantScanTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.228 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.281 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.205 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.427 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.277 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.833 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountCloseGuardIntegrationTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.477 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.creditor.UnidentifiedDepositIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.802 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListServiceStoreTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.37 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.56 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListPeriodUnitTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.899 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesScopeIntegrationTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.107 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.TrustReportQueryIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.113 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35DataPackContentIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.657 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.Section35FirmLevelTest
+
+[INFO] Tests run: 280, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+== Frontend (vitest)
+ Test Files  3 passed (3)
+      Tests  110 passed (110)

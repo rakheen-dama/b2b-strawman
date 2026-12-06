@@ -444,7 +444,7 @@
                 "dataSource": "trust.accounts",
                 "columns": [
                   { "header": "Account", "key": "account_label", "wrap": true },
-                  { "header": "Opening balance", "key": "opening_balance", "format": "currency" },
+                  { "header": "Opening general balance", "key": "opening_balance", "format": "currency" },
                   { "header": "General balance", "key": "closing_balance", "format": "currency" },
                   { "header": "Invested (section 86(4))", "key": "invested_balance", "format": "currency" },
                   { "header": "Total held in trust", "key": "total_held", "format": "currency" }
@@ -704,7 +704,7 @@
                 {
                   "type": "paragraph",
                   "content": [
-                    { "type": "text", "marks": [{ "type": "bold" }], "text": "General trust money: " },
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Held in the trust banking account (not invested): " },
                     { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
                   ]
                 },
@@ -740,7 +740,7 @@
                 {
                   "type": "text",
                   "marks": [{ "type": "bold" }],
-                  "text": "Of the total held in trust, general trust money: "
+                  "text": "Of the total held in trust, held in the trust banking accounts (not invested): "
                 },
                 { "type": "variable", "attrs": { "key": "summary.trust_balance_held" } }
               ]

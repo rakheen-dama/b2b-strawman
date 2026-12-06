@@ -1036,7 +1036,7 @@ test.describe.serial("Phase 95 exit — a balanced month with two trust accounts
       .locator("body");
     await expect(soaBody).toContainText("Statement of Account", { timeout: 60_000 });
     await expect(soaBody).toContainText("Trust accounts");
-    // Account · Opening balance · General balance · Invested (section 86(4)) · Total held in trust
+    // Account · Opening general balance · General balance · Invested (section 86(4)) · Total held in trust
     await expect(trustAccountsRow(soaBody, A.label).locator("td")).toHaveText([
       A.label,
       randExact("0,00"),

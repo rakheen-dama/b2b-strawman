@@ -1,7 +1,7 @@
 RG-c green, targeted — fix applied on top of the red commit d2908f7e3 (legal-za pack v19)
 Command: cd backend && ./mvnw test -Dtest='**/verticals/legal/statement/**/*Test,**/template/**/*Test,**/packs/**/*Test,**/verticals/legal/trustaccounting/ledger/**/*Test,**/seeder/**/*Test,**/verticals/legal/closure/**/*Test,PortalDocumentNotificationHandlerIntegrationTest,TerminologyRemnantScanTest'
 Scope: the statement package (every importer of StatementOfAccountContextBuilder there), template + packs (renderer, pack seeder/reconcile), trust ledger package (ClientTrustStatementContext and its importers), seeders, matter closure (generates SoAs), the portal document handler (SoA key) and the pack-JSON terminology scan.
-Finished 2026-12-06T00:28Z (lock held).
+Finished 2026-12-06T00:21:35Z (lock held).
 
 Tests run: 1116, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS

@@ -1,0 +1,22 @@
+RG-c full backend verify @ d8398c791 (the code head; branch fix/rg-c-single-account-invested-lines)
+Command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+Started 2026-12-06T00:22:44Z, finished 2026-12-06T00:58:06Z, exit 0
+
+preflight: :13025 free.
+preflight: clean — no stale Maven/Surefire JVMs.
+Tests run: 8901, Failures: 0, Errors: 0, Skipped: 55
+BUILD SUCCESS
+Total time:  35:20 min
+
+Counted from surefire XML <testcase>: 1012 reports, 8901 testcases / 0 failures / 0 errors / 55 skipped
+Main baseline (handover): 8889 / 0 / 55. +12 = SingleAccountInvestedSummaryIntegrationTest 7, TemplatePackSeederReconcileTest 2 (v18 -> v19, firm-edited v18), LegalZaTemplateReconcileIntegrationTest 2 ((ii), (jj)), SingleAccountStatementGoldenTest 1 (delta check).
+
+Classes this PR touches:
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.221 s -- in io.b2mash.b2b.b2bstrawman.template.TemplatePackSeederReconcileTest
+Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.711 s -- in io.b2mash.b2b.b2bstrawman.packs.LegalZaTemplateReconcileIntegrationTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.956 s -- in io.b2mash.b2b.b2bstrawman.packs.TemplatePackReconcileIntegrationTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.217 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementListIntegrationTest
+Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.093 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountStatementGoldenTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.062 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementPdfIntegrationTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.315 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.SingleAccountInvestedSummaryIntegrationTest
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.821 s -- in io.b2mash.b2b.b2bstrawman.verticals.legal.statement.MultiAccountStatementIntegrationTest

@@ -1,0 +1,14 @@
+RG-d backend full verify - code head 880980b21 (branch fix/rg-d-attorney-pack-wording)
+Command: cd backend && ./mvnw spotless:apply (changed nothing) && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held; resumed builder)
+Start 2026-12-06T20:55:20Z  End 2026-12-06T21:38:46Z  Exit 0
+
+== surefire XML (backend/target/surefire-reports/TEST-*.xml, 1012 files; no failsafe reports)
+<testcase> 8908 / <failure> 0 / <error> 0 / <skipped> 55
+
+== Maven summary lines
+  [WARNING] Tests run: 8908, Failures: 0, Errors: 0, Skipped: 55
+  [INFO] BUILD SUCCESS
+  [INFO] Total time:  43:25 min
+  [INFO] Finished at: 2026-12-06T23:38:46+02:00
+
+Main (dc17b8436, RG-c): 8901 / 0 / 55. This branch: +7 testcases (new @Test methods: LegalZaTemplateReconcileIntegrationTest +2, TemplatePackSeederReconcileTest +2, FirmCreditorListIntegrationTest +2, FirmMonthlyListDecisionTest +1).

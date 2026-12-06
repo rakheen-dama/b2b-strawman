@@ -1,0 +1,18 @@
+RG-d OBS part M 2026-12-06T22:01:21.977Z — today 2026-12-07; last month November 2026; closing month December 2026
+PASS [A1] Settings: One, Two, Closer (General, opened 2026-11-01); Invest (s86(4), opened 2026-12-07) :: {"one":"135b9fa9-6d6a-4f99-9440-93099df54554","two":"41e53161-2673-4cb9-a74b-6d1506753fcb","closer":"06f855ad-ab3f-4fc2-a108-f96617052f37","invest":"ca8d95b4-c7bf-4662-8e2b-84fd8bff4176"}
+PASS [A2] November 2026: Acme Corp R 100 into One, R 200 into Two, R 100 into and out of Closer (Bob approves)
+PASS [B1] Close dialog, Invest (s86(4)): the final-month reminder; no rule 54.16.1 reminder; dismissed, not closed
+PASS [B2] Close dialog, Closer (trust banking account): both reminders; then closed :: warning shown beside them: ["2 months are not reconciled: November 2026 and December 2026. You can still reconcile them after the account closes, December 2026 from 31 December 2026."]
+PASS [C1] Closer's Reconciliation page: the final-reconciliation notice ends with the refund / Fund sentence :: RG-d Closer · ••••9999 is closed. Its history is read-only, apart from its final reconciliation: November 2026 and December 2026 are not locked yet. December 2026 can be reconciled from 31 Dec 2026. Record the refund of any bank charge, and any payment to the Fund, before you lock December 2026. Once it is locked they cannot be recorded on this account; explain any balance left on it to your auditor.
+PASS [D1] All accounts, November 2026: Closer names its final reconciliation; One and Two the plain sentence; the trust-cash sentence :: RG-d Closer · ••••9999 General Closed Not locked — its final reconciliation (November 2026) is not complete
+PASS [E1] Closer's November 2026 final reconciliation locked; One's November 2026 locked :: November 2026 list locked — R 0,00 agrees with the cashbook and the adjusted bank balance. | November 2026 list locked — R 100,00 agrees with the cashbook and the adjusted bank balance.
+PASS [E2] A late R 50 into One dated 2026-11-10, then Two's November 2026 locked :: November 2026 list locked — R 200,00 agrees with the cashbook and the adjusted bank balance.
+PASS [E3] All accounts, November 2026: stored; with the late entry counted it ties, so the timing sentence (no warning); the trust-cash sentence :: difference 0,00; An entry dated in or before this month was recorded after an account's list was locked. The difference shown comes from that timing, not from a shortfall. See 'Entered after a list was locked'.
+Acme Corp 3dcd6aeb-2e26-4bf9-998b-84cfd05a4253; Website Redesign 05140fe0-4a6d-46e7-acea-907c7583a330
+PASS [F1] Acme Corp (three accounts) SoA for November 2026: "Opening general balance"; the summary's "held in the trust banking accounts (not invested)" :: Of the total held in trust, held in the trust banking accounts (not invested): R350,00
+PASS [F2] Acme Corp CTS: header "Trust accounts: {n}, listed below", no "Section 86(2) trust account"; "Opening general balance" :: Trust accounts: 3, listed below
+PASS [F3] SoloInvest Client (API fixtures): R 20 000 into the primary account, R 5 000 placed in Invest under s86(4), 2026-12-07 :: primary Mathebula & Partners Trust Account; client a7f0de95-8d06-4b84-8ea7-fb86f6ecdb28
+PASS [F4] SoloInvest SoA (current month): the three lines, the first reading "Held in the trust banking account (not invested)" :: Held in the trust banking account (not invested): R 15 000,00 | Invested on your instruction (section 86(4)): R 5 000,00 | Total held in trust: R 20 000,00
+PASS [F5] SoloInvest CTS: the header as printed (one banking account) and no "general trust money" :: Trust Account: E2E Test Organization — Section 86(2) trust account
+
+14/14 checks passed

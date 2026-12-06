@@ -1,0 +1,27 @@
+RG-b frontend gate - code head d8e3839b8 (frontend/ files unchanged since a102462ad)
+Command (one && chain, node v20.11.1, NODE_OPTIONS="", SHELL=/bin/bash, /opt/homebrew/bin/pnpm):
+  rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build
+Start 2026-12-05T20:58:17Z  End 2026-12-05T21:01:26Z  Exit 0
+
+== lint
+  247:25  warning  Unused eslint-disable directive (no problems were reported from 'react/no-danger')
+   98:7  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/set-state-in-effect')
+  100:7  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/set-state-in-effect')
+✖ 74 problems (0 errors, 74 warnings)
+== typecheck
+✓ Types generated successfully
+== format:check
+All matched files use Prettier code style!
+== test
+ Test Files  596 passed (596)
+      Tests  6491 passed | 2 skipped (6493)
+   Duration  96.44s (transform 26.26s, setup 52.87s, import 297.54s, tests 265.46s, environment 152.17s)
+== build
+✓ Compiled successfully in 9.2s
+  Generating static pages using 9 workers (0/14) ...
+  Generating static pages using 9 workers (3/14) 
+  Generating static pages using 9 workers (6/14) 
+
+Baseline on main (handover): lint 0 errors / 74 warnings; vitest 6488 passed + 2 skipped.
+This branch: +3 vitest cases net (page: 2 new RG-b cases, the LATE_ENTRY row of the not-stored it.each removed; wire shapes: 2 new records).
+The test output also prints ECONNREFUSED ::1:8080 stack traces (a suite reaching for a backend that is not running); no test fails on them. Not compared with main in this run.

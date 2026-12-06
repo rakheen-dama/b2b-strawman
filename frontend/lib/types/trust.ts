@@ -1038,6 +1038,28 @@ export interface FirmMonthlyList {
   lockedByName: string | null;
   lockedAt: string;
   lockedOn: string;
+  /** RG-b: the entries recorded between the accounts' locks, stored with the list (usually none). */
+  lateEntries: FirmMonthlyListLateEntry[];
+  /** RG-b: the position with the late entries counted and its sentence; null when there are none. */
+  withLateEntries: FirmMonthlyListLatePosition | null;
+}
+
+/**
+ * Mirrors `FirmMonthlyListLateEntry` (RG-b) — a late entry as stored with the firm-wide list: the
+ * after-lock entry's keys (same names and order), then its ledger and ledger effect.
+ */
+export interface FirmMonthlyListLateEntry extends FirmCreditorAfterLockEntry {
+  ledger: TrustLedger;
+  ledgerEffect: number;
+}
+
+/** Mirrors `FirmMonthlyListResponse.LateEntriesPosition` (RG-b display rule). */
+export interface FirmMonthlyListLatePosition {
+  comparison: FirmCreditorComparison;
+  /** The money is less than the trust creditors with the late entries counted. */
+  possibleShortfall: boolean;
+  /** The timing sentence, or the shortfall warning — render as sent. */
+  note: string;
 }
 
 /** Counts only — mirrors backend `TrustReconciliationService.MatchResult`. The updated lines come from `GET /api/bank-statements/{id}`. */

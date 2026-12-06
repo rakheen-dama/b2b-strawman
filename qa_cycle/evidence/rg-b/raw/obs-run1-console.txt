@@ -1,0 +1,14 @@
+RG-b OBS 2026-12-05T21:46:24.906Z — today 2026-12-05; last month November 2026 (ends 2026-11-30)
+PASS [A1] Settings: add "RG-b Account One" and "RG-b Account Two", General, opened 2026-11-01 :: {"one":"bbb2cb2f-d569-4ec9-88d9-eaf053628abb","two":"cd69c0d6-0526-4a6d-86ac-63eba11b5939"}
+PASS [A2] November 2026: R 100 into One on 2026-11-03, R 200 into Two on 2026-11-04 (no locked-month warning)
+PASS [B1] One's November 2026 reconciled and locked through the wizard :: November 2026 list locked — R 100,00 agrees with the cashbook and the adjusted bank balance.
+PASS [B2] All accounts, November 2026: One locked, Two not locked, nothing stored yet
+PASS [C1] A late R 50 deposit into One dated 2026-11-10: the locked-month warning shows; recorded :: This date falls in a month whose list is locked. The entry will be recorded and shown as a later adjustment.
+PASS [D1] Two's November 2026 reconciled and locked — the completion succeeds (HB-12) :: November 2026 list locked — R 200,00 agrees with the cashbook and the adjusted bank balance.
+PASS [E1] All accounts, November 2026: the firm-wide list is stored (no "Not stored" line) :: Locked 05 Dec 2026
+FAIL [E2] The locked figures: trust creditors R 300,00 against banking R 300,00, difference R 0,00 :: locked ["300,00","300,00","0,00"]
+FAIL [E3] Beside them, with the late entry counted: R 350,00 against R 350,00, difference R 0,00 :: counted ["350,00","350,00","0,00"]
+FAIL [E4] The sentence: the timing effect, not a shortfall (no warning shown) :: expect(locator).toHaveCount(expected) failed |  | Locator:  getByRole('alert') | Expected: 0 | Received: 1 | Timeout:  5000ms
+PASS [E5] Entered after a list was locked: the R 50 deposit, marked "Stored with the list" :: RG-b Account One · ••••771110 Nov 202605 Dec 2026, 23:46DepositAcme CorpRGB-LATE-ONER 50,00Yes
+
+8/11 checks passed

@@ -31,6 +31,8 @@ import type {
   FirmIntegrityReport,
   FirmMonthlyList,
   FirmMonthlyListAccount,
+  FirmMonthlyListLateEntry,
+  FirmMonthlyListLatePosition,
   FirmMonthlyListSummary,
   FlagSubject,
   IntegrityFlag,
@@ -198,6 +200,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "FirmCreditorRow",
       "FirmIntegrityReport",
       "FirmMonthlyListAccount",
+      "FirmMonthlyListLateEntry",
       "FirmMonthlyListResponse",
       "FirmMonthlyListSummary",
       "FlagCount",
@@ -206,6 +209,7 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       "IntegritySummary",
       "InterestMemoResponse",
       "InvestmentInterestResponse",
+      "LateEntriesPosition",
       "MakePrimaryRequest",
       "MatterAccountBalance",
       "MatterBalance",
@@ -1182,8 +1186,42 @@ describe("trust wire shapes match the backend contract (ADR-365)", () => {
       lockedByName: null,
       lockedAt: "",
       lockedOn: "",
+      lateEntries: [],
+      withLateEntries: null,
     };
     expect(Object.keys(literal)).toEqual(componentNames(records.FirmMonthlyListResponse));
+  });
+
+  it("FirmMonthlyListLateEntry ↔ books.FirmMonthlyListLateEntry (RG-b)", () => {
+    const literal: Required<FirmMonthlyListLateEntry> = {
+      trustAccountId: "",
+      periodEnd: "",
+      transactionId: "",
+      transactionDate: "",
+      postedAt: "",
+      typeLabel: "",
+      clientName: null,
+      reference: null,
+      cashbookEffect: 0,
+      ledger: "INTER_ACCOUNT",
+      ledgerEffect: 0,
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.FirmMonthlyListLateEntry));
+  });
+
+  it("FirmMonthlyListLatePosition ↔ FirmMonthlyListResponse.LateEntriesPosition (RG-b)", () => {
+    const literal: Required<FirmMonthlyListLatePosition> = {
+      comparison: {
+        creditorTotal: 0,
+        bankTotal: 0,
+        investmentAccountTotal: 0,
+        difference: 0,
+        trustCashNote: "",
+      },
+      possibleShortfall: false,
+      note: "",
+    };
+    expect(Object.keys(literal)).toEqual(componentNames(records.LateEntriesPosition));
   });
 
   it("FirmMonthlyListSummary ↔ FirmMonthlyListResponse.FirmMonthlyListSummary (683B)", () => {

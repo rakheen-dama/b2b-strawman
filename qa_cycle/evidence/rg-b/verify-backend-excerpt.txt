@@ -1,0 +1,48 @@
+# RG-b full backend verify (observed)
+# code head: d8e3839b8403aa8a52b99334397b8a24204e6df5 (tree clean apart from untracked evidence files; spotless:apply changed nothing)
+# command: cd backend && ./mvnw spotless:apply && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+# start 2026-12-05T21:02:29Z   end 2026-12-05T21:35:49Z   exit 0
+# full log: in the builder's scratchpad (not committed)
+
+Maven summary:
+[WARNING] Tests run: 8888, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  33:18 min
+
+<testcase> count (grep over backend/target/surefire-reports/TEST-*.xml; no failsafe reports):
+testcases=8888 failures+errors=0 skipped=55 files=1011
+
+Main baseline (#1948, 8bd2f33fe): 8874 / 0 / 55. +14 = FirmMonthlyListLockIntegrationTest +2 (deficit read,
+carry-forward with a late entry; three cases flipped), FirmMonthlyListDecisionTest +6, FirmMonthlyListServiceStoreTest +2
+(new class), TrustFirmMonthlyListLateEntriesMigrationTest +4 (new class).
+
+Run 1 on a102462ad (20:25:27Z..20:57:55Z): 8888 / 1 failure / 55 skipped. characterise_s86_3 failed on
+doesNotContain("600") (kept from main): a random account id in the log line contained "600". Fixed in d8e3839b8
+(test only: the exact-message equality already pins ids only), then run 2 above on the final code head.
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.characterise_s86_3_placementBetweenTwoLocks_firmDifferenceIsNotZero -- Time elapsed: 1.515 s <<< FAILURE!
+org.assertj.core.error.AssertJMultipleFailuresError: 
+
+[List check single element] (1 failure)
+-- failure 1 --
+Expecting actual:
+  "Firm monthly list for 2026-03-31 stored with entries recorded after a lock (accounts [f6a9e44a-7673-48b0-b2f8-a40b9a498daf, 4981e216-bd26-4b93-91cd-51d6003095c6])"
+not to contain:
+  "600"
+
+# ---------------------------------------------------------------------------------------------
+# Fix round 1 (CodeRabbit Major: the late entries read in one statement) — full backend verify (observed)
+# code head: 02c026b4c652e7a2bfa70c715152a3818675c91a (tree clean apart from evidence files; spotless:check clean)
+# command: cd backend && ./mvnw spotless:check && bash scripts/verify.sh   (/tmp/kazi-heavy.lock held)
+# start 2026-12-05T22:46:50Z   end 2026-12-05T23:20:44Z   exit 0
+# full log: in the builder's scratchpad (not committed)
+
+Maven summary:
+[WARNING] Tests run: 8889, Failures: 0, Errors: 0, Skipped: 55
+[INFO] BUILD SUCCESS
+[INFO] Total time:  33:53 min
+
+<testcase> count (backend/target/surefire-reports/TEST-*.xml, cleared before the run; no failsafe reports):
+testcases=8889 failures+errors=0 skipped=55 files=1011
+
+Previous code head d8e3839b8: 8888 / 0 / 55. +1 = FirmMonthlyListLockIntegrationTest
+.aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll (the deterministic reproduction).

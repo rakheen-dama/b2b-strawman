@@ -1,0 +1,69 @@
+RG-b fix round 1 — RED (CodeRabbit Major on FirmMonthlyListService.java:315, torn read of the late entries)
+
+Production code: d8e3839b8 (the PR's code head, unchanged). Test only: one new case in
+FirmMonthlyListLockIntegrationTest + its test-only seam (a nested @TestConfiguration that wraps the
+TrustTransactionRepository bean in a delegating JDK proxy; no production seam).
+
+Reproduction: DETERMINISTIC.
+  - A ("Account A", R1 000 for X, R600 placed in "Investment I3" on 2 March) and I3 locked for March;
+    then a late R10 deposit on A dated 15 March; C ("Account C", R200) completes last.
+  - The seam: after the first findPostedAfterLock… call made inside FirmMonthlyListService.lockIfComplete
+    returns (A's late entries, read by ClientTrustBalancesQuery.accountList → adjustmentsSinceLock),
+    the armed action runs once on another thread and commits: a section 86(3) withdrawal of I3's R600
+    back to A, dated 20 March (two legs, one transaction). The hook continues when it has committed.
+  - The withdrawal takes no lock C's completion holds (it did not block; it committed within the seam),
+    and the completion runs at READ COMMITTED, so I3's later per-account read sees I3's leg (-R600)
+    while A's earlier read did not see A's leg (+R600).
+
+Command: cd backend && ./mvnw test -Dtest='FirmMonthlyListLockIntegrationTest' -Dsurefire.failIfNoSpecifiedTests=false
+Run: 2026-12-05T22:34:13Z – 22:35:00Z, exit 1
+
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 26.37 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll -- Time elapsed: 1.150 s <<< FAILURE!
+org.assertj.core.error.AssertJMultipleFailuresError: 
+
+Multiple Failures (6 failures)
+-- failure 1 --
+[the withdrawal's legs net to nil] 
+expected: 0
+ but was: -600.0
+at FirmMonthlyListLockIntegrationTest.lambda$aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll$1(FirmMonthlyListLockIntegrationTest.java:586)
+-- failure 2 --
+[the frozen late entries] 
+Expecting actual:
+  ["7b28d762-5c12-4944-9cbb-8b3d5fdf0918", "1a621365-0cef-478c-9dd7-e0f00db12455"]
+to contain exactly (and in same order):
+  ["7b28d762-5c12-4944-9cbb-8b3d5fdf0918"]
+but some elements were not expected:
+  ["1a621365-0cef-478c-9dd7-e0f00db12455"]
+at FirmMonthlyListLockIntegrationTest.lambda$aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll$1(FirmMonthlyListLockIntegrationTest.java:590)
+-- failure 3 --
+[counted investment] 
+expected: 600.00
+ but was: 0.0
+at FirmMonthlyListLockIntegrationTest.lambda$aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll$1(FirmMonthlyListLockIntegrationTest.java:600)
+-- failure 4 --
+[counted difference] 
+expected: 0.00
+ but was: 600.0
+at FirmMonthlyListLockIntegrationTest.lambda$aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll$1(FirmMonthlyListLockIntegrationTest.java:603)
+-- failure 5 --
+[possibleShortfall] 
+Expecting value to be false but was true
+at FirmMonthlyListLockIntegrationTest.lambda$aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll$1(FirmMonthlyListLockIntegrationTest.java:606)
+-- failure 6 --
+[note] 
+expected: "An entry dated in or before this month was recorded after an account's list was locked. The difference shown comes from that timing, not from a shortfall. See 'Entered after a list was locked'."
+ but was: "An entry dated in or before this month was recorded after an account's list was locked. With those entries counted, the trust money held is less than the trust creditors: this may be a shortfall. Investigate now: a shortfall must be reported to the Legal Practice Council (rule 54.14.10). See 'Entered after a list was locked'."
+at FirmMonthlyListLockIntegrationTest.lambda$aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll$1(FirmMonthlyListLockIntegrationTest.java:609)
+	at io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.aTwoLegWithdrawalCommittedDuringTheHooksReads_isFrozenWholeOrNotAtAll(FirmMonthlyListLockIntegrationTest.java:579)
+
+[INFO] 
+[INFO] Results:
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+Reading: the stored list froze only I3's -R600 leg (the late entries are [R10 deposit, I3 leg]), so the
+position with the late entries counted is creditors R1 210 / banking R610 / investment R0 / difference
+R600, possibleShortfall = true and the shortfall warning — a false R600 deficit stored permanently.
+The other 15 cases in the class pass.

@@ -1,0 +1,12 @@
+== Fix round 1, code head 02c026b4c (fresh stack per suite, built from the worktree; PLAYWRIGHT_BASE_URL=http://localhost:3001)
+== test:e2e:two-accounts
+start 2026-12-05T23:22:53Z
+exit 0
+end 2026-12-05T23:23:48Z
+  13 passed (54.3s)
+
+== test:e2e:exit-month (portal :3002 started with NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081; PORTAL_BASE_URL=http://localhost:3002)
+start 2026-12-05T23:24:50Z
+exit 0
+end 2026-12-05T23:26:08Z
+  16 passed (1.3m)

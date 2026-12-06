@@ -10,6 +10,7 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.CreditorL
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListAccount;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLateEntry;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FlagSubject;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.IntegrityFlag;
@@ -69,7 +70,7 @@ import tools.jackson.databind.json.JsonMapper;
  * account and the matter balance with its account rows; 683A the firm-wide trust creditor list (its
  * accounts, the comparison, the creditor rows and the entries made after a lock); 683B the stored
  * firm-wide list (its accounts and summary) and the all-accounts view's stored-list ref and
- * not-stored reason.
+ * not-stored reason; RG-b the late entries stored with the list and the position with them counted.
  *
  * <p>The actual is always written to {@code target/wire/trust-contract.actual.json}. Regenerate
  * ONLY deliberately with {@code -Dtrust.contract.update=true}; the PR that does so must say why in
@@ -159,10 +160,13 @@ class TrustWireContractTest {
           FirmCreditorListResponse.FirmCreditorComparison.class,
           FirmCreditorRow.class,
           FirmCreditorListResponse.FirmCreditorAfterLockEntry.class,
-          // 683B: the stored firm-wide monthly list (P-1 (a)); FirmCreditorListResponse + 2
+          // 683B: the stored firm-wide monthly list; FirmCreditorListResponse + 2
           FirmMonthlyListResponse.class,
           FirmMonthlyListResponse.FirmMonthlyListSummary.class,
-          FirmMonthlyListAccount.class);
+          FirmMonthlyListAccount.class,
+          // RG-b: the late entries stored with it and the position with them counted
+          FirmMonthlyListLateEntry.class,
+          FirmMonthlyListResponse.LateEntriesPosition.class);
 
   private static final String UPDATE_FLAG = "trust.contract.update";
   private static final Path SNAPSHOT = Path.of("src/test/resources/wire/trust-contract.json");

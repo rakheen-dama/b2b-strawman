@@ -19,9 +19,10 @@ import org.springframework.data.web.PagedModel;
  * interAccountNote} is set when section 86(3) placements were left out of the rows (they net to nil
  * across the accounts).
  *
- * <p>683B (§20.3.9.3, P-1 (a)): {@code storedList} is the month's stored firm-wide list, null when
- * none; {@code notStoredReason} is set only when there is none and every in-scope account is locked
- * — the late-entry sentence, or the totals-do-not-tie sentence.
+ * <p>683B (§20.3.9.3): {@code storedList} is the month's stored firm-wide list, null when none;
+ * {@code notStoredReason} is set only when there is none and every in-scope account is locked — the
+ * totals-do-not-tie sentence (since RG-b a late entry no longer stops the list being stored, so P-1
+ * (a)'s late-entry sentence is gone).
  */
 public record FirmCreditorListResponse(
     LocalDate periodEnd,

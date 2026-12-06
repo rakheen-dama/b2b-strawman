@@ -9,10 +9,14 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.FinalReconcilia
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountLabels;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountStatus;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.TrustAccountType;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse.FirmCreditorComparison;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse.FirmMonthlyListSummary;
+import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse.LateEntriesPosition;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery.AccountPart;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.report.ClientTrustBalancesQuery.FirmWideList;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -36,9 +40,11 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>{@link #onMonthlyListLocked} / {@link #lockIfComplete} — when an account's month-end list
  *       locks ({@link TrustMonthlyListService#lock}, which publishes {@link
  *       TrustMonthlyListLockedEvent}), in the completion's own transaction: if that was the last
- *       in-scope account (FD-11), the totals tie and no in-scope list has an entry recorded after
- *       its lock, one firm-wide row is written, from the locked lists only. Otherwise nothing is
- *       stored and one line is logged, ids only (P-1 (a)). Never refuses the completion (HB-12).
+ *       in-scope account (FD-11), one firm-wide row is written, from the locked lists only. RG-b
+ *       (founder 2026-12-05, P-1 reversed; supersedes P-1 (a)): also when an in-scope list has
+ *       entries recorded after its lock and dated on or before its period end — those late entries
+ *       are frozen with the row (one INFO line, ids only). Totals that do not tie with no late
+ *       entry store nothing (one ERROR line, ids only). Never refuses the completion (HB-12).
  *   <li>A closed account carried forward (RG-a2 fix round 1, founder ruling 2026-12-05, option A):
  *       in a month after its closing month, a closed account whose cashbook is not zero is in scope
  *       and its locked closing-month list is its list ({@link
@@ -47,9 +53,13 @@ import org.springframework.transaction.annotation.Transactional;
  *       is the closing month's): no extra column. When the closing month's list is the one that
  *       locks, the later months that were waiting only for it are tried too ({@link
  *       #onMonthlyListLocked}).
- *   <li>{@link #list} / {@link #get} — the stored lists; one with its rows paged.
- *   <li>{@link #notStoredReason} — the all-accounts page's "Not stored: …" sentence, derived on
- *       read by the same {@link #decide} as the hook; nothing extra is persisted.
+ *   <li>{@link #list} / {@link #get} — the stored lists; one with its rows paged, its late entries
+ *       and the position with them counted ({@link #withLateEntries}, derived on read from the
+ *       stored figures and entries: the timing sentence, or the shortfall warning when that
+ *       position is a deficit — the RG-b display rule).
+ *   <li>{@link #notStoredReason} — the all-accounts page's "Not stored: …" sentence (totals that do
+ *       not tie), derived on read by the same {@link #decide} as the hook; nothing extra is
+ *       persisted.
  * </ul>
  *
  * <p>HB-12 holds by ordering, not by catching. The hook runs inside the completing lock's
@@ -59,20 +69,32 @@ import org.springframework.transaction.annotation.Transactional;
  * transaction manager does not allow nested transactions). So every predictable failure is ordered
  * out before the insert — the firm-list advisory lock first, then "a row exists already" (so the
  * UNIQUE constraint is never hit), then "every in-scope account locked" (so the assembly reads
- * locked lists only, never the heavier live list), then the late-entry and difference checks (so
- * the {@code difference = 0} CHECK never fires); the UNIQUE constraint and the CHECK are backstops,
- * and reaching either would fail the completion. The firm row is flushed inside the handler; its
- * audit row is flushed with the completion's own audit rows (the same exposure as those). An
- * unpredictable database failure inside the shared transaction (connection loss, an engine error)
- * fails the completion exactly as it would fail the completion's own writes (D-231). The {@code
- * catch} in {@link #onMonthlyListLocked} handles only a plain Java exception thrown outside a
- * Spring proxy (for example in the mapping); anything through a proxy fails the completion.
+ * locked lists only, never the heavier live list), then the late-entry and difference checks (a
+ * non-zero difference is stored only with late entries, so V42's {@code difference = 0 OR late
+ * entries} CHECK never fires); the UNIQUE constraint and the CHECK are backstops, and reaching
+ * either would fail the completion. The firm row is flushed inside the handler; its audit row is
+ * flushed with the completion's own audit rows (the same exposure as those). An unpredictable
+ * database failure inside the shared transaction (connection loss, an engine error) fails the
+ * completion exactly as it would fail the completion's own writes (D-231). The {@code catch} in
+ * {@link #onMonthlyListLocked} handles only a plain Java exception thrown outside a Spring proxy
+ * (for example in the mapping); anything through a proxy fails the completion.
  *
  * <p>Lock order (HB-7, P-6): the completion holds the reconciliation, the statement and the account
  * row ({@code FOR UPDATE}); the firm-list advisory lock comes after the account row and no row lock
  * is taken after it. No posting takes it. Two completions locking the month's last two accounts at
  * once: the first holds the advisory lock to its commit and sees the other's list uncommitted (not
  * locked yet), so it stores nothing; the second waits, then sees both lists and stores the row.
+ *
+ * <p>One snapshot at READ COMMITTED (RG-b fix round 1, CodeRabbit on PR #1950): the hook reads in
+ * the completion's transaction, at the default READ COMMITTED isolation, and no posting takes the
+ * advisory lock or a lock the completion holds, so a posting can commit between two of the hook's
+ * statements. The figures are safe: every in-scope list is locked before the assembly and a locked
+ * list never changes. The late entries are not: they are read for every list in one statement
+ * ({@link TrustMonthlyListService#entriesSinceLock}), so a two-leg entry across two accounts (a
+ * section 86(3) placement or withdrawal) committed during the hook is frozen whole or not at all —
+ * never one leg, which would show a false difference (a false shortfall warning for a withdrawal).
+ * The isolation is left as it is: a REPEATABLE READ or SERIALIZABLE completion could fail on a
+ * serialization conflict, which would break HB-12.
  *
  * <p>Rows, paging, the account order and the comparison come from {@link FirmCreditorRows}, shared
  * with the live view; this class does not call {@link FirmCreditorListService} (that one reads
@@ -90,19 +112,35 @@ public class FirmMonthlyListService {
 
   private static final String MODULE_ID = "trust_accounting";
 
-  /** P-1 (a): every account locked, but an entry was recorded after one of the locks. */
-  static final String NOT_STORED_LATE_ENTRY =
-      "Not stored: an entry dated in or before this month was recorded after one of the accounts"
-          + " was locked.";
-
-  /** P-1 (a): every account locked, no late entry, but the totals do not tie. */
+  /** P-1 (a), kept by RG-b: every account locked, no late entry, but the totals do not tie. */
   static final String NOT_STORED_NOT_TIED =
       "Not stored: the accounts' locked lists do not add up to the trust money held.";
 
-  /** What a firm-wide month allows (P-1 (a)). */
+  /**
+   * RG-b: a stored list with late entries whose position with them counted shows no deficit. The
+   * attorney pack's proposed sentence (RG-1 §4, row 1) without its first sentence ("No locked
+   * firm-wide list for this month."), which no longer holds: the list is stored.
+   */
+  static final String LATE_ENTRIES_TIMING =
+      "An entry dated in or before this month was recorded after an account's list was locked."
+          + " The difference shown comes from that timing, not from a shortfall. See 'Entered"
+          + " after a list was locked'.";
+
+  /**
+   * RG-b: a stored list with late entries whose position with them counted is a deficit — a
+   * possible shortfall to report (rule 54.14.10). Drafted on RG-1 §4 row 2's words; for the
+   * founder's wording list.
+   */
+  static final String LATE_ENTRIES_SHORTFALL =
+      "An entry dated in or before this month was recorded after an account's list was locked."
+          + " With those entries counted, the trust money held is less than the trust creditors:"
+          + " this may be a shortfall. Investigate now: a shortfall must be reported to the Legal"
+          + " Practice Council (rule 54.14.10). See 'Entered after a list was locked'.";
+
+  /** What a firm-wide month allows (RG-b; P-1 (a) before it). */
   enum Outcome {
     NOT_ALL_LOCKED,
-    LATE_ENTRY,
+    STORE_WITH_LATE_ENTRIES,
     NOT_TIED,
     STORE
   }
@@ -137,8 +175,9 @@ public class FirmMonthlyListService {
 
   /**
    * What the firm-wide list for a month allows: not every in-scope account locked (including no
-   * account in scope, D-218); an entry recorded after an in-scope list's lock and dated on or
-   * before the month end ({@code adjustmentsSinceLock} not empty); totals that do not tie; or
+   * account in scope, D-218); store with the late entries — an entry recorded after an in-scope
+   * list's lock and dated on or before its period end ({@code adjustmentsSinceLock} not empty),
+   * whatever the locked lists' difference (RG-b); totals that do not tie with no late entry; or
    * store.
    */
   static Outcome decide(FirmWideList list) {
@@ -146,7 +185,7 @@ public class FirmMonthlyListService {
       return Outcome.NOT_ALL_LOCKED;
     }
     if (list.accounts().stream().anyMatch(p -> !p.afterLock().isEmpty())) {
-      return Outcome.LATE_ENTRY;
+      return Outcome.STORE_WITH_LATE_ENTRIES;
     }
     if (list.totals().difference().signum() != 0) {
       return Outcome.NOT_TIED;
@@ -155,15 +194,58 @@ public class FirmMonthlyListService {
   }
 
   /**
-   * The all-accounts page's reason when every account is locked but no list is stored (P-1 (a));
-   * null otherwise — also for a month that would store but has no row (locked before 683B, P-12).
+   * The all-accounts page's reason when every account is locked but no list is stored: the totals
+   * do not tie with no late entry. Null otherwise — also for a month that would store but has no
+   * row (its last list locked before 683B, or, with late entries, before RG-b: P-12, nothing is
+   * back-filled).
    */
   static String notStoredReason(FirmWideList list) {
     return switch (decide(list)) {
-      case LATE_ENTRY -> NOT_STORED_LATE_ENTRY;
       case NOT_TIED -> NOT_STORED_NOT_TIED;
-      case NOT_ALL_LOCKED, STORE -> null;
+      case NOT_ALL_LOCKED, STORE_WITH_LATE_ENTRIES, STORE -> null;
     };
+  }
+
+  /**
+   * The position with a stored list's late entries counted, and its sentence (RG-b display rule,
+   * founder 2026-12-05; see {@link FirmMonthlyListResponse.LateEntriesPosition}); null when the
+   * list has no late entry. Each entry's cashbook effect moves its account's money side (an
+   * investment account's into the investment total, any other into the banking total) and its
+   * creditor effect ({@link FirmMonthlyListLateEntry#creditorEffect}) the trust creditors.
+   */
+  static LateEntriesPosition withLateEntries(TrustFirmMonthlyList stored) {
+    var lateEntries = stored.getLateEntries();
+    if (lateEntries.isEmpty()) {
+      return null;
+    }
+    var investmentAccounts =
+        stored.getAccounts().stream()
+            .filter(a -> a.accountType() == TrustAccountType.INVESTMENT)
+            .map(FirmMonthlyListAccount::trustAccountId)
+            .collect(Collectors.toSet());
+    var creditorTotal = stored.getCreditorTotal();
+    var bankTotal = stored.getBankTotal();
+    var investmentAccountTotal = stored.getInvestmentAccountTotal();
+    for (var entry : lateEntries) {
+      creditorTotal = creditorTotal.add(entry.creditorEffect());
+      var cashbook = entry.cashbookEffect() != null ? entry.cashbookEffect() : BigDecimal.ZERO;
+      if (investmentAccounts.contains(entry.trustAccountId())) {
+        investmentAccountTotal = investmentAccountTotal.add(cashbook);
+      } else {
+        bankTotal = bankTotal.add(cashbook);
+      }
+    }
+    var difference = creditorTotal.subtract(bankTotal).subtract(investmentAccountTotal);
+    boolean possibleShortfall = difference.signum() > 0; // money less than the trust creditors
+    return new LateEntriesPosition(
+        new FirmCreditorComparison(
+            creditorTotal,
+            bankTotal,
+            investmentAccountTotal,
+            difference,
+            ClientTrustBalancesQuery.TRUST_CASH_NOTE),
+        possibleShortfall,
+        possibleShortfall ? LATE_ENTRIES_SHORTFALL : LATE_ENTRIES_TIMING);
   }
 
   /**
@@ -192,9 +274,10 @@ public class FirmMonthlyListService {
   }
 
   /**
-   * ADR-408, P-1 (a): stores the firm-wide list for {@code periodEnd} if every in-scope account's
-   * list is locked, none has an entry recorded after its lock and the totals tie. Joins the
-   * caller's transaction; reads and one insert; takes the firm-list advisory lock and no row lock.
+   * ADR-408, RG-b: stores the firm-wide list for {@code periodEnd} if every in-scope account's list
+   * is locked and either some list has entries recorded after its lock (frozen with the row) or the
+   * totals tie. Joins the caller's transaction; reads and one insert; takes the firm-list advisory
+   * lock and no row lock.
    */
   void lockIfComplete(LocalDate periodEnd, UUID lockedBy) {
     repository.lockFirmList(); // P-6, first: see the class comment (lock order)
@@ -213,15 +296,9 @@ public class FirmMonthlyListService {
       return; // not the last account: no live list is assembled on this path
     }
     var list = query.assembleFirmWide(periodEnd); // locked lists only now
-    switch (decide(list)) {
+    var outcome = decide(list);
+    switch (outcome) {
       case NOT_ALL_LOCKED -> {
-        return;
-      }
-      case LATE_ENTRY -> {
-        log.info(
-            "Firm monthly list for {} not stored: an entry was recorded after a lock (accounts {})",
-            periodEnd,
-            idsOf(list));
         return;
       }
       case NOT_TIED -> {
@@ -231,7 +308,7 @@ public class FirmMonthlyListService {
             idsOf(list));
         return;
       }
-      case STORE -> {
+      case STORE, STORE_WITH_LATE_ENTRIES -> {
         // below
       }
     }
@@ -246,13 +323,21 @@ public class FirmMonthlyListService {
                 totals.bankTotal(),
                 totals.investmentAccountTotal(),
                 totals.difference(),
+                frozenLateEntries(list),
                 lockedBy,
                 clock.instant()));
+    if (outcome == Outcome.STORE_WITH_LATE_ENTRIES) {
+      log.info(
+          "Firm monthly list for {} stored with entries recorded after a lock (accounts {})",
+          periodEnd,
+          idsOf(list));
+    }
 
     var details = new LinkedHashMap<String, Object>();
     details.put("period_end", periodEnd.toString());
     details.put("account_count", stored.getAccounts().size());
     details.put("creditor_total", stored.getCreditorTotal().toString());
+    details.put("late_entry_count", stored.getLateEntries().size());
     auditService.log(
         AuditEventBuilder.builder()
             .eventType("trust_firm_monthly_list.locked")
@@ -321,7 +406,9 @@ public class FirmMonthlyListService {
         stored.getLockedBy(),
         memberNameResolver.resolveNameOrNull(stored.getLockedBy()),
         stored.getLockedAt(),
-        LocalDate.ofInstant(stored.getLockedAt(), clock.getZone()));
+        LocalDate.ofInstant(stored.getLockedAt(), clock.getZone()),
+        stored.getLateEntries(),
+        withLateEntries(stored));
   }
 
   /**
@@ -369,6 +456,32 @@ public class FirmMonthlyListService {
   /** Every firm-wide row (not a page), typed as the view types them. */
   private static List<FirmCreditorRow> frozenLines(FirmWideList list) {
     return list.rows().stream().map(FirmCreditorRows.rowMapper(list.accounts())).toList();
+  }
+
+  /**
+   * Every in-scope account's entries recorded after its list was locked and dated on or before that
+   * list's period end, as they stand now (RG-b), in the assembly's account order — all read in one
+   * statement by the assembly (fix round 1), so the counted position is built from one snapshot.
+   * Each names the period end of the list it was late for (the month, or a carried closed account's
+   * closing month; only a locked list has after-lock entries).
+   */
+  private List<FirmMonthlyListLateEntry> frozenLateEntries(FirmWideList list) {
+    var entries = new ArrayList<FirmMonthlyListLateEntry>();
+    for (var part : list.accounts()) {
+      if (part.afterLock().isEmpty() || part.monthlyListId() == null) {
+        continue; // only a locked list has after-lock entries
+      }
+      var listPeriodEnd =
+          monthlyListRepository
+              .findById(part.monthlyListId())
+              .map(TrustMonthlyList::getPeriodEnd)
+              .orElse(list.asOf())
+              .toString();
+      for (var entry : part.afterLock()) {
+        entries.add(FirmMonthlyListLateEntry.of(part.trustAccountId(), listPeriodEnd, entry));
+      }
+    }
+    return entries;
   }
 
   private static List<UUID> idsOf(FirmWideList list) {

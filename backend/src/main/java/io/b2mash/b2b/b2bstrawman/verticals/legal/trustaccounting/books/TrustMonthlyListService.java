@@ -27,7 +27,6 @@ import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.Cli
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.ClientMatterBalanceRow;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustLedger;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustLedgerQueryRepository;
-import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransaction;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionRepository;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustTransactionType;
 import java.math.BigDecimal;
@@ -71,9 +70,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>A posting back-dated into a locked month is never refused and never alters the list: it is
  * shown against it here, on the report and as the integrity flag {@code BACKDATED_AFTER_LOCK}.
  *
- * <p>The reads ({@link #list}, {@link #get}, {@link #adjustmentsSinceLock}, {@link #liveList}) run
- * at {@code REPEATABLE_READ} when they start the transaction, so their several statements see one
- * snapshot (648E convention). Joined to a caller's transaction they take its isolation (R-1).
+ * <p>The reads ({@link #list}, {@link #get}, {@link #adjustmentsSinceLock}, {@link
+ * #entriesSinceLock}, {@link #liveList}) run at {@code REPEATABLE_READ} when they start the
+ * transaction, so their several statements see one snapshot (648E convention). Joined to a caller's
+ * transaction they take its isolation (R-1).
  */
 @Service
 public class TrustMonthlyListService {
@@ -445,41 +445,12 @@ public class TrustMonthlyListService {
 
   /**
    * The rows entered after {@code list} was locked and dated on or before its period end, with the
-   * net per term (live − locked). Used by {@link #get} and the Rule 54.15 report's after-lock
-   * schedule.
+   * net per term (live − locked). Used by {@link #get}.
    */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public AdjustmentsSinceLock adjustmentsSinceLock(TrustMonthlyList list) {
     moduleGuard.requireModule(MODULE_ID);
-    var rows =
-        transactionRepository.findPostedAfterLock(
-            list.getTrustAccountId(), list.getPeriodEnd(), list.getLockedAt());
-    var clientIds =
-        rows.stream()
-            .map(TrustTransaction::getCustomerId)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
-    var clientNames = customerNames(clientIds);
-    var entries =
-        rows.stream()
-            .map(
-                t ->
-                    new AdjustmentEntry(
-                        t.getId(),
-                        t.getTransactionDate(),
-                        t.getPostedAt(),
-                        t.getTransactionType(),
-                        TrustTransactionType.find(t.getTransactionType())
-                            .map(TrustTransactionType::label)
-                            .orElse("Trust entry"),
-                        t.getLedger(),
-                        t.getCustomerId(),
-                        t.getCustomerId() != null ? clientNames.get(t.getCustomerId()) : null,
-                        t.getReference(),
-                        t.getDescription(),
-                        t.getCashbookEffect(),
-                        t.getLedgerEffect()))
-            .toList();
+    var entries = afterLockEntries(List.of(list)).get(list.getId());
     var live = trustBooksService.position(list.getTrustAccountId(), list.getPeriodEnd());
     return new AdjustmentsSinceLock(
         entries,
@@ -491,6 +462,62 @@ public class TrustMonthlyListService {
         live.interAccount().subtract(list.getInterAccountBalance()),
         live.creditorTotal(),
         live.creditorTotal().subtract(list.getCreditorTotal()));
+  }
+
+  /**
+   * For each of {@code lists}, the rows entered after it was locked and dated on or before its
+   * period end (oldest posting first), keyed by the list's id; a list with none maps to an empty
+   * list. The Rule 54.15 report's after-lock schedule and the stored firm-wide list's late entries
+   * (RG-b).
+   *
+   * <p>RG-b fix round 1: the rows of every list come from one statement ({@link
+   * TrustTransactionRepository#findPostedAfterLocks}), so they are one snapshot even when joined to
+   * a READ COMMITTED transaction (the firm-list hook runs in the completion's): a two-leg entry
+   * across two of the lists' accounts (a section 86(3) placement or withdrawal) is in both lists'
+   * rows or in neither.
+   */
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public Map<UUID, List<AdjustmentEntry>> entriesSinceLock(Collection<TrustMonthlyList> lists) {
+    moduleGuard.requireModule(MODULE_ID);
+    return afterLockEntries(lists);
+  }
+
+  private Map<UUID, List<AdjustmentEntry>> afterLockEntries(Collection<TrustMonthlyList> lists) {
+    var byList = new LinkedHashMap<UUID, List<AdjustmentEntry>>();
+    lists.forEach(l -> byList.put(l.getId(), new ArrayList<>()));
+    if (byList.isEmpty()) {
+      return byList;
+    }
+    var rows = transactionRepository.findPostedAfterLocks(byList.keySet());
+    var clientNames =
+        customerNames(
+            rows.stream()
+                .map(r -> r.transaction().getCustomerId())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+    for (var row : rows) {
+      var t = row.transaction();
+      byList
+          .get(row.monthlyListId())
+          .add(
+              new AdjustmentEntry(
+                  t.getId(),
+                  t.getTransactionDate(),
+                  t.getPostedAt(),
+                  t.getTransactionType(),
+                  TrustTransactionType.find(t.getTransactionType())
+                      .map(TrustTransactionType::label)
+                      .orElse("Trust entry"),
+                  t.getLedger(),
+                  t.getCustomerId(),
+                  t.getCustomerId() != null ? clientNames.get(t.getCustomerId()) : null,
+                  t.getReference(),
+                  t.getDescription(),
+                  t.getCashbookEffect(),
+                  t.getLedgerEffect()));
+    }
+    byList.replaceAll((id, entries) -> List.copyOf(entries));
+    return byList;
   }
 
   /**

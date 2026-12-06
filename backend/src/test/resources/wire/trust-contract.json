@@ -681,6 +681,40 @@
       "name" : "creditorTotal",
       "type" : "java.math.BigDecimal"
     } ],
+    "FirmMonthlyListLateEntry" : [ {
+      "name" : "trustAccountId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "periodEnd",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "transactionId",
+      "type" : "java.util.UUID"
+    }, {
+      "name" : "transactionDate",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "postedAt",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "typeLabel",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "clientName",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "reference",
+      "type" : "java.lang.String"
+    }, {
+      "name" : "cashbookEffect",
+      "type" : "java.math.BigDecimal"
+    }, {
+      "name" : "ledger",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.TrustLedger"
+    }, {
+      "name" : "ledgerEffect",
+      "type" : "java.math.BigDecimal"
+    } ],
     "FirmMonthlyListResponse" : [ {
       "name" : "id",
       "type" : "java.util.UUID"
@@ -708,6 +742,12 @@
     }, {
       "name" : "lockedOn",
       "type" : "java.time.LocalDate"
+    }, {
+      "name" : "lateEntries",
+      "type" : "java.util.List<io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLateEntry>"
+    }, {
+      "name" : "withLateEntries",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListResponse$LateEntriesPosition"
     } ],
     "FirmMonthlyListSummary" : [ {
       "name" : "id",
@@ -849,6 +889,16 @@
       "type" : "java.util.UUID"
     }, {
       "name" : "clientTaxReference",
+      "type" : "java.lang.String"
+    } ],
+    "LateEntriesPosition" : [ {
+      "name" : "comparison",
+      "type" : "io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmCreditorListResponse$FirmCreditorComparison"
+    }, {
+      "name" : "possibleShortfall",
+      "type" : "boolean"
+    }, {
+      "name" : "note",
       "type" : "java.lang.String"
     } ],
     "MakePrimaryRequest" : [ {

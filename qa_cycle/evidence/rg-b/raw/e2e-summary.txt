@@ -1,0 +1,18 @@
+== test:e2e:two-accounts
+start 2026-12-05T21:39:09Z
+exit 0
+end 2026-12-05T21:40:05Z
+  13 passed (54.9s)
+
+== test:e2e:exit-month
+start 2026-12-05T21:40:46Z
+exit 0
+end 2026-12-05T21:42:04Z
+  16 passed (1.3m)
+
+== test:e2e:legal-lifecycle
+start 2026-12-05T21:42:43Z
+exit 0
+end 2026-12-05T21:45:46Z
+  105 passed (3.0m)
+

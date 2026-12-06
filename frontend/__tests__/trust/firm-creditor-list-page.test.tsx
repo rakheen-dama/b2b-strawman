@@ -85,6 +85,7 @@ import type {
   FirmCreditorRow,
   FirmMonthlyList,
   FirmMonthlyListAccount,
+  FirmMonthlyListLateEntry,
   FirmMonthlyListSummary,
   TrustAccount,
 } from "@/lib/types";
@@ -212,9 +213,22 @@ function firmList(overrides: Partial<FirmCreditorList> = {}): FirmCreditorList {
   };
 }
 
-const LATE_ENTRY =
-  "Not stored: an entry dated in or before this month was recorded after one of the accounts was locked.";
 const NOT_TIED = "Not stored: the accounts' locked lists do not add up to the trust money held.";
+// RG-b: the stored list's sentence beside the position with the late entries counted
+const TIMING =
+  "An entry dated in or before this month was recorded after an account's list was locked. The difference shown comes from that timing, not from a shortfall. See 'Entered after a list was locked'.";
+const SHORTFALL =
+  "An entry dated in or before this month was recorded after an account's list was locked. With those entries counted, the trust money held is less than the trust creditors: this may be a shortfall. Investigate now: a shortfall must be reported to the Legal Practice Council (rule 54.14.10). See 'Entered after a list was locked'.";
+
+/** A late entry as stored with the list (RG-b): the after-lock entry plus its ledger effect. */
+function lateEntry(overrides: Partial<FirmMonthlyListLateEntry> = {}): FirmMonthlyListLateEntry {
+  return {
+    ...afterLockEntry({ cashbookEffect: -100, clientName: null, typeLabel: "Section 86(3)" }),
+    ledger: "INTER_ACCOUNT",
+    ledgerEffect: -100,
+    ...overrides,
+  };
+}
 
 /** A frozen account of the stored list, as frozen (its name and last four only). */
 function frozenAccount(
@@ -279,6 +293,8 @@ function storedList(overrides: Partial<FirmMonthlyList> = {}): FirmMonthlyList {
     lockedByName: "Alice Ndlovu",
     lockedAt: "2026-04-05T08:00:00Z",
     lockedOn: "2026-04-05",
+    lateEntries: [],
+    withLateEntries: null,
     ...overrides,
   };
 }
@@ -570,7 +586,8 @@ describe("Trust creditors, all accounts page (683A)", () => {
     expect(mockFetchStored).not.toHaveBeenCalled();
   });
 
-  it.each([[LATE_ENTRY], [NOT_TIED]])(
+  // RG-b: a late entry no longer stops the list being stored; only totals that do not tie do
+  it.each([[NOT_TIED]])(
     "every account locked, nothing stored: the API's sentence, as sent (%s)",
     async (reason) => {
       mockFetch.mockResolvedValue({
@@ -656,6 +673,108 @@ describe("Trust creditors, all accounts page (683A)", () => {
     ).toBeInTheDocument();
     const entry = within(screen.getByTestId("firm-after-lock-entry-tx-late"));
     expect(entry.getByText("Late Client")).toBeInTheDocument();
+    // no late entry stored with the list: no position with them, no sentence, no marker column
+    expect(screen.queryByTestId("firm-list-late-position")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("firm-list-late-note")).not.toBeInTheDocument();
+    expect(screen.queryByText("Stored with the list")).not.toBeInTheDocument();
+  });
+
+  // --- RG-b: the stored list with the entries recorded between the accounts' locks ---
+
+  const WITH_LATE = {
+    creditorTotal: 1500,
+    bankTotal: 900,
+    investmentAccountTotal: 600,
+    difference: 0,
+    trustCashNote: "Trust cash is not recorded in Kazi",
+  };
+  const STORED_WITH_LATE = storedList({
+    comparison: {
+      creditorTotal: 1500,
+      bankTotal: 1000,
+      investmentAccountTotal: 600,
+      difference: -100,
+      trustCashNote: "Trust cash is not recorded in Kazi",
+    },
+    lateEntries: [lateEntry()],
+    withLateEntries: { comparison: WITH_LATE, possibleShortfall: false, note: TIMING },
+  });
+
+  it("a stored list with late entries: the locked figures, the position with them counted, the timing sentence", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({
+        fullyLocked: true,
+        storedList: STORED_REF,
+        // the live schedule: the stored late entry, and one recorded after the list was stored
+        afterLock: [
+          afterLockEntry({ cashbookEffect: -100, clientName: null, typeLabel: "Section 86(3)" }),
+          afterLockEntry({ transactionId: "tx-after", clientName: "After Client" }),
+        ],
+      }),
+    });
+    mockFetchStored.mockResolvedValue({ state: "ok", data: STORED_WITH_LATE });
+    await renderPage();
+
+    // the locked figures, as frozen
+    const locked = within(screen.getByTestId("firm-creditor-comparison"));
+    expect(plain(locked.getByText("Difference").nextElementSibling?.textContent)).toBe(
+      plain(formatCurrency(-100, "ZAR"))
+    );
+    // the position with the late entries counted, beside them
+    const position = within(screen.getByTestId("firm-list-late-position"));
+    expect(position.getByText("With the late entries counted")).toBeInTheDocument();
+    for (const [label, amount] of [
+      ["Trust creditors", 1500],
+      ["Trust banking accounts", 900],
+      ["Investment accounts", 600],
+      ["Difference", 0],
+    ] as const) {
+      expect(plain(position.getByText(label).nextElementSibling?.textContent)).toBe(
+        plain(formatCurrency(amount, "ZAR"))
+      );
+    }
+    const note = screen.getByTestId("firm-list-late-note");
+    expect(note).toHaveTextContent(TIMING);
+    expect(note).not.toHaveAttribute("role", "alert");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    // one schedule: the stored entry marked, the later one not; nothing listed twice
+    const card = within(screen.getByTestId("firm-creditor-after-lock-card"));
+    expect(card.getAllByText("Entered after a list was locked").length).toBeGreaterThan(0);
+    expect(card.getByText("Stored with the list")).toBeInTheDocument();
+    expect(screen.getAllByTestId("firm-after-lock-entry-tx-late")).toHaveLength(1);
+    expect(
+      within(screen.getByTestId("firm-after-lock-entry-tx-late")).getByText("Yes")
+    ).toBeInTheDocument();
+    const after = within(screen.getByTestId("firm-after-lock-entry-tx-after"));
+    expect(after.getByText("After Client")).toBeInTheDocument();
+    expect(after.queryByText("Yes")).not.toBeInTheDocument();
+  });
+
+  it("a stored list whose position with the late entries is a deficit: a plain shortfall warning", async () => {
+    mockFetch.mockResolvedValue({
+      state: "ok",
+      data: firmList({ fullyLocked: true, storedList: STORED_REF, afterLock: [] }),
+    });
+    mockFetchStored.mockResolvedValue({
+      state: "ok",
+      data: {
+        ...STORED_WITH_LATE,
+        withLateEntries: {
+          comparison: { ...WITH_LATE, difference: 50 },
+          possibleShortfall: true,
+          note: SHORTFALL,
+        },
+      },
+    });
+    await renderPage();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(SHORTFALL);
+    expect(screen.getByTestId("firm-list-late-note")).toHaveTextContent(SHORTFALL);
+    expect(screen.queryByText(TIMING)).not.toBeInTheDocument();
+    // the stored late entry is listed even when the live schedule is empty
+    expect(screen.getByTestId("firm-after-lock-entry-tx-late")).toBeInTheDocument();
   });
 
   it("a stored list: paged on the server from its frozen rows; past the end, the last page", async () => {

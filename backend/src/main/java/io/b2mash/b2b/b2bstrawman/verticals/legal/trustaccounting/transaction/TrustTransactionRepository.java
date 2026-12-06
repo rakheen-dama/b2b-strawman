@@ -1,7 +1,6 @@
 package io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction;
 
 import jakarta.persistence.LockModeType;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -450,23 +449,28 @@ public interface TrustTransactionRepository extends JpaRepository<TrustTransacti
       @Param("endDate") LocalDate endDate);
 
   /**
-   * 650A (§16.3.10, ADR-382): the rows entered after a monthly list was locked and dated on or
-   * before its period end — posted after {@code lockedAt}, oldest posting first. The list's
-   * "Entered after this list was locked" schedule.
+   * 650A (§16.3.10, ADR-382): the rows entered after each of {@code monthlyListIds}' monthly lists
+   * was locked and dated on or before its period end — posted after its {@code lockedAt}, with the
+   * list's id; oldest posting first. The lists' "Entered after this list was locked" schedules.
+   *
+   * <p>RG-b fix round 1: one statement for every list, so the rows of all the lists are one
+   * snapshot even at READ COMMITTED (the firm-list hook runs in the completion's transaction). Read
+   * list by list, a two-leg entry (a section 86(3) placement or withdrawal) committed between two
+   * reads was seen on one account and not the other. A list row never changes once locked.
    */
   @Query(
       """
-      SELECT t FROM TrustTransaction t
-      WHERE t.trustAccountId = :trustAccountId
-        AND t.transactionDate <= :periodEnd
+      SELECT new io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.transaction.PostedAfterLockRow(l.id, t)
+      FROM TrustMonthlyList l, TrustTransaction t
+      WHERE l.id IN :monthlyListIds
+        AND t.trustAccountId = l.trustAccountId
+        AND t.transactionDate <= l.periodEnd
         AND t.postedAt IS NOT NULL
-        AND t.postedAt > :lockedAt
+        AND t.postedAt > l.lockedAt
       ORDER BY t.postedAt ASC, t.id ASC
       """)
-  List<TrustTransaction> findPostedAfterLock(
-      @Param("trustAccountId") UUID trustAccountId,
-      @Param("periodEnd") LocalDate periodEnd,
-      @Param("lockedAt") Instant lockedAt);
+  List<PostedAfterLockRow> findPostedAfterLocks(
+      @Param("monthlyListIds") Collection<UUID> monthlyListIds);
 
   // --- Take-on account checks (Phase 93 657B, §17.3.9) ---
 

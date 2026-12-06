@@ -1,0 +1,69 @@
+RG-b red - new and flipped tests run against main's production code (8bd2f33fe; only tests changed)
+Run 2026-12-05T20:10:26Z
+
+== Backend: ./mvnw test -Dtest='FirmMonthlyListLockIntegrationTest,FirmMonthlyListDecisionTest,TrustFirmMonthlyListLateEntriesMigrationTest'
+[ERROR] Tests run: 15, Failures: 3, Errors: 4, Skipped: 0, Time elapsed: 36.05 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.aLateEntryDatedInAnEarlierMonth_isStoredWithIt -- Time elapsed: 0.935 s <<< FAILURE!
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.characterise_s86_4_placementBetweenTwoLocks_balancedButCountedTwice -- Time elapsed: 0.815 s <<< FAILURE!
+expected: 1
+ but was: 0
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.aLaterBackDatedEntry_changesNothingStored -- Time elapsed: 0.893 s <<< ERROR!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.aStoredListWhosePositionWithTheLateEntriesIsADeficit_showsTheShortfallWarning -- Time elapsed: 0.558 s <<< ERROR!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.aCarriedClosedAccountsClosingLock_storesTheWaitingMonth_withItsLateEntry -- Time elapsed: 0.910 s <<< ERROR!
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.characterise_s86_3_placementBetweenTwoLocks_firmDifferenceIsNotZero -- Time elapsed: 0.714 s <<< FAILURE!
+expected: "Firm monthly list for 2026-03-31 stored with entries recorded after a lock (accounts [e321df1b-199f-4b65-b632-875bc10ef075, 4ee61897-fe1c-4b93-aa51-8b08cf6bb399])"
+ but was: "Firm monthly list for 2026-03-31 not stored: an entry was recorded after a lock (accounts [e321df1b-199f-4b65-b632-875bc10ef075, 4ee61897-fe1c-4b93-aa51-8b08cf6bb399])"
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListLockIntegrationTest.bothLocked_noLateEntry_isStored -- Time elapsed: 0.795 s <<< ERROR!
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.873 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustFirmMonthlyListLateEntriesMigrationTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.TrustFirmMonthlyListLateEntriesMigrationTest -- Time elapsed: 0.873 s <<< ERROR!
+[ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.005 s <<< FAILURE! -- in io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest.aLateEntry_isStored_evenWhenTheTotalsTie_andNoReason -- Time elapsed: 0.002 s <<< FAILURE!
+expected: null
+ but was: "Not stored: an entry dated in or before this month was recorded after one of the accounts was locked."
+[ERROR] io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.books.FirmMonthlyListDecisionTest.aLateEntry_isStored_whenTheLockedTotalsDoNotTie_andNoReason -- Time elapsed: 0.001 s <<< FAILURE!
+expected: null
+ but was: "Not stored: an entry dated in or before this month was recorded after one of the accounts was locked."
+[ERROR]   FirmMonthlyListDecisionTest.aLateEntry_isStored_evenWhenTheTotalsTie_andNoReason:52 
+expected: null
+ but was: "Not stored: an entry dated in or before this month was recorded after one of the accounts was locked."
+[ERROR]   FirmMonthlyListDecisionTest.aLateEntry_isStored_whenTheLockedTotalsDoNotTie_andNoReason:59 
+expected: null
+ but was: "Not stored: an entry dated in or before this month was recorded after one of the accounts was locked."
+[ERROR]   FirmMonthlyListLockIntegrationTest.aLateEntryDatedInAnEarlierMonth_isStoredWithIt:450 
+expected: 1
+ but was: 0
+[ERROR]   FirmMonthlyListLockIntegrationTest.characterise_s86_3_placementBetweenTwoLocks_firmDifferenceIsNotZero:151 
+expected: "Firm monthly list for 2026-03-31 stored with entries recorded after a lock (accounts [e321df1b-199f-4b65-b632-875bc10ef075, 4ee61897-fe1c-4b93-aa51-8b08cf6bb399])"
+ but was: "Firm monthly list for 2026-03-31 not stored: an entry was recorded after a lock (accounts [e321df1b-199f-4b65-b632-875bc10ef075, 4ee61897-fe1c-4b93-aa51-8b08cf6bb399])"
+[ERROR]   FirmMonthlyListLockIntegrationTest.characterise_s86_4_placementBetweenTwoLocks_balancedButCountedTwice:245 
+expected: 1
+ but was: 0
+[ERROR]   FirmMonthlyListLockIntegrationTest.aCarriedClosedAccountsClosingLock_storesTheWaitingMonth_withItsLateEntry » PathNotFound No results for path: $['lateEntries']
+[ERROR]   FirmMonthlyListLockIntegrationTest.aLaterBackDatedEntry_changesNothingStored » PathNotFound No results for path: $['lateEntries']
+[ERROR]   FirmMonthlyListLockIntegrationTest.aStoredListWhosePositionWithTheLateEntriesIsADeficit_showsTheShortfallWarning:479 » BadSqlGrammar PreparedStatementCallback; bad SQL grammar [INSERT INTO "tenant_29fb142ceb57".trust_firm_monthly_lists (id, period_end, accounts, lines,
+[ERROR]   FirmMonthlyListLockIntegrationTest.bothLocked_noLateEntry_isStored » PathNotFound No results for path: $['lateEntries']
+[ERROR]   TrustFirmMonthlyListLateEntriesMigrationTest.migrateScratchSchemaFromV41:101 » Flyway No migration with a target version 42 could be found. Ensure target is specified correctly and the migration exists.
+[ERROR] Tests run: 22, Failures: 5, Errors: 5, Skipped: 0
+
+== Frontend: pnpm exec vitest run __tests__/trust/firm-creditor-list-page.test.tsx
+     × a stored list with late entries: the locked figures, the position with them counted, the timing sentence 31ms
+     × a stored list whose position with the late entries is a deficit: a plain shortfall warning 78ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+TestingLibraryElementError: Unable to find an element by: [data-testid="firm-list-late-position"]
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+      Tests  2 failed | 29 passed (31)
+
+NOT SHOWN RED (review B, LOW; wording corrected in fix round 1): these tests were added or changed
+in the fix commit a102462ad, not in the red commit cd196f605, and they call production code that the
+fix introduced (FirmMonthlyListService.withLateEntries, Outcome.STORE_WITH_LATE_ENTRIES,
+FirmMonthlyListLateEntry, the new FirmMonthlyListResponse components), so they could not compile, let
+alone run, against main's production code and were never run red:
+  - FirmMonthlyListDecisionTest: the cases added in a102462ad (the inter-account exclusion, the
+    investment-account entry, deficit -> warning, surplus -> timing, the decide outcomes). Only the two
+    flipped cases above were shown red.
+  - FirmMonthlyListServiceStoreTest (new file in a102462ad).
+  - The wire pin: TrustWireContractTest, src/test/resources/wire/trust-contract.json and the frontend
+    trust-wire-shapes.test.ts literals (regenerated / updated with the fix).
+They are green on the code head (02-green-targeted.txt, the full verify); that is all they show.

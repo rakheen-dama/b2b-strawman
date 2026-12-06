@@ -12,6 +12,7 @@ import {
 import { EmptyState } from "@/components/empty-state";
 import { FirmCreditorListAfterLockTable } from "@/components/trust/FirmCreditorListAfterLockTable";
 import { FirmCreditorListComparison } from "@/components/trust/FirmCreditorListComparison";
+import { FirmCreditorListLatePosition } from "@/components/trust/FirmCreditorListLatePosition";
 import { FirmCreditorListMonthPicker } from "@/components/trust/FirmCreditorListMonthPicker";
 import { FirmCreditorListStatusStrip } from "@/components/trust/FirmCreditorListStatusStrip";
 import { FirmCreditorListTable } from "@/components/trust/FirmCreditorListTable";
@@ -34,10 +35,15 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
  * and the entries made after a lock. Read-only and firm-wide, so no account switcher (ADR-406). The
  * reconciliation layout gates the trust module and VIEW_TRUST.
  *
- * 683B (§20.3.9.3, P-1 (a)): when the month's firm-wide list is stored, the page shows it — "Locked
- * {date}", the frozen accounts (later ones noted "Not in the locked list"), the frozen comparison
- * and rows (server-paged) — with the after-lock entries live beside it. When every account is
- * locked but nothing is stored, the live view with the API's "Not stored: …" sentence.
+ * 683B (§20.3.9.3): when the month's firm-wide list is stored, the page shows it — "Locked {date}",
+ * the frozen accounts (later ones noted "Not in the locked list"), the frozen comparison and rows
+ * (server-paged) — with the after-lock entries beside it. When every account is locked but nothing
+ * is stored (totals that do not tie), the live view with the API's "Not stored: …" sentence.
+ *
+ * RG-b (founder 2026-12-05, P-1 reversed): a list stored with late entries also shows the position
+ * with them counted and the API's sentence (timing, or the shortfall warning), and the after-lock
+ * table lists the stored entries as stored — marked "Stored with the list" — then any recorded
+ * since, each once.
  */
 export default async function FirmCreditorListPage({
   params,
@@ -114,6 +120,12 @@ export default async function FirmCreditorListPage({
   }
 
   const asAt = formatLocalDate(list.periodEnd);
+  // RG-b: the late entries stored with the list, as stored, then any recorded since (live), once
+  const storedLate = stored?.lateEntries ?? [];
+  const storedIds = storedLate.length > 0 ? storedLate.map((e) => e.transactionId) : null;
+  const afterLock = storedIds
+    ? [...storedLate, ...list.afterLock.filter((e) => !storedIds.includes(e.transactionId))]
+    : list.afterLock;
   // The frozen names win for a frozen account (the list as it was); later accounts by their own
   const accountLabels: Record<string, string> = Object.fromEntries([
     ...list.accounts.map((a) => [a.trustAccountId, trustAccountLabel(a)]),
@@ -173,12 +185,15 @@ export default async function FirmCreditorListPage({
         <CardHeader>
           <CardTitle>Comparison</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <FirmCreditorListComparison
             comparison={stored ? stored.comparison : list.comparison}
             interAccountNote={list.interAccountNote}
             currency={currency}
           />
+          {stored?.withLateEntries && (
+            <FirmCreditorListLatePosition position={stored.withLateEntries} currency={currency} />
+          )}
         </CardContent>
       </Card>
 
@@ -210,20 +225,22 @@ export default async function FirmCreditorListPage({
         </CardContent>
       </Card>
 
-      {list.afterLock.length > 0 && (
+      {afterLock.length > 0 && (
         <Card data-testid="firm-creditor-after-lock-card">
           <CardHeader>
             <CardTitle>Entered after a list was locked</CardTitle>
             <CardDescription>
-              Entries dated on or before {asAt} and recorded after the account&apos;s list was
-              locked. They are part of the books, not of the list.
+              {storedIds
+                ? `Entries dated on or before ${asAt} and recorded after the account's list was locked. Those stored with the list are counted in the position with the late entries; any others were recorded after the list was stored and are part of the books, not of the list.`
+                : `Entries dated on or before ${asAt} and recorded after the account's list was locked. They are part of the books, not of the list.`}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <FirmCreditorListAfterLockTable
-              entries={list.afterLock}
+              entries={afterLock}
               currency={currency}
               accountLabels={accountLabels}
+              storedIds={storedIds}
             />
           </CardContent>
         </Card>

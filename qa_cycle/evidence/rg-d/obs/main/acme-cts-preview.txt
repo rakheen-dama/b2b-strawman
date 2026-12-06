@@ -1,0 +1,36 @@
+E2E Test Organization
+Client Trust Statement
+
+Client: Acme Corp
+
+Statement Date: 7 December 2026
+
+Trust accounts: 3, listed below
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of Acme Corp, from the first transaction to the date of this statement.
+
+Trust accounts
+Account	Opening general balance	General balance	Invested (section 86(4))	Total held in trust
+RG-d Closer · ••••9999	R0,00	R0,00	R0,00	R0,00
+RG-d Account One · ••••7711	R0,00	R150,00	R0,00	R150,00
+RG-d Account Two · ••••7722	R0,00	R200,00	R0,00	R200,00
+
+Total held in trust, all accounts: R350,00
+
+Account	Date	Type	Reference	Description	Amount	Balance
+RG-d Closer · ••••9999	3 November 2026	Deposit	RGD-DEP-CLS		R100,00	R100,00
+RG-d Closer · ••••9999	20 November 2026	Payment	RGD-PAY-CLS		R100,00	R0,00
+RG-d Account One · ••••7711	3 November 2026	Deposit	RGD-DEP-ONE		R100,00	R100,00
+RG-d Account One · ••••7711	10 November 2026	Deposit	RGD-LATE-ONE		R50,00	R150,00
+RG-d Account Two · ••••7722	4 November 2026	Deposit	RGD-DEP-TWO		R200,00	R200,00
+Current Balance
+
+The current balance held in trust on your behalf is R350,00.
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization

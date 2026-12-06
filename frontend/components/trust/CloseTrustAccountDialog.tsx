@@ -43,6 +43,11 @@ type CloseState =
  * the cashbook); the close button exists only when nothing does. The close runs the guard again, so
  * a stale check is refused and the blockers the server returned are shown. The dialog owns its
  * trigger button (Dialog Trigger Composition).
+ *
+ * RG-d (attorney-pack wording): when the account can close, two reminders — record a charge
+ * refund or a payment to the Fund before the final month locks (founder 2026-12-05, #1948), and,
+ * for a section 86(2) trust banking account only, rule 54.16.1 and the bank's nil-balance
+ * confirmation (RG-2 §1; rule 54.16.1 does not cover investment accounts, RG-e D-1).
  */
 export function CloseTrustAccountDialog({
   account,
@@ -204,6 +209,22 @@ export function CloseTrustAccountDialog({
               </Alert>
             ))}
         </div>
+
+        {state.kind === "ready" && (
+          <div className="text-muted-foreground space-y-2 text-sm">
+            <p data-testid="close-reminder-final-month">
+              After the close, record the refund of any bank charge, and any payment to the Fund,
+              before you lock the final month. Once that month is locked they cannot be recorded on
+              this account; explain any balance left on it to your auditor.
+            </p>
+            {account.section === "S86_2" && (
+              <p data-testid="close-reminder-bank">
+                Tell the Legal Practice Council if this changes the banks where you keep trust
+                accounts (rule 54.16.1), and keep the bank&apos;s nil-balance confirmation.
+              </p>
+            )}
+          </div>
+        )}
 
         {state.kind === "ready" && (
           <UnsettledSubmitNotice

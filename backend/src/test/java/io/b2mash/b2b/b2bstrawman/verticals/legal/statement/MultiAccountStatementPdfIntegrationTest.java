@@ -203,9 +203,12 @@ class MultiAccountStatementPdfIntegrationTest {
         .isEqualTo(3 + 1 + 1);
     assertTotals(page);
     // D-166 (follow-up 4): the summary names the general part of the total (332 716 048,20 less
-    // the invested 110 493 826,20); the old label is for one account only
-    assertThat(page.text())
-        .contains("Of the total held in trust, general trust money: R222 222 222,00")
+    // the invested 110 493 826,20); the old label is for one account only. RG-d's longer label
+    // (RG-2 §3) wraps on the page: the figure, whole, starts the next line
+    assertThat(page.text().replaceAll("\\s+", " "))
+        .contains(
+            "Of the total held in trust, held in the trust banking accounts (not invested):"
+                + " R222 222 222,00")
         .doesNotContain("Trust balance held");
     // the trust accounts table, deposits (2 + 2 + 2), payments (1 + 0 + 1), the interest
     assertThat(page.countWithoutSpaces(ORDINARY + "·••••1111")).isEqualTo(1 + 2 + 1 + 1);

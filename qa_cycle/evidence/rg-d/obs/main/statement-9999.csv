@@ -1,0 +1,5 @@
+Standard Bank Trust Account - RG-d Closer
+Date,Description,Reference,Amount,Balance
+2026-11-01,Opening Balance,,0.00,0.00
+2026-11-03,DEPOSIT ACME CORP,RGD-DEP-CLS,100.00,100.00
+2026-11-20,EFT PAYMENT ACME CORP,RGD-PAY-CLS,-100.00,0.00

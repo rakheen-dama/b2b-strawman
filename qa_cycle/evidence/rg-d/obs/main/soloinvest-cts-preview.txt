@@ -1,0 +1,50 @@
+E2E Test Organization
+Client Trust Statement
+
+Client: SoloInvest Client
+
+Statement Date: 7 December 2026
+
+Trust Account: E2E Test Organization — Section 86(2) trust account
+
+Transaction Summary
+
+The following is a statement of all trust account transactions held on behalf of SoloInvest Client, from the first transaction to the date of this statement.
+
+Account: Mathebula & Partners Trust Account
+
+Opening balance: R0,00
+
+Date	Type	Reference	Description	Amount	Balance
+7 December 2026	Deposit	RGD-SI-A1	obs RGD-SI-A1	R20 000,00	R20 000,00
+7 December 2026	Placed in section 86(4) investment	INV-9429B7F5	Placed in section 86(4) investment at Nedbank (RG-d Invest)	R5 000,00	R15 000,00
+
+Closing balance: R15 000,00
+
+Section 86(4) investment
+
+Placed in section 86(4) investment: R5 000,00
+
+Gross interest: R0,00
+
+Fund share of section 86(4) interest (5%): R0,00
+
+Net interest: R0,00
+
+Investment returned to trust: R0,00
+
+Invested on your instruction (section 86(4)): R5 000,00
+
+Current Balance
+
+In the firm's trust account: R15 000,00
+
+Invested on your instruction (section 86(4)): R5 000,00
+
+Held in trust: R20 000,00
+
+This statement is issued in terms of the Legal Practice Act 28 of 2014 and the rules of the Legal Practice Council.
+
+Yours faithfully,
+
+E2E Test Organization

@@ -1103,7 +1103,7 @@ describe("Final reconciliation of a closed account (RG-a)", () => {
     expect(screen.queryByTestId("new-reconciliation-btn")).not.toBeInTheDocument();
     expect(screen.queryByTestId("trust-account-notice")).not.toBeInTheDocument();
     expect(screen.getByTestId("final-reconciliation-notice")).toHaveTextContent(
-      `Old Trust · ••••5555 is closed. Its history is read-only, apart from its final reconciliation: November 2026 and December 2026 are not locked yet. December 2026 can be reconciled from ${formatLocalDate(DEC)}.`
+      `Old Trust · ••••5555 is closed. Its history is read-only, apart from its final reconciliation: November 2026 and December 2026 are not locked yet. December 2026 can be reconciled from ${formatLocalDate(DEC)}. Record the refund of any bank charge, and any payment to the Fund, before you lock December 2026. Once it is locked they cannot be recorded on this account; explain any balance left on it to your auditor.`
     );
   });
 
@@ -1111,7 +1111,8 @@ describe("Final reconciliation of a closed account (RG-a)", () => {
     finalMonths([NOV]);
     await renderList({ account: "acc-x" });
     expect(screen.getByTestId("final-reconciliation-notice").textContent).toBe(
-      "Old Trust · ••••5555 is closed. Its history is read-only, apart from its final reconciliation: November 2026 is not locked yet."
+      // RG-d (founder 2026-12-05, #1948): a refund or Fund payment after the lock cannot be recorded
+      "Old Trust · ••••5555 is closed. Its history is read-only, apart from its final reconciliation: November 2026 is not locked yet. Record the refund of any bank charge, and any payment to the Fund, before you lock November 2026. Once it is locked they cannot be recorded on this account; explain any balance left on it to your auditor."
     );
   });
 

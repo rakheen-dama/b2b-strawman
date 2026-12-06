@@ -61,8 +61,11 @@ import tools.jackson.databind.ObjectMapper;
  * tenant's statement of account reaches the body whose summary names the general part of the total
  * held in trust when several accounts print, on the same terms. Phase 95 v19 (RG-c): a v18 tenant's
  * statement of account reaches the body whose one-account summary prints general, invested and
- * total lines for a client with section 86(4) money invested, on the same terms (every older tenant
- * lands on the v19 head through the re-pointed entries).
+ * total lines for a client with section 86(4) money invested, on the same terms. Phase 95 v20
+ * (RG-d): a v19 tenant's two client statements reach the attorney-pack wording ("Opening general
+ * balance", "held in the trust banking account(s) (not invested)", the client trust statement's
+ * header with two or more accounts) on the same terms (every older tenant lands on the v20 head
+ * through the re-pointed entries).
  *
  * <p>A v7 (v8) tenant is simulated by writing each rewritten row's exact v7 (v8) body (test fixture
  * copied from git before the edit) with its install-time hash pinned (pristine), then rewinding
@@ -77,7 +80,7 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   private static final String ORG_ID = "org_legal_za_template_reconcile_test";
   private static final String PACK_ID = "legal-za";
-  private static final String CURRENT_VERSION = "19";
+  private static final String CURRENT_VERSION = "20";
   private static final List<String> RECONCILED_KEYS =
       List.of(
           "engagement-letter-litigation",
@@ -150,8 +153,9 @@ class LegalZaTemplateReconcileIntegrationTest {
       List.of("statement-of-account", "client-trust-statement");
 
   /** The SoA summary label with several accounts since v18 (D-166); one account keeps the old. */
+  /** Since v20 (RG-d, RG-2 §3 label 2); v18 and v19 read "…, general trust money: ". */
   private static final String GENERAL_PART_LABEL =
-      "Of the total held in trust, general trust money: ";
+      "Of the total held in trust, held in the trust banking accounts (not invested): ";
 
   private static final String LEGACY_LABEL = "Trust balance held: ";
 
@@ -160,7 +164,7 @@ class LegalZaTemplateReconcileIntegrationTest {
    */
   private static final List<String> INVESTED_SUMMARY_LABELS =
       List.of(
-          "General trust money: ",
+          "Held in the trust banking account (not invested): ",
           "Invested on your instruction (section 86(4)): ",
           "Total held in trust: ");
 
@@ -1579,6 +1583,100 @@ class LegalZaTemplateReconcileIntegrationTest {
                     && m.contains("'statement-of-account' field content"));
   }
 
+  /** The attorney-pack labels a v20 body carries (RG-d) and a v19 body does not. */
+  private static final List<String> V20_LABELS =
+      List.of(
+          "Opening general balance",
+          "Of the total held in trust, held in the trust banking accounts (not invested): ",
+          "Held in the trust banking account (not invested): ");
+
+  /**
+   * (kk) Phase 95 v20 (RG-d): a pristine v19 tenant's statement of account and client trust
+   * statement reach the v20 bodies (the attorney-pack wording) and stay pristine.
+   */
+  @Test
+  void pristineV19Tenant_reachesTheV20ClientStatements_andStaysPristine() {
+    simulateV19Tenant(rows -> {}, true);
+
+    packInstallService.internalInstall(PACK_ID, schema);
+
+    inTenantTx(
+        () -> {
+          for (String key : V17_EDITED_KEYS) {
+            var row = packRow(key);
+            assertThat(ContentHashUtil.hashOf(row.getContent()))
+                .as("%s carries the shipped body", key)
+                .isEqualTo(ContentHashUtil.hashOf(shippedBody(key)))
+                .isNotEqualTo(ContentHashUtil.hashOf(v19Body(key)));
+            assertThat(row.getContentHash())
+                .as("%s stays pristine", key)
+                .isEqualTo(
+                    templatePackInstaller.computeContentHash(row.getContent(), row.getCss()));
+          }
+          String soa = JSON.writeValueAsString(packRow("statement-of-account").getContent());
+          for (String label : V20_LABELS) {
+            assertThat(soa).as("v20 SoA").contains(label);
+          }
+          assertThat(soa).doesNotContain("general trust money").doesNotContain("General trust");
+          String cts = JSON.writeValueAsString(packRow("client-trust-statement").getContent());
+          assertThat(cts)
+              .contains("Opening general balance")
+              .contains("Trust accounts:")
+              .contains(", listed below")
+              .as("one account keeps its header")
+              .contains(" — Section 86(2) trust account");
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+  }
+
+  /**
+   * (ll) Firm-edited v19 client statements keep their bodies, and with them their v19 text, and are
+   * logged at INFO.
+   */
+  @Test
+  void firmEditedV19ClientStatements_survive_withTheirOwnText_andAreLoggedAtInfo() {
+    Map<String, Object> editedSoa =
+        withExtraParagraph(v19Body("statement-of-account"), "Our own statement wording");
+    Map<String, Object> editedCts =
+        withExtraParagraph(v19Body("client-trust-statement"), "Our own trust statement wording");
+    simulateV19Tenant(
+        rows -> {
+          var soa = rows.get("statement-of-account");
+          soa.updateContent(soa.getName(), soa.getDescription(), editedSoa, null);
+          var cts = rows.get("client-trust-statement");
+          cts.updateContent(cts.getName(), cts.getDescription(), editedCts, null);
+        },
+        true);
+    // bodies + version restored by restoreInstallVersionAndStatementBodies (also when this fails
+    // early)
+    var logs = captureSeederLogs(() -> packInstallService.internalInstall(PACK_ID, schema));
+
+    inTenantTx(
+        () -> {
+          var soa = packRow("statement-of-account").getContent();
+          assertThat(ContentHashUtil.hashOf(soa)).isEqualTo(ContentHashUtil.hashOf(editedSoa));
+          assertThat(JSON.writeValueAsString(soa))
+              .contains("Of the total held in trust, general trust money: ")
+              .contains("General trust money: ")
+              .doesNotContain("Opening general balance");
+          var cts = packRow("client-trust-statement").getContent();
+          assertThat(ContentHashUtil.hashOf(cts)).isEqualTo(ContentHashUtil.hashOf(editedCts));
+          assertThat(JSON.writeValueAsString(cts))
+              .doesNotContain("Opening general balance")
+              .doesNotContain(", listed below");
+          assertThat(installedVersion()).isEqualTo(CURRENT_VERSION);
+          return null;
+        });
+    for (String key : V17_EDITED_KEYS) {
+      assertThat(logs)
+          .anyMatch(
+              m ->
+                  m.startsWith("Reconcile skipped (edited)")
+                      && m.contains("'" + key + "' field content"));
+    }
+  }
+
   /** What an equal-version run must not touch on a row. */
   private record RowSnapshot(
       UUID id, String bodyHash, String storedContentHash, java.time.Instant updatedAt) {}
@@ -1861,6 +1959,33 @@ class LegalZaTemplateReconcileIntegrationTest {
     simulateStatementOfAccountTenant("18", v18Body("statement-of-account"), firmEdits, rewind);
   }
 
+  /**
+   * A v19 tenant: both client statements carry their v19 bodies (pristine, fixtures copied before
+   * the v20 edit), every other rewritten row its shipped body; {@code firmEdits} applied, then
+   * (optionally) rewound to 19.
+   */
+  private void simulateV19Tenant(
+      Consumer<Map<String, DocumentTemplate>> firmEdits, boolean rewind) {
+    inTenantTx(
+        () -> {
+          var rows = new LinkedHashMap<String, DocumentTemplate>();
+          for (String key : V17_EDITED_KEYS) {
+            rows.put(key, packRowWithPinnedBody(key, v19Body(key)));
+          }
+          for (String key : RECONCILED_KEYS) {
+            rows.computeIfAbsent(key, k -> packRowWithPinnedBody(k, shippedBody(k)));
+          }
+          firmEdits.accept(rows);
+          documentTemplateRepository.saveAll(rows.values());
+          if (rewind) {
+            assertThat(packInstallRepository.compareAndSetVersion(PACK_ID, CURRENT_VERSION, "19"))
+                .as("rewind %s %s -> 19", PACK_ID, CURRENT_VERSION)
+                .isEqualTo(1);
+          }
+          return null;
+        });
+  }
+
   /** A tenant at {@code version} whose statement of account still carries {@code soaBody}. */
   private void simulateStatementOfAccountTenant(
       String version,
@@ -2003,6 +2128,10 @@ class LegalZaTemplateReconcileIntegrationTest {
 
   private static Map<String, Object> v18Body(String key) {
     return readBody("fixtures/template-packs/legal-za-v18/" + key + ".json");
+  }
+
+  private static Map<String, Object> v19Body(String key) {
+    return readBody("fixtures/template-packs/legal-za-v19/" + key + ".json");
   }
 
   private static Map<String, Object> shippedBody(String key) {

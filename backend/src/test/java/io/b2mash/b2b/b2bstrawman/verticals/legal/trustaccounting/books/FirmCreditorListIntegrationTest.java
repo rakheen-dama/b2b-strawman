@@ -14,6 +14,7 @@ import io.b2mash.b2b.b2bstrawman.testutil.TestJwtFactory;
 import io.b2mash.b2b.b2bstrawman.testutil.TestMemberHelper;
 import io.b2mash.b2b.b2bstrawman.testutil.TestTrustFirm;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture;
+import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksFixture.OpeningRow;
 import io.b2mash.b2b.b2bstrawman.testutil.TrustBooksHarness.Expected;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService;
 import io.b2mash.b2b.b2bstrawman.verticals.legal.trustaccounting.reconciliation.TrustReconciliationService.BankStatementResponse;
@@ -160,6 +161,86 @@ class FirmCreditorListIntegrationTest {
   }
 
   /**
+   * RG-d (RG-1 §2 problem B, P-11): a month ending before an account's take-on is in the firm's
+   * previous system, so its note says so (the pack's sentence), not "reconciliation not complete";
+   * a month whose last day is the take-on date holds only the take-on balances, and its note says
+   * that (drafted for the founder's wording list).
+   */
+  @Test
+  void monthsBeforeTheTakeOn_sayTheRecordsAreInThePreviousSystem() throws Exception {
+    var books = books("org_fcl_take_on");
+    var a = books.firm().account("Account A", "GENERAL", true);
+    var later = books.firm().account("Account L", "GENERAL", null);
+    var atMonthEnd = books.firm().account("Account M", "GENERAL", null);
+    lockMarch(books, a, "1000.00");
+    var tenant = books.tenant();
+    var laterCutover = LocalDate.of(2026, 4, 15);
+    tenant.markTakenOn(later, laterCutover, tenant.takeOnBatch(later, laterCutover));
+    var marchEnd = LocalDate.parse(MARCH_END);
+    var batch = tenant.takeOnBatch(atMonthEnd, marchEnd);
+    tenant.postOpening(
+        tenant.authority(batch, marchEnd),
+        OpeningRow.client(
+            atMonthEnd, "TAKEON_CLIENT", "500.00", tenant.newClient("fcl taken on"), null));
+    tenant.markTakenOn(atMonthEnd, marchEnd, batch);
+
+    var body = list(books, "?periodEnd=" + MARCH_END);
+
+    assertThat(accountField(body, later, "source")).isEqualTo("LIVE");
+    assertThat(accountField(body, later, "note"))
+        .isEqualTo(
+            "Before take-on: this account's records for this month are in the firm's previous"
+                + " system. The totals below do not include it.");
+    assertThat(money(accountField(body, later, "creditorTotal"))).isEqualByComparingTo("0");
+    assertThat(accountField(body, atMonthEnd, "note"))
+        .isEqualTo(
+            "Before take-on: this account's records for this month are in the firm's previous"
+                + " system. The totals below include only its take-on balances at 31 March 2026.");
+    assertThat(money(accountField(body, atMonthEnd, "creditorTotal")))
+        .isEqualByComparingTo("500.00");
+    assertThat(accountField(body, a, "source")).isEqualTo("LOCKED");
+  }
+
+  /**
+   * RG-d (from #1948): a closed account whose final reconciliation is not locked yet — closed in
+   * the month, or carried past its closing month with money still on it (RG-a2 option A) — names
+   * that month; an open account keeps the plain sentence.
+   */
+  @Test
+  void aClosedAccountBeforeItsFinalReconciliationLocks_namesThatMonth() throws Exception {
+    var books = books("org_fcl_final_rec");
+    var a = books.firm().account("Account A", "GENERAL", true);
+    var inMonth = books.firm().account("Account C", "GENERAL", null);
+    var carried = books.firm().account("Account K", "GENERAL", null);
+    var open = books.firm().account("Account O", "GENERAL", null);
+    books.firm().close(inMonth).andExpect(status().isOk());
+    jdbc.update(
+        "UPDATE \"%s\".trust_accounts SET closed_date = ? WHERE id = ?"
+            .formatted(books.firm().schema()),
+        LocalDate.of(2026, 3, 15),
+        inMonth);
+    // A bank line recorded on K after its close (RG-a2) leaves money on it: arranged directly
+    books
+        .tenant()
+        .deposit(
+            carried, books.tenant().newClient("fcl carried"), "300.00", LocalDate.of(2026, 2, 5));
+    jdbc.update(
+        "UPDATE \"%s\".trust_accounts SET status = 'CLOSED', closed_date = ? WHERE id = ?"
+            .formatted(books.firm().schema()),
+        LocalDate.of(2026, 2, 10),
+        carried);
+    lockMarch(books, a, "1000.00");
+
+    var body = list(books, "?periodEnd=" + MARCH_END);
+
+    assertThat(accountField(body, inMonth, "note"))
+        .isEqualTo("Not locked — its final reconciliation (March 2026) is not complete");
+    assertThat(accountField(body, carried, "note"))
+        .isEqualTo("Not locked — its final reconciliation (February 2026) is not complete");
+    assertThat(accountField(body, open, "note")).isEqualTo(LIVE_NOTE);
+  }
+
+  /**
    * No account in scope for the month (every account opened after it, no entries): no accounts, no
    * rows, and not fully locked — nothing was locked.
    */
@@ -300,7 +381,9 @@ class FirmCreditorListIntegrationTest {
                 .subtract(money(JsonPath.read(body, "$.comparison.bankTotal")))
                 .subtract(money(JsonPath.read(body, "$.comparison.investmentAccountTotal"))));
     assertThat(JsonPath.<String>read(body, "$.comparison.trustCashNote"))
-        .isEqualTo("Trust cash is not recorded in Kazi");
+        .isEqualTo(
+            "Trust cash, estate money and other trust assets held outside the trust accounts are not"
+                + " recorded in Kazi. Add them to this comparison yourself.");
     var row = "$.rows.content[?(@.clientId == '%s')]".formatted(both.id());
     assertThat(JsonPath.<List<Integer>>read(body, row + ".accountCount")).containsExactly(2);
     assertThat(JsonPath.<List<Object>>read(body, row + ".trustAccountId"))

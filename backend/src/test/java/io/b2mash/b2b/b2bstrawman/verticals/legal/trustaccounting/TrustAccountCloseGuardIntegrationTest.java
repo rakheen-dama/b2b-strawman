@@ -261,7 +261,7 @@ class TrustAccountCloseGuardIntegrationTest {
                 1L,
                 "1 unidentified deposit totalling "
                     + IntegrityMessages.rand(new BigDecimal("250.00"))
-                    + " is still open. Allocate it or pay it to the Fund first."),
+                    + " is still open. Allocate it, or pay it to the Fund when section 87(4) allows."),
             tuple(
                 CloseBlockerKind.CASHBOOK,
                 1L,
@@ -274,7 +274,7 @@ class TrustAccountCloseGuardIntegrationTest {
         .isEqualTo(
             "2 unidentified deposits totalling "
                 + IntegrityMessages.rand(new BigDecimal("1250.00"))
-                + " are still open. Allocate them or pay them to the Fund first.");
+                + " are still open. Allocate them, or pay them to the Fund when section 87(4) allows.");
   }
 
   /** D-2: an item on a closed matter can be rejected, not approved — the blocker's text holds. */

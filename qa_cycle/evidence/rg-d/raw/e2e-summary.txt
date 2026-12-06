@@ -1,0 +1,22 @@
+RG-d e2e - code head 880980b21; each suite on a FRESH stack (e2e-down.sh && e2e-up.sh) built from this worktree; PLAYWRIGHT_BASE_URL=http://localhost:3001; node v20.11.1; /tmp/kazi-heavy.lock held (Playwright only, no Maven)
+No spec asserted an old string; none was updated in this run (the branch's one spec edit is a comment in trust-two-accounts.spec.ts naming the new column header).
+
+== test:e2e:legal-lifecycle (2026-12-06T21:46:58Z exit 0 2026-12-06T21:50:08Z)
+  105 passed (3.1m)
+
+== test:e2e:legal-depth-ii (2026-12-06T21:50:49Z exit 0 2026-12-06T21:52:56Z)
+  4 skipped
+  40 passed (2.1m)
+
+== test:e2e:two-accounts (2026-12-06T21:53:37Z exit 0 2026-12-06T21:54:41Z)
+  13 passed (1.1m)
+
+== test:e2e:exit-month (portal dev on :3002 from portal/ with NEXT_PUBLIC_PORTAL_API_URL=http://localhost:8081; PORTAL_BASE_URL=http://localhost:3002) (2026-12-06T21:55:35Z exit 0 2026-12-06T21:57:07Z)
+  16 passed (1.5m)
+
+== test:e2e:take-on (2026-12-06T21:57:46Z exit 0 2026-12-06T22:00:38Z)
+  17 passed (2.8m)
+
+== OBS (after the suites)
+obs-takeon.mjs on the take-on stack: 2026-12-06T22:00:38Z exit 0 2026-12-06T22:00:40Z - 3/3 checks passed; restore check: G still ACTIVE
+obs-main.mjs on its own fresh stack: 2026-12-06T22:01:21Z exit 0 2026-12-06T22:01:58Z - 14/14 checks passed

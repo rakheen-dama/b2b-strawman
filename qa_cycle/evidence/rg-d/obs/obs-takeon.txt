@@ -1,0 +1,8 @@
+RG-d OBS part T 2026-12-06T22:00:38.910Z — today 2026-12-07; cutover month October 2026 (C = 2026-10-31); before it September 2026
+G = c327de28-b0f5-4427-ac6c-722d5d68111a cutover 2026-10-31 status ACTIVE
+PASS [T1] All accounts, September 2026: G's line reads "Before take-on: this account's records for this month are in the firm's previous system. The totals below do not include it." :: Take-on Trust Banking Account · ••••0001 General Before take-on: this account's records for this month are in the firm's previous system. The totals below do not include it.
+PASS [T2] All accounts, October 2026: G's line reads "Before take-on: this account's records for this month are in the firm's previous system. The totals below include only its take-on balances at 31 October 2026." :: Take-on Trust Banking Account · ••••0001 General Before take-on: this account's records for this month are in the firm's previous system. The totals below include only its take-on balances at 31 October 2026.
+PASS [T3] G's close dialog: the unidentified-deposit blocker says "when section 87(4) allows", not "first" :: 2 unidentified deposits totalling R2 750,00 are still open. Allocate them, or pay them to the Fund when section 87(4) allows.
+
+3/3 checks passed
+restore check: G status after the run = ACTIVE

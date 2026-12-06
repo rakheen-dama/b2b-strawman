@@ -56,12 +56,13 @@ import org.springframework.util.StringUtils;
 /**
  * Phase 95 RG-c (founder ruling 2026-12-05; RG-2 question 4): a Statement of Account for a client
  * with ONE trust account and section 86(4) money invested at the end of the period prints three
- * summary lines — "General trust money", "Invested on your instruction (section 86(4))" and "Total
- * held in trust" — in place of "Trust balance held", so a client with everything invested no longer
- * reads "Trust balance held: R0,00". The total is general plus invested and is the figure the
- * Client Trust Statement prints as "Held in trust". A client with nothing invested at the end of
- * the period (never invested, or the investment returned in the period) keeps "Trust balance held"
- * exactly as before (HB-8, {@link SingleAccountStatementGoldenTest}).
+ * summary lines — "General trust money" (since v20, RG-d: "Held in the trust banking account (not
+ * invested)"), "Invested on your instruction (section 86(4))" and "Total held in trust" — in place
+ * of "Trust balance held", so a client with everything invested no longer reads "Trust balance
+ * held: R0,00". The total is general plus invested and is the figure the Client Trust Statement
+ * prints as "Held in trust". A client with nothing invested at the end of the period (never
+ * invested, or the investment returned in the period) keeps "Trust balance held" exactly as before
+ * (HB-8, {@link SingleAccountStatementGoldenTest}).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -78,7 +79,8 @@ class SingleAccountInvestedSummaryIntegrationTest {
   private static final String PERIOD_START = "2026-02-01";
   private static final String PERIOD_END = "2026-02-28";
 
-  private static final String GENERAL = "<strong>General trust money: </strong>";
+  private static final String GENERAL =
+      "<strong>Held in the trust banking account (not invested): </strong>";
   private static final String INVESTED =
       "<strong>Invested on your instruction (section 86(4)): </strong>";
   private static final String TOTAL = "<strong>Total held in trust: </strong>";
@@ -232,7 +234,7 @@ class SingleAccountInvestedSummaryIntegrationTest {
     String text = pdfText("solo", statementOfAccountPdf(solo));
 
     assertThat(text)
-        .contains("General trust money: R15 000,00")
+        .contains("Held in the trust banking account (not invested): R15 000,00")
         .contains("Total held in trust: R20 095,00")
         .doesNotContain("Trust balance held");
     assertThat(

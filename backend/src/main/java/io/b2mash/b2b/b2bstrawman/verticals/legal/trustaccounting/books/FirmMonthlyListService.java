@@ -112,14 +112,20 @@ public class FirmMonthlyListService {
 
   private static final String MODULE_ID = "trust_accounting";
 
-  /** P-1 (a), kept by RG-b: every account locked, no late entry, but the totals do not tie. */
+  /**
+   * P-1 (a), kept by RG-b: every account locked, no late entry, but the totals do not tie. The
+   * attorney pack's text (RG-1 §4, row 2; RG-d).
+   */
   static final String NOT_STORED_NOT_TIED =
-      "Not stored: the accounts' locked lists do not add up to the trust money held.";
+      "No locked firm-wide list for this month. The accounts' locked lists do not add up to the"
+          + " trust money held. Investigate now: a shortfall must be reported to the Legal Practice"
+          + " Council (rule 54.14.10).";
 
   /**
-   * RG-b: a stored list with late entries whose position with them counted shows no deficit. The
-   * attorney pack's proposed sentence (RG-1 §4, row 1) without its first sentence ("No locked
-   * firm-wide list for this month."), which no longer holds: the list is stored.
+   * RG-b: a stored list with late entries whose position with them counted ties (RG-d: only then —
+   * a surplus is {@link #LATE_ENTRIES_SURPLUS}). The attorney pack's proposed sentence (RG-1 §4,
+   * row 1) without its first sentence ("No locked firm-wide list for this month."), which no longer
+   * holds: the list is stored.
    */
   static final String LATE_ENTRIES_TIMING =
       "An entry dated in or before this month was recorded after an account's list was locked."
@@ -136,6 +142,17 @@ public class FirmMonthlyListService {
           + " With those entries counted, the trust money held is less than the trust creditors:"
           + " this may be a shortfall. Investigate now: a shortfall must be reported to the Legal"
           + " Practice Council (rule 54.14.10). See 'Entered after a list was locked'.";
+
+  /**
+   * RG-d (from #1950 review A): a stored list with late entries whose position with them counted
+   * shows more money than trust creditors — not a shortfall (rule 54.14.8 is one-way), but not a
+   * timing effect either, since it still does not tie. Drafted; for the founder's wording list.
+   */
+  static final String LATE_ENTRIES_SURPLUS =
+      "An entry dated in or before this month was recorded after an account's list was locked."
+          + " With those entries counted, the trust money held is more than the trust creditors:"
+          + " the figures do not add up, but this is not a shortfall. Find the cause of the"
+          + " difference. See 'Entered after a list was locked'.";
 
   /** What a firm-wide month allows (RG-b; P-1 (a) before it). */
   enum Outcome {
@@ -245,7 +262,11 @@ public class FirmMonthlyListService {
             difference,
             ClientTrustBalancesQuery.TRUST_CASH_NOTE),
         possibleShortfall,
-        possibleShortfall ? LATE_ENTRIES_SHORTFALL : LATE_ENTRIES_TIMING);
+        switch (difference.signum()) {
+          case 1 -> LATE_ENTRIES_SHORTFALL;
+          case 0 -> LATE_ENTRIES_TIMING;
+          default -> LATE_ENTRIES_SURPLUS; // money more than the trust creditors
+        });
   }
 
   /**

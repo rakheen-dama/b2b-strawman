@@ -37,8 +37,10 @@ public record FirmMonthlyListResponse(
    * its ledger effect on the trust creditors (not on the inter-account ledger, which nets to nil
    * firm-wide). Rule 54.14.8 tests the money against the accounting records, so this position
    * decides the sentence: {@code possibleShortfall} when the money is less than the trust creditors
-   * (a difference above zero), and then {@code note} is the plain warning (rule 54.14.10);
-   * otherwise {@code note} says the difference is a timing effect, not a shortfall.
+   * (a difference above zero), and then {@code note} is the plain warning (rule 54.14.10); with a
+   * nil difference {@code note} says the difference is a timing effect, not a shortfall; with a
+   * difference below zero (more money than trust creditors) that it does not add up but is not a
+   * shortfall (RG-d).
    */
   public record LateEntriesPosition(
       FirmCreditorComparison comparison, boolean possibleShortfall, String note) {}

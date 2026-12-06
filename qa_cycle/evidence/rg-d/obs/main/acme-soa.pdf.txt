@@ -1,0 +1,120 @@
+E2E Test Organization
+
+Statement of Account
+
+Reference: SOA-05140fe0-20261207
+
+Period: 1 November 2026 — 30 November 2026
+
+Generated: 7 December 2026
+
+
+
+To
+
+Acme Corp
+
+1 Long Street Cape Town 8001 ZA
+
+
+
+Matter
+
+Matter: Website Redesign
+
+Opened: 7 December 2026
+
+
+
+Professional Fees
+
+ Date        Fee Earner           Description     Hours    Rate     Amount
+
+
+Total fees (excl. VAT): R0,00
+
+VAT: R0,00
+
+Total fees (incl. VAT): R0,00
+
+
+
+Disbursements
+
+ Date        Category           Description     Supplier   Amount       VAT
+
+
+Total disbursements: R0,00
+
+
+
+Trust accounts
+                            Opening general                              Invested (section 86
+Account                                          General balance                                Total held in trust
+                            balance                                      (4))
+
+RG-d Closer · ••••9999      R0,00                R0,00                   R0,00                  R0,00
+
+RG-d Account One ·
+                            R0,00                R150,00                 R0,00                  R150,00
+••••7711
+
+RG-d Account Two ·
+                            R0,00                R200,00                 R0,00                  R200,00
+••••7722
+
+
+
+Total held in trust, all accounts: R350,00
+
+Trust Activity
+
+Deposits
+
+Account                  Date          Type                Reference             Description        Amount
+
+RG-d Closer ·            3 November
+                                       Deposit             RGD-DEP-CLS                              R100,00
+••••9999                 2026
+
+RG-d Account One ·       3 November
+                                       Deposit             RGD-DEP-ONE                              R100,00
+••••7711                 2026
+
+RG-d Account One ·       10 November
+                                       Deposit             RGD-LATE-ONE                             R50,00
+••••7711                 2026
+
+RG-d Account Two ·       4 November
+                                       Deposit             RGD-DEP-TWO                              R200,00
+••••7722                 2026
+
+
+
+Payments
+
+Account                  Date          Type                Reference             Description        Amount
+
+RG-d Closer ·            20 November
+                                       Payment             RGD-PAY-CLS                              R100,00
+••••9999                 2026
+
+
+
+
+Summary
+
+Fees billed in period: R0,00
+
+Disbursements billed in period: R0,00
+
+Previous balance owing: R0,00
+
+Payments received: R0,00
+
+Closing balance owing: R0,00
+
+Of the total held in trust, held in the trust banking accounts (not invested): R350,00
+
+Unbilled work in progress (not yet billed): R0,00
+

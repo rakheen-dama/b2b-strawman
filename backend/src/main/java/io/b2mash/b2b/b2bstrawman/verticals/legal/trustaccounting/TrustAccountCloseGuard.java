@@ -230,8 +230,11 @@ public class TrustAccountCloseGuard {
                 + IntegrityMessages.rand(open.stream().reduce(BigDecimal.ZERO, BigDecimal::add))
                 + (one ? " is" : " are")
                 + " still open. Allocate "
-                + (one ? "it or pay it" : "them or pay them")
-                + " to the Fund first."));
+                // RG-d (RG-2 §2, s87(4)(a)): not "first" — the Fund is paid only once s87(4)
+                // allows; the pack's "move them to another trust account" is left out, Kazi
+                // allocates a deposit on its own account only
+                + (one ? "it, or pay it" : "them, or pay them")
+                + " to the Fund when section 87(4) allows."));
   }
 
   /** The catch-all: whatever else the bank holds (the Fund's or the firm's money). */

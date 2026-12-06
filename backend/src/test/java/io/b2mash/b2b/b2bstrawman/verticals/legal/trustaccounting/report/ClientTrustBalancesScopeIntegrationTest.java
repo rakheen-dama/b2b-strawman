@@ -197,7 +197,8 @@ class ClientTrustBalancesScopeIntegrationTest {
 
   /**
    * P-11 (FD-11 read literally): an account opened before the month and taken on at a later cutover
-   * was open in the month, so it is listed, live and not locked.
+   * was open in the month, so it is listed, live and not locked. RG-d (RG-1 §2 problem B): its note
+   * says the month is in the previous system, not that its reconciliation is not complete.
    */
   @Test
   void takenOnAccount_beforeItsCutover_isInScope_andNotLocked() throws Exception {
@@ -212,7 +213,10 @@ class ClientTrustBalancesScopeIntegrationTest {
     assertThat(accountIds(list)).containsExactly(a, t);
     assertThat(account(list, t))
         .containsEntry("source", "LIVE")
-        .containsEntry(ClientTrustBalancesQuery.SOURCE_NOTE, ClientTrustBalancesQuery.LIVE_NOTE);
+        .containsEntry(
+            ClientTrustBalancesQuery.SOURCE_NOTE,
+            "Before take-on: this account's records for this month are in the firm's previous"
+                + " system. The totals below do not include it.");
   }
 
   /** The scope applies to every type: an investment account open in the month is listed. */

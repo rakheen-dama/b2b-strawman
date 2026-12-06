@@ -1,7 +1,7 @@
 {
-  "commit": "d8e3839b8403aa8a52b99334397b8a24204e6df5",
-  "command": "cd frontend && rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm; one && chain, exit 0, /tmp/kazi-heavy.lock held; frontend/ unchanged between a102462ad and d8e3839b8)",
+  "commit": "880980b21e772684b4733530f4a870a6208847d5",
+  "command": "cd frontend && rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build (node v20.11.1, NODE_OPTIONS=\"\", SHELL=/bin/bash, pnpm /opt/homebrew/bin/pnpm, caffeinate -dimsu; one && chain, exit 0, /tmp/kazi-heavy.lock held)",
   "exit": 0,
-  "ts": "2026-12-05T21:49:10Z",
-  "summary": "RG-b: lint 0 errors / 74 warnings (main baseline), typecheck and prettier clean, vitest 596 files / 6491 passed + 2 skipped (main 6488; +3 net), build OK - qa_cycle/evidence/rg-b/verify-frontend-excerpt.txt (20:58:17Z-21:01:26Z). E2E, each on a fresh stack from the builder worktree: two-accounts 13 passed (21:39:09Z-21:40:05Z), exit-month 16 passed (21:40:46Z-21:42:04Z, portal :3002), legal-lifecycle 105 passed (21:42:43Z-21:45:46Z) (qa_cycle/evidence/rg-b/raw/e2e-*). OBS 11/11 on a fresh stack (stored list with a late entry, the position with it counted, the timing sentence, the entry marked Stored with the list). Backend full verify on the same head ended 21:35:49Z."
+  "ts": "2026-12-06T22:04:02Z",
+  "summary": "RG-d: lint 0 errors / 74 warnings (main baseline), typecheck and prettier clean, vitest 596 files / 6495 passed + 2 skipped (main 6491; +4: close dialog 3, firm-creditor-list page 1), build OK - qa_cycle/evidence/rg-d/verify-frontend-excerpt.txt (21:39:26Z-21:44:16Z). E2E, each on a fresh stack from the worktree: legal-lifecycle 105, legal-depth-ii 40 + 4 skipped, two-accounts 13, exit-month 16 (portal :3002), take-on 17 (21:46:58Z-22:00:38Z, qa_cycle/evidence/rg-d/raw/e2e-summary.txt). OBS 3/3 + 14/14 (close dialog reminders, final-reconciliation notice, all-accounts notes incl. Before take-on and the timing sentence, SoA/CTS for a three-account client and a one-account invested client). Portal not touched. Backend full verify on the same head ended 21:38:46Z."
 }

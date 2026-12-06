@@ -114,12 +114,33 @@
       ]
     },
     {
-      "type": "paragraph",
+      "type": "conditionalBlock",
+      "attrs": { "fieldKey": "trust.multi_account", "operator": "isEmpty" },
       "content": [
-        { "type": "text", "marks": [{ "type": "bold" }], "text": "Trust Account:" },
-        { "type": "text", "text": " " },
-        { "type": "variable", "attrs": { "key": "org.name" } },
-        { "type": "text", "text": " — Section 86(2) trust account" }
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "marks": [{ "type": "bold" }], "text": "Trust Account:" },
+            { "type": "text", "text": " " },
+            { "type": "variable", "attrs": { "key": "org.name" } },
+            { "type": "text", "text": " — Section 86(2) trust account" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "conditionalBlock",
+      "attrs": { "fieldKey": "trust.multi_account", "operator": "isNotEmpty" },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "marks": [{ "type": "bold" }], "text": "Trust accounts:" },
+            { "type": "text", "text": " " },
+            { "type": "variable", "attrs": { "key": "trust.account_count" } },
+            { "type": "text", "text": ", listed below" }
+          ]
+        }
       ]
     },
     { "type": "horizontalRule" },
@@ -355,7 +376,7 @@
             "dataSource": "trust.accounts",
             "columns": [
               { "header": "Account", "key": "account_label", "wrap": true },
-              { "header": "Opening balance", "key": "opening_balance", "format": "currency" },
+              { "header": "Opening general balance", "key": "opening_balance", "format": "currency" },
               { "header": "General balance", "key": "closing_balance", "format": "currency" },
               { "header": "Invested (section 86(4))", "key": "invested_balance", "format": "currency" },
               { "header": "Total held in trust", "key": "total_held", "format": "currency" }

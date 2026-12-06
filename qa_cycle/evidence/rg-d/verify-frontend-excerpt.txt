@@ -1,0 +1,19 @@
+RG-d frontend gate - code head 880980b21 (frontend/ files changed on this branch: 2 components, 3 vitest files, 1 e2e comment)
+Command (one && chain, node v20.11.1, NODE_OPTIONS="", SHELL=/bin/bash, /opt/homebrew/bin/pnpm, caffeinate -dimsu, /tmp/kazi-heavy.lock held):
+  rm -rf .next && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test && pnpm build
+Start 2026-12-06T21:39:26Z  End 2026-12-06T21:44:16Z  Exit 0
+
+== lint
+✖ 74 problems (0 errors, 74 warnings)
+== typecheck
+✓ Types generated successfully
+== format:check
+All matched files use Prettier code style!
+== test
+ Test Files  596 passed (596)
+      Tests  6495 passed | 2 skipped (6497)
+   Duration  142.82s (transform 50.47s, setup 74.63s, import 433.47s, tests 404.93s, environment 230.37s)
+== build
+✓ Compiled successfully in 11.8s
+
+Baseline on main (RG-b/RG-c): lint 0 errors / 74 warnings; vitest 6491 passed + 2 skipped. This branch: 6495 = 6491 + 4 new vitest cases (close dialog 3, firm-creditor-list page 1); 2 reconciliation-accounts cases changed in place to the new notice text.
